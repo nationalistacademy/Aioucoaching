@@ -11,7 +11,12 @@ Independent study-support tools, Blogger resources, and a separate Supabase-back
 - Firebase CLI manifest: [firebase.json](firebase.json)
 - Firestore rules: [firestore.rules](firestore.rules)
 - Storage rules: [storage.rules](storage.rules)
+- Blogger Page HTML sources: [p/](p/README.md), including the canonical [Student Login portal](p/student-login.html) (maps to Blogger `/p/<slug>.html` after manual publication)
+- Blogger Post HTML sources: [post/](post/README.md) (Blogger controls public post permalinks)
 - Blogger theme: [theme/aioucoahing.xml](theme/aioucoahing.xml)
+- AdSense readiness audit and approval gate: [docs/ADSENSE-READINESS-AUDIT.md](docs/ADSENSE-READINESS-AUDIT.md)
+- Blogger theme compatibility: [docs/BLOGGER-THEME-COMPATIBILITY.md](docs/BLOGGER-THEME-COMPATIBILITY.md)
+- Blogger HTML coding and QA rules: [docs/BLOGGER-HTML-CODING-RULES.md](docs/BLOGGER-HTML-CODING-RULES.md)
 - LMS security guide: [lms/README.md](lms/README.md)
 
 ## Everything is linked
@@ -44,3 +49,20 @@ The companion app is separate from Blogger and the Blogger XML must be uploaded 
 Check GitHub Actions before claiming deployment or browser tests passed: [Browser QA](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/browser-qa.yml), [Pages deploy](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/deploy-pages.yml), [LMS security tests](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/lms-security-e2e.yml).
 
 **Poora Blogger deploy ek page par:** [docs/BLOGGER-DEPLOY.md](docs/BLOGGER-DEPLOY.md) — theme upload, page-by-page paste list, live URL statuses, menu aur Search Console.
+
+
+## Blogger source folders
+
+Use `p/<slug>.html` for Blogger Page body fragments and `post/<topic>/post.html` for Blogger Post sources. Keep standalone application documents in `tools/`. Read the compatibility and QA rules before generating page/post HTML. Commits do not publish to Blogger.
+
+## AI agent memory and contribution rules
+Start with the copy/paste [AI prompt](AI-PROMPT.md) when handing this repository to another AI model.
+
+To hand this project to another AI assistant or developer, start with [AGENTS.md](AGENTS.md), then read:
+- [Project memory](docs/AI-PROJECT-MEMORY.md)
+- [Quick model memory card](docs/AI-MODEL-MEMORY.md)
+- [Decisions and current priorities](docs/AI-DECISIONS-AND-STATUS.md)
+- [Academic integrity, legal and privacy guardrails](docs/ACADEMIC-INTEGRITY-AND-LEGAL-GUARDRAILS.md)
+- [Copy/paste AI handoff prompt](docs/AI-HANDOFF-PROMPT.md)
+
+These files preserve product intent and safety boundaries across AI models. Always verify live code, branches, deployments, and provider configuration because memory notes can become stale.
