@@ -65,6 +65,26 @@ supabase db push          # or paste the file into the SQL editor
 The migration is additive: `create table if not exists`, `drop policy if exists` before every
 `create policy`, so re-running it is safe.
 
+## RLS coverage
+
+Every table gets a staff policy from a loop (`staff_full_access`), so adding a table cannot leave it
+open. On top of that:
+
+| Table | Student / submitter | Guardian | Notes |
+| --- | --- | --- | --- |
+| `students`, `class_enrollments`, `id_cards` | own rows | — | keyed on `college.my_person_id()` |
+| `class_attendance` | own rows | verified children | |
+| `attendance_events` | own gate scans | — | added so a student can see the scan behind their attendance |
+| `invoices`, `payments` | own rows | verified children (invoices) | read only |
+| `marks` | own, published only | verified children, published only | published rows are immutable |
+| `academic_submissions` | submissions they filed | — | |
+| `academic_approval_steps` | steps of their own submission | — | added for the "where is my result" view |
+| `audit_log` | — | — | staff read and insert only: **no** update/delete policy, `revoke update, delete`, and a trigger that raises on either |
+
+Nothing but the staff policies allows a write, so a student update matches zero rows (RLS filters
+instead of raising) and an insert raises. That is why the tests assert row counts and stored values
+rather than only expecting an exception.
+
 ## Deliberately left out
 
 `class_subjects`, `assignments` and `assignment_submissions` were in an earlier draft of this
@@ -91,8 +111,10 @@ It checks that the migration applies and re-applies, the table inventory, the un
 constraints, the money rules (over-allocation, over-reversal, double reversal), the approval rules
 (self-approval, publish without principal, hash change → superseded), marks (immutable when
 published, range against the paper total), attendance uniqueness, the audit trail, and RLS
-(student own rows only, no writes, cross-student isolation, verified vs unverified guardian, staff
-read-all).
+(student own rows only — invoices, marks, attendance and gate scans, no writes, cross-student
+isolation, verified vs unverified guardian, staff read-all). Three cases exist specifically to
+pin the policies below: a student sees their own `attendance_events`, a submitter sees the
+approval steps of their own submission, and the audit log refuses update and delete.
 
 Two caveats: PGlite reports itself as PostgreSQL 19 while Supabase currently runs 17, and the
 Supabase shim is a stand-in for the real auth schema. Re-run the same script against a Supabase

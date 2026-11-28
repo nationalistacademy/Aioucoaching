@@ -119,7 +119,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13px}
   <p><code>admin</code>, <code>principal</code>, <code>coordinator</code>, <code>teacher</code>, <code>accounts</code>, <code>student</code>, <code>guardian</code>.
   Role JWT ke <code>app_metadata.role</code> se aata hai; RLS har table par staff-all + student/guardian self-read policies deti hai.</p>
 
-  <div class="note"><strong>Test:</strong> migration asli PostgreSQL (PGlite, PG 19 WASM) par apply hoti hai aur 34 checks chalte hain — constraints, money rules, approval rules, marks, audit, RLS. Chalane ke liye: <code>cd tests/schema &amp;&amp; npm install &amp;&amp; npm test</code>.</div>
+  <div class="note"><strong>Test:</strong> migration asli PostgreSQL (PGlite, PG 19 WASM) par apply hoti hai aur 43 checks chalte hain — constraints, money rules, approval rules, marks, audit, RLS. Chalane ke liye: <code>cd tests/schema &amp;&amp; npm install &amp;&amp; npm test</code>.</div>
 
   <div class="note"><strong>SaaS ke liye kya baqi hai:</strong> yeh migration data layer + rules de deti hai. Uske upar UI modules (admissions,
   attendance scanner, fees desk, results entry, parent portal) banti hain — har module ek screen + existing policies, naya schema nahi.</div>

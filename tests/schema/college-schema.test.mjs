@@ -245,6 +245,22 @@ const audit = await one(`select count(*)::int as n from college.audit_log where 
 if (audit.n >= 4) ok(`audit_log captured ${audit.n} rows for invoices, payments and marks`);
 else fail('audit rows', `only ${audit.n}`);
 
+/* ---------------------------------------------------------------- extra seed for the new policies */
+console.log('\n== seed for attendance events and approvals ==');
+await q(`insert into college.attendance_devices (device_name, device_type, location)
+  values ('Gate 1','gate','Main entrance')`);
+await q(`insert into college.attendance_events (person_id, event_type, method)
+  values ($1,'check_in','manual'), ($2,'check_in','manual')`, [personStudent, personOther]);
+const ownSubmission = (await q(`insert into college.academic_submissions
+    (submission_kind, entity_type, entity_id, submitted_by, content_hash)
+  values ('academic_change','person',$1,$2, encode(sha256('change-1'::bytea),'hex'))
+  returning id`, [personStudent, studentUser])).rows[0].id;
+await q(`insert into college.academic_approval_steps (submission_id, stage, decision, decision_by, decision_at)
+  values ($1,'teacher','approved',$2, now())`, [ownSubmission, principalUser]);
+await q(`insert into college.academic_approval_steps (submission_id, stage)
+  values ($1,'coordinator')`, [ownSubmission]);
+ok('seeded two gate scans and a student-owned submission with approval steps');
+
 /* ---------------------------------------------------------------- RLS */
 console.log('\n== RLS as a student ==');
 await db.exec(`set role authenticated`);
@@ -256,6 +272,14 @@ else fail('student invoice isolation', JSON.stringify(ownInvoices.rows));
 const allMarks = await q(`select obtained from college.marks`);
 if (allMarks.rows.length === 1) ok('student sees only their own published marks');
 else fail('student marks isolation', JSON.stringify(allMarks.rows));
+const ownEvents = await q(`select event_type from college.attendance_events`);
+if (ownEvents.rows.length === 1) ok('student sees only their own gate scans');
+else fail('student attendance event isolation', JSON.stringify(ownEvents.rows));
+const ownSteps = await q(`select submission_id, stage from college.academic_approval_steps order by stage`);
+const onlyOwn = ownSteps.rows.length === 2 && ownSteps.rows.every((r) => r.submission_id === ownSubmission);
+if (onlyOwn) ok('student sees the approval steps of their own submission only');
+else fail('approval step isolation', JSON.stringify(ownSteps.rows));
+
 // RLS does not raise on an UPDATE it filters out: it simply matches no rows. Check both.
 const upd = await q(`update college.invoices set total_amount = 1 where invoice_no = 'INV-1' returning id`);
 const invoiceAmount = await one(`select total_amount from college.invoices where invoice_no = 'INV-1'`);
@@ -297,7 +321,43 @@ await q(`select set_config('request.jwt.claim.sub', $1, false), set_config('requ
 const staffInvoices = await q(`select invoice_no from college.invoices`);
 if (staffInvoices.rows.length === 1) ok('staff read every invoice');
 else fail('staff access', JSON.stringify(staffInvoices.rows));
+const staffAudit = await one(`select count(*)::int as n from college.audit_log`);
+if (staffAudit.n > 0) ok(`staff can read the audit log (${staffAudit.n} rows)`);
+else fail('staff audit read', JSON.stringify(staffAudit));
+try {
+  await q(`update college.audit_log set action = 'tampered'`);
+  fail('audit log cannot be updated', 'the update was allowed');
+} catch (e) {
+  ok('audit log cannot be updated -> ' + String(e.message).slice(0, 60));
+}
+try {
+  await q(`delete from college.audit_log`);
+  fail('audit log cannot be deleted', 'the delete was allowed');
+} catch (e) {
+  ok('audit log cannot be deleted -> ' + String(e.message).slice(0, 60));
+}
+
 await db.exec(`reset role`);
+
+/* ---------------------------------------------------------------- append-only audit */
+// The revoke covers the API roles; this checks the trigger, so even the table owner cannot rewrite
+// history without deliberately disabling it.
+console.log('\n== audit log is append-only for everyone ==');
+try {
+  await q(`update college.audit_log set action = 'tampered' where id = (select min(id) from college.audit_log)`);
+  fail('owner cannot update the audit log', 'the update was allowed');
+} catch (e) {
+  ok('owner cannot update the audit log -> ' + String(e.message).slice(0, 60));
+}
+try {
+  await q(`delete from college.audit_log where id = (select min(id) from college.audit_log)`);
+  fail('owner cannot delete from the audit log', 'the delete was allowed');
+} catch (e) {
+  ok('owner cannot delete from the audit log -> ' + String(e.message).slice(0, 60));
+}
+const afterAttempts = await one(`select count(*)::int as n from college.audit_log`);
+if (afterAttempts.n > 0) ok(`the audit trail survived the attempts (${afterAttempts.n} rows)`);
+else fail('audit trail intact', JSON.stringify(afterAttempts));
 
 /* ---------------------------------------------------------------- report */
 console.log(`\n== result ==\n  passed: ${pass}\n  failed: ${failures.length}`);

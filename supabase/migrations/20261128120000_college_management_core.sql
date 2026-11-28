@@ -582,6 +582,18 @@ drop trigger if exists trg_audit_marks on college.marks;
 create trigger trg_audit_marks after insert or update or delete on college.marks
   for each row execute function college.write_audit();
 
+-- The audit trail is append-only: no update, no delete, whoever is asking.
+create or replace function college.deny_audit_mutation()
+returns trigger language plpgsql as $fn$
+begin
+  raise exception 'college.audit_log is append-only (attempted %)', tg_op;
+end;
+$fn$;
+
+drop trigger if exists trg_audit_append_only on college.audit_log;
+create trigger trg_audit_append_only before update or delete on college.audit_log
+  for each row execute function college.deny_audit_mutation();
+
 -- ---------------------------------------------------------------- RLS
 -- Staff roles get full access on every table; students and guardians get read access to their own
 -- rows on top of that. Policies are created in a loop so a new table cannot be forgotten.
@@ -642,10 +654,42 @@ drop policy if exists guardian_child_marks on college.marks;
 create policy guardian_child_marks on college.marks
   for select to authenticated using (is_published and college.is_guardian_of(student_id));
 
+-- A student can see the gate scans behind their own attendance rows.
+drop policy if exists student_own_attendance_events on college.attendance_events;
+create policy student_own_attendance_events on college.attendance_events
+  for select to authenticated using (person_id = college.my_person_id());
+
+-- A submitter can follow the approval steps on their own submission.
+drop policy if exists submitter_own_approval_steps on college.academic_approval_steps;
+create policy submitter_own_approval_steps on college.academic_approval_steps
+  for select to authenticated using (
+    exists (
+      select 1
+      from college.academic_submissions s
+      where s.id = submission_id
+        and s.submitted_by = (select auth.uid())
+    )
+  );
+
+-- audit_log gets read/insert instead of the staff FOR ALL policy the loop creates: rewriting or
+-- removing an audit row must be impossible, not merely unlikely.
+drop policy if exists staff_full_access on college.audit_log;
+drop policy if exists audit_log_staff_read on college.audit_log;
+create policy audit_log_staff_read on college.audit_log
+  for select to authenticated using (college.is_staff());
+
+drop policy if exists audit_log_staff_insert on college.audit_log;
+create policy audit_log_staff_insert on college.audit_log
+  for insert to authenticated with check (college.is_staff());
+
 -- ---------------------------------------------------------------- grants
 grant usage on schema college to anon, authenticated;
 grant select, insert, update, delete on all tables in schema college to authenticated;
 grant usage, select on all sequences in schema college to authenticated;
+
+-- Belt and braces on top of the policies and the trigger above.
+revoke update, delete on college.audit_log from authenticated;
+
 alter default privileges in schema college grant select, insert, update, delete on tables to authenticated;
 alter default privileges in schema college grant usage, select on sequences to authenticated;
 
