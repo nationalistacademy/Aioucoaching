@@ -4,7 +4,7 @@ The LMS is a static browser application backed by Supabase Auth and database pol
 
 ## 1. Supabase Auth configuration
 
-Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/ktmeipbspavgvgecqzwg/auth/url-configuration).
+The repository config currently points to the legacy project `ktmeipbspavgvgecqzwg`. The owner has selected the existing active `AIOU Coaching` project `tjfqkawhojobdartjoki` as the intended shared backend. **Do not switch `lms/supabase-config.js` yet:** its current schema does not satisfy the LMS page contract (see [integrated academy blueprint](../docs/LMS-INTEGRATED-ACADEMY-BLUEPRINT.md)). After the compatibility migration and E2E validation are approved, use the [active project's Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
 
 1. Set **Site URL** to the exact public origin used by the deployed LMS.
 2. Add the exact callback destinations needed by the application:
@@ -21,7 +21,7 @@ Supabase only permits redirect destinations on its configured allow list. Read t
 Google and Facebook buttons require each provider to be enabled and configured in **Authentication → Sign In / Providers**. The Supabase callback URL for this project is:
 
 ```text
-https://ktmeipbspavgvgecqzwg.supabase.co/auth/v1/callback
+https://tjfqkawhojobdartjoki.supabase.co/auth/v1/callback (intended project; configure only after schema compatibility and deployment URL are verified)
 ```
 
 Configure provider credentials in their provider consoles and Supabase dashboard. Never commit OAuth client secrets.
@@ -37,7 +37,7 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 - Student enrollment creation/status changes are staff-controlled. Quiz attempts and answers must go through the protected grading flow; correct-answer keys are kept in the non-exposed `private` schema.
 - The hardening migration is [20261028000000_harden_lms_enrollment_and_quiz_writes.sql](../supabase/migrations/20261028000000_harden_lms_enrollment_and_quiz_writes.sql).
 
-The last recorded security-advisor review reported no security warnings and one intentional informational item for the private answer-key table. Re-run the advisor after future schema or policy changes; do not assume that old results certify future changes.
+A live read-only security-advisor check on 2026-11-29 reported: (1) informational RLS-enabled/no-policy finding for `private.student_registration_codes` (service-role-only access should be confirmed), (2) warning that `public.admin_update_student_details(uuid,jsonb)` is SECURITY DEFINER and executable by authenticated users (its body currently checks `private.is_admin()`, but the grant should be reviewed and narrowed if appropriate), and (3) warning that leaked-password protection is disabled. Resolve/review these before production rollout. Re-run advisors after schema or policy changes.
 
 ## 4. GitHub Pages deployment
 
