@@ -121,7 +121,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13px}
 
   <div class="note"><strong>Test:</strong> migration asli PostgreSQL (PGlite, PG 19 WASM) par apply hoti hai aur 56 checks chalte hain — constraints, money rules, approval rules, marks, audit, RLS. Chalane ke liye: <code>cd tests/schema &amp;&amp; npm install &amp;&amp; npm test</code>.</div>
 
-  <div class="note"><strong>SaaS ke liye kya baqi hai:</strong> yeh migration data layer + rules de deti hai. Uske upar UI modules (admissions,
+  <div class="note"><strong>SaaS ke liye kya baqi hai (ab shuru ho gaya): <code>app/</code> me modules chal rahe hain — <a href="docs/SAAS-APP.md">docs/SAAS-APP.md</a>.</strong> yeh migration data layer + rules de deti hai. Uske upar UI modules (admissions,
   attendance scanner, fees desk, results entry, parent portal) banti hain — har module ek screen + existing policies, naya schema nahi.</div>
 
   <footer>Schema source of truth: <code>supabase/migrations/20261128120000_college_management_core.sql</code> · <a href="sitemap.html">Sitemap</a></footer>

@@ -23,8 +23,9 @@ DATA_FILE = os.path.join(ROOT, 'js', 'site-map-data.js')
 CSS_TAG = '<link rel="stylesheet" href="%scss/site-map.css">'
 JS_TAG = '<script defer src="%sjs/site-map-data.js"></script>\n<script defer src="%sjs/site-map.js"></script>'
 
-SKIP_DIRS = {'.git', 'node_modules', 'tests', 'docs', '.github'}
+SKIP_DIRS = {'.git', 'node_modules', 'tests', 'docs', '.github', 'app'}
 SKIP_FILES = {'offline.html'}
+# 'app' is the noindex college workspace (a standalone SPA), not a Blogger page or a public tool page.
 
 # Legacy Blogger fragments that were later moved to p/.
 FRAGMENT_ROUTE = {
