@@ -442,7 +442,7 @@ with check (public.has_any_role(array['super_admin','college_admin']::public.app
 create policy enrollments_read_role_scope on public.enrollments for select to authenticated
 using (public.has_any_role(array['super_admin','college_admin','principal','hr','accountant']::public.app_role[])
  or exists(select 1 from public.teacher_assignments ta join public.class_subjects cs on cs.id=ta.class_subject_id
-   where ta.teacher_id=(select auth.uid()) and cs.class_id=enrollments.class_id)
+   join public.people tp on tp.id=ta.teacher_id where tp.profile_id=(select auth.uid()) and cs.class_id=enrollments.class_id)
  or exists(select 1 from public.parent_student_links l where l.student_id=enrollments.student_id and l.parent_profile_id=(select auth.uid()) and l.verification_status='verified'));
 create policy enrollments_admin_manage on public.enrollments for all to authenticated
 using (public.has_any_role(array['super_admin','college_admin']::public.app_role[]))
@@ -450,7 +450,7 @@ with check (public.has_any_role(array['super_admin','college_admin']::public.app
 create policy class_subjects_staff_read on public.class_subjects for select to authenticated
 using (public.has_any_role(array['super_admin','college_admin','principal','teacher']::public.app_role[]));
 create policy teacher_assignments_read_self_admin on public.teacher_assignments for select to authenticated
-using (teacher_id=(select auth.uid()) or public.has_any_role(array['super_admin','college_admin','principal']::public.app_role[]));
+using (exists(select 1 from public.people tp where tp.id=teacher_assignments.teacher_id and tp.profile_id=(select auth.uid())) or public.has_any_role(array['super_admin','college_admin','principal']::public.app_role[]));
 create policy teacher_assignments_admin_manage on public.teacher_assignments for all to authenticated
 using (public.has_any_role(array['super_admin','college_admin']::public.app_role[]))
 with check (public.has_any_role(array['super_admin','college_admin']::public.app_role[]));
@@ -552,9 +552,8 @@ create policy submissions_read_academic_parent on public.academic_submissions fo
 using (public.has_any_role(array['super_admin','college_admin','principal','teacher']::public.app_role[]));
 create policy submissions_teacher_insert on public.academic_submissions for insert to authenticated
 with check (submitted_by=(select auth.uid()) and status in ('draft','submitted') and public.has_any_role(array['teacher','college_admin','super_admin']::public.app_role[]));
-create policy submissions_principal_update on public.academic_submissions for update to authenticated
-using (public.has_any_role(array['principal','college_admin','super_admin']::public.app_role[]))
-with check (public.has_any_role(array['principal','college_admin','super_admin']::public.app_role[]));
+-- Direct client updates are blocked. Status transitions/version checks must be implemented as audited server-side RPCs before production.
+revoke update, delete on public.academic_submissions from authenticated;
 create policy approval_steps_read_academic on public.academic_approval_steps for select to authenticated
 using (public.has_any_role(array['super_admin','college_admin','principal','teacher']::public.app_role[]));
 create policy approval_steps_insert_authorized on public.academic_approval_steps for insert to authenticated
