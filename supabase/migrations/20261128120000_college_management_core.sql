@@ -5,7 +5,7 @@
 -- Lives in its own schema so the LMS tables in public are untouched.
 
 create schema if not exists college;
-create extension if not exists pgcrypto;
+-- No extension is required: gen_random_uuid() and sha256() are core since PostgreSQL 13/11.
 
 -- ---------------------------------------------------------------- types
 do $$ begin create type college.person_type as enum ('student','staff','guardian');
@@ -45,28 +45,6 @@ $fn$;
 create or replace function college.is_admin()
 returns boolean language sql stable security invoker set search_path = college, public as $fn$
   select college.current_role() in ('admin','principal');
-$fn$;
-
-create or replace function college.my_person_id()
-returns uuid language sql stable security definer set search_path = college, public as $fn$
-  select p.id from college.people p where p.profile_id = (select auth.uid()) limit 1;
-$fn$;
-
-create or replace function college.my_student_id()
-returns uuid language sql stable security definer set search_path = college, public as $fn$
-  select s.id from college.students s where s.person_id = college.my_person_id() limit 1;
-$fn$;
-
-create or replace function college.is_guardian_of(p_student uuid)
-returns boolean language sql stable security definer set search_path = college, public as $fn$
-  select exists (
-    select 1
-    from college.parent_student_links l
-    join college.guardians g on g.id = l.guardian_id
-    where l.student_id = p_student
-      and l.verification_status = 'verified'
-      and g.person_id = college.my_person_id()
-  );
 $fn$;
 
 -- ---------------------------------------------------------------- academic structure
@@ -111,15 +89,6 @@ create table if not exists college.subjects (
   title text not null,
   credit_hours smallint not null default 3 check (credit_hours between 1 and 12),
   programme_id uuid references college.programmes(id) on delete set null
-);
-
-create table if not exists college.class_subjects (
-  id uuid primary key default gen_random_uuid(),
-  class_section_id uuid not null references college.class_sections(id) on delete cascade,
-  subject_id uuid not null references college.subjects(id) on delete restrict,
-  teacher_id uuid,
-  periods_per_week smallint check (periods_per_week is null or periods_per_week between 1 and 40),
-  unique (class_section_id, subject_id)
 );
 
 -- ---------------------------------------------------------------- people
@@ -202,6 +171,29 @@ create table if not exists college.id_cards (
   constraint id_cards_expiry check (expires_at is null or expires_at > issued_at)
 );
 
+-- Identity helpers read the tables above, so they are created only once those exist.
+create or replace function college.my_person_id()
+returns uuid language sql stable security definer set search_path = college, public as $fn$
+  select p.id from college.people p where p.profile_id = (select auth.uid()) limit 1;
+$fn$;
+
+create or replace function college.my_student_id()
+returns uuid language sql stable security definer set search_path = college, public as $fn$
+  select s.id from college.students s where s.person_id = college.my_person_id() limit 1;
+$fn$;
+
+create or replace function college.is_guardian_of(p_student uuid)
+returns boolean language sql stable security definer set search_path = college, public as $fn$
+  select exists (
+    select 1
+    from college.parent_student_links l
+    join college.guardians g on g.id = l.guardian_id
+    where l.student_id = p_student
+      and l.verification_status = 'verified'
+      and g.person_id = college.my_person_id()
+  );
+$fn$;
+
 -- ---------------------------------------------------------------- attendance
 create table if not exists college.attendance_devices (
   id uuid primary key default gen_random_uuid(),
@@ -225,8 +217,10 @@ create table if not exists college.attendance_events (
   review_status text not null default 'auto' check (review_status in ('auto','pending','approved','rejected')),
   note text
 );
-create index if not exists attendance_events_person_day
-  on college.attendance_events (person_id, (event_at::date));
+-- timestamptz -> date is not immutable (it depends on the session time zone), so the index
+-- keys on the raw timestamp; day filters still use it via a range scan.
+create index if not exists attendance_events_person_time
+  on college.attendance_events (person_id, event_at desc);
 
 create table if not exists college.class_attendance (
   id uuid primary key default gen_random_uuid(),
@@ -331,17 +325,18 @@ create table if not exists college.expenses (
   created_at timestamptz not null default now()
 );
 
--- ---------------------------------------------------------------- exams, marks, assignments
+-- ---------------------------------------------------------------- exams and marks
 create table if not exists college.exams (
   id uuid primary key default gen_random_uuid(),
   session_id uuid not null references college.academic_sessions(id) on delete restrict,
-  class_subject_id uuid not null references college.class_subjects(id) on delete cascade,
+  class_section_id uuid not null references college.class_sections(id) on delete cascade,
+  subject_id uuid not null references college.subjects(id) on delete restrict,
   name text not null,
   exam_date date,
   total_marks numeric(6,2) not null default 100 check (total_marks > 0),
   weightage numeric(5,2) check (weightage is null or (weightage > 0 and weightage <= 100)),
   status text not null default 'scheduled' check (status in ('scheduled','ongoing','completed','cancelled')),
-  unique (class_subject_id, name)
+  unique (class_section_id, subject_id, name)
 );
 
 create table if not exists college.marks (
@@ -358,29 +353,6 @@ create table if not exists college.marks (
   unique (exam_id, student_id)
 );
 
-create table if not exists college.assignments (
-  id uuid primary key default gen_random_uuid(),
-  class_subject_id uuid not null references college.class_subjects(id) on delete cascade,
-  title text not null,
-  description text,
-  total_marks numeric(6,2) not null default 10 check (total_marks > 0),
-  due_at timestamptz,
-  created_by uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists college.assignment_submissions (
-  id uuid primary key default gen_random_uuid(),
-  assignment_id uuid not null references college.assignments(id) on delete cascade,
-  student_id uuid not null references college.students(id) on delete cascade,
-  file_url text,
-  submitted_at timestamptz not null default now(),
-  marks_obtained numeric(6,2) check (marks_obtained is null or marks_obtained >= 0),
-  feedback text,
-  graded_by uuid references auth.users(id) on delete set null,
-  unique (assignment_id, student_id)
-);
-
 -- ---------------------------------------------------------------- approvals
 create table if not exists college.academic_submissions (
   id uuid primary key default gen_random_uuid(),
@@ -392,7 +364,7 @@ create table if not exists college.academic_submissions (
   status text not null default 'draft'
     check (status in ('draft','in_review','approved','rejected','published','superseded')),
   current_stage college.approval_stage,
-  content_hash text not null default encode(digest('', 'sha256'), 'hex'),
+  content_hash text not null default encode(sha256(''::bytea), 'hex'),
   version integer not null default 1 check (version > 0),
   published_at timestamptz,
   payload jsonb
@@ -480,6 +452,18 @@ begin
 end;
 $fn$;
 
+create or replace function college.guard_mark_range()
+returns trigger language plpgsql security definer set search_path = college, public as $fn$
+declare v_total numeric(6,2);
+begin
+  select e.total_marks into v_total from college.exams e where e.id = new.exam_id;
+  if v_total is not null and new.obtained > v_total then
+    raise exception 'Marks (%) cannot exceed the paper total (%)', new.obtained, v_total;
+  end if;
+  return new;
+end;
+$fn$;
+
 create or replace function college.lock_published_marks()
 returns trigger language plpgsql as $fn$
 begin
@@ -511,10 +495,13 @@ $fn$;
 
 create or replace function college.guard_reversal()
 returns trigger language plpgsql security definer set search_path = college, public as $fn$
-declare v_amount numeric(12,2); v_paid numeric(12,2);
+declare v_amount numeric(12,2); v_status college.payment_status;
 begin
-  select p.amount, p.status into v_amount, v_paid from college.payments p where p.id = new.payment_id;
-  if v_paid = 'reversed' then
+  select p.amount, p.status into v_amount, v_status from college.payments p where p.id = new.payment_id;
+  if v_status is null then
+    raise exception 'Payment % does not exist', new.payment_id;
+  end if;
+  if v_status = 'reversed' then
     raise exception 'This payment is already reversed';
   end if;
   if new.amount > v_amount then
@@ -570,6 +557,10 @@ create trigger trg_submissions_publish before update on college.academic_submiss
 drop trigger if exists trg_marks_locked on college.marks;
 create trigger trg_marks_locked before update on college.marks
   for each row execute function college.lock_published_marks();
+
+drop trigger if exists trg_marks_range on college.marks;
+create trigger trg_marks_range before insert or update on college.marks
+  for each row execute function college.guard_mark_range();
 
 drop trigger if exists trg_allocation_total on college.payment_allocations;
 create trigger trg_allocation_total before insert or update on college.payment_allocations

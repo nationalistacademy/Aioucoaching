@@ -85,7 +85,7 @@ footer{margin-top:36px;color:var(--muted);font-size:13px}
     <thead><tr><th>Gap</th><th>Faisla</th></tr></thead>
     <tbody>
       <tr><td>1. Attendance granularity</td><td>Do tables: <code>attendance_events</code> (gate QR, raw) aur <code>class_attendance</code> (per class, per period, manual). Dono <code>attendance_events</code> se jud sakte hain.</td></tr>
-      <tr><td>2. Missing core tables</td><td><code>academic_sessions, programmes, class_sections, subjects, class_subjects, people, students, staff, guardians, class_enrollments, exams, marks, assignments, assignment_submissions</code></td></tr>
+      <tr><td>2. Missing core tables</td><td><code>academic_sessions, programmes, class_sections, subjects, people, students, staff, guardians, class_enrollments, exams, marks</code> (28 tables total). <code>class_subjects</code>, <code>assignments</code> aur <code>assignment_submissions</code> jaan bujh kar nahi banaaye — blueprint me unke columns ya flow define nahi hain.</td></tr>
       <tr><td>3. Parent links</td><td><code>parent_student_links</code> with <code>verification_status</code> + CNIC/relation; guardian sirf verified link par data dekhta hai.</td></tr>
       <tr><td>4. Redundant payment link</td><td><code>payments.invoice_id</code> hata diya. Payment → <code>payment_allocations</code> → invoices (ek payment kai invoices par).</td></tr>
       <tr><td>5. Reversals</td><td><code>payment_reversals</code>: original payment, amount, reason, authorised_by. Kuch delete nahi hota.</td></tr>
@@ -118,6 +118,8 @@ footer{margin-top:36px;color:var(--muted);font-size:13px}
   <h3>Roles</h3>
   <p><code>admin</code>, <code>principal</code>, <code>coordinator</code>, <code>teacher</code>, <code>accounts</code>, <code>student</code>, <code>guardian</code>.
   Role JWT ke <code>app_metadata.role</code> se aata hai; RLS har table par staff-all + student/guardian self-read policies deti hai.</p>
+
+  <div class="note"><strong>Test:</strong> migration asli PostgreSQL (PGlite, PG 19 WASM) par apply hoti hai aur 34 checks chalte hain — constraints, money rules, approval rules, marks, audit, RLS. Chalane ke liye: <code>cd tests/schema &amp;&amp; npm install &amp;&amp; npm test</code>.</div>
 
   <div class="note"><strong>SaaS ke liye kya baqi hai:</strong> yeh migration data layer + rules de deti hai. Uske upar UI modules (admissions,
   attendance scanner, fees desk, results entry, parent portal) banti hain — har module ek screen + existing policies, naya schema nahi.</div>

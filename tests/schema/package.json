@@ -1,0 +1,17 @@
+{
+  "name": "aiou-coaching-schema-tests",
+  "version": "1.0.0",
+  "description": "Applies the college schema migration to a real PostgreSQL (PGlite) and checks the rules and RLS.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node college-schema.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  },
+  "private": true
+}

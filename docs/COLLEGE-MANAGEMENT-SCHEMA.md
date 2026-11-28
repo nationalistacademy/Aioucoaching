@@ -11,7 +11,7 @@ Schema name: **`college`**. Keeping it out of `public` means the LMS tables (`co
 | # | Gap | Decision |
 | --- | --- | --- |
 | 1 | Attendance granularity | Two tables. `attendance_events` = raw gate scans (QR/manual/correction) from a device; `class_attendance` = one row per student, class section, date and period, with `source_event_id` when a scan produced it. A daily gate log and per-lesson registers are different facts and must not share a row. |
-| 2 | Missing core tables | Added: `academic_sessions`, `programmes`, `class_sections`, `subjects`, `class_subjects`, `people`, `students`, `staff`, `guardians`, `class_enrollments`, `exams`, `marks`, `assignments`, `assignment_submissions`. |
+| 2 | Missing core tables | Added: `academic_sessions`, `programmes`, `class_sections`, `subjects`, `people`, `students`, `staff`, `guardians`, `class_enrollments`, `exams`, `marks`. Tables the blueprint never defined columns or flows for (`class_subjects`, `assignments`, `assignment_submissions`) were **not** added — see "Deliberately left out" below. |
 | 3 | Parent links | `parent_student_links` with `relation`, `verification_status` (`pending`/`verified`/`rejected`), `verified_by`, `verified_at`. Guardian RLS policies require a `verified` link. |
 | 4 | Redundant payment link | `payments` has **no** `invoice_id`. Money reaches an invoice only through `payment_allocations`, so one receipt can cover several invoices and a part payment is normal. |
 | 5 | Reversals | `payment_reversals` (payment_id, amount, reason, authorised_by, reversed_at). The payment flips to `reversed`; nothing is deleted. A trigger refuses a reversal larger than the payment. |
@@ -24,7 +24,7 @@ Schema name: **`college`**. Keeping it out of `public` means the LMS tables (`co
 ## Domains
 
 **Academic structure** — `academic_sessions`, `programmes`, `class_sections`, `subjects`,
-`class_subjects`, `class_enrollments`.
+`class_enrollments`.
 
 **People** — `people` (one row per human, linked to `auth.users`), `students`, `staff`,
 `guardians`, `parent_student_links`, `id_cards`.
@@ -34,8 +34,8 @@ Schema name: **`college`**. Keeping it out of `public` means the LMS tables (`co
 **Fees** — `fee_categories`, `fee_structures`, `invoices`, `invoice_items`, `payments`,
 `payment_allocations`, `payment_reversals`, `expenses`.
 
-**Results and approvals** — `exams`, `marks`, `assignments`, `assignment_submissions`,
-`academic_submissions`, `academic_approval_steps`, `academic_change_logs`.
+**Results and approvals** — `exams`, `marks`, `academic_submissions`, `academic_approval_steps`,
+`academic_change_logs`.
 
 **System** — `audit_log`.
 
@@ -64,6 +64,36 @@ supabase db push          # or paste the file into the SQL editor
 
 The migration is additive: `create table if not exists`, `drop policy if exists` before every
 `create policy`, so re-running it is safe.
+
+## Deliberately left out
+
+`class_subjects`, `assignments` and `assignment_submissions` were in an earlier draft of this
+migration and were removed: the blueprint mentions "assignments" in a passing list but defines no
+columns, no submission flow and no grading rule for it, and a section-subject-teacher join table was
+invented rather than specified. Adding them now would be guessing at a schema the owner has not
+confirmed. Exams carry `class_section_id` + `subject_id` directly, which covers results without the
+join table.
+
+## Tested on a real PostgreSQL
+
+`tests/schema/college-schema.test.mjs` applies this migration to a real PostgreSQL server
+(PGlite → PostgreSQL 19 compiled to WASM) with a small Supabase shim (`auth.users`, `auth.uid()`,
+`auth.jwt()`, `anon`/`authenticated` roles) and then exercises it:
+
+```bash
+cd tests/schema && npm install && node college-schema.test.mjs
+```
+
+It checks that the migration applies and re-applies, the table inventory, the unique/check/FK
+constraints, the money rules (over-allocation, over-reversal, double reversal), the approval rules
+(self-approval, publish without principal, hash change → superseded), marks (immutable when
+published, range against the paper total), attendance uniqueness, the audit trail, and RLS
+(student own rows only, no writes, cross-student isolation, verified vs unverified guardian, staff
+read-all).
+
+Two caveats: PGlite reports itself as PostgreSQL 19 while Supabase currently runs 17, and the
+Supabase shim is a stand-in for the real auth schema. Re-run the same script against a Supabase
+branch database before production use.
 
 ## What a module needs on top of this
 
