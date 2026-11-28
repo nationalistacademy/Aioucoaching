@@ -6,13 +6,26 @@
  *   cd tests/schema && npm install && node college-schema.test.mjs
  */
 import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const MIGRATION = join(here, '..', '..', 'supabase', 'migrations', '20261128120000_college_management_core.sql');
-const sqlFile = readFileSync(MIGRATION, 'utf8');
+const MIGRATIONS_DIR = join(here, '..', '..', 'supabase', 'migrations');
+
+/* Migrations that were applied to the live project and cannot run on an empty database: they alter
+   tables created outside this repository (profiles, quizzes, the private schema). They are listed
+   here explicitly, with the reason, instead of being guessed at or silently skipped — a file that
+   is not listed MUST apply, so a new migration can never go untested. */
+const NEEDS_LIVE_SCHEMA = new Map([
+  ['20261028000000_harden_lms_enrollment_and_quiz_writes.sql',
+    'needs public.enrollments, quiz_attempts, quiz_answers and the private schema from the live project'],
+  ['20261126115928_phase1_profile_preferences_security_hardening.sql',
+    'needs public.profiles, semesters, academic_records, study_plans, attendance_logs, ' +
+    'assignment_submissions, question_bank and private.is_admin from the live project'],
+]);
+
+const MIGRATION_FILES = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
 
 /* Minimal stand-in for the parts of Supabase the migration touches: auth.users, auth.uid(),
    auth.jwt() and the anon/authenticated roles. */
@@ -65,21 +78,70 @@ async function expectError(name, sql, params) {
 }
 
 /* ---------------------------------------------------------------- apply */
-console.log('\n== applying the migration ==');
+console.log('\n== applying every migration in order ==');
+console.log(`  ${MIGRATION_FILES.length} migration file(s): ${MIGRATION_FILES.join(', ')}`);
+
 try {
   await db.exec(SUPABASE_SHIM);
-  await db.exec(sqlFile);
-  ok('migration applies on an empty database');
+  ok('Supabase shim (auth schema, roles) is in place');
 } catch (e) {
-  console.log('  FATAL ' + e.message);
+  console.log('  FATAL shim: ' + e.message);
   process.exit(1);
 }
-try {
-  await db.exec(sqlFile);
-  ok('migration is re-runnable (idempotent)');
-} catch (e) {
-  fail('migration is re-runnable', e.message);
+
+// A stale exemption is a bug in this file: it would hide a migration that no longer exists.
+let staleExemption = false;
+for (const file of NEEDS_LIVE_SCHEMA.keys()) {
+  if (!MIGRATION_FILES.includes(file)) {
+    staleExemption = true;
+    fail('stale exemption in NEEDS_LIVE_SCHEMA', file);
+  }
 }
+if (!staleExemption) ok('every exemption still matches a file on disk');
+
+// College migrations must always be exercised; exempting one would hide the schema under test.
+for (const file of NEEDS_LIVE_SCHEMA.keys()) {
+  if (MIGRATION_FILES.includes(file) &&
+      readFileSync(join(MIGRATIONS_DIR, file), 'utf8').includes('college.')) {
+    fail('a college migration is exempt from being applied', file);
+  }
+}
+
+const applied = [];
+let applyFailed = false;
+for (const file of MIGRATION_FILES) {
+  if (NEEDS_LIVE_SCHEMA.has(file)) continue;
+  try {
+    await db.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
+    applied.push(file);
+  } catch (e) {
+    applyFailed = true;
+    fail(`migration ${file} applies on an empty database`, String(e.message).split('\n')[0]);
+  }
+}
+if (!applyFailed) ok(`applied ${applied.length} migration(s) in order`);
+
+const skipped = MIGRATION_FILES.filter((f) => NEEDS_LIVE_SCHEMA.has(f));
+if (skipped.length) {
+  console.log('  skipped (live schema required):');
+  for (const file of skipped) console.log(`    - ${file}: ${NEEDS_LIVE_SCHEMA.get(file)}`);
+}
+
+// Re-running must be safe: every applied migration goes in a second time.
+let idempotent = true;
+for (const file of applied) {
+  try {
+    await db.exec(readFileSync(join(MIGRATIONS_DIR, file), 'utf8'));
+  } catch (e) {
+    idempotent = false;
+    fail(`re-applying ${file}`, String(e.message).split('\n')[0]);
+  }
+}
+if (idempotent) ok(`${applied.length} migration(s) re-apply cleanly (idempotent)`);
+
+const collegeMigration = '20261128120000_college_management_core.sql';
+if (applied.includes(collegeMigration)) ok('the college schema migration is covered by this run');
+else fail('college migration coverage', `${collegeMigration} was skipped or missing`);
 
 const state = await one(`
   select (select count(*) from pg_tables where schemaname = 'college')::int as tables,

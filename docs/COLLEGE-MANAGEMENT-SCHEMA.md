@@ -100,7 +100,8 @@ join table.
 
 ## Tested on a real PostgreSQL
 
-`tests/schema/college-schema.test.mjs` applies this migration to a real PostgreSQL server
+`tests/schema/college-schema.test.mjs` applies **every migration in `supabase/migrations/`, in
+filename order,** to a real PostgreSQL server
 (PGlite → PostgreSQL 19 compiled to WASM) with a small Supabase shim (`auth.users`, `auth.uid()`,
 `auth.jwt()`, `anon`/`authenticated` roles) and then exercises it:
 
@@ -110,6 +111,12 @@ cd tests/schema && npm install && node college-schema.test.mjs
 
 CI runs the same script on every pull request that touches `supabase/migrations/**` or
 `tests/schema/**` (`.github/workflows/schema-tests.yml`); a failing check fails the job and the PR.
+
+Two migrations (`20261028000000_harden_lms_*` and `20261126115928_phase1_*`) were applied to the
+live project and alter tables that no repo migration creates; the harness lists them by name with
+the reason and skips them. Any other file must apply: a new migration that fails takes the run
+down, so nothing can be added without being exercised. A listed file that disappears is reported
+as a stale exemption, and a college migration may never be exempted.
 
 It checks that the migration applies and re-applies, the table inventory, the unique/check/FK
 constraints, the money rules (over-allocation, over-reversal, double reversal), the approval rules

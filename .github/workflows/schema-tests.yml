@@ -47,11 +47,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Check the migration file is present
+      - name: Check the migrations directory
         working-directory: .
         run: |
           set -euo pipefail
-          ls -l supabase/migrations/20261128120000_college_management_core.sql
+          ls -l supabase/migrations/
 
       - name: Apply the migration and check the rules
         shell: bash
