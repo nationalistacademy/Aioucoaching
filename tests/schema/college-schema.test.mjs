@@ -337,6 +337,27 @@ try {
   ok('audit log cannot be deleted -> ' + String(e.message).slice(0, 60));
 }
 
+// Auditing must stay trustworthy: staff may not insert a row of their own, while the
+// SECURITY DEFINER trigger keeps writing rows for real business changes.
+const auditBefore = await one(`select count(*)::int as n from college.audit_log`);
+try {
+  await q(`insert into college.audit_log (actor, table_name, row_id, action)
+           values ((select auth.uid()), 'invoices', null, 'forged')`);
+  fail('staff cannot insert audit rows', 'the insert was allowed');
+} catch (e) {
+  ok('staff cannot insert audit rows -> ' + String(e.message).slice(0, 60));
+}
+const auditAfterForge = await one(`select count(*)::int as n from college.audit_log`);
+if (auditAfterForge.n === auditBefore.n) ok('the failed insert left the trail unchanged');
+else fail('trail unchanged after the failed insert', `${auditBefore.n} -> ${auditAfterForge.n}`);
+
+await q(`insert into college.invoices (invoice_no, student_id, session_id, due_date, total_amount)
+         values ('INV-STAFF-1',$1,$2,'2027-05-15',500)`, [student, session]);
+const auditAfterWork = await one(`select count(*)::int as n from college.audit_log`);
+if (auditAfterWork.n === auditBefore.n + 1)
+  ok('a real invoice written by staff still produced an audit row (trigger works)');
+else fail('trigger still audits business writes', `${auditBefore.n} -> ${auditAfterWork.n}`);
+
 await db.exec(`reset role`);
 
 /* ---------------------------------------------------------------- append-only audit */

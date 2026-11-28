@@ -79,7 +79,11 @@ open. On top of that:
 | `marks` | own, published only | verified children, published only | published rows are immutable |
 | `academic_submissions` | submissions they filed | — | |
 | `academic_approval_steps` | steps of their own submission | — | added for the "where is my result" view |
-| `audit_log` | — | — | staff read and insert only: **no** update/delete policy, `revoke update, delete`, and a trigger that raises on either |
+| `audit_log` | — | — | staff may read only. **No** insert, update or delete policy: rows come from `write_audit()` (SECURITY DEFINER) alone, plus `revoke update, delete` and a trigger that raises on either |
+
+The audit log is the exception to "staff can do everything": its only policies are a staff
+`select`, so even an admin cannot add a row that looks like system history — the definer
+trigger writes those.
 
 Nothing but the staff policies allows a write, so a student update matches zero rows (RLS filters
 instead of raising) and an insert raises. That is why the tests assert row counts and stored values

@@ -678,9 +678,10 @@ drop policy if exists audit_log_staff_read on college.audit_log;
 create policy audit_log_staff_read on college.audit_log
   for select to authenticated using (college.is_staff());
 
+-- No insert policy either: audit rows are written only by write_audit(), which runs as the table
+-- owner (SECURITY DEFINER). A staff member must not be able to fabricate a row that looks like
+-- system history. The drop below removes the policy from databases that already have it.
 drop policy if exists audit_log_staff_insert on college.audit_log;
-create policy audit_log_staff_insert on college.audit_log
-  for insert to authenticated with check (college.is_staff());
 
 -- ---------------------------------------------------------------- grants
 grant usage on schema college to anon, authenticated;
