@@ -5,6 +5,8 @@ Blogger refuses a theme for reasons a plain XML parser explains poorly, and thes
 that have cost uploads before:
 
   E1  the file is not well-formed XML            (unbound prefix, raw &, undefined entity)
+      A Blogger-only attribute such as expr:xlink:href uses two colons, which XML forbids but
+      Blogger accepts; it is masked for the parse and reported as I1 instead of failing.
   E2  two b:includable elements share an id inside one widget
   E3  two b:includable elements share an id inside one default markup block
   E5  <script src='...'/> is self-closing        (the browser swallows the rest of the page)
@@ -54,6 +56,11 @@ ATTR = re.compile(r"([A-Za-z0-9_:.-]+)\s*=\s*'([^']*)'")
 SELF_CLOSING_SCRIPT = re.compile(r"<script\b([^>]*?)/>", re.S)
 INCLUDE_NAME = re.compile(r"<b:include\b[^>]*\bname\s*=\s*'([^']+)'")
 
+# Blogger allows an attribute such as expr:xlink:href to set a namespaced attribute from an
+# expression. XML only permits one colon in a name, so it is masked before parsing; replacing the
+# second ':' with '-' keeps every offset and line number identical.
+MULTI_COLON_ATTR = re.compile(r"(?<=\s)([A-Za-z][\w.-]*):([A-Za-z][\w.-]*):([A-Za-z][\w.-]*)(?=\s*=)")
+
 
 def line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
@@ -64,11 +71,26 @@ def finding(check, severity, message, line=None, hint=None):
 
 
 # --------------------------------------------------------------------- E1: well-formed XML
-def check_xml(text: str):
+def mask_blogger_attribute_names(text: str):
+    """Return (xml_text_for_parsing, count) with Blogger's multi-colon attribute names neutralised."""
+    masked, n = MULTI_COLON_ATTR.subn(lambda m: f"{m.group(1)}:{m.group(2)}-{m.group(3)}", text)
+    return masked, n
+
+
+def check_xml(text: str, findings=None):
     """Parse with namespace processing on, so an undeclared prefix is caught like Blogger does."""
+    parseable, masked = mask_blogger_attribute_names(text)
+    if masked and findings is not None:
+        findings.append(finding(
+            "I1_blogger_only_attribute", "info",
+            f"{masked} attribute name(s) with two colons (e.g. expr:xlink:href) are Blogger-only; "
+            f"XML forbids them, so they were masked for this parse",
+            None,
+            "keep them: Blogger's uploader accepts this form",
+        ))
     parser = expat.ParserCreate(namespace_separator=" ")
     try:
-        parser.Parse(text, True)
+        parser.Parse(parseable, True)
         return None
     except expat.ExpatError as exc:
         message = f"not well-formed XML: {exc}"
@@ -235,7 +257,7 @@ def validate(path: str):
     text = open(path, encoding="utf-8", errors="replace").read()
     findings = []
 
-    xml_finding = check_xml(text)
+    xml_finding = check_xml(text, findings)
     if xml_finding:
         findings.append(xml_finding)
 
@@ -258,12 +280,16 @@ def validate(path: str):
 def report(path, findings, stats, as_json):
     errors = [f for f in findings if f["severity"] == ERROR]
     warnings = [f for f in findings if f["severity"] == WARNING]
+    notes = [f for f in findings if f["severity"] == "info"]
     if as_json:
-        return json.dumps({"file": path, "stats": stats, "errors": errors, "warnings": warnings}, indent=2)
+        return json.dumps({"file": path, "stats": stats, "errors": errors,
+                           "warnings": warnings, "notes": notes}, indent=2)
 
     out = [f"\n{path}  ({stats['widgets']} widgets, {stats['defaults']} default markups)"]
     if not errors and not warnings:
         out.append("  ok    no problems found")
+    for f in notes:
+        out.append(f"  info  {f['check']}: {f['message']}")
     for f in errors:
         where = f"line {f['line']}: " if f["line"] else ""
         out.append(f"  ERROR {f['check']}: {where}{f['message']}")
@@ -350,6 +376,15 @@ SELF_TEST_CASES = [
 <svg><use xlink:href='#i-arrow'/></svg></b:includable></b:widget>
 </html>""",
      ["E1_xml_not_wellformed"], []),
+
+    ("Blogger multi-colon attribute is tolerated",
+     ROOT + """
+<html xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b'
+      xmlns:expr='http://www.google.com/2005/gml/expr' xmlns:xlink='http://www.w3.org/1999/xlink'>
+<b:widget id='Blog1' type='Blog'><b:includable id='main'>
+<svg><use expr:xlink:href='&quot;#i-&quot; + data:link.name'/></svg></b:includable></b:widget>
+</html>""",
+     [], []),
 
     ("declared xlink prefix is fine",
      ROOT + """
