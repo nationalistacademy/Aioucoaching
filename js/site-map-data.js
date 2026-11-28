@@ -2,13 +2,8 @@
 window.SITE_MAP = {
   "groups": [
     {
-      "title": "Start",
+      "title": "Start here",
       "links": [
-        [
-          "System blueprint",
-          "blueprint.html",
-          null
-        ],
         [
           "AIOU Coaching",
           "index.html",
@@ -25,8 +20,418 @@ window.SITE_MAP = {
           null
         ],
         [
+          "System blueprint",
+          "blueprint.html",
+          null
+        ]
+      ]
+    },
+    {
+      "title": "Academic library",
+      "links": [
+        [
+          "AIOU Books & Academic Tutor Library",
+          "academic-library/index.html",
+          null
+        ],
+        [
+          "AIOU Matric 200 Selling of Home-Made Product Study Guide",
+          "academic-library/programmes/matric/books/200-selling-of-home-made-product.html",
+          null
+        ],
+        [
+          "AIOU Matric 201 Islamiyat Study Guide",
+          "academic-library/programmes/matric/books/201-islamiyat.html",
+          null
+        ],
+        [
+          "AIOU Matric 202 Pakistan Studies Study Guide",
+          "academic-library/programmes/matric/books/202-pakistan-studies.html",
+          null
+        ],
+        [
+          "AIOU Matric 203 General Science Study Guide",
+          "academic-library/programmes/matric/books/203-general-science.html",
+          null
+        ],
+        [
+          "AIOU Matric 204 Urdu for Daily Use Study Guide",
+          "academic-library/programmes/matric/books/204-urdu-for-daily-use.html",
+          null
+        ],
+        [
+          "AIOU Matric 205 Arabic Study Guide",
+          "academic-library/programmes/matric/books/205-arabic.html",
+          null
+        ],
+        [
+          "AIOU Matric 206 Family Health and Care Study Guide",
+          "academic-library/programmes/matric/books/206-family-health-and-care.html",
+          null
+        ],
+        [
+          "AIOU Matric 207 Compulsory English-I Study Guide",
+          "academic-library/programmes/matric/books/207-compulsory-english-i.html",
+          null
+        ],
+        [
+          "AIOU Matric 208 Garment Making-I Study Guide",
+          "academic-library/programmes/matric/books/208-garment-making-i.html",
+          null
+        ],
+        [
+          "AIOU Matric 209 General Home Economics Study Guide",
+          "academic-library/programmes/matric/books/209-general-home-economics.html",
+          null
+        ],
+        [
+          "AIOU Matric 210 Garment Making-II Study Guide",
+          "academic-library/programmes/matric/books/210-garment-making-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric 215 Education Study Guide",
+          "academic-library/programmes/matric/books/215-education.html",
+          null
+        ],
+        [
+          "AIOU Matric 217 Food and Nutrition Study Guide",
+          "academic-library/programmes/matric/books/217-food-and-nutrition.html",
+          null
+        ],
+        [
+          "AIOU Matric 218 First Aid-I Study Guide",
+          "academic-library/programmes/matric/books/218-first-aid-i.html",
+          null
+        ],
+        [
+          "AIOU Matric 219 Home and Farm Operation Management Study Guide",
+          "academic-library/programmes/matric/books/219-home-and-farm-operation-management.html",
+          null
+        ],
+        [
+          "AIOU Matric 221 Compulsory English-II Study Guide",
+          "academic-library/programmes/matric/books/221-compulsory-english-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric 222 Applied Food and Nutrition Study Guide",
+          "academic-library/programmes/matric/books/222-applied-food-and-nutrition.html",
+          null
+        ],
+        [
+          "AIOU Matric 242 Seerat-e-Tayyaba Study Guide",
+          "academic-library/programmes/matric/books/242-seerat-e-tayyaba.html",
+          null
+        ],
+        [
+          "AIOU Matric 247 Mathematics-I Study Guide",
+          "academic-library/programmes/matric/books/247-mathematics-i.html",
+          null
+        ],
+        [
+          "AIOU Matric 248 Mathematics-II Study Guide",
+          "academic-library/programmes/matric/books/248-mathematics-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric 251 Ethics (non-Muslim students only) Study Guide",
+          "academic-library/programmes/matric/books/251-ethics-non-muslim-students-only.html",
+          null
+        ],
+        [
+          "AIOU Matric 252 Lab Techniques in Physics Study Guide",
+          "academic-library/programmes/matric/books/252-lab-techniques-in-physics.html",
+          null
+        ],
+        [
+          "AIOU Matric 257 Fruit Production Study Guide",
+          "academic-library/programmes/matric/books/257-fruit-production.html",
+          null
+        ],
+        [
+          "AIOU Matric 258 Lab Techniques in Chemistry Study Guide",
+          "academic-library/programmes/matric/books/258-lab-techniques-in-chemistry.html",
+          null
+        ],
+        [
+          "AIOU Matric 259 Lab Techniques in Biology Study Guide",
+          "academic-library/programmes/matric/books/259-lab-techniques-in-biology.html",
+          null
+        ],
+        [
+          "AIOU Matric 260 Information Technology Basics Study Guide",
+          "academic-library/programmes/matric/books/260-information-technology-basics.html",
+          null
+        ],
+        [
+          "AIOU Matric Dars-e-Nizami 240 Quran-e-Hakeem",
+          "academic-library/programmes/matric/dars-e-nizami/240-quran-e-hakeem.html",
+          null
+        ],
+        [
+          "AIOU Matric Dars-e-Nizami 241 Islamic Fiqh",
+          "academic-library/programmes/matric/dars-e-nizami/241-islamic-fiqh.html",
+          null
+        ],
+        [
+          "AIOU Matric Dars-e-Nizami 246 Arabic",
+          "academic-library/programmes/matric/dars-e-nizami/246-arabic.html",
+          null
+        ],
+        [
+          "AIOU Matric Dars-e-Nizami Course Codes",
+          "academic-library/programmes/matric/dars-e-nizami/index.html",
+          null
+        ],
+        [
+          "AIOU Matric General Books & Study Guides",
+          "academic-library/programmes/matric/books/index.html",
+          null
+        ],
+        [
+          "AIOU Matric General Course Codes & Electives",
+          "academic-library/programmes/matric/course-codes/index.html",
+          null
+        ],
+        [
+          "AIOU Matric General, Science & Dars-e-Nizami",
+          "academic-library/programmes/matric/overview.html",
+          null
+        ],
+        [
+          "AIOU Matric Science BIO 101 Biology-I Study Guide",
+          "academic-library/programmes/matric/science/bio-101-biology-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science BIO 103 Biology-II Study Guide",
+          "academic-library/programmes/matric/science/bio-103-biology-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric Science CHEM 102 Chemistry-I Study Guide",
+          "academic-library/programmes/matric/science/chem-102-chemistry-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science CHEM 103 Chemistry-II Study Guide",
+          "academic-library/programmes/matric/science/chem-103-chemistry-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric Science Course Codes & Study Guide",
+          "academic-library/programmes/matric/science/index.html",
+          null
+        ],
+        [
+          "AIOU Matric Science CS 102 Computer Science-I Study Guide",
+          "academic-library/programmes/matric/science/cs-102-computer-science-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science CS 103 Computer Science-II Study Guide",
+          "academic-library/programmes/matric/science/cs-103-computer-science-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric Science ENGL 100 English-I Study Guide",
+          "academic-library/programmes/matric/science/engl-100-english-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science ENGL 101 English-II Study Guide",
+          "academic-library/programmes/matric/science/engl-101-english-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric Science HADH 103 Ethics (non-Muslim option) Study Guide",
+          "academic-library/programmes/matric/science/hadh-103-ethics-non-muslim-option.html",
+          null
+        ],
+        [
+          "AIOU Matric Science ITHC103 Islamic Studies Study Guide",
+          "academic-library/programmes/matric/science/ithc103-islamic-studies.html",
+          null
+        ],
+        [
+          "AIOU Matric Science ITHC104 Religious Education (non-Muslim option) Study Guide",
+          "academic-library/programmes/matric/science/ithc104-religious-education-non-muslim-option.html",
+          null
+        ],
+        [
+          "AIOU Matric Science MATH 100 Mathematics-I Study Guide",
+          "academic-library/programmes/matric/science/math-100-mathematics-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science MATH 102 Mathematics-II Study Guide",
+          "academic-library/programmes/matric/science/math-102-mathematics-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric Science PHY 102 Physics-I Study Guide",
+          "academic-library/programmes/matric/science/phy-102-physics-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science PHY 103 Physics-II Study Guide",
+          "academic-library/programmes/matric/science/phy-103-physics-ii.html",
+          null
+        ],
+        [
+          "AIOU Matric Science PKST 102 Geography of Pakistan-I (foreign-student option) Study Guide",
+          "academic-library/programmes/matric/science/pkst-102-geography-of-pakistan-i-foreign-student-option.html",
+          null
+        ],
+        [
+          "AIOU Matric Science PKST 103 Geography of Pakistan-II (foreign-student option) Study Guide",
+          "academic-library/programmes/matric/science/pkst-103-geography-of-pakistan-ii-foreign-student-option.html",
+          null
+        ],
+        [
+          "AIOU Matric Science PKST 104 Pakistan Studies Study Guide",
+          "academic-library/programmes/matric/science/pkst-104-pakistan-studies.html",
+          null
+        ],
+        [
+          "AIOU Matric Science TFSR 102 Translation of Holy Quran Study Guide",
+          "academic-library/programmes/matric/science/tfsr-102-translation-of-holy-quran.html",
+          null
+        ],
+        [
+          "AIOU Matric Science URDU 101 Urdu-I Study Guide",
+          "academic-library/programmes/matric/science/urdu-101-urdu-i.html",
+          null
+        ],
+        [
+          "AIOU Matric Science URDU 102 Urdu-II Study Guide",
+          "academic-library/programmes/matric/science/urdu-102-urdu-ii.html",
+          null
+        ],
+        [
+          "Associate Degree / BA / B.Com Guide",
+          "academic-library/programmes/associate-degree/overview.html",
+          null
+        ],
+        [
+          "B.Ed Programme Guide",
+          "academic-library/programmes/bed/overview.html",
+          null
+        ],
+        [
+          "BS Programme Guide",
+          "academic-library/programmes/bs-bachelors/overview.html",
+          null
+        ],
+        [
+          "FA / FSc / I.Com Guide",
+          "academic-library/programmes/intermediate/overview.html",
+          null
+        ],
+        [
+          "How to Find Any AIOU Book by Course Code",
+          "academic-library/books/book-finding-guide.html",
+          null
+        ],
+        [
+          "Master's / M.Sc / MBA Guide",
+          "academic-library/programmes/masters/overview.html",
+          null
+        ],
+        [
+          "MS / MPhil / PhD Research Guide",
+          "academic-library/programmes/ms-mphil-phd/overview.html",
+          null
+        ],
+        [
+          "PGD / Diploma / Certificate Guide",
+          "academic-library/programmes/diplomas-certificates/overview.html",
+          null
+        ]
+      ]
+    },
+    {
+      "title": "Tools",
+      "links": [
+        [
+          "AI Diagram & Graph Generator",
+          "tools/diagram-generator.html",
+          null
+        ],
+        [
+          "AI Humanizer & Plagiarism Bypass",
+          "tools/humanizer.html",
+          null
+        ],
+        [
+          "AIOU Assignment Writer (APA Format)",
+          "tools/assignment-writer.html",
+          null
+        ],
+        [
           "AIOU Coaching",
-          "ui/index.html",
+          "tools/academic-report-generator.html",
+          null
+        ],
+        [
+          "AIOU Coaching",
+          "tools/aiou-report-engine.html",
+          null
+        ],
+        [
+          "AIOU Coaching",
+          "tools/generator.html",
+          null
+        ],
+        [
+          "AIOU Coaching",
+          "tools/image-tools.html",
+          null
+        ],
+        [
+          "AIOU Coaching",
+          "tools/pdf-tools.html",
+          null
+        ],
+        [
+          "AIOU Coaching",
+          "tools/report-builder.html",
+          null
+        ],
+        [
+          "AIOU Coaching",
+          "tools/studio.html",
+          null
+        ],
+        [
+          "AIOU Front Page Generator",
+          "tools/front-page.html",
+          null
+        ],
+        [
+          "AIOU Paper",
+          "tools/guess-paper.html",
+          null
+        ],
+        [
+          "AIOU Quiz Generator",
+          "tools/quiz-generator.html",
+          null
+        ],
+        [
+          "Assignment",
+          "tools/Aiou-solved-assignment-builder.html",
+          null
+        ],
+        [
+          "Bulk Assignment ZIP Generator",
+          "tools/bulk-downloader.html",
+          null
+        ],
+        [
+          "Paper",
+          "tools/bs-bba-guess-paper.html",
           null
         ]
       ]
@@ -50,11 +455,6 @@ window.SITE_MAP = {
           null
         ],
         [
-          "AIOU Coaching LMS",
-          "lms/dashboard.html",
-          null
-        ],
-        [
           "AIOU Coaching",
           "lms/lesson.html",
           null
@@ -70,6 +470,16 @@ window.SITE_MAP = {
           null
         ],
         [
+          "AIOU Coaching",
+          "ui/index.html",
+          null
+        ],
+        [
+          "AIOU Coaching LMS",
+          "lms/dashboard.html",
+          null
+        ],
+        [
           "AIOU Coaching LMS",
           "lms/reset-password.html",
           null
@@ -82,98 +492,13 @@ window.SITE_MAP = {
       ]
     },
     {
-      "title": "Tools",
-      "links": [
-        [
-          "Assignment",
-          "tools/Aiou-solved-assignment-builder.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/academic-report-generator.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/aiou-report-engine.html",
-          null
-        ],
-        [
-          "AIOU Assignment Writer (APA Format)",
-          "tools/assignment-writer.html",
-          null
-        ],
-        [
-          "Paper",
-          "tools/bs-bba-guess-paper.html",
-          null
-        ],
-        [
-          "Bulk Assignment ZIP Generator",
-          "tools/bulk-downloader.html",
-          null
-        ],
-        [
-          "AI Diagram & Graph Generator",
-          "tools/diagram-generator.html",
-          null
-        ],
-        [
-          "AIOU Front Page Generator",
-          "tools/front-page.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/generator.html",
-          null
-        ],
-        [
-          "AIOU Paper",
-          "tools/guess-paper.html",
-          null
-        ],
-        [
-          "AI Humanizer & Plagiarism Bypass",
-          "tools/humanizer.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/image-tools.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/pdf-tools.html",
-          null
-        ],
-        [
-          "AIOU Quiz Generator",
-          "tools/quiz-generator.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/report-builder.html",
-          null
-        ],
-        [
-          "AIOU Coaching",
-          "tools/studio.html",
-          null
-        ],
-        [
-          "Tools",
-          "https://aioucoaching.blogspot.com/p/tools.html",
-          "Blogger page"
-        ]
-      ]
-    },
-    {
       "title": "Guides and policies",
       "links": [
+        [
+          "Aap ke saare sawalon ke jawab, ek jagah.",
+          "https://aioucoaching.blogspot.com/p/faqs.html",
+          "Blogger page"
+        ],
         [
           "About Us",
           "https://aioucoaching.blogspot.com/p/about.html",
@@ -185,7 +510,7 @@ window.SITE_MAP = {
           "Blogger page"
         ],
         [
-          "Contact",
+          "Contact AIOU Coaching — hum aapki madad ke liye hain.",
           "https://aioucoaching.blogspot.com/p/contact.html",
           "Blogger page"
         ],
@@ -200,18 +525,28 @@ window.SITE_MAP = {
           "Blogger page"
         ],
         [
-          "Faqs",
-          "https://aioucoaching.blogspot.com/p/faqs.html",
-          "Blogger page"
-        ],
-        [
-          "How It Works",
+          "How AIOU Coaching works, from start to finish.",
           "https://aioucoaching.blogspot.com/p/how-it-works.html",
           "Blogger page"
         ],
         [
-          "Privacy",
+          "Post Template",
+          "https://aioucoaching.blogspot.com/post/post-template.html",
+          "Blogger page"
+        ],
+        [
+          "Privacy Policy",
           "https://aioucoaching.blogspot.com/p/privacy.html",
+          "Blogger page"
+        ],
+        [
+          "Student Login",
+          "https://aioucoaching.blogspot.com/p/student-login.html",
+          "Blogger page"
+        ],
+        [
+          "Study smarter.Prepare better.",
+          "https://aioucoaching.blogspot.com/p/home.html",
           "Blogger page"
         ],
         [
@@ -220,8 +555,13 @@ window.SITE_MAP = {
           "Blogger page"
         ],
         [
-          "Home",
-          "https://aioucoaching.blogspot.com/p/home.html",
+          "Tool Template",
+          "https://aioucoaching.blogspot.com/p/tool-template.html",
+          "Blogger page"
+        ],
+        [
+          "Tools",
+          "https://aioucoaching.blogspot.com/p/tools.html",
           "Blogger page"
         ]
       ]
