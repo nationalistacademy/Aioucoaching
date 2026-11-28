@@ -55,13 +55,43 @@ database.
 - **Parent portal**: shows only published marks and the child's own attendance and invoices — the same
   shape the guardian policies allow.
 
+## One-paste setup: `supabase/setup.sql`
+
+The whole database in one file, in migration order, for a single paste into **Supabase → SQL Editor**.
+It is generated — never edit it by hand:
+
+```bash
+python3 scripts/build-setup-sql.py            # rebuild after changing a migration
+python3 scripts/build-setup-sql.py --check    # CI-style guard: fails when the file is stale
+```
+
+| Section | What it covers |
+| --- | --- |
+| 1/5 `20261028000000_harden_lms_enrollment_and_quiz_writes.sql` | LMS writes kept server-controlled: `public.is_admin()`, quiz attempt/answer write revocation, enrollment grant rules. Touches the `public` schema only. |
+| 2/5 `20261126115928_phase1_profile_preferences_security_hardening.sql` | `profiles` preference columns, least-privilege grants, question-bank answer-key protection, RLS plan caching, FK indexes. Wrapped in its own `begin … commit`. |
+| 3/5 `20261128120000_college_management_core.sql` | the whole `college` schema the app reads: 28 tables, 41 policies, the rule triggers and `college.audit_log`. |
+| 4/5 staff role claim | sets `app_metadata.role` (default `admin`) on the auth user whose email you put in `target_email`. While that is `null` the block only raises a notice, so it is safe to paste before the account exists. |
+| 5/5 confirmation | read-only counts: college tables, college and public policies, accounts carrying a role. |
+
+What the file deliberately does **not** do, because the SQL Editor cannot: expose the schema
+(Settings → API → **Exposed schemas** → add `college`) and create the user (Authentication → Users).
+Those stay dashboard steps, below.
+
+Re-running is safe: every statement is additive (`create … if not exists`, `drop policy if exists`),
+section 2 rolls back on its own if it fails, and the other sections simply finish what is missing.
+Verified in PGlite on a Supabase shim: pasted as shipped it creates 28 tables / 41 policies and
+changes no account; with an email filled in, on a re-run, it sets the role on that account only and
+leaves other users untouched.
+
 ## Supabase setup checklist
 
-1. Apply the migrations in `supabase/migrations/` in filename order.
+1. Paste `supabase/setup.sql` into SQL Editor and run it (one paste, all three migrations in order).
 2. Settings → API → **Exposed schemas**: add `college`.
 3. Give each staff member `app_metadata.role` (`admin`, `principal`, `coordinator`, `teacher`,
-   `accounts`, `student`, `guardian`). RLS reads it from the JWT.
+   `accounts`, `student`, `guardian`) — section 4 of `setup.sql` does it for one account; RLS reads it
+   from the JWT. Sign out and back in afterwards so the token is reissued.
 4. Settings → Auth → Email: confirm-email can stay on for staff; invites work the same way.
+5. App → Settings → **Run self-test** to see each table pass or fail.
 
 ## Connection self-test
 
