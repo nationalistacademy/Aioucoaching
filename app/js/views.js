@@ -619,6 +619,7 @@ async function settings(root) {
   const cfg = api.readConfig();
   const session = api.getSession();
   const roles = ['admin', 'principal', 'coordinator', 'teacher', 'accounts', 'student', 'guardian'];
+  const canProbe = session.mode === 'live' && !!session.token;
 
   root.innerHTML = `
     <div class="card">
@@ -642,6 +643,16 @@ async function settings(root) {
           <li>Auth → Email: turn off "Confirm email" for staff onboarding, or invite users.</li>
         </ul>
       </details>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Connection self-test</h2><p class="sub">Read-only probes: the session and its role, then one small query per table the modules use. Nothing is written.</p></div>
+        <div class="actions"><button class="btn" id="run-test"${canProbe ? '' : ' disabled'}>Run self-test</button></div>
+      </div>
+      ${canProbe ? '' : '<p class="notice warn" style="margin:12px 0 0">Live sign-in needed. Connect a project in the card above and sign in — demo mode has nothing to probe.</p>'}
+      <p id="test-summary" class="muted" style="font-size:12.5px;margin:12px 0 0"></p>
+      <div class="table-wrap" id="test-results"></div>
     </div>
 
     <div class="grid two">
@@ -681,6 +692,33 @@ async function settings(root) {
   root.querySelector('#s-role')?.addEventListener('change', (e) => {
     api.setDemoRole(e.target.value);
     window.dispatchEvent(new CustomEvent('app:rerender'));
+  });
+
+  const runBtn = root.querySelector('#run-test');
+  runBtn?.addEventListener('click', async () => {
+    const summary = root.querySelector('#test-summary');
+    const out = root.querySelector('#test-results');
+    runBtn.disabled = true;
+    summary.textContent = 'Running probes…';
+    out.innerHTML = '';
+    try {
+      const results = await api.selfTest();
+      const passed = results.filter((r) => r.ok).length;
+      summary.textContent = `${passed} of ${results.length} checks passed` + (passed === results.length ? ' — the college schema is exposed and these paths work.' : '.');
+      out.innerHTML = `<table>
+        <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+        <tbody>${results.map((r) => `<tr>
+          <td>${esc(r.name)}</td>
+          <td><span class="badge ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'pass' : 'fail'}</span></td>
+          <td>${esc(r.detail)}${r.hint ? `<br><span class="muted">${esc(r.hint)}</span>` : ''}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    } catch (err) {
+      summary.textContent = 'The self-test could not run.';
+      out.innerHTML = `<p class="notice error">${esc(err.message)}</p>`;
+    } finally {
+      runBtn.disabled = false;
+    }
   });
 
   root.querySelector('#reset-demo').addEventListener('click', () => {

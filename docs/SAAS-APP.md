@@ -63,6 +63,23 @@ database.
    `accounts`, `student`, `guardian`). RLS reads it from the JWT.
 4. Settings → Auth → Email: confirm-email can stay on for staff; invites work the same way.
 
+## Connection self-test
+
+Settings → **Connection self-test** runs read-only probes against the connected project and shows a
+pass/fail row per check:
+
+1. **Auth session** — the token works, and which email it belongs to.
+2. **app_metadata.role** — the role claim the RLS policies read; fails loudly when it is unset.
+3. **programmes**, **academic_sessions**, **class_sections + programme embed**, **subjects**,
+   **exams + subject embed** — one small select each, so a missing table, an unexposed schema or a
+   broken embed is visible per table.
+4. **students (count)** — exact count via `Prefer: count=exact` and `Content-Range`.
+5. **invoices + student embed** — the deepest join the fees screen uses.
+
+Failures carry the server's own message plus a hint (schema not exposed → Settings → API → Exposed
+schemas; `42P01` → migrations not applied; `42501`/RLS → no policy for that role; 401 → sign in
+again). Nothing in the self-test writes, so it is safe to run on a production project.
+
 ## Verification status
 
 - Demo mode is exercised in the browser preview and the seeded numbers are real values from the seed,

@@ -286,6 +286,107 @@ async function rest(path, { method = 'GET', body, prefer, retry = true } = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+/* ------------------------------------------------------------------ connection self-test */
+
+/* Read-only probes for the first live sign-in: is the college schema exposed, do the REST paths and
+   embeds match the migration, and does the token carry a role the policies can read? Nothing here
+   writes; a failure returns the server's own words so the cause is not guesswork. */
+
+const HINT_SCHEMA = 'The college schema is probably not listed under Settings → API → Exposed schemas.';
+
+function explain(status, message) {
+  const raw = `${status || ''} ${message || ''}`;
+  if (/PGRST106|Invalid schema/i.test(raw)) return HINT_SCHEMA;
+  if (/permission denied|row-level security|42501/i.test(raw)) return 'Signed in, but this role has no policy for the table: ' + raw.trim();
+  if (/relation .* does not exist|42P01/i.test(raw)) return 'Table missing — run the migrations in supabase/migrations in filename order.';
+  if (status === 401) return 'Token rejected — sign out and sign in again.';
+  return '';
+}
+
+export async function selfTest() {
+  const results = [];
+  const add = (name, ok, detail, hint) => results.push({ name, ok, detail, hint: hint || '' });
+
+  const cfg = readConfig();
+  const s = getSession();
+  if (!cfg.url || !cfg.anonKey) {
+    add('Configuration', false, 'Project URL and anon key are missing.');
+    return results;
+  }
+  if (!s.token) {
+    add('Authentication', false, 'Not signed in. The probes need a staff session.');
+    return results;
+  }
+
+  const headers = { apikey: cfg.anonKey, Authorization: `Bearer ${s.token}` };
+
+  const send = async (path, extra = {}) => {
+    const res = await fetch(`${cfg.url}/rest/v1/${path}`, { headers: { ...headers, Accept: 'application/json', 'Accept-Profile': 'college', ...extra } });
+    const text = await res.text();
+    let body = null;
+    try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+    if (!res.ok) {
+      const message = body?.message || text || `HTTP ${res.status}`;
+      throw Object.assign(new Error(message), { status: res.status });
+    }
+    return { res, body };
+  };
+
+  // 1. The session itself, and the role the policies will read.
+  try {
+    const res = await fetch(`${cfg.url}/auth/v1/user`, { headers });
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw Object.assign(new Error(body?.msg || body?.message || `HTTP ${res.status}`), { status: res.status });
+    const role = body?.app_metadata?.role;
+    add('Auth session', true, `${body?.email || 'signed-in user'} · role ${role || 'not set'}`);
+    add('app_metadata.role', !!role, role || 'No role claim in the token',
+      role ? '' : 'Set app_metadata.role on the staff account so RLS can identify the role.');
+  } catch (e) {
+    add('Auth session', false, e.message, explain(e.status, e.message));
+  }
+
+  // 2..n: one read per module surface. Each probe is the smallest query that proves the path works.
+  const probes = [
+    ['programmes', 'programmes?select=id,code,title&limit=3', (rows) => `${rows.length} row(s)${rows[0]?.code ? ' · first: ' + rows[0].code : ''}`],
+    ['academic_sessions', 'academic_sessions?select=id,name,is_current&limit=3', (rows) => `${rows.length} row(s)${rows.find((r) => r.is_current)?.name ? ' · current: ' + rows.find((r) => r.is_current).name : ''}`],
+    ['class_sections + programme embed', 'class_sections?select=id,semester,section,programmes(code)&limit=3', (rows) => `${rows.length} row(s)${rows[0]?.programmes?.code ? ' · first: ' + rows[0].programmes.code : ''}`],
+    ['subjects', 'subjects?select=id,code,title&limit=3', (rows) => `${rows.length} row(s)${rows[0]?.code ? ' · first: ' + rows[0].code : ''}`],
+    ['exams + subject embed', 'exams?select=id,name,total_marks,subjects(code)&limit=3', (rows) => `${rows.length} row(s)${rows[0]?.subjects?.code ? ' · first: ' + rows[0].subjects.code : ''}`],
+  ];
+
+  for (const [name, path, describe] of probes) {
+    try {
+      const { body } = await send(path);
+      const rows = Array.isArray(body) ? body : [];
+      add(name, true, describe(rows));
+    } catch (e) {
+      add(name, false, e.message, explain(e.status, e.message));
+    }
+  }
+
+  // Students: a count, because a read of the register is what every module depends on.
+  try {
+    const { res, body } = await send('students?select=id,roll_no', { Prefer: 'count=exact' });
+    const range = res.headers.get('content-range') || '';
+    const total = range.includes('/') ? range.split('/')[1] : String((body || []).length);
+    add('students (count)', true, `${total} student(s)`);
+  } catch (e) {
+    add('students (count)', false, e.message, explain(e.status, e.message));
+  }
+
+  // The invoice embed is the deepest join the fees screen does; if it fails, that screen's select is wrong.
+  try {
+    const { body } = await send('invoices?select=invoice_no,total_amount,students(roll_no,people(full_name))&limit=2');
+    const rows = Array.isArray(body) ? body : [];
+    const sample = rows.find((r) => r?.students) ? ` · first: ${rows[0].students.roll_no || 'student'} / ${rows[0].students.people?.full_name || 'unnamed'}` : '';
+    add('invoices + student embed', true, `${rows.length} row(s)${sample}`);
+  } catch (e) {
+    add('invoices + student embed', false, e.message, explain(e.status, e.message));
+  }
+
+  return results;
+}
+
 /* ------------------------------------------------------------------ auth */
 
 export async function signIn({ email, password }) {
