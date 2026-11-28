@@ -1,0 +1,64 @@
+name: Theme validation
+
+# Blogger rejected this theme three times for reasons a plain diff does not show: an undeclared
+# xlink prefix, a self-closing <script src/> and a duplicate b:includable id. This job checks every
+# theme XML file on the way in, so the uploader's error is reproduced before the paste.
+
+on:
+  pull_request:
+    paths:
+      - 'theme/**'
+      - 'scripts/validate-theme.py'
+      - '.github/workflows/theme-validate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'theme/**'
+      - 'scripts/validate-theme.py'
+      - '.github/workflows/theme-validate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theme-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate theme XML
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check that the validator itself still catches every failure class
+        run: python3 scripts/validate-theme.py --self-test
+
+      - name: Validate theme XML
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/validate-theme.py 2>&1 | tee theme-validation.log
+
+      - name: Write the JSON report
+        if: failure()
+        run: python3 scripts/validate-theme.py --json > theme-validation.json || true
+
+      - name: Upload the validation report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-validation
+          path: |
+            theme-validation.log
+            theme-validation.json
+          if-no-files-found: ignore
+          retention-days: 14

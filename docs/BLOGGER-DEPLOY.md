@@ -133,6 +133,21 @@ Qawaid: [`../post/README.md`](../post/README.md).
 
 ---
 
+## 7b. Upload se pehle theme validate karein
+
+Blogger ka uploader error dene ke baad hi pata chalta hai ke kya galat tha. Is se pehle check chalayein:
+
+```bash
+python3 scripts/validate-theme.py                  # theme/*.xml sab
+python3 scripts/validate-theme.py --self-test      # validator khud theek hai?
+python3 scripts/validate-theme.py theme/aioucoaching.xml --json
+```
+
+Yeh 5 cheezein pakarta hai (jo pehle upload rok chuki hain): XML well-formed na hona (jaise
+undeclared `xlink:` prefix), ek widget me duplicate includable id, ek default markup me duplicate id,
+self-closing `<script src='...'/>`, aur `comments`/`postShareButtons` include ho magar usa markup na ho.
+`.github/workflows/theme-validate.yml` yehi PR par chalata hai, is liye theme change red/green se pata chal jata hai.
+
 ## 8. Theme me kya theek hua (is round me)
 
 | Masla | Wajah | Fix |
