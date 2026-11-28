@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System blueprint — AIOU Coaching platform and college management SaaS</title>
+<meta name="description" content="How the AIOU Coaching platform fits together, and the college management SaaS blueprint: data model, approval flow, fees, attendance and the gaps that are now closed.">
+<meta name="theme-color" content="#f67938">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site-map.css">
+<style>
+:root{--brand:#f67938;--brand2:#ea580c;--ink:#17202a;--muted:#667085;--line:#e5e7eb;--bg:#f7f8fb;--soft:#fff7ed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:30px 20px 90px}
+a.back{display:inline-block;margin-bottom:16px;color:var(--brand2);font-weight:700;font-size:14px;text-decoration:none}
+h1{font-size:clamp(27px,4vw,38px);margin:0 0 8px;letter-spacing:-.5px}
+h1 span{color:var(--brand)}
+h2{margin:34px 0 12px;font-size:22px}
+h3{margin:22px 0 8px;font-size:16.5px}
+p,li{color:#344054}
+.lead{color:var(--muted);max-width:66ch}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px #1018280a}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand2);background:var(--soft);border:1px solid #fed7aa;border-radius:999px;padding:3px 9px}
+ul.tight{margin:8px 0 0;padding-left:20px}
+ul.tight li{margin:3px 0;font-size:14.5px}
+table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fbfcfd;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#667085}
+tr:last-child td{border-bottom:0}
+code{background:#f3f4f6;padding:1px 6px;border-radius:6px;font-size:13px}
+.flow{display:grid;gap:8px;counter-reset:s}
+.flow div{counter-increment:s;position:relative;padding:10px 14px 10px 44px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14.5px}
+.flow div:before{content:counter(s);position:absolute;left:12px;top:9px;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.note{background:var(--soft);border:1px solid #fed7aa;border-radius:14px;padding:14px 16px;font-size:14.5px}
+footer{margin-top:36px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; Home</a>
+  <h1>AIOU Coaching <span>blueprint</span></h1>
+  <p class="lead">Do cheezein: (1) yeh website kaise jurti hai, (2) college management SaaS ka data model — jo gaps blueprint me khule thay, ab band hain.</p>
+
+  <h2>1. Website ka dhancha</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">Front</span>
+      <h3>Reader surface</h3>
+      <ul class="tight">
+        <li><a href="index.html">Home</a> + <a href="programs.html">Programmes</a></li>
+        <li>Tools: <a href="tools/studio.html">AI Studio</a>, guess paper, cover page, quiz, diagram, PDF/image</li>
+        <li>Guides aur policies (Blogger pages)</li>
+        <li>Har page par <strong>Pages</strong> navigator — sab linked</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">App</span>
+      <h3>LMS aur workspace</h3>
+      <ul class="tight">
+        <li><a href="lms/signin-signup.html">Sign in / sign up</a> → <a href="lms/dashboard.html">dashboard</a></li>
+        <li><a href="lms/course.html">Course</a>, <a href="lms/lesson.html">lesson</a>, <a href="lms/quiz.html">quiz</a>, <a href="lms/quiz-result.html">result</a></li>
+        <li><a href="lms/admin.html">Admin panel</a> (staff roles)</li>
+        <li><a href="ui/index.html">UI shell</a>, <a href="firebase/index.html">push/PWA demo</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">Back</span>
+      <h3>Server side</h3>
+      <ul class="tight">
+        <li>Supabase: auth + RLS + migrations</li>
+        <li><code>worker/</code>: API proxy, multi-ID AI routing, rate limit</li>
+        <li>Firebase: FCM push, PWA service worker</li>
+        <li>Blogger theme: <code>theme/aioucoahing.xml</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>2. College management SaaS — kya add hua</h2>
+  <p>Attached blueprint ka ER diagram sirf 12 tables dikhata tha aur 10 gaps chhor raha tha. Neeche wo gaps aur unka faisla hai; poora schema
+  <code>supabase/migrations/20261128120000_college_management_core.sql</code> me hai, tafseel <code>docs/COLLEGE-MANAGEMENT-SCHEMA.md</code> me.</p>
+
+  <table>
+    <thead><tr><th>Gap</th><th>Faisla</th></tr></thead>
+    <tbody>
+      <tr><td>1. Attendance granularity</td><td>Do tables: <code>attendance_events</code> (gate QR, raw) aur <code>class_attendance</code> (per class, per period, manual). Dono <code>attendance_events</code> se jud sakte hain.</td></tr>
+      <tr><td>2. Missing core tables</td><td><code>academic_sessions, programmes, class_sections, subjects, class_subjects, people, students, staff, guardians, class_enrollments, exams, marks, assignments, assignment_submissions</code></td></tr>
+      <tr><td>3. Parent links</td><td><code>parent_student_links</code> with <code>verification_status</code> + CNIC/relation; guardian sirf verified link par data dekhta hai.</td></tr>
+      <tr><td>4. Redundant payment link</td><td><code>payments.invoice_id</code> hata diya. Payment → <code>payment_allocations</code> → invoices (ek payment kai invoices par).</td></tr>
+      <tr><td>5. Reversals</td><td><code>payment_reversals</code>: original payment, amount, reason, authorised_by. Kuch delete nahi hota.</td></tr>
+      <tr><td>6. Approval invalidation</td><td>Har submission par <code>content_hash</code> + <code>version</code>; approval step hash save karta hai; publish par hash match lazmi.</td></tr>
+      <tr><td>7. DB-enforced rules</td><td>Triggers: self-approval band, publish sirf principal approval ke baad, published marks immutable, payment allocation invoice total se zyada nahi.</td></tr>
+      <tr><td>8. QR token</td><td><code>id_cards.qr_token_hash</code> + <code>expires_at</code> + device-bound scan events; raw token kabhi store nahi.</td></tr>
+      <tr><td>9. Uniqueness/money</td><td><code>invoice_no</code>/<code>receipt_no</code> unique, <code>numeric(12,2)</code>, <code>check (amount &gt; 0)</code>, ek person ka ek din ek class-attendance row.</td></tr>
+      <tr><td>10. Audit + cameras</td><td><code>audit_log</code> (who/what/before/after); biometrics ke liye <code>consent_required</code> note — phase 2 se pehle consent table lazmi.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Approval flow (result / exam paper / academic change)</h3>
+  <div class="flow">
+    <div>Teacher draft banata hai → <code>academic_submissions</code> (status <code>draft</code>, content_hash)</div>
+    <div>Submit → stage <code>teacher</code> approve (self-approval trigger se block)</div>
+    <div>Coordinator verify → stage <code>coordinator</code></div>
+    <div>Principal approve → stage <code>principal</code>, hash record</div>
+    <div>Publish — sirf tab jab principal step ka hash current hash se match kare</div>
+    <div>Publish ke baad koi edit → naya version, purani approval invalid, dobara flow</div>
+  </div>
+
+  <h3>Fees aur payments</h3>
+  <ul class="tight">
+    <li><code>fee_structures</code> class + session + category ke hisab se amount deti hai → invoice generate hota hai.</li>
+    <li><code>payments</code> receipt deta hai, <code>payment_allocations</code> invoice-wise tqseem karta hai.</li>
+    <li>Ghalat entry? <code>payment_reversals</code> row + reason; original payment <code>reversed</code> ho jata hai.</li>
+    <li>Expense side alag: <code>expenses</code> with <code>approved_by</code>.</li>
+  </ul>
+
+  <h3>Roles</h3>
+  <p><code>admin</code>, <code>principal</code>, <code>coordinator</code>, <code>teacher</code>, <code>accounts</code>, <code>student</code>, <code>guardian</code>.
+  Role JWT ke <code>app_metadata.role</code> se aata hai; RLS har table par staff-all + student/guardian self-read policies deti hai.</p>
+
+  <div class="note"><strong>SaaS ke liye kya baqi hai:</strong> yeh migration data layer + rules de deti hai. Uske upar UI modules (admissions,
+  attendance scanner, fees desk, results entry, parent portal) banti hain — har module ek screen + existing policies, naya schema nahi.</div>
+
+  <footer>Schema source of truth: <code>supabase/migrations/20261128120000_college_management_core.sql</code> · <a href="sitemap.html">Sitemap</a></footer>
+</div>
+<script defer src="js/site-map-data.js"></script>
+<script defer src="js/site-map.js"></script>
+</body>
+</html>

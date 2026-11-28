@@ -16,6 +16,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/site-map.css">
 </head>
 <body><div class="blob b1"></div><div class="blob b2"></div><div class="wrap">
 <header class="site"><h1>📚 AIOU <span>Academic Report Builder</span></h1><div class="sub">Capstone · Internship Report · Thesis · Proposal · Word · PDF</div><div class="note">Independent study assistance. AIOU ka official tool nahi.</div></header>
@@ -52,4 +53,6 @@ $('word').onclick=function(){var text=(lastOutline+'\n\n'+lastSection).trim();if
 $('pdf').onclick=function(){var m=meta(),body=(lastOutline+'\n\n'+lastSection).trim();if(!body){alert('Pehle content generate karein.');return}var w=window.open('','_blank');w.document.write('<!doctype html><html><head><title>AIOU Report</title><style>@page{size:A4;margin:25mm}body{font-family:"Times New Roman",serif;line-height:1.6}h1{font-size:22px}pre{white-space:pre-wrap;font:14pt/1.6 "Times New Roman",serif}</style></head><body><h1>'+m.topic.replace(/</g,'&lt;')+'</h1><pre>'+body.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><script>setTimeout(function(){print()},300)<\\/script></body></html>');w.document.close()};
 })();
 </script><script src="../js/pwa.js" defer></script>
+<script defer src="../js/site-map-data.js"></script>
+<script defer src="../js/site-map.js"></script>
 </body></html>

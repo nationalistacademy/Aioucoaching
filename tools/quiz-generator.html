@@ -11,6 +11,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/site-map.css">
 </head>
 <body><main class="wrap">
 <section class="hero"><h1>📝 AIOU Quiz Generator</h1><p>Apna MCQ quiz banayein, attempt karein aur foran score hasil karein. Sab kuch browser mein — data server par nahi bheja jata.</p></section>
@@ -34,4 +35,6 @@ $('submit').onclick=()=>{let score=0;questions.forEach((x,i)=>{let v=document.qu
 $('restart').onclick=()=>{$('quiz').style.display='none';$('setup').style.display='block';scrollTo(0,0)};$('again').onclick=()=>{$('result').style.display='none';$('setup').style.display='block';scrollTo(0,0)};
 function escapeHtml(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 </script><script src="../js/pwa.js" defer></script>
+<script defer src="../js/site-map-data.js"></script>
+<script defer src="../js/site-map.js"></script>
 </body></html>

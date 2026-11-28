@@ -17,6 +17,7 @@ img,svg,canvas,iframe{max-width:100%}
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/site-map.css">
 </head><body><main class="wrap"><header class="site hero"><h1>🎓 AIOU <span>Policy-Aware Complete Report Engine</span></h1><div class="sub">Programme → Report Type → Topic → Student Details → Generate → Word / PDF</div><p class="muted2">Built as an academic drafting assistant. Official programme requirements can differ, so the selected manual is shown with its source date/status.</p></header>
 <section class="panel danger"><strong>Academic integrity:</strong> Yeh engine fake survey responses, fake participants, fake fieldwork, fake approvals, fabricated findings ya invented citations nahi banata. Missing evidence ko <b>[ADD VERIFIED INFORMATION]</b> placeholder milega.</section>
 <section id="setup" class="panel"><div class="steps"><span class="step on">1 Setup</span><span class="step">2 Structure</span><span class="step">3 Content</span><span class="step">4 Export</span></div>
@@ -70,4 +71,6 @@ $('word').onclick=function(){if(!window.docx||!window.docx.Packer||typeof window
 $('pdf').onclick=function(){preview();var fmt=window.AIOUReportFormat||{font:'Times New Roman',lineSpacing:1.5,marginCm:3};var w=window.open('','_blank');if(!w){alert('Popup allow karein.');return}var margin=(Number(fmt.marginCm)||3)+'cm',font=String(fmt.font||'Times New Roman').replace(/[^a-zA-Z0-9 ,_-]/g,'');w.document.write('<!doctype html><html><head><title>'+escape(val('topic'))+'</title><style>@page{size:A4;margin:'+margin+';@bottom-center{content:"Page " counter(page);font-size:9pt}}body{font-family:"'+font+'",serif;font-size:12pt;line-height:'+(Number(fmt.lineSpacing)||1.5)+'}h1,h2{text-align:center;page-break-before:auto}.cover-page{page-break-after:always}.toc-page{page-break-after:always}.report-section h2{page-break-after:avoid}div{white-space:pre-wrap}</style><meta name="theme-color" content="#f67938">\n<meta name="application-name" content="AIOU Coaching">\n<link rel="manifest" href="../manifest.webmanifest">\n<link rel="icon" href="../icon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="../css/brand.css">\n</head><body>'+$('preview').innerHTML+'<script>setTimeout(function(){print()},300)<\\/script></body></html>');w.document.close()};
 profile();
 })();</script><script src="../js/pwa.js" defer></script>
+<script defer src="../js/site-map-data.js"></script>
+<script defer src="../js/site-map.js"></script>
 </body></html>

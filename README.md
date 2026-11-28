@@ -14,6 +14,20 @@ Independent study-support tools, Blogger resources, and a separate Supabase-back
 - Blogger theme: [theme/aioucoahing.xml](theme/aioucoahing.xml)
 - LMS security guide: [lms/README.md](lms/README.md)
 
+## Everything is linked
+
+- **Pages navigator** — every standalone page carries a small "Pages" button (bottom-left) that
+  opens the full list of pages, grouped into start / LMS / tools / guides. It renders from
+  `js/site-map-data.js`, which `python3 scripts/build-site-map.py` regenerates from the repo.
+- **[sitemap.html](sitemap.html)** — the same list as a real page.
+- **[blueprint.html](blueprint.html)** — how the site fits together plus the college-management
+  SaaS blueprint (data model, approval flow, fees, attendance) with every blueprint gap closed.
+- Blogger body fragments (`pages/*.html`, `tools/tools.html`, `theme/home.html`) are skipped by the
+  injector: they are pasted into the theme and reachable at their `/p/...` URL instead.
+
+Run `python3 scripts/build-site-map.py --check` in CI to keep the map in sync after adding a page.
+
+
 ## Firebase starter
 The Firebase starter provides email/password Auth, profile documents, password reset, private uploads, notification reads and FCM token registration. Copy `firebase/config.example.js` to `firebase/config.js` and fill values from the actual Firebase project. The local config is ignored by Git. Push sending is implemented as a callable Cloud Function requiring the trusted `admin: true` custom claim and targeting one user per call; never put Admin SDK credentials in browser code.
 
