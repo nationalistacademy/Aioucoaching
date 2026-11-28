@@ -18,12 +18,12 @@ const MIGRATIONS_DIR = join(here, '..', '..', 'supabase', 'migrations');
    here explicitly, with the reason, instead of being guessed at or silently skipped — a file that
    is not listed MUST apply, so a new migration can never go untested. */
 const NEEDS_LIVE_SCHEMA = new Map([
-  ['20261028000000_harden_lms_enrollment_and_quiz_writes.sql',
-    'needs public.enrollments, quiz_attempts, quiz_answers and the private schema from the live project'],
-  ['20261126115928_phase1_profile_preferences_security_hardening.sql',
-    'needs public.profiles, semesters, academic_records, study_plans, attendance_logs, ' +
-    'assignment_submissions, question_bank and private.is_admin from the live project'],
+  // Empty: live-baseline.sql now stands in for the tables the older migrations touch, so both of
+  // them run. Keep the mechanism — a future file that genuinely cannot run on an empty database
+  // must be listed here with its reason, and any file not listed must apply.
 ]);
+
+const BASELINE = readFileSync(join(here, 'live-baseline.sql'), 'utf8');
 
 const MIGRATION_FILES = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
 
@@ -89,6 +89,15 @@ try {
   process.exit(1);
 }
 
+try {
+  await db.exec(BASELINE);
+  const baselineTables = (await one(`select count(*)::int as n from pg_tables where schemaname in ('public','private')`)).n;
+  ok(`live schema stand-in applied (${baselineTables} public/private tables)`);
+} catch (e) {
+  console.log('  FATAL baseline: ' + e.message);
+  process.exit(1);
+}
+
 // A stale exemption is a bug in this file: it would hide a migration that no longer exists.
 let staleExemption = false;
 for (const file of NEEDS_LIVE_SCHEMA.keys()) {
@@ -142,6 +151,34 @@ if (idempotent) ok(`${applied.length} migration(s) re-apply cleanly (idempotent)
 const collegeMigration = '20261128120000_college_management_core.sql';
 if (applied.includes(collegeMigration)) ok('the college schema migration is covered by this run');
 else fail('college migration coverage', `${collegeMigration} was skipped or missing`);
+
+/* ---------------------------------------------------------------- the LMS migrations did something */
+// Applying is not the same as working: check the policies they create and the privileges they take
+// away, so those two migrations are actually exercised rather than merely executed.
+const lmsPolicyNames = ['enrollments_admin_insert', 'enrollments_admin_update', 'questions_read_published',
+  'profiles_read_self_or_admin', 'profiles_update_self_or_admin', 'semesters_owner_all',
+  'records_owner_all', 'plans_owner_all', 'attendance_owner_all', 'submissions_owner_all'];
+const lmsPolicies = await one(`select count(*)::int as n from pg_policies
+  where schemaname = 'public' and policyname = any($1)`, [lmsPolicyNames]);
+if (lmsPolicies.n === lmsPolicyNames.length) ok(`LMS migrations created ${lmsPolicyNames.length} policies`);
+else fail('LMS policy coverage', `${lmsPolicies.n} of ${lmsPolicyNames.length}`);
+
+const priv = async (fn, args) => (await one(`select ${fn}(${args.map((a) => `'${a}'`).join(',')}) as ok`)).ok;
+if (!(await priv('has_table_privilege', ['authenticated', 'public.quiz_attempts', 'insert'])))
+  ok('authenticated can no longer insert quiz attempts directly');
+else fail('quiz attempt insert revoked', 'authenticated still has insert');
+if (!(await priv('has_table_privilege', ['authenticated', 'public.quiz_answers', 'insert'])))
+  ok('authenticated can no longer insert quiz answers directly');
+else fail('quiz answer insert revoked', 'authenticated still has insert');
+if (!(await priv('has_table_privilege', ['authenticated', 'private.quiz_question_keys', 'select'])))
+  ok('answer keys are unreadable by authenticated');
+else fail('answer key revoke', 'authenticated can still read the keys');
+if (!(await priv('has_column_privilege', ['authenticated', 'public.profiles', 'role', 'update'])))
+  ok('authenticated cannot change its own role column');
+else fail('profile role column', 'role is still updatable');
+if (await priv('has_column_privilege', ['authenticated', 'public.profiles', 'theme', 'update']))
+  ok('authenticated may still update the allowed profile columns');
+else fail('profile theme column', 'theme lost its update grant');
 
 const state = await one(`
   select (select count(*) from pg_tables where schemaname = 'college')::int as tables,

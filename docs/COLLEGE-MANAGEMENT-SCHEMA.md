@@ -112,11 +112,17 @@ cd tests/schema && npm install && node college-schema.test.mjs
 CI runs the same script on every pull request that touches `supabase/migrations/**` or
 `tests/schema/**` (`.github/workflows/schema-tests.yml`); a failing check fails the job and the PR.
 
-Two migrations (`20261028000000_harden_lms_*` and `20261126115928_phase1_*`) were applied to the
-live project and alter tables that no repo migration creates; the harness lists them by name with
-the reason and skips them. Any other file must apply: a new migration that fails takes the run
-down, so nothing can be added without being exercised. A listed file that disappears is reported
-as a stale exemption, and a college migration may never be exempted.
+`tests/schema/live-baseline.sql` stands in for the tables the two older LMS migrations alter
+(`profiles`, `semesters`, `academic_records`, `study_plans`, `attendance_logs`,
+`assignment_submissions`, `question_bank`, `courses`, `enrollments`, `quiz_attempts`,
+`quiz_answers`, plus the `private` schema), so **all three migrations apply** and their policies
+and revokes are asserted — 10 policies, no direct quiz writes from `authenticated`, unreadable
+answer keys, and a locked `profiles.role` column. The stand-in is a minimal shape, not a copy of
+production: it proves the migrations run and act, not that production matches this sketch.
+
+The `NEEDS_LIVE_SCHEMA` escape hatch is now empty and still enforced: a listed file must exist
+(no stale exemptions), a college migration may never be listed, and any file that is not listed
+must apply or the run fails.
 
 It checks that the migration applies and re-applies, the table inventory, the unique/check/FK
 constraints, the money rules (over-allocation, over-reversal, double reversal), the approval rules
