@@ -1,6 +1,6 @@
 # AIOU Coaching — persistent project memory for AI models
 
-_Last reviewed: 2026-11-02. This is a maintained project brief, not a claim that every remembered item has been re-verified against the live product._
+_Last reviewed: 2026-11-29. This is a maintained project brief, not a claim that every remembered item has been re-verified against the live product._
 
 ## 1. What this project is
 AIOU Coaching is an independent educational support website and tools project for learners associated with Allama Iqbal Open University (AIOU), Pakistan. Its purpose is to help students understand course questions, practise, organize study work, improve their own drafts, and create clean study documents.
@@ -58,9 +58,15 @@ A content/study drafting experience exists or has been planned in `tools/studio.
 The Blogger site is a key public distribution channel. Content areas discussed include solved/practice assignment guidance, guess/practice papers, past papers, notes, course-code resources, workshop and admission guidance, and student process explainers. Content must be accurate, genuinely useful, current-dated where necessary, and not mass-produced filler.
 
 ### LMS and authentication
-An LMS and quiz roadmap has existed, including student progress and authorization requirements. The owner has explicitly deprioritized LMS work in favour of free student-facing tools. Do not expand, migrate, deploy, or alter LMS/auth/quiz/enrollment/score/student-data systems unless asked.
+An LMS and quiz roadmap has existed, including student progress and authorization requirements. On 2026-11-29, the owner explicitly reprioritized the LMS as the main integrated AIOU Coaching Digital Academy. Build within the existing `lms/` application and the existing AIOU Coaching Supabase project; do not create a parallel College Management app or a separate Supabase project. Preserve existing LMS flows and student records. Production database migrations, auth changes, deployment, and data writes still require explicit approval.
 
-## 5. Technical context (verify before changing)
+## 5. LMS integration direction (owner-confirmed 2026-11-29)
+- The full digital coaching academy is to live inside the existing AIOU Coaching LMS, not as a separate app.
+- The intended backend is the existing Supabase project named `AIOU Coaching` (`tjfqkawhojobdartjoki`).
+- A read-only inventory found a schema mismatch between the current LMS frontend/migration contract and this active project. Do not point the browser app at it until the missing LMS tables and the `courses` column/type mismatch are reconciled and tested.
+- See `docs/LMS-INTEGRATED-ACADEMY-BLUEPRINT.md` for the evidence-based integration plan and phases.
+
+## 6. Technical context (verify before changing)
 The repository README describes:
 - Blogger resources and a separate Supabase-backed LMS.
 - A Firebase non-LMS starter with Auth/profile documents, password reset, private uploads, notification reads, FCM token registration, and callable Cloud Function.
@@ -75,7 +81,7 @@ Known prior owner direction:
 - Do not change DNS, Cloudflare routes, Blogger live theme, Firebase/Supabase production configuration, or deploy without explicit approval.
 - Do not assume an old PR or branch is merged or current; verify live GitHub state.
 
-## 6. Blogger source structure and theme compatibility
+## 7. Blogger source structure and theme compatibility
 - Canonical Blogger Page body files are in repository-root `p/`; `p/tool.html` is the source for Blogger `/p/tool.html` after manual publication.
 - Canonical Blogger Post sources are in repository-root `post/`; individual topics may use `post/<topic>/post.html`. Blogger controls each public permalink.
 - Standalone browser application pages remain in `tools/`; do not mix full app documents with Blogger body fragments.
@@ -85,7 +91,7 @@ Known prior owner direction:
 - Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md` before creating or editing Blogger page/post code.
 - Repository commits do not publish Blogger content. Manual Blogger publishing and live URL QA remain separate steps.
 
-## 7. Content and SEO principles
+## 8. Content and SEO principles
 - Helpful-first, human-readable Urdu/English mix where appropriate.
 - Accurate titles and descriptions; clear headings; useful navigation; internal links that genuinely help.
 - Explain source, date, and uncertainty for time-sensitive AIOU information.
@@ -94,14 +100,14 @@ Known prior owner direction:
 - Avoid keyword stuffing, doorway pages, thin pages, copied content, fake reviews, fabricated author expertise, or guaranteed ranking claims.
 - AdSense compliance is a goal, not a guaranteed outcome. No ads should obstruct navigation or essential learning content.
 
-## 8. Privacy and data minimization
+## 9. Privacy and data minimization
 - Collect only information needed for a clearly stated student-facing purpose.
 - Do not expose student records, marks, enrollment status, contact details, or uploads publicly.
 - Do not put personal contact information into public repository documentation unless the owner explicitly approves that exact information for publication.
 - Do not put inbox contents, legal case details, account identifiers, tokens, or credentials in project memory files.
 - Provide clear privacy notice, retention/deletion process, contact channel, and third-party AI disclosure before collecting personal data.
 
-## 9. How another AI should begin
+## 10. How another AI should begin
 1. Read `AGENTS.md`, this file, and `docs/AI-DECISIONS-AND-STATUS.md`.
 2. Read the current task-specific code and recent commits/PRs. These memory notes can be stale.
 3. Restate the goal, boundaries, and assumptions briefly.
@@ -109,5 +115,5 @@ Known prior owner direction:
 5. Test and report evidence, including limitations.
 6. Update these memory/decision files when a meaningful decision changes.
 
-## 9. What success looks like
+## 11. What success looks like
 A student can open the site on an ordinary phone and quickly find a free, understandable, trustworthy tool that helps them learn and improve their own work—without misleading claims, hidden costs, privacy surprises, or academic misconduct.
