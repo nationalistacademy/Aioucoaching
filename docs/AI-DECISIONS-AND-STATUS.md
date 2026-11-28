@@ -1,6 +1,6 @@
 # AIOU Coaching — decisions, priorities, and current status
 
-_Last updated: 2026-11-02. Re-check repository and deployment state before relying on status notes._
+_Last updated: 2026-11-29. Re-check repository and deployment state before relying on status notes._
 
 ## Durable decisions
 | Area | Decision |
@@ -15,7 +15,7 @@ _Last updated: 2026-11-02. Re-check repository and deployment state before relyi
 | Cost policy | No paid APIs/hosting or recurring cost without explicit owner approval |
 | Release policy | Branch + reviewable PR; no merge/deploy without authorization |
 | Cloudflare | Paused until owner explicitly resumes |
-| LMS | Deprioritized; do not expand without explicit request |
+| LMS | Owner reprioritized it on 2026-11-29 as the main integrated AIOU Coaching Digital Academy; build inside existing `lms/` and existing AIOU Coaching Supabase project, not a parallel app/database |
 | Production changes | No DNS, Blogger live edits, Worker routes, auth, student data, or production config without explicit approval |
 | Blogger Page sources | Root `p/<slug>.html`; body fragments mapped to `/p/<slug>.html` after manual publication |
 | Blogger Post sources | Root `post/<topic>/post.html`; Blogger controls public post permalinks |
@@ -29,7 +29,7 @@ _Last updated: 2026-11-02. Re-check repository and deployment state before relyi
 2. Improve the AI Content Studio with transparent, safe, review-first workflows.
 3. Ensure mobile usability, Urdu/English/RTL support, accessibility, performance, and privacy.
 4. Improve educational resource quality and trust/SEO.
-5. Revisit LMS and infrastructure only after explicit reprioritization.
+5. Build the owner-approved integrated LMS academy according to `docs/LMS-INTEGRATED-ACADEMY-BLUEPRINT.md`; do not point the frontend at the active Supabase project until schema compatibility is proven.
 
 ## Historical project context (not a verified live status)
 - A student assignment/document editor was discussed, including rich text, tables, Urdu/English, diagrams, watermark, and DOCX/PDF export.
@@ -52,6 +52,10 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-11-29
+- Owner reprioritized the LMS as the primary integrated digital coaching academy; separate College Management app/database is not the target.
+- Read-only inspection identified the active Supabase project `tjfqkawhojobdartjoki` and a mismatch with the current LMS frontend contract; config alignment is blocked pending schema reconciliation.
+
 ### 2026-11-02
 - Added cross-model project memory and agent operating instructions on a dedicated documentation branch.
 - Reaffirmed free student-facing tools as the first priority; Cloudflare paused; LMS not to be expanded without request.
