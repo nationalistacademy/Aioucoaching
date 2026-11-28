@@ -1,0 +1,69 @@
+name: Schema tests
+
+# Applies supabase/migrations/20261128120000_college_management_core.sql to a real PostgreSQL
+# (PGlite) and checks the constraints, rule triggers and RLS. A failing check fails the job, so the
+# pull request turns red.
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'tests/schema/**'
+      - '.github/workflows/schema-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - 'tests/schema/**'
+      - '.github/workflows/schema-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schema-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  college-schema:
+    name: College schema on PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests/schema
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tests/schema/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the migration file is present
+        working-directory: .
+        run: |
+          set -euo pipefail
+          ls -l supabase/migrations/20261128120000_college_management_core.sql
+
+      - name: Apply the migration and check the rules
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee schema-test.log
+
+      - name: Upload the test log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schema-test-log
+          path: tests/schema/schema-test.log
+          if-no-files-found: ignore
+          retention-days: 7

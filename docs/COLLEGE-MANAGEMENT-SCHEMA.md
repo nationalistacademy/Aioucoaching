@@ -84,6 +84,9 @@ join table.
 cd tests/schema && npm install && node college-schema.test.mjs
 ```
 
+CI runs the same script on every pull request that touches `supabase/migrations/**` or
+`tests/schema/**` (`.github/workflows/schema-tests.yml`); a failing check fails the job and the PR.
+
 It checks that the migration applies and re-applies, the table inventory, the unique/check/FK
 constraints, the money rules (over-allocation, over-reversal, double reversal), the approval rules
 (self-approval, publish without principal, hash change → superseded), marks (immutable when
