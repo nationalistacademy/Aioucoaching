@@ -1,6 +1,6 @@
 # College Management System — schema specification
 
-**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` was verified by running it twice on a throwaway local PostgreSQL 16.2 cluster and then **applied to the live `cms` project on 2026-11-29** with `supabase db push`; the remote migration history matches. Live checks confirmed `audit_log` with RLS enabled, zero policies, no `anon`/`authenticated` privilege, and refused `anon` access. Migration 2 (`20261129130000_identity_and_access.sql`) is applied on top of it: `people`, `profiles`, `person_roles`, `parent_student_links`, the seven RLS helpers, `private.fn_audit_row()`, the `audit_log.actor_person_id` foreign key and the admin read policy. Attendance, fee, exam and workflow tables do not exist yet.
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` was verified by running it twice on a throwaway local PostgreSQL 16.2 cluster and then **applied to the live `cms` project on 2026-11-29** with `supabase db push`; the remote migration history matches. Live checks confirmed `audit_log` with RLS enabled, zero policies, no `anon`/`authenticated` privilege, and refused `anon` access. Migration 2 (`20261129130000_identity_and_access.sql`) is applied on top of it: `people`, `profiles`, `person_roles`, `parent_student_links`, the seven RLS helpers, `private.fn_audit_row()`, the `audit_log.actor_person_id` foreign key and the admin read policy. Migration 3 (`20261129140000_academic_structure.sql`) is applied on top: `academic_sessions`, `classes`, `sections`, `subjects`, `class_subjects`, `timetable_slots`, `enrollments`, plus the deferred `student_profiles`/`staff_profiles` and the `teaches_subject`, `teaches_student` and `can_view_person` helpers. `people` SELECT now routes through `can_view_person`, so a teacher reads the students they teach. Attendance, fee, exam and workflow tables do not exist yet.
 **Date:** 2026-11-29.
 **Depends on:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (source ER diagram and gap list).
 
@@ -101,7 +101,7 @@ This also closes the diagram's missing relationship: the Parent portal's "verifi
 
 Frontends never call `private` functions directly for reads. Policy expressions wrap them in `(select private.fn())` so PostgreSQL evaluates them once per statement, matching the pattern already used in the LMS migrations.
 
-**Implemented so far:** migration 2 ships `current_person_id`, `has_role`, `is_any_role`, `is_staff`, `is_admin_or_principal`, `parent_of` and `grant_role` (renamed from the earlier `has_any_role` at the owner's request), plus the trigger-only `fn_audit_row`, `fn_guard_people_self_update`, `fn_check_people_dob` and `fn_check_parent_link_roles`. `teaches_subject`, `teaches_student`, `can_view_person`, `invoice_balance` and `rebuild_attendance_daily` arrive with the tables they read; until `can_view_person` exists, a teacher sees only their own `people` row.
+**Implemented so far:** migration 2 ships `current_person_id`, `has_role`, `is_any_role`, `is_staff`, `is_admin_or_principal`, `parent_of` and `grant_role` (renamed from the earlier `has_any_role` at the owner's request), plus the trigger-only `fn_audit_row`, `fn_guard_people_self_update`, `fn_check_people_dob` and `fn_check_parent_link_roles`. Migration 3 adds `teaches_subject`, `teaches_student` and `can_view_person`, and `people` SELECT now uses `can_view_person`, so a teacher reads exactly the students they teach. `invoice_balance` and `rebuild_attendance_daily` still arrive with the tables they read.
 
 ---
 
@@ -759,18 +759,18 @@ Every policy targets `authenticated`; no policy targets `anon`. Tables holding p
 
 ---
 
-## Part F — Implementation order (steps 1–2 applied to the `cms` project)
+## Part F — Implementation order (steps 1–3 applied to the `cms` project)
 
 1. `private` schema, helper functions, `set_updated_at`, `audit_log` and its trigger.
-2. `people`, `profiles`, `person_roles`, `parent_student_links`, `student_profiles`, `staff_profiles`. Applied except `student_profiles`/`staff_profiles`, which need `academic_sessions`, `classes` and `sections` and therefore move into step 3.
-3. Academic structure: sessions, classes, sections, subjects, `class_subjects`, `timetable_slots`, `enrollments`.
+2. `people`, `profiles`, `person_roles`, `parent_student_links`, `student_profiles`, `staff_profiles`. Applied except `student_profiles`/`staff_profiles`, which needed `academic_sessions`, `classes` and `sections` and therefore landed with step 3.
+3. Academic structure: sessions, classes, sections, subjects, `class_subjects`, `timetable_slots`, `enrollments`, plus `student_profiles`/`staff_profiles` and the `teaches_subject`/`teaches_student`/`can_view_person` helpers. Applied 2026-11-29.
 4. Attendance: devices, ID cards, gate events, daily, class records, rebuild function.
 5. Fees: categories, structures, invoices, items, payments, allocations, reversals, expenses.
 6. Academic workflow: exams, papers, marks, assignments, submissions, approval steps, change logs.
 7. RLS policies per table, then negative tests with seeded accounts.
 8. Only then invoice and marks UI.
 
-Each step is its own migration, its own review, and is tested on the **separate** `cms` Supabase project. Nothing is applied to the AIOU LMS project. The owner created that project on 2026-11-29 and connected it to Vercel. Step 1 is drafted as `cms/supabase/migrations/20261129120000_foundation.sql`, has been applied twice to a throwaway local PostgreSQL 16.2 cluster (idempotent; `anon` and `authenticated` denied on every path), and has not been applied to the live project yet. ERP migration files never live in `/supabase/migrations`, which belongs to the LMS.
+Each step is its own migration, its own review, and is tested on the **separate** `cms` Supabase project. Nothing is applied to the AIOU LMS project. The owner created that project on 2026-11-29 and connected it to Vercel. Steps 1–3 (`20261129120000_foundation.sql`, `20261129130000_identity_and_access.sql`, `20261129140000_academic_structure.sql`) are applied to the live project as of 2026-11-29, each after being re-run cleanly on a throwaway local PostgreSQL 16.2 cluster and then checked read-only on the live project. ERP migration files never live in `/supabase/migrations`, which belongs to the LMS.
 
 ## Part G — Test plan for RLS (to run at implementation time)
 
