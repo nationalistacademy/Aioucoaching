@@ -36,3 +36,6 @@ test-*.html
 # Generated posts from the batch workflow (posts/ itself holds tracked HTML)
 posts/generated/*.json
 !posts/generated/.gitkeep
+
+# Supabase CLI machine state (link and version cache); never committed
+supabase/.temp/
