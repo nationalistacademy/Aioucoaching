@@ -1,8 +1,8 @@
 name: Schema tests
 
-# Applies supabase/migrations/20261128120000_college_management_core.sql to a real PostgreSQL
-# (PGlite) and checks the constraints, rule triggers and RLS. A failing check fails the job, so the
-# pull request turns red.
+# Applies every migration, and the shipped supabase/setup.sql, to a real PostgreSQL (PGlite) and
+# checks the constraints, rule triggers and RLS — including a project shaped like the live one, which
+# has no legacy LMS tables. A failing check fails the job, so the pull request turns red.
 
 on:
   pull_request:
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           ls -l supabase/migrations/
 
-      - name: Apply the migration and check the rules
+      - name: Run the schema and setup.sql tests
         shell: bash
         run: |
           set -o pipefail

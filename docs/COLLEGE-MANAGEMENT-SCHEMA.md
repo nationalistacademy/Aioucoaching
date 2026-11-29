@@ -111,7 +111,7 @@ filename order,** to a real PostgreSQL server
 `auth.jwt()`, `anon`/`authenticated` roles) and then exercises it:
 
 ```bash
-cd tests/schema && npm install && node college-schema.test.mjs
+cd tests/schema && npm install && npm test     # both files below
 ```
 
 CI runs the same script on every pull request that touches `supabase/migrations/**` or
@@ -128,6 +128,14 @@ production: it proves the migrations run and act, not that production matches th
 The `NEEDS_LIVE_SCHEMA` escape hatch is now empty and still enforced: a listed file must exist
 (no stale exemptions), a college migration may never be listed, and any file that is not listed
 must apply or the run fails.
+
+`tests/schema/live-shape.test.mjs` covers the other direction: it runs the **shipped**
+`supabase/setup.sql` against `tests/schema/live-shape-baseline.sql`, which is shaped like the live
+project (identity and academic tables present, legacy LMS tables absent). This is the case that used
+to abort the paste with `42P01 relation "public.enrollments" does not exist`: the LMS hardening
+blocks are now guarded on `to_regclass`/`to_regprocedure`, so they are skipped with a notice and the
+college schema still builds — 28 tables / 41 policies, a clean second paste, and the role claim
+still touching only the account whose email is filled in:
 
 It checks that the migration applies and re-applies, the table inventory, the unique/check/FK
 constraints, the money rules (over-allocation, over-reversal, double reversal), the approval rules

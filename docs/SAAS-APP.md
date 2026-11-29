@@ -67,7 +67,7 @@ python3 scripts/build-setup-sql.py --check    # CI-style guard: fails when the f
 
 | Section | What it covers |
 | --- | --- |
-| 1/5 `20261028000000_harden_lms_enrollment_and_quiz_writes.sql` | LMS writes kept server-controlled: `public.is_admin()`, quiz attempt/answer write revocation, enrollment grant rules. Touches the `public` schema only. |
+| 1/5 `20261028000000_harden_lms_enrollment_and_quiz_writes.sql` | LMS writes kept server-controlled: `public.is_admin()`, quiz attempt/answer write revocation, enrollment grant rules. Touches the `public` schema only, and every block is guarded on its objects — on a project without the old LMS tables (`enrollments`, `quiz_attempts`, `quiz_answers`) those blocks raise a notice and are skipped instead of aborting the paste. |
 | 2/5 `20261126115928_phase1_profile_preferences_security_hardening.sql` | `profiles` preference columns, least-privilege grants, question-bank answer-key protection, RLS plan caching, FK indexes. Wrapped in its own `begin … commit`. |
 | 3/5 `20261128120000_college_management_core.sql` | the whole `college` schema the app reads: 28 tables, 41 policies, the rule triggers and `college.audit_log`. |
 | 4/5 staff role claim | sets `app_metadata.role` (default `admin`) on the auth user whose email you put in `target_email`. While that is `null` the block only raises a notice, so it is safe to paste before the account exists. |
@@ -81,7 +81,9 @@ Re-running is safe: every statement is additive (`create … if not exists`, `dr
 section 2 rolls back on its own if it fails, and the other sections simply finish what is missing.
 Verified in PGlite on a Supabase shim: pasted as shipped it creates 28 tables / 41 policies and
 changes no account; with an email filled in, on a re-run, it sets the role on that account only and
-leaves other users untouched.
+leaves other users untouched. `tests/schema/live-shape.test.mjs` runs the shipped file against a
+project shaped like the live one (identity/academic tables present, legacy LMS tables absent) — this
+is the case that used to fail with `42P01 relation "public.enrollments" does not exist`.
 
 ## Supabase setup checklist
 
