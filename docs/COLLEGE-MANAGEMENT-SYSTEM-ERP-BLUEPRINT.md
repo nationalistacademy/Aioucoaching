@@ -1,6 +1,6 @@
 # College Management System — blueprint and ER diagram (planning only)
 
-**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and migration 1 is drafted under `cms/supabase/`, re-run cleanly on a throwaway local PostgreSQL 16.2 cluster, and not yet applied to the `cms` project. No application code, UI or deployment exists for this system.
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and migration 1 (`cms/supabase/migrations/20261129120000_foundation.sql`) is applied to it as of 2026-11-29, after being re-run cleanly on a throwaway local PostgreSQL 16.2 cluster; live RLS/grant checks passed. Only `audit_log`, `private.set_updated_at()` and the `private` schema exist so far. No application code, UI or deployment exists for this system.
 **Filed:** 2026-11-29, from the owner's "Finalized Planning Blueprint". The ER diagram and gap list below are the source content, unchanged.
 **Companion:** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — recommended answers to gaps 1–4 and a field-by-field schema specification (types, constraints, indexes, foreign keys, RLS). Its migrations live under `cms/supabase/migrations/` and are applied only to the separate `cms` Supabase project.
 

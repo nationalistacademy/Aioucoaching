@@ -1,6 +1,6 @@
 # College Management System — schema specification
 
-**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` is drafted and verified by running it twice on a throwaway local PostgreSQL 16.2 cluster, but it is **not yet applied to the live project**, so the live project still holds no CMS table or policy.
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` was verified by running it twice on a throwaway local PostgreSQL 16.2 cluster and then **applied to the live `cms` project on 2026-11-29** with `supabase db push`; the remote migration history matches. Live checks confirmed `audit_log` with RLS enabled, zero policies, no `anon`/`authenticated` privilege, and refused `anon` access. The live project therefore holds `audit_log` only — no identity, attendance, fee, exam or workflow table yet.
 **Date:** 2026-11-29.
 **Depends on:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (source ER diagram and gap list).
 
