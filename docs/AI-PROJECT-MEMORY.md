@@ -65,6 +65,8 @@ What exists in the repository at last review: `lms/` holds sign-in, dashboard, c
 ### College management system / ERP (planning only)
 `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` holds the owner's college-management blueprint: people and ID cards, gate/QR and per-class attendance, fee structures, invoices, payments, allocations and expenses, plus result/exam/academic-change approval workflows. It is a **planning artifact only** — no schema, migration, provider project or code exists. It is a separate product from the AIOU student LMS: different users, money data and retention rules, so it must not be implemented inside the LMS Supabase project. Its documented gaps (attendance granularity, missing core tables, parent links, redundant payment link, reversals, approval invalidation, DB-enforced rules, QR token design, money uniqueness, audit/consent) must be resolved before schema work, and `AGENTS.md` priority still keeps the Blogger/AdSense mission first.
 
+`docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` holds the draft field-level specification: recommended answers to gaps 1–4 (three attendance tables, a `people` identity spine with student/staff profiles and roles, a verified `parent_student_links` table, and allocations as the only payment-to-invoice link), plus every table's types, constraints, indexes, foreign keys and RLS policy, the database invariants for gaps 5–10, an RLS test plan and open questions. It is a proposal for owner review — no migration file, table, policy or provider project exists.
+
 ## 5. Technical context (verify before changing)
 The repository README describes:
 - Blogger resources and a separate Supabase-backed LMS.

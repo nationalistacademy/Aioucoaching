@@ -2,6 +2,7 @@
 
 **Status:** planning artifact. No code, schema, migration, provider project or deployment exists for this system.
 **Filed:** 2026-11-29, from the owner's "Finalized Planning Blueprint". The ER diagram and gap list below are the source content, unchanged.
+**Companion:** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — recommended answers to gaps 1–4 and a field-by-field schema specification (types, constraints, indexes, foreign keys, RLS). Still planning only; no migration or Supabase change.
 
 ## Where this sits in the repository
 
@@ -206,6 +207,8 @@ erDiagram
 
 ## Gaps to resolve before the field-by-field schema spec
 
+The original gap list is preserved below. Gaps 1–4 now carry recommended answers in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md`; those recommendations are proposals awaiting owner sign-off, not decisions.
+
 These are things the blueprint implies but does not yet define. Each one will change the schema if left open.
 
 1. **Attendance granularity.** `attendance` has one row per person per date, but manual attendance is per assigned class and date. It needs `class_id` (and `section_id` / `subject_id` / `period` if you track per lesson). Decide: daily gate attendance (QR) and per-class attendance (manual) may need two tables, not one.
@@ -219,15 +222,27 @@ These are things the blueprint implies but does not yet define. Each one will ch
 9. **Uniqueness and money rules.** Unique `invoice_no` and `receipt_no` (from sequences), one `attendance` row per person per date (or per class), `numeric` money columns with checks that payments never exceed what is owed.
 10. **Audit log and camera data.** The audit log table is mentioned but not defined. For the later camera phase, biometric data needs a consent table and a retention rule before any face data is stored.
 
+## Gap resolutions (recommended, pending sign-off)
+
+| Gap | Recommendation | Where |
+|---|---|---|
+| 1 Attendance granularity | Three tables: `attendance_gate_events` (append-only scans), `attendance_daily` (one row per person per day, derived), `attendance_class_records` (per student per slot per date) | Schema spec Part A |
+| 2 Missing core tables | `people` as the identity spine with `student_profiles`, `staff_profiles`, `person_roles`; plus sessions, classes, sections, subjects, `class_subjects`, `timetable_slots`, `enrollments`, exams/papers/marks, assignments/submissions | Schema spec Part A and C |
+| 3 Parent links | `parent_student_links` with `verification_status`; only `verified` links grant portal access; staff verifies in phase 1 | Schema spec Part A and C |
+| 4 Double payment link | Drop `payments.invoice_id`; `payment_allocations` is the only payment-to-invoice link, with reversal rows instead of deletes | Schema spec Part A and C |
+
+Gaps 5–10 are addressed inside the spec because money and approval tables cannot be specified without them: reversals, approval hash invalidation, DB-enforced rules, hashed QR tokens, uniqueness/money checks, and audit/consent.
+
 ## Suggested next step
 
-Confirm answers to gaps 1–4 (they change table shapes), then produce the field-by-field specification: exact data types, constraints, indexes, foreign keys and RLS policies per table.
+The field-by-field specification draft now exists at `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md`. Next: owner sign-off on the gap 1–4 recommendations and the open questions in that document, then a table-by-table review before any migration is written.
 
 ## Open owner decisions
 
-- [ ] Which gap 1–4 answers to adopt.
+- [ ] Which gap 1–4 answers to adopt (recommendations above).
 - [ ] Separate provider project vs. any reuse of existing infrastructure (separate is recommended).
 - [ ] Whether this system is staff-only, or also exposes student and parent portals in the first phase.
 - [ ] Whether the system is for one college or multi-campus, since that changes `classes`/`sections` and scoping in RLS.
 - [ ] Which approvals are mandatory (Principal only, or a chain) and who can reverse a payment.
 - [ ] Data retention and consent wording for ID cards and any camera/biometric phase.
+- [ ] Parent verification method: office documents only, or paid SMS OTP (cost policy applies).
