@@ -1,12 +1,12 @@
-# College Management System — schema specification (draft, planning only)
+# College Management System — schema specification
 
-**Status:** planning draft. Gap 1–4 recommendations and Part H defaults adopted 2026-11-29; **no migration file, table, policy, function or Supabase change has been made, and none is created by this document.**
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` is drafted but **not yet applied**, so the live project still holds no CMS table or policy.
 **Date:** 2026-11-29.
 **Depends on:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (source ER diagram and gap list).
 
-This document answers gaps 1–4 with a recommended design, then specifies every table field by field: type, nullability, default, constraints, foreign keys, indexes and RLS. It also describes the server-side functions and invariants that gaps 5–10 need, because money and approval tables cannot be specified without them. All SQL-like text here is specification prose for review, not executable migration code.
+This document answers gaps 1–4 with a recommended design, then specifies every table field by field: type, nullability, default, constraints, foreign keys, indexes and RLS. It also describes the server-side functions and invariants that gaps 5–10 need, because money and approval tables cannot be specified without them. All SQL-like text here is specification prose for review; the executable files live in `cms/supabase/migrations/` and follow this document.
 
-**Decision status (2026-11-29):** the owner accepted the gap 1–4 recommendations and the Part H defaults recorded in the adoption record below. That is sign-off on the **plan only** — still no migration, table, policy, function or provider project. This revision also includes the table-by-table consistency review of Part C. `AGENTS.md` still applies: the college ERP gets no schema, provider project or code until separately authorised, and the Blogger/AdSense mission stays first.
+**Decision status (2026-11-29):** the owner accepted the gap 1–4 recommendations and the Part H defaults recorded in the adoption record below, completed the table-by-table review of Part C, then created the separate `cms` Supabase project and asked for implementation to start. Implementation is step-by-step: one migration per Part F step, RLS in the same file as its table, negative tests before the next step. The college ERP stays a separate system from the AIOU LMS (never the same project or migration folder), and the Blogger/AdSense mission stays first.
 
 ---
 
@@ -768,7 +768,7 @@ Every policy targets `authenticated`; no policy targets `anon`. Tables holding p
 7. RLS policies per table, then negative tests with seeded accounts.
 8. Only then invoice and marks UI.
 
-Each step is its own migration, its own review, and is tested on a **separate** Supabase project. Nothing is applied to the AIOU LMS project. The separate project does not exist yet: creating it, adding its keys, and writing the first migration each need a separate explicit go-ahead.
+Each step is its own migration, its own review, and is tested on the **separate** `cms` Supabase project. Nothing is applied to the AIOU LMS project. The owner created that project on 2026-11-29 and connected it to Vercel. Step 1 is drafted as `cms/supabase/migrations/20261129120000_foundation.sql` and has not been applied yet. ERP migration files never live in `/supabase/migrations`, which belongs to the LMS.
 
 ## Part G — Test plan for RLS (to run at implementation time)
 
@@ -809,6 +809,6 @@ Fixed in this revision:
 9. **Marks RLS dependency documented**: the teacher policy needs an `exists` join through `exam_papers` to `class_subjects`.
 10. **Two invariants added** (teacher timetable conflict, invoice line/subtotal match), plus roll and reversal invariants in Part E.
 
-Still open, and deliberately not decided here: the discount limit value, retention periods (item 8), and whether the separate Supabase project will be created on the free tier. None block the document; all block the first migration.
+Still open, and deliberately not decided here: the discount limit value and the retention periods (item 8). Both are settings/policy values rather than schema blockers, and both must be settled before the fee and retention code is written.
 
-No decision here authorises code. Next step is a separate explicit request to create the isolated project and write migration 1 (`private` schema, helpers, `audit_log`).
+**Implementation update (2026-11-29):** the owner created the isolated Supabase project (`cms`) and connected it to Vercel. Migration 1 — `cms/supabase/migrations/20261129120000_foundation.sql` (extensions, `private` schema, `set_updated_at`, append-only `audit_log`) — is drafted and has **not** been applied, so no table or policy exists in the live project yet. Its publishable key is client-safe by design; the service-role key and database password must never enter the repository, this chat, or a Vercel client-side environment variable.

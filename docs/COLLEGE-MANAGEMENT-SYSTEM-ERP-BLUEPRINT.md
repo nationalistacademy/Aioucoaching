@@ -1,8 +1,8 @@
 # College Management System — blueprint and ER diagram (planning only)
 
-**Status:** planning artifact. No code, schema, migration, provider project or deployment exists for this system.
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and migration 1 is drafted under `cms/supabase/` (not yet applied). No application code, UI or deployment exists for this system.
 **Filed:** 2026-11-29, from the owner's "Finalized Planning Blueprint". The ER diagram and gap list below are the source content, unchanged.
-**Companion:** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — recommended answers to gaps 1–4 and a field-by-field schema specification (types, constraints, indexes, foreign keys, RLS). Still planning only; no migration or Supabase change.
+**Companion:** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — recommended answers to gaps 1–4 and a field-by-field schema specification (types, constraints, indexes, foreign keys, RLS). Its migrations live under `cms/supabase/migrations/` and are applied only to the separate `cms` Supabase project.
 
 ## Where this sits in the repository
 
@@ -207,7 +207,7 @@ erDiagram
 
 ## Gaps to resolve before the field-by-field schema spec
 
-The original gap list is preserved below. The gap 1–4 recommendations in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` were adopted by the owner on 2026-11-29. Adoption covers the plan only: still no schema, migration, provider project or code.
+The original gap list is preserved below. The gap 1–4 recommendations in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` were adopted by the owner on 2026-11-29, and the separate `cms` Supabase project was created afterwards; its migrations are written under `cms/supabase/migrations/` and never in this repository's LMS `supabase/` folder.
 
 These are things the blueprint implies but does not yet define. Each one will change the schema if left open.
 
@@ -235,7 +235,7 @@ Gaps 5–10 are addressed inside the spec because money and approval tables cann
 
 ## Suggested next step
 
-The field-by-field specification draft now exists at `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md`. Next: owner sign-off on the gap 1–4 recommendations and the open questions in that document, then a table-by-table review before any migration is written.
+The field-by-field specification is at `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` and the plan is adopted. Implementation now follows Part F one step at a time: migration 1 (`private` schema, helpers, `audit_log`) is drafted, then identity tables, academic structure, attendance, fees and the exam/approval workflow, each with its RLS policies and negative tests.
 
 ## Open owner decisions
 

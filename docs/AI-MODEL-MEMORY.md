@@ -11,7 +11,7 @@
 - **Priority now:** Existing student-facing tools and AI Content Studio.
 - **Not the priority now:** LMS expansion, auth/quiz work, infrastructure projects.
 - **College management (ERP) blueprint:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` — planning only (people/ID cards, attendance, fees, approvals). No schema or code exists. It is not the AIOU LMS; never add its tables to the LMS Supabase project.
-- **ERP schema spec (draft):** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — gap 1–4 answers plus types, constraints, indexes, FKs and RLS per table. Plan defaults adopted 2026-11-29; still no DDL. Project creation and the first migration need a separate explicit go-ahead, in a separate Supabase project only.
+- **ERP schema spec (draft):** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — gap 1–4 answers plus types, constraints, indexes, FKs and RLS per table. Plan defaults adopted 2026-11-29. The separate `cms` Supabase project exists; migration 1 is drafted under `cms/supabase/migrations/` and not yet applied. Target only that project, never the LMS one.
 - **Paused:** Cloudflare changes.
 - **No-go without explicit permission:** production deploys, merges to main, DNS, Cloudflare, Blogger live edits, Firebase/Supabase production config, student records, auth, enrollment, scores.
 - **Cost:** No paid APIs/services or recurring costs without approval.
