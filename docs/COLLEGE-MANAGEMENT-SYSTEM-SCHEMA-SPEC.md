@@ -1,6 +1,6 @@
 # College Management System — schema specification
 
-**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` was verified by running it twice on a throwaway local PostgreSQL 16.2 cluster and then **applied to the live `cms` project on 2026-11-29** with `supabase db push`; the remote migration history matches. Live checks confirmed `audit_log` with RLS enabled, zero policies, no `anon`/`authenticated` privilege, and refused `anon` access. The live project therefore holds `audit_log` only — no identity, attendance, fee, exam or workflow table yet.
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` was verified by running it twice on a throwaway local PostgreSQL 16.2 cluster and then **applied to the live `cms` project on 2026-11-29** with `supabase db push`; the remote migration history matches. Live checks confirmed `audit_log` with RLS enabled, zero policies, no `anon`/`authenticated` privilege, and refused `anon` access. Migration 2 (`20261129130000_identity_and_access.sql`) is applied on top of it: `people`, `profiles`, `person_roles`, `parent_student_links`, the seven RLS helpers, `private.fn_audit_row()`, the `audit_log.actor_person_id` foreign key and the admin read policy. Attendance, fee, exam and workflow tables do not exist yet.
 **Date:** 2026-11-29.
 **Depends on:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (source ER diagram and gap list).
 
@@ -89,7 +89,7 @@ This also closes the diagram's missing relationship: the Parent portal's "verifi
 |---|---|---|
 | `private.current_person_id()` | uuid | `people.id` for `auth.uid()`, null if unlinked |
 | `private.has_role(text)` | boolean | active institution-wide role grant |
-| `private.has_any_role(text[])` | boolean | any of the listed roles |
+| `private.is_any_role(text[])` | boolean | any of the listed roles |
 | `private.is_staff()` | boolean | admin, principal, vice_principal, coordinator, accountant, teacher, receptionist or security |
 | `private.is_admin_or_principal()` | boolean | admin, principal or vice_principal |
 | `private.teaches_subject(uuid)` | boolean | current person teaches this `class_subject_id` |
@@ -100,6 +100,8 @@ This also closes the diagram's missing relationship: the Parent portal's "verifi
 | `private.rebuild_attendance_daily(uuid, date)` | void | recompute one daily row from approved events |
 
 Frontends never call `private` functions directly for reads. Policy expressions wrap them in `(select private.fn())` so PostgreSQL evaluates them once per statement, matching the pattern already used in the LMS migrations.
+
+**Implemented so far:** migration 2 ships `current_person_id`, `has_role`, `is_any_role`, `is_staff`, `is_admin_or_principal`, `parent_of` and `grant_role` (renamed from the earlier `has_any_role` at the owner's request), plus the trigger-only `fn_audit_row`, `fn_guard_people_self_update`, `fn_check_people_dob` and `fn_check_parent_link_roles`. `teaches_subject`, `teaches_student`, `can_view_person`, `invoice_balance` and `rebuild_attendance_daily` arrive with the tables they read; until `can_view_person` exists, a teacher sees only their own `people` row.
 
 ---
 
@@ -757,10 +759,10 @@ Every policy targets `authenticated`; no policy targets `anon`. Tables holding p
 
 ---
 
-## Part F — Implementation order (plan approved; code not yet authorised)
+## Part F — Implementation order (steps 1–2 applied to the `cms` project)
 
 1. `private` schema, helper functions, `set_updated_at`, `audit_log` and its trigger.
-2. `people`, `profiles`, `person_roles`, `parent_student_links`, `student_profiles`, `staff_profiles`.
+2. `people`, `profiles`, `person_roles`, `parent_student_links`, `student_profiles`, `staff_profiles`. Applied except `student_profiles`/`staff_profiles`, which need `academic_sessions`, `classes` and `sections` and therefore move into step 3.
 3. Academic structure: sessions, classes, sections, subjects, `class_subjects`, `timetable_slots`, `enrollments`.
 4. Attendance: devices, ID cards, gate events, daily, class records, rebuild function.
 5. Fees: categories, structures, invoices, items, payments, allocations, reversals, expenses.
@@ -811,4 +813,4 @@ Fixed in this revision:
 
 Still open, and deliberately not decided here: the discount limit value and the retention periods (item 8). Both are settings/policy values rather than schema blockers, and both must be settled before the fee and retention code is written.
 
-**Implementation update (2026-11-29):** the owner created the isolated Supabase project (`cms`) and connected it to Vercel. Migration 1 — `cms/supabase/migrations/20261129120000_foundation.sql` (extensions, `private` schema, `set_updated_at`, append-only `audit_log`) — is drafted and has **not** been applied to the live project, so no table or policy exists there yet. It was instead applied twice to a throwaway local PostgreSQL 16.2 cluster dressed as Supabase (`anon`, `authenticated`, `service_role`, plus Supabase's default `GRANT ALL` on new public tables): the re-run changed nothing, and `anon`/`authenticated` were refused on every privilege, with RLS alone still returning zero rows even while a `SELECT` grant existed for the test. Its publishable key is client-safe by design; the service-role key and database password must never enter the repository, this chat, or a Vercel client-side environment variable.
+**Implementation update (2026-11-29):** the owner created the isolated Supabase project (`cms`) and connected it to Vercel. Migration 1 — `cms/supabase/migrations/20261129120000_foundation.sql` (extensions, `private` schema, `set_updated_at`, append-only `audit_log`) — was applied to the live project, and migration 2 (`20261129130000_identity_and_access.sql`) followed it after the same two-run local check plus an 81-check local suite and 22 live checks. It was instead applied twice to a throwaway local PostgreSQL 16.2 cluster dressed as Supabase (`anon`, `authenticated`, `service_role`, plus Supabase's default `GRANT ALL` on new public tables): the re-run changed nothing, and `anon`/`authenticated` were refused on every privilege, with RLS alone still returning zero rows even while a `SELECT` grant existed for the test. Its publishable key is client-safe by design; the service-role key and database password must never enter the repository, this chat, or a Vercel client-side environment variable.
