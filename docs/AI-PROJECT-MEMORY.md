@@ -1,6 +1,6 @@
 # AIOU Coaching — persistent project memory for AI models
 
-_Last reviewed: 2026-11-02. This is a maintained project brief, not a claim that every remembered item has been re-verified against the live product._
+_Last reviewed: 2026-11-29. This is a maintained project brief, not a claim that every remembered item has been re-verified against the live product._
 
 ## 1. What this project is
 AIOU Coaching is an independent educational support website and tools project for learners associated with Allama Iqbal Open University (AIOU), Pakistan. Its purpose is to help students understand course questions, practise, organize study work, improve their own drafts, and create clean study documents.
@@ -60,6 +60,11 @@ The Blogger site is a key public distribution channel. Content areas discussed i
 ### LMS and authentication
 An LMS and quiz roadmap has existed, including student progress and authorization requirements. The owner has explicitly deprioritized LMS work in favour of free student-facing tools. Do not expand, migrate, deploy, or alter LMS/auth/quiz/enrollment/score/student-data systems unless asked.
 
+What exists in the repository at last review: `lms/` holds sign-in, dashboard, course, lesson, quiz, quiz-result, reset-password and admin pages backed by Supabase Auth and RLS through `lms/supabase-config.js`; migrations live in `supabase/migrations/` (enrollment/quiz hardening, and a Phase 1 profile-preferences and least-privilege hardening). The browser config and the Phase 1 migration header name different Supabase project refs — confirm which is live before any migration or Auth change.
+
+### College management system / ERP (planning only)
+`docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` holds the owner's college-management blueprint: people and ID cards, gate/QR and per-class attendance, fee structures, invoices, payments, allocations and expenses, plus result/exam/academic-change approval workflows. It is a **planning artifact only** — no schema, migration, provider project or code exists. It is a separate product from the AIOU student LMS: different users, money data and retention rules, so it must not be implemented inside the LMS Supabase project. Its documented gaps (attendance granularity, missing core tables, parent links, redundant payment link, reversals, approval invalidation, DB-enforced rules, QR token design, money uniqueness, audit/consent) must be resolved before schema work, and `AGENTS.md` priority still keeps the Blogger/AdSense mission first.
+
 ## 5. Technical context (verify before changing)
 The repository README describes:
 - Blogger resources and a separate Supabase-backed LMS.
@@ -79,7 +84,7 @@ Known prior owner direction:
 - Canonical Blogger Page body files are in repository-root `p/`; `p/tool.html` is the source for Blogger `/p/tool.html` after manual publication.
 - Canonical Blogger Post sources are in repository-root `post/`; individual topics may use `post/<topic>/post.html`. Blogger controls each public permalink.
 - Standalone browser application pages remain in `tools/`; do not mix full app documents with Blogger body fragments.
-- The theme is `theme/aioucoahing.xml`, a JetTheme 2.9-derived Blogger XML theme. Its page/post body is rendered inside `.entry-text` / `#page-content` (posts also use `#post-body`).
+- The theme is `theme/aioucoaching.xml`, a JetTheme 2.9-derived Blogger XML theme. Its page/post body is rendered inside `.entry-text` / `#page-content` (posts also use `#post-body`).
 - Reuse theme tokens such as `--jt-primary`, `--jt-heading-color`, `--jt-bg-light`, `--jt-border-light`, `--glass-bg`, `--glass-bg-soft`, `--glass-border`, `--glass-shadow`, and `--glass-radius` only after rechecking the current XML.
 - Blogger HTML must be body fragments only; no `html/head/body` wrappers. Scope CSS under unique root classes; avoid duplicate `h1`, global resets, broken IDs, unverified scripts and duplicated JSON-LD.
 - Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md` before creating or editing Blogger page/post code.
@@ -109,5 +114,5 @@ Known prior owner direction:
 5. Test and report evidence, including limitations.
 6. Update these memory/decision files when a meaningful decision changes.
 
-## 9. What success looks like
+## 10. What success looks like
 A student can open the site on an ordinary phone and quickly find a free, understandable, trustworthy tool that helps them learn and improve their own work—without misleading claims, hidden costs, privacy surprises, or academic misconduct.

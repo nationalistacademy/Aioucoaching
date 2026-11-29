@@ -34,7 +34,7 @@ This folder contains **Blogger Page body HTML**. Its file names are intentionall
 
 ## Strict theme-compatibility rules
 
-The shared theme is [`../theme/aioucoahing.xml`](../theme/aioucoahing.xml). It is a JetTheme 2.9-derived Blogger XML theme with an existing content wrapper (`.entry-text`, `#page-content`) and shared style tokens. The page file is a **body fragment**, not a full HTML document.
+The shared theme is [`../theme/aioucoaching.xml`](../theme/aioucoaching.xml). It is a JetTheme 2.9-derived Blogger XML theme with an existing content wrapper (`.entry-text`, `#page-content`) and shared style tokens. The page file is a **body fragment**, not a full HTML document.
 
 - Never add document-level `<html>`, `<head>`, or `<body>` wrappers.
 - Do not replace, duplicate, or edit the Blogger theme from a page-body file.

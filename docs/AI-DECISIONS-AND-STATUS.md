@@ -1,6 +1,6 @@
 # AIOU Coaching — decisions, priorities, and current status
 
-_Last updated: 2026-11-02. Re-check repository and deployment state before relying on status notes._
+_Last updated: 2026-11-29. Re-check repository and deployment state before relying on status notes._
 
 ## Durable decisions
 | Area | Decision |
@@ -16,6 +16,7 @@ _Last updated: 2026-11-02. Re-check repository and deployment state before relyi
 | Release policy | Branch + reviewable PR; no merge/deploy without authorization |
 | Cloudflare | Paused until owner explicitly resumes |
 | LMS | Deprioritized; do not expand without explicit request |
+| College management system (ERP) | Planning only in `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md`; no schema, project or code. Separate system from the AIOU LMS — never add its tables to the LMS Supabase project. Must not displace the Blogger/AdSense mission |
 | Production changes | No DNS, Blogger live edits, Worker routes, auth, student data, or production config without explicit approval |
 | Blogger Page sources | Root `p/<slug>.html`; body fragments mapped to `/p/<slug>.html` after manual publication |
 | Blogger Post sources | Root `post/<topic>/post.html`; Blogger controls public post permalinks |
@@ -23,6 +24,16 @@ _Last updated: 2026-11-02. Re-check repository and deployment state before relyi
 | Blogger theme contract | Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md` before writing HTML |
 | Immediate mission | AdSense readiness of public Blogger site first; national student reach second. Use `docs/ADSENSE-READINESS-AUDIT.md`; no approval/ranking guarantees |
 
+
+## Repository state observed 2026-11-29 (documentation review, not a live-service check)
+- `p/` holds Blogger Page sources (about, contact, privacy, terms, disclaimer, dmca, faqs, how-it-works, tools, tool-template, student-login, aiou-tool-kit); `post/`, `posts/`, `pages/` and `theme/aioucoaching.xml` are present.
+- `tools/` holds 20 standalone student tools; `academic-library/` holds programme-wise study guides; `lms/` holds the Supabase-backed LMS pages.
+- Two migrations exist: `20261028000000_harden_lms_enrollment_and_quiz_writes.sql` and `20261126115928_phase1_profile_preferences_security_hardening.sql`.
+- Tests: `tests/site.spec.js`, `tests/lms-security.spec.js`, `tests/firebase-pwa.spec.js` with Playwright 1.56.1 and npm scripts `test` and `test:lms-security`.
+- Workflows include Browser QA, Pages deploy, LMS security E2E, Firebase LMS deploy, plus inherited templates (`azure-functions-app-nodejs.yml`, `node.js.yml`, `npm-publish-github-packages.yml`, `batch-generate.yml`) that are unrelated to this product and need an owner decision.
+- Open documentation inconsistency: `lms/supabase-config.js` points at Supabase project `ktmeipbspavgvgecqzwg`, while the Phase 1 migration header records `tjfqkawhojobdartjoki`. One of these is stale; confirm the live project before any migration, Auth URL or E2E run.
+- Root-level archive clutter: `aiou-coaching (1).zip` (~978 KB) and `favicon.zip` (~555 KB) are committed. Removal is not authorized in this review; treat as cleanup follow-up.
+- The `lms-security.spec.js` real-account E2E run is still recorded as pending; no run result was verified here.
 
 ## Current work priority
 1. Audit and improve existing free tools; fix actual broken student-facing flows.
@@ -52,6 +63,12 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-11-29
+- Filed the owner's college-management (ERP) blueprint as `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (moved from the repository root, spaces removed from the filename) with its source ER diagram and gap list preserved, plus repository-specific scope boundaries and open owner decisions.
+- Recorded it as planning only and as a separate system from the AIOU LMS: no LMS schema, policy or Supabase project changes; gaps 1–4 block the field-by-field schema spec.
+- Linked the blueprint from `README.md` and the AI/model memory cards; added the LMS project-reference inconsistency warning to `lms/README.md`.
+- Reviewed repository documentation state and recorded the observed structure, tests, workflows and open documentation issues above. No code, schema, Blogger or deployment change was made.
+
 ### 2026-11-02
 - Added cross-model project memory and agent operating instructions on a dedicated documentation branch.
 - Reaffirmed free student-facing tools as the first priority; Cloudflare paused; LMS not to be expanded without request.

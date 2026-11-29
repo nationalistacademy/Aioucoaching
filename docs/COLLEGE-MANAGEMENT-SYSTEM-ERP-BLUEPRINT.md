@@ -1,4 +1,30 @@
-# College Management System — ER Diagram (planning only)
+# College Management System — blueprint and ER diagram (planning only)
+
+**Status:** planning artifact. No code, schema, migration, provider project or deployment exists for this system.
+**Filed:** 2026-11-29, from the owner's "Finalized Planning Blueprint". The ER diagram and gap list below are the source content, unchanged.
+
+## Where this sits in the repository
+
+The repository currently holds three distinct things:
+
+1. **AIOU Coaching public product** — Blogger site, `p/` and `post/` sources, free student tools in `tools/`, academic library. This is the current top-level mission (`docs/ADSENSE-READINESS-AUDIT.md`).
+2. **AIOU student LMS** — `lms/` pages backed by Supabase Auth + RLS, with migrations in `supabase/migrations/`. Deprioritized, not to be expanded without an explicit request.
+3. **College management system (this document)** — an institutional operations product: people and ID cards, gate/QR and per-class attendance, fees, invoices, payments and expenses, and result/exam/academic-change approval workflows.
+
+This blueprint is **not** the AIOU student LMS and must not be implemented inside it. The AIOU LMS stores course enrolment, lessons, quizzes and scores for AIOU learners; this system stores institutional staff/student operations and money. They have different users, different data sensitivity and different retention rules.
+
+**Proposed, pending owner confirmation:** implement this in its own Supabase project (or equivalent) with separate credentials, never by adding tables to the AIOU LMS project referenced by `lms/supabase-config.js`.
+
+## Non-negotiables before any schema work
+
+- No table, migration or RLS policy is added to the existing AIOU LMS Supabase project for this system.
+- Gaps 1–4 below change table shapes and must be answered before the field-by-field specification.
+- The specification must include exact types, constraints, indexes, foreign keys and RLS policies per table, plus the server-side functions that enforce approval and money rules.
+- No real student, staff, guardian, payment or biometric/camera data is committed, seeded into Git, or used in tests. Test fixtures must be synthetic.
+- No deployment, provider project creation or production data change without explicit owner authorization. `AGENTS.md` priority 6 still applies: the Blogger/AdSense mission comes first.
+- QR/ID-card and any future camera/biometric phase needs a consent record and retention rule before any personal identifier is stored (gap 10).
+
+## Source diagram
 
 Source: the "Finalized Planning Blueprint". No code, no database changes.
 Types below are **proposed placeholders** so the diagram renders. They are not the final schema spec.
@@ -195,4 +221,13 @@ These are things the blueprint implies but does not yet define. Each one will ch
 
 ## Suggested next step
 
-Confirm answers to gaps 1-4 (they change table shapes), then produce the field-by-field specification: exact data types, constraints, indexes, foreign keys and RLS policies per table.
+Confirm answers to gaps 1–4 (they change table shapes), then produce the field-by-field specification: exact data types, constraints, indexes, foreign keys and RLS policies per table.
+
+## Open owner decisions
+
+- [ ] Which gap 1–4 answers to adopt.
+- [ ] Separate provider project vs. any reuse of existing infrastructure (separate is recommended).
+- [ ] Whether this system is staff-only, or also exposes student and parent portals in the first phase.
+- [ ] Whether the system is for one college or multi-campus, since that changes `classes`/`sections` and scoping in RLS.
+- [ ] Which approvals are mandatory (Principal only, or a chain) and who can reverse a payment.
+- [ ] Data retention and consent wording for ID cards and any camera/biometric phase.

@@ -10,6 +10,7 @@
 - **Main goal:** Free, useful, mobile-first student tools that help learners understand, practise, improve their own writing, and prepare study documents.
 - **Priority now:** Existing student-facing tools and AI Content Studio.
 - **Not the priority now:** LMS expansion, auth/quiz work, infrastructure projects.
+- **College management (ERP) blueprint:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` — planning only (people/ID cards, attendance, fees, approvals). No schema or code exists. It is not the AIOU LMS; never add its tables to the LMS Supabase project.
 - **Paused:** Cloudflare changes.
 - **No-go without explicit permission:** production deploys, merges to main, DNS, Cloudflare, Blogger live edits, Firebase/Supabase production config, student records, auth, enrollment, scores.
 - **Cost:** No paid APIs/services or recurring costs without approval.
@@ -25,7 +26,7 @@
 - Blogger Page HTML body fragments: repository-root `p/<exact-slug>.html` → Blogger `/p/<exact-slug>.html` after manual publishing.
 - Blogger Post HTML sources: repository-root `post/<topic>/post.html`; Blogger controls the public permalink.
 - Standalone web-app HTML stays in `tools/`.
-- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/aioucoahing.xml` before writing page/post code.
+- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/aioucoaching.xml` before writing page/post code.
 - Write fragments only (no html/head/body wrappers); scope CSS; preserve theme tokens, dark mode, responsive layout, accessibility and RTL/LTR.
 - A repo commit does not publish Blogger. Never publish or upload XML without explicit owner approval.
 

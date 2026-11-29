@@ -13,11 +13,12 @@ Independent study-support tools, Blogger resources, and a separate Supabase-back
 - Storage rules: [storage.rules](storage.rules)
 - Blogger Page HTML sources: [p/](p/README.md), including the canonical [Student Login portal](p/student-login.html) (maps to Blogger `/p/<slug>.html` after manual publication)
 - Blogger Post HTML sources: [post/](post/README.md) (Blogger controls public post permalinks)
-- Blogger theme: [theme/aioucoahing.xml](theme/aioucoahing.xml)
+- Blogger theme: [theme/aioucoaching.xml](theme/aioucoaching.xml)
 - AdSense readiness audit and approval gate: [docs/ADSENSE-READINESS-AUDIT.md](docs/ADSENSE-READINESS-AUDIT.md)
 - Blogger theme compatibility: [docs/BLOGGER-THEME-COMPATIBILITY.md](docs/BLOGGER-THEME-COMPATIBILITY.md)
 - Blogger HTML coding and QA rules: [docs/BLOGGER-HTML-CODING-RULES.md](docs/BLOGGER-HTML-CODING-RULES.md)
 - LMS security guide: [lms/README.md](lms/README.md)
+- College management (ERP) blueprint and ER diagram — planning only: [docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md](docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md)
 
 ## Academic library
 
@@ -35,8 +36,12 @@ The Firebase starter provides email/password Auth, profile documents, password r
 ## PWA and Cloudflare
 The companion app is separate from Blogger and the Blogger XML must be uploaded manually. A custom domain being connected does not verify DNS, Worker routing or origin configuration; no DNS or Worker route was changed. Verify the exact domain and rollback plan before same-origin service-worker routing.
 
+## College management system (planning only)
+[docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md](docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md) holds the college-management (ERP) blueprint: people and ID cards, gate and class attendance, fees/invoices/payments/expenses, and academic approval workflows. It is a planning artifact only — no schema, migration, project or code exists for it. It is a separate system from the AIOU student LMS and must not be added to that Supabase project. Its gap list must be resolved before any schema work.
+
 ## Security boundaries
 - LMS pages, enrollment, quizzes, scores and Supabase authorization are not changed by the Firebase starter.
+- The college-management blueprint must not be implemented inside the AIOU LMS schema, tables or Supabase project.
 - LMS/authenticated routes remain excluded from public PWA caching.
 - Admin access must be enforced by trusted server-side claims and Security Rules, not client-side roles.
 - Never commit service-account JSON, private keys, API secrets or Cloudflare tokens.
