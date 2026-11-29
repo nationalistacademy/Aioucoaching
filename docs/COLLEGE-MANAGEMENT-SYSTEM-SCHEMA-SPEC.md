@@ -1,6 +1,6 @@
 # College Management System — schema specification
 
-**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` is drafted but **not yet applied**, so the live project still holds no CMS table or policy.
+**Status:** plan adopted 2026-11-29. The isolated `cms` Supabase project now exists and implementation has started: `cms/supabase/migrations/20261129120000_foundation.sql` is drafted and verified by running it twice on a throwaway local PostgreSQL 16.2 cluster, but it is **not yet applied to the live project**, so the live project still holds no CMS table or policy.
 **Date:** 2026-11-29.
 **Depends on:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (source ER diagram and gap list).
 
@@ -768,7 +768,7 @@ Every policy targets `authenticated`; no policy targets `anon`. Tables holding p
 7. RLS policies per table, then negative tests with seeded accounts.
 8. Only then invoice and marks UI.
 
-Each step is its own migration, its own review, and is tested on the **separate** `cms` Supabase project. Nothing is applied to the AIOU LMS project. The owner created that project on 2026-11-29 and connected it to Vercel. Step 1 is drafted as `cms/supabase/migrations/20261129120000_foundation.sql` and has not been applied yet. ERP migration files never live in `/supabase/migrations`, which belongs to the LMS.
+Each step is its own migration, its own review, and is tested on the **separate** `cms` Supabase project. Nothing is applied to the AIOU LMS project. The owner created that project on 2026-11-29 and connected it to Vercel. Step 1 is drafted as `cms/supabase/migrations/20261129120000_foundation.sql`, has been applied twice to a throwaway local PostgreSQL 16.2 cluster (idempotent; `anon` and `authenticated` denied on every path), and has not been applied to the live project yet. ERP migration files never live in `/supabase/migrations`, which belongs to the LMS.
 
 ## Part G — Test plan for RLS (to run at implementation time)
 
@@ -811,4 +811,4 @@ Fixed in this revision:
 
 Still open, and deliberately not decided here: the discount limit value and the retention periods (item 8). Both are settings/policy values rather than schema blockers, and both must be settled before the fee and retention code is written.
 
-**Implementation update (2026-11-29):** the owner created the isolated Supabase project (`cms`) and connected it to Vercel. Migration 1 — `cms/supabase/migrations/20261129120000_foundation.sql` (extensions, `private` schema, `set_updated_at`, append-only `audit_log`) — is drafted and has **not** been applied, so no table or policy exists in the live project yet. Its publishable key is client-safe by design; the service-role key and database password must never enter the repository, this chat, or a Vercel client-side environment variable.
+**Implementation update (2026-11-29):** the owner created the isolated Supabase project (`cms`) and connected it to Vercel. Migration 1 — `cms/supabase/migrations/20261129120000_foundation.sql` (extensions, `private` schema, `set_updated_at`, append-only `audit_log`) — is drafted and has **not** been applied to the live project, so no table or policy exists there yet. It was instead applied twice to a throwaway local PostgreSQL 16.2 cluster dressed as Supabase (`anon`, `authenticated`, `service_role`, plus Supabase's default `GRANT ALL` on new public tables): the re-run changed nothing, and `anon`/`authenticated` were refused on every privilege, with RLS alone still returning zero rows even while a `SELECT` grant existed for the test. Its publishable key is client-safe by design; the service-role key and database password must never enter the repository, this chat, or a Vercel client-side environment variable.
