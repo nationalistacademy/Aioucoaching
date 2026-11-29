@@ -17,7 +17,7 @@ _Last updated: 2026-11-29. Re-check repository and deployment state before relyi
 | Cloudflare | Paused until owner explicitly resumes |
 | LMS | Deprioritized; do not expand without explicit request |
 | College management system (ERP) | Planning only in `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md`; no schema, project or code. Separate system from the AIOU LMS — never add its tables to the LMS Supabase project. Must not displace the Blogger/AdSense mission |
-| College ERP schema | Draft spec in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` (gap 1–4 recommendations, types, constraints, indexes, FKs, RLS). Unapproved: no DDL, migration or provider project exists |
+| College ERP schema | Spec in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` (gap 1–4 answers, types, constraints, indexes, FKs, RLS). Plan defaults adopted 2026-11-29 (single campus, coordinator chain, office-verified parents, per-exam marks, batch fee generation, biometrics deferred). No DDL, migration or provider project exists; those need a separate go-ahead |
 | Production changes | No DNS, Blogger live edits, Worker routes, auth, student data, or production config without explicit approval |
 | Blogger Page sources | Root `p/<slug>.html`; body fragments mapped to `/p/<slug>.html` after manual publication |
 | Blogger Post sources | Root `post/<topic>/post.html`; Blogger controls public post permalinks |
@@ -65,6 +65,8 @@ Before a PR is considered ready:
 
 ## Change log
 ### 2026-11-29
+- Owner adopted the gap 1–4 recommendations and the nine Part H defaults (single campus; teacher → coordinator → principal chain; invoice-level discounts with a principal threshold; office-verified parents; 7-day teacher attendance window; per-exam marks publishing; batch fee generation; proposed retention periods; biometrics deferred). Recorded in the schema spec adoption record. Plan-only: no schema, migration, provider project or code.
+- Completed the Part C table-by-table review and fixed ten consistency defects, including roll numbers moving to `enrollments`, invoice default status `draft`, automatic approval of valid gate scans, removal of non-immutable CHECK constraints, the missing coordinator role, corrected allocation invariants, reversal caps and the marks RLS join.
 - Added `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md`: recommended answers to gaps 1–4 and a field-by-field specification (types, nullability, defaults, constraints, indexes, foreign keys, RLS per table), plus invariants for gaps 5–10, an RLS test plan and open questions. Planning prose only — no migration file, table, policy, function or Supabase change was created.
 - Filed the owner's college-management (ERP) blueprint as `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (moved from the repository root, spaces removed from the filename) with its source ER diagram and gap list preserved, plus repository-specific scope boundaries and open owner decisions.
 - Recorded it as planning only and as a separate system from the AIOU LMS: no LMS schema, policy or Supabase project changes; gaps 1–4 block the field-by-field schema spec.

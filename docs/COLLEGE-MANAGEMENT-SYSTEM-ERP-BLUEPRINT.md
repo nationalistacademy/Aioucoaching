@@ -207,7 +207,7 @@ erDiagram
 
 ## Gaps to resolve before the field-by-field schema spec
 
-The original gap list is preserved below. Gaps 1–4 now carry recommended answers in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md`; those recommendations are proposals awaiting owner sign-off, not decisions.
+The original gap list is preserved below. The gap 1–4 recommendations in `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` were adopted by the owner on 2026-11-29. Adoption covers the plan only: still no schema, migration, provider project or code.
 
 These are things the blueprint implies but does not yet define. Each one will change the schema if left open.
 
@@ -222,7 +222,7 @@ These are things the blueprint implies but does not yet define. Each one will ch
 9. **Uniqueness and money rules.** Unique `invoice_no` and `receipt_no` (from sequences), one `attendance` row per person per date (or per class), `numeric` money columns with checks that payments never exceed what is owed.
 10. **Audit log and camera data.** The audit log table is mentioned but not defined. For the later camera phase, biometric data needs a consent table and a retention rule before any face data is stored.
 
-## Gap resolutions (recommended, pending sign-off)
+## Gap resolutions (adopted 2026-11-29; planning only)
 
 | Gap | Recommendation | Where |
 |---|---|---|
@@ -239,10 +239,10 @@ The field-by-field specification draft now exists at `docs/COLLEGE-MANAGEMENT-SY
 
 ## Open owner decisions
 
-- [ ] Which gap 1–4 answers to adopt (recommendations above).
+- [x] Gap 1–4 answers — adopted 2026-11-29 (three attendance tables; `people` identity spine; verified `parent_student_links`; allocations-only payment link).
 - [ ] Separate provider project vs. any reuse of existing infrastructure (separate is recommended).
 - [ ] Whether this system is staff-only, or also exposes student and parent portals in the first phase.
-- [ ] Whether the system is for one college or multi-campus, since that changes `classes`/`sections` and scoping in RLS.
-- [ ] Which approvals are mandatory (Principal only, or a chain) and who can reverse a payment.
-- [ ] Data retention and consent wording for ID cards and any camera/biometric phase.
-- [ ] Parent verification method: office documents only, or paid SMS OTP (cost policy applies).
+- [x] Single campus in phase 1 (adopted); multi-campus would need a separate schema review.
+- [x] Approval chain teacher → coordinator → principal (vice principal optional) (adopted); reversals requested by accountant, approved by principal/admin.
+- [ ] Data retention periods and consent wording still to confirm (proposed values in schema spec Part H; camera/biometric phase deferred indefinitely).
+- [x] Parent verification by office documents in phase 1; paid SMS OTP deferred (adopted).

@@ -1,12 +1,12 @@
 # College Management System — schema specification (draft, planning only)
 
-**Status:** planning draft for owner review. **No migration file, table, policy, function or Supabase change has been made, and none is created by this document.**
+**Status:** planning draft. Gap 1–4 recommendations and Part H defaults adopted 2026-11-29; **no migration file, table, policy, function or Supabase change has been made, and none is created by this document.**
 **Date:** 2026-11-29.
 **Depends on:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` (source ER diagram and gap list).
 
 This document answers gaps 1–4 with a recommended design, then specifies every table field by field: type, nullability, default, constraints, foreign keys, indexes and RLS. It also describes the server-side functions and invariants that gaps 5–10 need, because money and approval tables cannot be specified without them. All SQL-like text here is specification prose for review, not executable migration code.
 
-**Nothing here is approved.** Treat every statement as a proposal until the owner signs it off. The "Open questions" section lists what still needs a decision before implementation. `AGENTS.md` still applies: the college ERP gets no schema, provider project or code until explicitly authorised, and the Blogger/AdSense mission stays first.
+**Decision status (2026-11-29):** the owner accepted the gap 1–4 recommendations and the Part H defaults recorded in the adoption record below. That is sign-off on the **plan only** — still no migration, table, policy, function or provider project. This revision also includes the table-by-table consistency review of Part C. `AGENTS.md` still applies: the college ERP gets no schema, provider project or code until separately authorised, and the Blogger/AdSense mission stays first.
 
 ---
 
@@ -37,7 +37,7 @@ Consequences accepted: two screens (gate monitor, class register), one extra tab
 **Recommendation:** keep `people` as the single identity spine for students, staff, parents and guardians, and attach role profiles 1:1.
 
 - `people` — one row per human in the institution, whatever their role. ID cards, gate events, class attendance and money all point here. This is why `id_cards.person_id` and `attendance_events.person_id` already make sense in the source diagram.
-- `student_profiles` (PK/FK `people.id`) — admission number, admission session, current class/section, roll number, status.
+- `student_profiles` (PK/FK `people.id`) — admission number, admission session, current class/section, status. Roll number is per session and therefore lives on `enrollments`, not here.
 - `staff_profiles` (PK/FK `people.id`) — employee number, designation, department, employment type, joining date.
 - `person_roles` — many-to-many role grants (`admin`, `principal`, `teacher`, `accountant`, `receptionist`, `security`, `parent`, `student`), optionally scoped to a class/section/subject. A person can be a teacher and a parent; one `person_type` column cannot express that reliably.
 - `profiles` — the auth link only: one row per Supabase Auth user, pointing at a person.
@@ -90,12 +90,12 @@ This also closes the diagram's missing relationship: the Parent portal's "verifi
 | `private.current_person_id()` | uuid | `people.id` for `auth.uid()`, null if unlinked |
 | `private.has_role(text)` | boolean | active institution-wide role grant |
 | `private.has_any_role(text[])` | boolean | any of the listed roles |
-| `private.is_staff()` | boolean | admin, principal, vice_principal, accountant, teacher, receptionist or security |
+| `private.is_staff()` | boolean | admin, principal, vice_principal, coordinator, accountant, teacher, receptionist or security |
 | `private.is_admin_or_principal()` | boolean | admin, principal or vice_principal |
 | `private.teaches_subject(uuid)` | boolean | current person teaches this `class_subject_id` |
 | `private.teaches_student(uuid)` | boolean | student is enrolled in a section the teacher teaches |
 | `private.parent_of(uuid)` | boolean | **verified** link from current person to this student |
-| `private.can_view_person(uuid)` | boolean | self, verified parent, teaching staff, or admin/principal/accountant/receptionist |
+| `private.can_view_person(uuid)` | boolean | self; verified parent; teachers only for students they teach (`teaches_student`); admin/principal/accountant/receptionist broadly |
 | `private.invoice_balance(uuid)` | numeric | `total_amount` minus net allocations, security definer |
 | `private.rebuild_attendance_daily(uuid, date)` | void | recompute one daily row from approved events |
 
@@ -131,7 +131,7 @@ Frontends never call `private` functions directly for reads. Policy expressions 
 | full_name | text | no | — | `check (length(btrim(full_name)) between 2 and 120)` |
 | father_name | text | yes | — | length at most 120 |
 | gender | text | yes | — | check in (`male`,`female`,`other`) |
-| date_of_birth | date | yes | — | `check (date_of_birth < current_date)` |
+| date_of_birth | date | yes | — | no CHECK (see note); trigger rejects future dates and implausible ages |
 | phone | text | yes | — | `check (phone ~ '^\+?[0-9 -]{7,20}$')` |
 | email | text | yes | — | `check (email is null or position('@' in email) > 1)` |
 | postal_address | text | yes | — | length at most 500 |
@@ -139,6 +139,7 @@ Frontends never call `private` functions directly for reads. Policy expressions 
 | status | text | no | `'active'` | check in (`active`,`inactive`,`suspended`,`left`,`graduated`,`deceased`) |
 | created_at / updated_at | timestamptz | no | `now()` | |
 
+- **Note on `date_of_birth`:** date sanity is enforced by a BEFORE INSERT/UPDATE trigger, not a CHECK constraint, because `current_date` is not immutable and PostgreSQL CHECK constraints must stay row-deterministic.
 - **Deliberately excluded:** CNIC or national ID images, biometrics, medical notes and free-text case notes. If CNIC is genuinely required for admission, store an application-encrypted value in a separate `person_private` table readable only by `admin`, never in `people`, and never in this repository.
 - Indexes: `(status)`; `lower(full_name)` with `gin_trgm_ops` for search (enable `pg_trgm` at implementation); `(person_type, status)`; `phone`.
 - Referenced by: `id_cards`, all attendance tables, `student_profiles`, `staff_profiles`, `person_roles`, `parent_student_links`, invoices, payments, marks, submissions, `audit_log`.
@@ -153,14 +154,15 @@ Frontends never call `private` functions directly for reads. Policy expressions 
 | admitted_session_id | uuid | no | — | FK `academic_sessions(id)` |
 | current_class_id | uuid | yes | — | FK `classes(id)` |
 | current_section_id | uuid | yes | — | FK `sections(id)`; trigger checks section belongs to class |
-| roll_no | text | yes | — | unique per class, partial index |
 | blood_group | text | yes | — | check in (`A+`,`A-`,`B+`,`B-`,`AB+`,`AB-`,`O+`,`O-`) |
 | emergency_contact | text | yes | — | same phone regex as `people.phone` |
 | status | text | no | `'active'` | check in (`active`,`left`,`graduated`,`suspended`) |
 | created_at / updated_at | timestamptz | no | `now()` | |
 
-- Indexes: unique `(current_class_id, roll_no)` where `roll_no is not null`; `(current_section_id)`; `(status)`.
-- RLS: SELECT self, verified parent, teaching staff, `is_admin_or_principal()`. Accountants read billing scope through a restricted view rather than this table. INSERT/UPDATE `admin`, `receptionist`.
+- Indexes: `(current_section_id)`; `(status)`.
+- Roll numbers are session-scoped and live on `enrollments`; keeping them here would block a new session reusing roll `01` in the same class.
+- `current_class_id`/`current_section_id` mirror the active enrollment for quick reads. The enrollment trigger is the writer of record and keeps them in sync, so they can never drift from the session rows.
+- RLS: SELECT self, verified parent, teacher for students they teach, `is_admin_or_principal()`. Accountants read billing scope through a restricted view rather than this table. INSERT/UPDATE `admin`, `receptionist`.
 
 #### `staff_profiles`
 
@@ -183,7 +185,7 @@ Frontends never call `private` functions directly for reads. Policy expressions 
 |---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |
 | person_id | uuid | no | — | FK `people(id)` on delete cascade |
-| role | text | no | — | check in (`admin`,`principal`,`vice_principal`,`teacher`,`accountant`,`receptionist`,`security`,`parent`,`student`) |
+| role | text | no | — | check in (`admin`,`principal`,`vice_principal`,`coordinator`,`teacher`,`accountant`,`receptionist`,`security`,`parent`,`student`) |
 | scope_type | text | yes | — | check in (`institution`,`class`,`section`,`subject`) |
 | scope_id | uuid | yes | — | null for institution |
 | granted_by | uuid | no | — | FK `people(id)` |
@@ -309,14 +311,15 @@ Frontends never call `private` functions directly for reads. Policy expressions 
 | session_id | uuid | no | — | FK `academic_sessions(id)` |
 | class_id | uuid | no | — | FK `classes(id)` |
 | section_id | uuid | no | — | FK `sections(id)` |
+| roll_no | text | yes | — | roll for this session/class/section; partial unique index |
 | enrolled_on | date | no | `current_date` | |
 | status | text | no | `'active'` | check in (`active`,`promoted`,`repeated`,`left`,`graduated`) |
 | ended_on | date | yes | — | required when status is not active |
 | created_by | uuid | no | — | FK `people(id)` |
 
-- Constraints: unique `(student_person_id, session_id)`; trigger checks section belongs to class; `check (ended_on is null or ended_on >= enrolled_on)`.
-- Indexes: `(session_id, class_id, section_id, status)`; `(student_person_id, status)`.
-- RLS: SELECT self, verified parent, teaching staff, `is_admin_or_principal()`; accountant reads a billing view. INSERT/UPDATE `admin`, `receptionist`; `promoted`/`graduated` also `principal`.
+- Constraints: unique `(student_person_id, session_id)`; unique `(session_id, class_id, section_id, roll_no)` where `roll_no is not null`; trigger checks section belongs to class; `check (ended_on is null or ended_on >= enrolled_on)`.
+- Indexes: `(session_id, class_id, section_id, status)`; `(student_person_id, status)`; unique `(session_id, class_id, section_id, roll_no)` where `roll_no is not null`.
+- RLS: SELECT self, verified parent, teacher of that student, `is_admin_or_principal()`; accountant reads a billing view. INSERT/UPDATE `admin`, `receptionist`; `promoted`/`graduated` also `principal`.
 
 #### `exams`
 
@@ -373,6 +376,7 @@ Frontends never call `private` functions directly for reads. Policy expressions 
 - Constraints: unique `(exam_paper_id, student_person_id)`; `check (approved_by is not null or status in ('draft','submitted'))`; trigger blocks UPDATE when `status = 'published'` unless the caller is `admin` and the change is written to `audit_log`.
 - Indexes: `(student_person_id, status)`; `(exam_paper_id, status)`.
 - RLS: student SELECT own rows with `status = 'published'` and only when the exam is published; verified parent same for the child; teacher sees rows of papers they teach; `is_admin_or_principal()` all. INSERT/UPDATE teacher for own `class_subject_id` while status in (`draft`,`submitted`); approve `is_admin_or_principal()`; publish only via `private.publish_exam()`. DELETE none.
+- **Policy dependency:** `marks` does not store `class_subject_id`, so the teacher policy is an `exists` subquery through `exam_papers` to `class_subjects` (`teacher_person_id = current_person_id()`). Index `exam_papers(class_subject_id)` keeps that lookup cheap.
 
 #### `assignments`
 
@@ -439,6 +443,7 @@ RLS: SELECT student/parent for own section, teacher for own subject, `is_admin_o
 - Constraints: `check (method <> 'qr' or device_id is not null)`; `check (method <> 'manual' or recorded_by is not null)`; `check (event_type <> 'correction' or corrects_event_id is not null)`; `check (review_status <> 'approved' or reviewed_by is not null)`.
 - Indexes: `(person_id, event_at desc)`; `(event_at)`; `(review_status)` where `pending_review`.
 - RLS: scanner INSERT via `private.record_gate_scan()` only; manual INSERT `security`, `receptionist`, `admin`. SELECT `admin`, `security`, `principal`, self, verified parent. UPDATE only review columns by `security`/`admin`. DELETE none — corrections are new rows.
+- **Review default:** the column default is `pending_review`, but `record_gate_scan()` inserts `approved` when the device token is valid, the card is active and unexpired, and the scan is within its allowed window. Only flagged or manual rows stay pending, so daily attendance is not silently empty.
 
 #### `attendance_daily` — one row per person per day
 
@@ -446,7 +451,7 @@ RLS: SELECT student/parent for own section, teacher for own subject, `is_admin_o
 |---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |
 | person_id | uuid | no | — | FK `people(id)` |
-| attendance_date | date | no | `current_date` | `check (attendance_date <= current_date + 1)` |
+| attendance_date | date | no | `current_date` | no CHECK on `now()` (see note); trigger allows today and yesterday only |
 | first_in_at | timestamptz | yes | — | |
 | last_out_at | timestamptz | yes | — | |
 | worked_minutes | integer | yes | — | `check (worked_minutes >= 0)` |
@@ -456,7 +461,7 @@ RLS: SELECT student/parent for own section, teacher for own subject, `is_admin_o
 | remarks | text | yes | — | |
 | created_at / updated_at | timestamptz | no | `now()` | |
 
-- Constraints: unique `(person_id, attendance_date)` (gap 9); `check (last_out_at is null or first_in_at is null or last_out_at >= first_in_at)`.
+- Constraints: unique `(person_id, attendance_date)` (gap 9); `check (last_out_at is null or first_in_at is null or last_out_at >= first_in_at)`; a BEFORE trigger enforces the date window, because `current_date` is not immutable.
 - Indexes: unique `(person_id, attendance_date)`; `(attendance_date, status)`.
 - RLS: SELECT self, verified parent, `is_staff()` (teachers only for enrolled students); INSERT/UPDATE `admin`, `security`, `principal`, `receptionist`; DELETE none. Normal writes go through `private.rebuild_attendance_daily()`.
 
@@ -467,7 +472,7 @@ RLS: SELECT student/parent for own section, teacher for own subject, `is_admin_o
 | id | uuid | no | `gen_random_uuid()` | PK |
 | class_subject_id | uuid | no | — | FK `class_subjects(id)` |
 | timetable_slot_id | uuid | yes | — | FK `timetable_slots(id)`; required for scheduled periods |
-| session_date | date | no | `current_date` | `check (session_date <= current_date)` |
+| session_date | date | no | `current_date` | no CHECK on `now()` (see note); trigger rejects future dates |
 | period_no | smallint | yes | — | copied from the slot by trigger |
 | student_person_id | uuid | no | — | FK `people(id)` |
 | status | text | no | — | check in (`present`,`absent`,`late`,`leave`,`excused`) |
@@ -476,7 +481,7 @@ RLS: SELECT student/parent for own section, teacher for own subject, `is_admin_o
 | remarks | text | yes | — | |
 | created_at / updated_at | timestamptz | no | `now()` | |
 
-- Constraints: unique `(class_subject_id, session_date, period_no, student_person_id)` with `nulls not distinct`, so ad-hoc periods cannot duplicate; trigger checks the student is enrolled in that section for the session; trigger checks the marker is the assigned teacher or `is_admin_or_principal()`.
+- Constraints: unique `(class_subject_id, session_date, period_no, student_person_id)` with `nulls not distinct`, so ad-hoc periods cannot duplicate; trigger checks the student is enrolled in that section for the session; trigger checks the marker is the assigned teacher or `is_admin_or_principal()`; trigger rejects a future `session_date`.
 - Indexes: `(student_person_id, session_date)`; `(class_subject_id, session_date)`; `(marked_by, marked_at)`.
 - RLS: SELECT student own, verified parent, teacher for own `class_subject_id`, `is_admin_or_principal()`; INSERT/UPDATE teacher for own subject within 7 days of `session_date`, `is_admin_or_principal()` any time; DELETE none. Every UPDATE writes `audit_log` through the trigger.
 - Reporting uses a derived view `public.attendance_class_summary` (subject, section, month) declared `security_invoker = true`.
@@ -499,7 +504,7 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | fee_category_id | uuid | no | — | FK `fee_categories(id)` |
 | amount | numeric(14,2) | no | — | `check (amount > 0)` |
 | frequency | text | no | — | check in (`one_time`,`monthly`,`per_term`,`annual`) |
-| due_day | smallint | yes | — | `check (due_day between 1 and 28)`; required for monthly |
+| due_day | smallint | yes | — | `check (due_day is null or due_day between 1 and 28)`; `check (frequency <> 'monthly' or due_day is not null)` |
 | effective_from | date | no | `current_date` | |
 | effective_to | date | yes | — | `check (effective_to is null or effective_to > effective_from)` |
 | is_active | boolean | no | `true` | |
@@ -521,14 +526,14 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | discount_amount | numeric(14,2) | no | `0` | `check (discount_amount >= 0 and discount_amount <= subtotal)` |
 | fine_amount | numeric(14,2) | no | `0` | `check (fine_amount >= 0)` |
 | total_amount | numeric(14,2) | no | generated stored | `subtotal - discount_amount + fine_amount`, `check (total_amount >= 0)` |
-| status | text | no | `'issued'` | check in (`draft`,`issued`,`partially_paid`,`paid`,`void`) |
+| status | text | no | `'draft'` | check in (`draft`,`issued`,`partially_paid`,`paid`,`void`) |
 | generation_key | text | yes | — | unique; prevents duplicate monthly invoices |
 | void_reason | text | yes | — | required when void |
 | voided_by | uuid | yes | — | FK `people(id)` |
 | created_by | uuid | no | — | FK `people(id)` |
 | created_at / updated_at | timestamptz | no | `now()` | |
 
-- Constraints: unique `invoice_no`; unique `generation_key` where not null; `check (status <> 'void' or (void_reason is not null and voided_by is not null))`; `status` is recomputed by trigger from allocations, so direct client writes to `status`, `subtotal` and `total_amount` are revoked.
+- Constraints: unique `invoice_no`; unique `generation_key` where not null; `check (status <> 'void' or (void_reason is not null and voided_by is not null))`; `status` is recomputed by trigger from allocations, so direct client writes to `status`, `subtotal` and `total_amount` are revoked. Invoices start as `draft`, and `private.issue_invoice()` is the only path from `draft` to `issued`: it verifies that `sum(invoice_items.amount) = subtotal` and that the student holds the `student` role.
 - Indexes: `(student_person_id, status)`; `(session_id, status)`; `(due_date)` where `status <> 'paid'`.
 - RLS: SELECT student own, verified parent, `admin`, `accountant`, `principal`; INSERT `admin`, `accountant` or `private.generate_invoices(session, class, category)`; UPDATE only void through `private.void_invoice()` with a reason; DELETE none. Teachers and security get no access.
 
@@ -536,7 +541,7 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 
 `id` PK; `invoice_id` FK cascade; `fee_category_id` FK nullable; `fee_structure_id` FK nullable; `description` text at most 200; `amount numeric(14,2) > 0`; unique `(invoice_id, fee_category_id, description)`.
 
-- RLS: mirrors `student_invoices` (own/child/admin/accountant). No update after the invoice leaves `draft`; the trigger compares `sum(invoice_items.amount)` with `subtotal` before issue.
+- RLS: mirrors `student_invoices` (own/child/admin/accountant). Items are editable only while the invoice is `draft`; after issue they are locked, and the issue function compares `sum(amount)` with `subtotal` so the printed total always matches its lines.
 
 #### `payments`
 
@@ -549,13 +554,14 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | amount | numeric(14,2) | no | — | `check (amount > 0)` |
 | payment_method | text | no | — | check in (`cash`,`bank_transfer`,`card`,`cheque`,`online`,`other`) |
 | reference_no | text | yes | — | required for non-cash methods (trigger) |
-| paid_at | timestamptz | no | `now()` | `check (paid_at <= now() + interval '1 day')` |
+| paid_at | timestamptz | no | `now()` | no CHECK on `now()` (see note); trigger rejects future timestamps beyond one day |
 | received_by | uuid | no | — | FK `people(id)` |
 | status | text | no | `'received'` | check in (`received`,`cleared`,`bounced`,`reversed`,`void`) |
 | notes | text | yes | — | |
 | created_at / updated_at | timestamptz | no | `now()` | |
 
 - **No `invoice_id`** — this is the gap 4 answer.
+- **Time sanity:** `now()` is not immutable, so the future-timestamp guard lives in a BEFORE trigger rather than a CHECK constraint.
 - Constraints: unique `receipt_no`; `check (payment_method in ('cash','cheque') or reference_no is not null)`; `check (paid_by_person_id is null or paid_by_person_id <> student_person_id)` — a student paying their own fee leaves `paid_by_person_id` null.
 - Indexes: `(student_person_id, paid_at desc)`; `(status, paid_at)`; `(received_by, paid_at)`.
 - RLS: SELECT student own, verified parent, `admin`, `accountant`, `principal`; INSERT `admin`, `accountant`; UPDATE only status transitions to `bounced`, `void` or `reversed` through functions. Amount, receipt number and student are never updatable (column-level revoke). DELETE none.
@@ -572,7 +578,8 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | allocated_by | uuid | no | — | FK `people(id)` |
 | allocated_at | timestamptz | no | `now()` | |
 
-- Constraints: unique `(payment_id, invoice_id, reversal_id)` with `nulls not distinct`; `check (allocated_amount > 0 or reversal_id is not null)`; trigger invariants: sum of allocations for a payment at most `payments.amount`, net allocation for an invoice at most `invoice.total_amount`, and allocation only when payment and invoice belong to the same student — unless the payer is the student's verified parent, which the trigger confirms through `parent_student_links`.
+- Constraints: unique `(payment_id, invoice_id, reversal_id)` with `nulls not distinct`; `check (allocated_amount > 0 or reversal_id is not null)`; trigger invariants: net allocations for a payment stay between `0` and `payments.amount`; net allocation for an invoice stays between `0` and `invoice.total_amount`; every allocation's `invoice.student_person_id` equals `payments.student_person_id` (a parent paying for a child still records the child as the student); void payments and void invoices accept no new positive allocation.
+- Who may allocate is an RLS question, not a data question: the accountant or admin inserts through `private.allocate_payment()`, and a verified parent can pay (and therefore allocate to) only their child's invoices.
 - Indexes: `(payment_id)`; `(invoice_id)`.
 - RLS: SELECT same visibility as `payments`; INSERT `admin`, `accountant` through `private.allocate_payment()`; no UPDATE or DELETE (a reversal is a new negative row). Clients cannot insert allocations directly: insert is revoked and granted only to the function owner.
 
@@ -582,7 +589,7 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 |---|---|---|---|---|
 | id | uuid | no | `gen_random_uuid()` | PK |
 | payment_id | uuid | no | — | FK `payments(id)` |
-| amount | numeric(14,2) | no | — | `check (amount > 0)`; trigger caps at the payment amount |
+| amount | numeric(14,2) | no | — | `check (amount > 0)`; trigger caps at the payment amount minus amounts already reversed |
 | reason | text | no | — | `check (length(btrim(reason)) >= 10)` |
 | status | text | no | `'pending'` | check in (`pending`,`approved`,`rejected`) |
 | requested_by | uuid | no | — | FK `people(id)` |
@@ -590,6 +597,7 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | approved_at | timestamptz | yes | — | required when approved |
 | created_at | timestamptz | no | `now()` | |
 
+- Constraints beyond the table: `sum(amount)` of approved reversals for one payment never exceeds `payments.amount`; the resulting negative allocation never pushes the invoice's net allocation below zero (a part-reversal must target an invoice that still holds enough allocated money).
 - Indexes: `(payment_id)`; `(status)` where `pending`.
 - RLS: SELECT `admin`, `accountant`, `principal`; INSERT `accountant`, `admin`; approve `is_admin_or_principal()` through `private.approve_reversal()`, which writes the negative allocation and sets the payment status to `reversed`. DELETE none.
 
@@ -606,7 +614,7 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | expense_category_id | uuid | no | — | FK `expense_categories(id)` |
 | description | text | no | — | length at most 500 |
 | amount | numeric(14,2) | no | — | `check (amount > 0)` |
-| expense_date | date | no | `current_date` | `check (expense_date <= current_date)` |
+| expense_date | date | no | `current_date` | no CHECK on `now()` (see note); trigger rejects future dates |
 | paid_to | text | yes | — | payee name |
 | payment_method | text | no | — | same check as `payments` |
 | reference_no | text | yes | — | |
@@ -616,7 +624,7 @@ RLS: SELECT authenticated; writes `admin`, `accountant`, `principal`.
 | approved_at | timestamptz | yes | — | |
 | void_reason | text | yes | — | |
 
-- Constraints: `check (status not in ('approved','paid') or approved_by is not null)`; trigger blocks edits once `status = 'paid'`.
+- Constraints: `check (status not in ('approved','paid') or approved_by is not null)`; trigger blocks edits once `status = 'paid'`; a BEFORE trigger rejects future `expense_date`.
 - Indexes: `(expense_date desc)`; `(status)`; `(expense_category_id, expense_date)`.
 - RLS: SELECT/INSERT `admin`, `accountant`; approve `is_admin_or_principal()`; DELETE none. Teachers and parents have no access.
 
@@ -702,7 +710,7 @@ Sequences `invoice_no_seq`, `receipt_no_seq`, `voucher_no_seq`, `admission_no_se
 |---|---|---|---|
 | `profiles` | self, admin/principal | invite function only | no client insert |
 | `people` | `can_view_person` | admin, receptionist; self limited columns | contacts restricted |
-| `student_profiles` | self, verified parent, teaching staff, admin/principal | admin, receptionist | accountant via view |
+| `student_profiles` | self, verified parent, teacher of that student, admin/principal | admin, receptionist | accountant via view |
 | `staff_profiles` | self, admin/principal | admin | directory view for others |
 | `person_roles` | self, admin/principal | admin via function | no self-grant |
 | `parent_student_links` | parent, student, admin/receptionist/principal | admin, receptionist; verify by staff | verified only for portal |
@@ -711,7 +719,7 @@ Sequences `invoice_no_seq`, `receipt_no_seq`, `voucher_no_seq`, `admission_no_se
 | `attendance_daily` | self, parent, staff | admin/security/receptionist/principal or rebuild function | one row per day |
 | `attendance_class_records` | self, parent, own teacher, admin/principal | own teacher within 7 days, admin/principal | audited updates |
 | `fee_structures` | authenticated (own class via view) | admin/accountant/principal | |
-| `student_invoices` | self, parent, admin/accountant/principal | admin/accountant; void via function | status derived |
+| `student_invoices` | self, parent, admin/accountant/principal | admin/accountant; issue/void via function | status derived |
 | `invoice_items` | same as invoice | admin/accountant while draft | locked after issue |
 | `payments` | self, parent, admin/accountant/principal | admin/accountant; status via function | no invoice_id |
 | `payment_allocations` | same as payments | function only | invariants by trigger |
@@ -742,10 +750,14 @@ Every policy targets `authenticated`; no policy targets `anon`. Tables holding p
 | 10 | Invoice and receipt numbers are unique | unique constraints fed by sequences |
 | 11 | Parents see only verified children | `private.parent_of()` requires `verification_status = 'verified'` |
 | 12 | Staff roles cannot be self-assigned | `granted_by <> person_id` in the grant function and RLS |
+| 13 | A teacher is not booked twice in the same day/period | trigger on `timetable_slots` compares the teacher's other slots for that session, day and period |
+| 14 | Reversals never exceed the payment | trigger sums approved reversals per payment and caps the negative allocation at the invoice's net balance |
+| 15 | Roll numbers are unique per session/class/section | unique index on `enrollments(session_id, class_id, section_id, roll_no)` where `roll_no is not null` |
+| 16 | An invoice cannot be issued with mismatched lines | `private.issue_invoice()` compares `sum(invoice_items.amount)` to `subtotal` and only then sets `issued` |
 
 ---
 
-## Part F — Implementation order (only after owner approval)
+## Part F — Implementation order (plan approved; code not yet authorised)
 
 1. `private` schema, helper functions, `set_updated_at`, `audit_log` and its trigger.
 2. `people`, `profiles`, `person_roles`, `parent_student_links`, `student_profiles`, `staff_profiles`.
@@ -756,7 +768,7 @@ Every policy targets `authenticated`; no policy targets `anon`. Tables holding p
 7. RLS policies per table, then negative tests with seeded accounts.
 8. Only then invoice and marks UI.
 
-Each step is its own migration, its own review, and is tested on a **separate** Supabase project. Nothing is applied to the AIOU LMS project.
+Each step is its own migration, its own review, and is tested on a **separate** Supabase project. Nothing is applied to the AIOU LMS project. The separate project does not exist yet: creating it, adding its keys, and writing the first migration each need a separate explicit go-ahead.
 
 ## Part G — Test plan for RLS (to run at implementation time)
 
@@ -766,16 +778,37 @@ Each step is its own migration, its own review, and is tested on a **separate** 
 - Invariant tests: over-allocation, over-payment, duplicate invoice for the same `generation_key`, duplicate daily attendance, edit after publish, stale approval hash.
 - Concurrency: two simultaneous allocations against one invoice must not exceed `total_amount` (test with two sessions).
 
-## Part H — Open questions before implementation
+## Part H — Adoption record (2026-11-29)
 
-1. **Scope:** single campus only, or `campus_id` on classes/sections/people? Adding it later is a wide migration.
-2. **Roles:** is `coordinator` a real role in this college? The approval chain assumes teacher, coordinator, vice principal, principal.
-3. **Fines and discounts:** who may grant them, and is a discount an invoice-level amount (as specified) or a category line?
-4. **Parent verification:** office documents only, or OTP by SMS? SMS needs a paid provider and owner approval under the cost policy.
-5. **Attendance window:** is 7 days the right teacher edit limit, or should it close at period end?
-6. **Marks publishing:** per exam or per paper? The spec publishes per exam and hides all marks until then.
-7. **Fee generation:** manual per student, or batch by class/session/category? Batch needs a reviewed job and duplicate protection; the `generation_key` column exists for it.
-8. **Data retention:** how long are attendance, invoices and audit rows kept after a student leaves?
-9. **Camera/biometric phase:** deferred. It requires a consent table, a retention rule and a documented impact assessment before any face data is stored.
+The owner accepted the recommended defaults below and asked for the Part C review. These are **plan decisions**; they authorise no schema or code.
 
-No answer here authorises code. The next safe step is owner sign-off on Parts A and B and the open questions, then a field-level review of Part C table by table.
+| # | Question | Adopted default |
+|---|---|---|
+| 1 | Scope | **Single campus in phase 1.** No `campus_id`; if a second campus is added later, it is a separate schema review, not a config flag. |
+| 2 | Roles | `coordinator` is a real role. Default chain: teacher → coordinator → principal, with `vice_principal` available as an optional substitute step. Role and stage lists include `coordinator`. |
+| 3 | Fines and discounts | Invoice-level amounts (as specified), never category lines. Accountant may apply a discount up to an institution-set limit; anything above needs `principal` approval. The limit is a settings value, not hardcoded. |
+| 4 | Parent verification | Office documents/counter verification only in phase 1. `otp_sms` stays disabled until a paid SMS provider is approved and funded. |
+| 5 | Attendance edit window | Teachers may edit class attendance for 7 days after `session_date`; after that only `admin`/`principal`. Gate-event corrections stay with `security`/`admin`. |
+| 6 | Marks publishing | Per exam: all papers of an exam publish together; students see nothing until the exam is published. `withheld` marks stay hidden even after publish. |
+| 7 | Fee generation | Batch by session + class + category, run manually by the accountant in phase 1 (no scheduler). `generation_key` blocks duplicates; each run is reviewable before issue. |
+| 8 | Data retention | Proposed: money and audit rows 7 years after the last transaction; attendance 3 years after the student leaves; drafts and rejected links deleted on review. Must be confirmed against the institution's own records policy and applicable Pakistani law before launch. |
+| 9 | Camera/biometric phase | Deferred indefinitely. Any future use needs a consent table, a retention rule and a documented impact assessment before the first face template is stored. |
+
+### Results of the Part C table-by-table review
+
+Fixed in this revision:
+
+1. **Roll number moved** from `student_profiles` to `enrollments`, because a roll number is per session and the old placement blocked reuse of roll `01` in a new session.
+2. **Invoice status default** changed from `issued` to `draft`, which the line-item lock already assumed; issuing is now an explicit, validated function.
+3. **Gate-scan review default clarified** so valid device scans are approved automatically and daily attendance is not empty by construction.
+4. **Non-immutable CHECK constraints removed** (`now()`/`current_date` comparisons on birth date, paid time, attendance date, session date, expense date); those checks move to BEFORE triggers.
+5. **Coordinator role added** to the role and stage lists so gap 2's adopted approval chain is expressible.
+6. **Payment-allocation invariant corrected**: the same-student rule needs no parent exception, because the payment already records the child as `student_person_id`; parent rights are an RLS concern.
+7. **Reversal caps added**: total reversals per payment and the negative allocation per invoice are both bounded.
+8. **`fee_structures` monthly rule** now enforced by a CHECK rather than prose (`frequency <> 'monthly' or due_day is not null`).
+9. **Marks RLS dependency documented**: the teacher policy needs an `exists` join through `exam_papers` to `class_subjects`.
+10. **Two invariants added** (teacher timetable conflict, invoice line/subtotal match), plus roll and reversal invariants in Part E.
+
+Still open, and deliberately not decided here: the discount limit value, retention periods (item 8), and whether the separate Supabase project will be created on the free tier. None block the document; all block the first migration.
+
+No decision here authorises code. Next step is a separate explicit request to create the isolated project and write migration 1 (`private` schema, helpers, `audit_log`).
