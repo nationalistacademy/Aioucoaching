@@ -3,7 +3,7 @@
 begin;
 
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+-- Preserve existing private-schema grants used by other CMS workflows.
 grant usage on schema private to service_role;
 
 create table if not exists private.student_identity_link_codes (
