@@ -1,8 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set(
-  (Deno.env.get("CMS_LMS_ALLOWED_ORIGINS") ??
-    "https://aioucoaching.blogspot.com,https://aiou-coaching.vercel.app,https://aioun-coaching.vercel.app,https://aiou-coaching-fpp2l0rgb-acme-6a65.vercel.app,https://nationalistacademy.github.io")
+  (Deno.env.get("CMS_LMS_ALLOWED_ORIGINS") ?? "")
     .split(",").map((value) => value.trim()).filter(Boolean),
 );
 
