@@ -39,9 +39,14 @@ test('linked LMS student sees CMS profile, timetable, academic history and notif
   }));
   let requestHeaders;
   await page.route('https://cms.example/functions/v1/student-identity-link', async route => {
+    const origin = route.request().headers().origin || 'http://127.0.0.1:4173';
+    if (route.request().method() === 'OPTIONS') {
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'authorization, apikey, content-type' }, body: 'ok' });
+      return;
+    }
     requestHeaders = route.request().headers();
     await route.fulfill({
-      status: 200, contentType: 'application/json',
+      status: 200, headers: { 'access-control-allow-origin': origin, 'content-type': 'application/json' },
       body: JSON.stringify({
         linked: true,
         profile: { full_name: 'CMS Student', father_name: 'CMS Father', email: 'student@example.test' },
@@ -54,7 +59,7 @@ test('linked LMS student sees CMS profile, timetable, academic history and notif
   });
   await page.goto('/lms/dashboard.html');
   await expect(page.getByText('CMS Student')).toBeVisible();
-  await expect(page.getByText('Education', { exact: true })).toBeVisible();
+  await expect(page.getByText(/8425 · Education/)).toBeVisible();
   await expect(page.getByText('Marks approved')).toBeVisible();
   await expect(page.getByText('18 / 20')).toBeVisible();
   expect(requestHeaders.authorization).toBe('Bearer verified-lms-session');
