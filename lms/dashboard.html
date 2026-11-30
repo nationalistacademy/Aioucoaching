@@ -15,7 +15,8 @@
 </style>
 </head>
 <body>
-<main class="shell" id="app" hidden>
+<main class="shell" id="app">
+<div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
 <header class="top"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
@@ -32,10 +33,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const supabase = window.supabase.createClient(
-  window.AIOU_SUPABASE_URL,
-  window.AIOU_SUPABASE_PUBLISHABLE_KEY
-);
+const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
+  ? window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    })
+  : null;
 const app = document.getElementById('app');
 const errorBox = document.getElementById('error');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -90,8 +92,14 @@ function renderPlans(plans) {
 }
 
 async function initializeDashboard() {
+  const loading = document.getElementById('loadingState');
+  app.hidden = false;
   try {
-    const authResult = await supabase.auth.getUser();
+    if (!supabase) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
+    const authResult = await Promise.race([
+      supabase.auth.getUser(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase se response nahi mila. Page refresh karke dobara try karein.')), 12000))
+    ]);
     if (authResult.error || !authResult.data.user) {
       window.location.replace('./signin-signup.html');
       return;
@@ -132,16 +140,20 @@ async function initializeDashboard() {
     renderCourses(courses);
     renderPlans(plans);
     app.hidden = false;
+    if (loading) loading.hidden = true;
     if (failures.length) showError('Kuch dashboard data load nahi hua: ' + failures.join(' | '));
   } catch (error) {
     app.hidden = false;
+    if (loading) loading.hidden = true;
     showError(error?.message || 'Dashboard load nahi ho saka. Page refresh karke dobara try karein.');
   }
 }
 
-supabase.auth.onAuthStateChange(event => {
-  if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
-});
+if (supabase) {
+  supabase.auth.onAuthStateChange(event => {
+    if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
+  });
+}
 document.getElementById('logout').addEventListener('click', async event => {
   const button = event.currentTarget;
   button.disabled = true;
