@@ -171,7 +171,21 @@ RLS policies alone do not grant table privileges. The active LMS project has sev
 
 `tests/lms-security.spec.js` currently tests the legacy public `enrollments`, `quiz_attempts` and `quiz_answers` contract. Those tables were not found in the active AIOU public schema, so the existing real-account test harness is not yet a valid proof of the current production schema. Rewrite/retarget it only after the additive learning-delivery schema is designed and deployed to a safe test target.
 
-## 9. Phase 1 work added on this branch
+## 9. Phase 1 linked identity implementation (source-only follow-up)
+
+The owner selected **one linked student experience while preserving both existing CMS/LMS projects**. A follow-up feature branch adds the first cross-project identity bridge:
+- CMS staff can issue a one-time code for an existing active CMS student record from `cms/student-linking.html`.
+- The verified LMS student redeems the code from `lms/link-cms-student.html` after their existing LMS student record is linked.
+- The CMS private schema stores only a SHA-256 code hash and a unique CMS-person ↔ LMS-user ↔ LMS-student mapping.
+- The server validates the LMS token with the LMS Auth endpoint and checks matching verified email plus latest active roll number before the mapping is created.
+- CMS staff issuance is gated to Super Admin/receptionist access; private tables/RPCs are service-role-only.
+- The workflow is exposed from the existing CMS navigation and LMS dashboard; no new application or KPI system is introduced.
+
+See [CMS–LMS linked identity design](CMS-LMS-LINKED-IDENTITY.md) for the exact flow, environment contract, security model, test coverage and release gates.
+
+**Important boundary:** this first slice links identity records; it does not yet expose CMS academic/timetable/finance/notification data inside the LMS dashboard. A narrowly scoped, read-only CMS student-data endpoint is the next integration step. The CMS migration and Edge Function are source files only and have not been applied/deployed.
+
+## 10. Phase 1 work added on the first integration branch
 
 - `lms/link-student.html`: signed-in, email-verified students can redeem an admin-issued one-time registration code using the existing `student-registration` Edge Function.
 - `lms/student-access.html`: only an account whose own `profiles.role` is `admin` can list unlinked student records and issue one-time codes. Code issuance remains server-validated by the Edge Function.
