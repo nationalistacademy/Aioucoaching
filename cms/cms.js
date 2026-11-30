@@ -108,7 +108,7 @@
   const {data:studentPortalContext}=await client.rpc('get_my_student_portal_context');
   if(studentPortalContext?.person_id){
    $('userRole').textContent='STUDENT';
-   document.querySelectorAll('[data-page]').forEach(btn=>{btn.classList.toggle('hidden',btn.dataset.page!=='studentPortal');btn.classList.toggle('active',btn.dataset.page==='studentPortal');});
+   document.querySelectorAll('[data-page]').forEach(btn=>{const selected=btn.dataset.page==='studentPortal';btn.classList.toggle('hidden',!selected);btn.classList.toggle('active',selected);if(selected)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
    $('studentPortalNav').classList.remove('hidden');
    ['overview','people','students','staff','academics','attendance','tutor','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
    $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);return;
@@ -492,7 +492,7 @@
 
  // Authentication handlers are registered immediately after client initialization.
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','students','staff','academics','learning','attendance','finance','import','superAdmin','studentPortal'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','people','students','staff','academics','learning','attendance','finance','import','superAdmin','studentPortal','tutor'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
   if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadCourseAssignments();await loadCourseEnrollmentOptions();await loadStudents();}if(btn.dataset.page==='academics'){await loadTimetableOptions();await loadTimetableSlots();}if(btn.dataset.page==='learning'){await loadLearningOptions();}}));
  $('studentForm').addEventListener('submit',async e=>{
