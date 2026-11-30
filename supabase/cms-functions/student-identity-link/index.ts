@@ -142,7 +142,7 @@ Deno.serve(async (req: Request) => {
         if (!link) return json({ linked: false }, 200, origin);
 
         const personQuery = await cmsAdmin.from("people")
-          .select("id,full_name,father_name,gender,date_of_birth,phone,email,postal_address,photo_path,status")
+          .select("id,full_name,father_name,phone,email,postal_address,status")
           .eq("id", link.cms_person_id)
           .eq("person_type", "student")
           .eq("status", "active")
