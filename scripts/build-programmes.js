@@ -21,13 +21,28 @@ p,li{max-width:85ch}.muted{color:var(--muted)}.hero{background:linear-gradient(1
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 a{color:#075f9e}nav{position:sticky;top:0;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line);z-index:2}nav a{margin-right:13px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}td,th{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{background:var(--soft)}
-td.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;font-weight:600}
-tr.group th{background:var(--blue);color:#fff;font-size:.9rem;letter-spacing:.02em}
-.mode{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.8rem}
+.pg-scroll{overflow-x:auto;max-width:100%}
+table{min-width:600px}
+td.pg-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;font-weight:600}
+td.pg-route{font-size:.9rem}
+tr.pg-group th{background:var(--blue);color:#fff;font-size:.9rem;letter-spacing:.02em}
+.pg-mode{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:.8rem}
+tbody[hidden]{display:none}
+.dir-search{margin:16px 0}.dir-search label{display:block;font-weight:600;margin-bottom:6px}
+.dir-search input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font:inherit}
+.dir-search input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.dir-status{margin:6px 0;color:var(--muted);font-size:.9rem}
+.dir-results{list-style:none;margin:10px 0 0;padding:0}
+.dir-result{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+.dir-result a{font-weight:600}
+.dir-result span{color:var(--muted);font-size:.85rem}
+.dir-more{margin:12px 0 0;font-size:.9rem}
+.dir-level[hidden]{display:none}
 footer{border-top:1px solid var(--line);margin-top:35px;padding-top:16px;color:var(--muted);font-size:.9rem}
 @media(max-width:650px){main{margin:0;border:0;border-radius:0}nav{overflow:auto;white-space:nowrap}td,th{padding:7px}table{font-size:.9rem}}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1723;--paper:#172334;--ink:#e9eff8;--muted:#b0bfd2;--line:#34465d;--blue:#9bcaf4;--teal:#6ed4cf;--soft:#223349;--warn:#493c1c}.hero{background:linear-gradient(120deg,#20364c,#1d3b3b)}a{color:#9bcaf4}tr.group th{color:#0e1723}}`;
+@media(prefers-color-scheme:dark){:root{--bg:#0e1723;--paper:#172334;--ink:#e9eff8;--muted:#b0bfd2;--line:#34465d;--blue:#9bcaf4;--teal:#6ed4cf;--soft:#223349;--warn:#493c1c}.hero{background:linear-gradient(120deg,#20364c,#1d3b3b)}a{color:#9bcaf4}tr.pg-group th{color:#0e1723}}`;
 
+const BLOGGER_DIRECTORY = 'https://aioucoaching.blogspot.com/p/programmes.html';
 const LEVEL_ORDER = ['matric', 'intermediate', 'associate-degree', 'bs-bachelors', 'bed', 'masters', 'ms-mphil-phd', 'diplomas-certificates'];
 const LEVEL_LABEL = {
   matric: 'Matric',
@@ -64,12 +79,65 @@ function levelCard(level, prefix) {
   return `<div class="card"><h3>${level.title}</h3><p class="muted">${level.duration} · ${count} programme${count === 1 ? '' : 's'} listed</p><p>${level.entry}</p><a href="${prefix}${level.page}">Open ${LEVEL_LABEL[level.id]} guide →</a></div>`;
 }
 
+function esc(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function routeOf(group, programme) {
+  return programme.route || group.route || group.name;
+}
+
 function table(level) {
-  const rows = level.groups.map(group => {
-    const body = group.programmes.map(p => `<tr><td class="code">${p.code}</td><td>${p.title}</td><td><span class="mode">${p.mode}</span></td></tr>`).join('');
-    return `<tr class="group"><th colspan="3">${group.name}</th></tr>${body}`;
+  const groups = level.groups.map(group => {
+    const body = group.programmes.map(p => {
+      const route = routeOf(group, p);
+      const key = [p.code, p.title, route, group.name, p.mode].join(' ').toLowerCase();
+      return `<tr data-search="${esc(key)}" data-code="${esc(p.code)}"><td class="pg-code">${esc(p.code)}</td><td>${esc(p.title)}</td><td class="pg-route">${esc(route)}</td><td><span class="pg-mode">${esc(p.mode)}</span></td></tr>`;
+    }).join('');
+    return `<tbody data-group><tr class="pg-group"><th colspan="4">${esc(group.name)}</th></tr>${body}</tbody>`;
   }).join('');
-  return `<table><caption class="muted" style="caption-side:top;text-align:left;padding-bottom:6px">Programme codes from AIOU's Autumn 2026 eligibility schedule. “—” means AIOU published no programme code in that schedule; use the code on your admission offer. Codes are factual identifiers; fees are not reproduced.</caption><thead><tr><th scope="col">Code</th><th scope="col">Programme</th><th scope="col">Mode</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<div class="pg-scroll"><table><caption class="muted" style="caption-side:top;text-align:left;padding-bottom:6px">Programme codes from AIOU's Autumn 2026 eligibility schedule. “—” means AIOU published no programme code in that schedule; use the code on your admission offer. The entry route summarises the group AIOU lists the programme under; confirm actual eligibility in the official prospectus. Codes are factual identifiers; fees are not reproduced.</caption><thead><tr><th scope="col">Code</th><th scope="col">Programme</th><th scope="col">Entry route</th><th scope="col">Mode</th></tr></thead>${groups}</table></div>`;
+}
+
+function searchBlock(rootId) {
+  return `<div class="dir-search"><label for="${rootId}-q">Search by programme code or name</label>
+<input id="${rootId}-q" type="search" placeholder="e.g. 5055, MPhil Physics, B.Ed" autocomplete="off" spellcheck="false">
+<p class="dir-status" data-dir-status role="status" aria-live="polite"></p></div>`;
+}
+
+function compactSearchBlock() {
+  return `<div class="dir-search"><label for="dir-hub-q">Search by programme code or name</label>
+<input id="dir-hub-q" type="search" placeholder="e.g. 5055, MPhil Physics, B.Ed" autocomplete="off" spellcheck="false" aria-controls="dir-hub-results">
+<p class="dir-status" data-dir-status role="status" aria-live="polite"></p>
+<ul class="dir-results" id="dir-hub-results"></ul>
+<p class="dir-more"><a href="${BLOGGER_DIRECTORY}">Full searchable directory on Blogger</a> · <a href="../../app/index.html">Study App</a></p></div>`;
+}
+
+function compactSearchScript() {
+  const items = data.levels.flatMap(level => level.groups.flatMap(group => group.programmes.map(p => ({ c: p.code, t: p.title, r: routeOf(group, p), g: group.name, l: level.title, u: level.page }))));
+  const json = JSON.stringify(items).replace(/</g, '\\u003c').replace(/-->/g, '--\\u003e');
+  return `<script>(function(){var items=${json};var root=document.getElementById('dir-hub');if(!root)return;var input=document.getElementById('dir-hub-q');var status=root.querySelector('[data-dir-status]');var list=document.getElementById('dir-hub-results');if(!input||!status||!list)return;var LIMIT=12;
+function norm(v){return String(v).replace(/^0+/,'')}
+function hit(it,q){var hay=(it.c+' '+it.t+' '+it.r+' '+it.g+' '+it.l).toLowerCase(),tokens=q.split(/\\s+/);for(var i=0;i<tokens.length;i++){var t=tokens[i];if(!t)continue;if(hay.indexOf(t)>-1)continue;if(/^[0-9]+$/.test(t)&&it.c&&norm(it.c)===norm(t))continue;return false}return true}
+function row(it){var li=document.createElement('li');li.className='dir-result';var a=document.createElement('a');a.href=it.u;a.textContent=(it.c&&it.c!=='—'?it.c+' · ':'')+it.t;var span=document.createElement('span');span.textContent=it.r+' · '+it.l;li.appendChild(a);li.appendChild(span);return li}
+function run(){var q=input.value.trim().toLowerCase();list.textContent='';if(!q){status.textContent=items.length+' programmes. Type a code or name, or open the full table on Blogger.';return}var hits=items.filter(function(it){return hit(it,q)});hits.slice(0,LIMIT).forEach(function(it){list.appendChild(row(it))});status.textContent=hits.length?(hits.length+' match'+(hits.length===1?'':'es')+(hits.length>LIMIT?' — first '+LIMIT+' shown; open the full table on Blogger':'')+'.'):'No programme matches. Check the code on your admission offer or open the full table on Blogger.'}
+input.addEventListener('input',run);run();})();<\/script>`;
+}
+
+function directorySections(headingTag) {
+  return data.levels.map(level => `<section class="dir-level" data-dir-level="${level.id}" aria-labelledby="dir-${level.id}">
+<${headingTag} id="dir-${level.id}">${esc(level.title)}</${headingTag}>
+<p class="muted">${esc(level.duration)} · ${esc(level.entry)}</p>
+${table(level)}
+</section>`).join('\n');
+}
+
+function searchScript(rootId) {
+  return `<script>(function(){var root=document.getElementById('${rootId}');if(!root)return;var input=root.querySelector('input[type="search"]');var status=root.querySelector('[data-dir-status]');if(!input||!status)return;var rows=Array.prototype.slice.call(root.querySelectorAll('tr[data-search]'));var groups=Array.prototype.slice.call(root.querySelectorAll('tbody[data-group]'));var levels=Array.prototype.slice.call(root.querySelectorAll('[data-dir-level]'));var total=rows.length;
+function norm(v){return String(v).replace(/^0+/,'')}
+function hit(row,q){var hay=(row.getAttribute('data-search')||'').toLowerCase(),code=row.getAttribute('data-code')||'',tokens=q.split(/\\s+/);for(var i=0;i<tokens.length;i++){var t=tokens[i];if(!t)continue;if(hay.indexOf(t)>-1)continue;if(/^[0-9]+$/.test(t)&&code&&norm(code)===norm(t))continue;return false}return true}
+function run(){var q=input.value.trim().toLowerCase(),shown=0;rows.forEach(function(row){var ok=!q||hit(row,q);row.hidden=!ok;if(ok)shown++});groups.forEach(function(tb){var any=Array.prototype.slice.call(tb.querySelectorAll('tr[data-search]')).some(function(r){return !r.hidden});tb.hidden=!any});levels.forEach(function(sec){var any=Array.prototype.slice.call(sec.querySelectorAll('tbody[data-group]')).some(function(tb){return !tb.hidden});sec.hidden=!any});status.textContent=q?(shown?shown+' of '+total+' programmes match “'+input.value.trim()+'”':'No programme matches “'+input.value.trim()+'”. Check the code on your admission offer or clear the search.'):total+' programmes listed.'}
+input.addEventListener('input',run);run();})();<\/script>`;
 }
 
 function legalNote(level) {
@@ -254,6 +322,12 @@ const hubBody = `<section class="hero"><span class="pill">${data.levels.length} 
 <p>Yeh directory AIOU ke public prospectus aur Autumn 2026 eligibility schedule se banayi gayi hai. Har level ka apna page hai jahan programme codes, entry routes aur study guidance milti hai. Fees intentionally shamil nahi — wo har semester badalti hain aur official schedule se confirm karni chahiye.</p>
 <div class="callout"><b>Independent project:</b> AIOU Coaching ka AIOU se koi official taluq nahi. Hum sirf factual programme names/codes list karte hain aur official sources tak guide karte hain. Textbooks, past papers ya paid material copy/re-host nahi kiya jata.</div></section>
 <h2>Levels</h2><div class="grid">${data.levels.map(l => levelCard(l, '')).join('')}</div>
+<h2 id="search-all">Search all programmes</h2>
+<p>Programme ka code ya naam likh kar compact lookup chalayein; result aapko us level ki guide par le jayega. Poori searchable directory <a href="${BLOGGER_DIRECTORY}">Blogger page</a> par hai — yahan duplicate 255-row table nahi rakhi. Search browser mein chalti hai; koi data server par nahi jata.</p>
+<div id="dir-hub">
+${compactSearchBlock()}
+</div>
+${compactSearchScript()}
 <h2>How the AIOU system fits together</h2>
 <div class="card"><ol>
 <li><b>Level:</b> Matric → Intermediate → Associate Degree / BS → Master's → MPhil/MS → PhD. Har step ki apni eligibility hai; rasta seedha hona zaroori nahi.</li>
@@ -278,3 +352,64 @@ const hubHtml = shell({
 });
 fs.writeFileSync(path.join(outDir, 'index.html'), hubHtml);
 console.log('written', path.relative(root, path.join(outDir, 'index.html')));
+
+/* ---------- Blogger Page body: p/programmes.html ---------- */
+/* Body fragment only: the Blogger theme owns the document shell, navigation,
+   page title, footer and metadata. Publish manually and verify in Blogger preview. */
+const allProgrammes = data.levels.reduce((n, l) => n + l.groups.reduce((m, g) => m + g.programmes.length, 0), 0);
+const codedProgrammes = data.levels.reduce((n, l) => n + l.groups.reduce((m, g) => m + g.programmes.filter(p => p.code !== '—').length, 0), 0);
+
+const BLOGGER_CSS = `.apd{--apd-line:var(--jt-border-light,#e3e8ef);--apd-soft:var(--glass-bg-soft,rgba(255,255,255,.45));--apd-accent:var(--jt-primary,#f67938);margin:0 0 1.5rem;color:inherit}
+.apd *{box-sizing:border-box}
+.apd .dir-search{margin:1rem 0}
+.apd .dir-search label{display:block;font-weight:700;margin:0 0 .45rem}
+.apd .dir-search input{width:100%;padding:12px 16px;border:1px solid var(--apd-line);border-radius:999px;background:var(--glass-bg,#fff);color:inherit;font:inherit}
+.apd .dir-search input:focus-visible{outline:3px solid var(--apd-accent);outline-offset:2px}
+.apd .dir-status{margin:.5rem 0 0;font-size:.9rem;opacity:.85}
+.apd .apd-jump{display:flex;flex-wrap:wrap;gap:8px;margin:1.1rem 0 0;padding:0;list-style:none}
+.apd .apd-jump a{display:inline-block;padding:5px 13px;border:1px solid var(--apd-line);border-radius:999px;background:var(--apd-soft);font-size:.85rem;font-weight:600;text-decoration:none;color:inherit}
+.apd .apd-jump a:hover,.apd .apd-jump a:focus-visible{background:var(--apd-accent);color:#fff;border-color:var(--apd-accent)}
+.apd .dir-level{margin-top:1.9rem}
+.apd .dir-level>p{font-size:.92rem;opacity:.85}
+.apd .pg-scroll{overflow-x:auto;max-width:100%;border-radius:12px}
+.apd table{width:100%;min-width:600px;border-collapse:collapse;margin:.7rem 0 0;font-size:.92rem}
+.apd th,.apd td{border:1px solid var(--apd-line);padding:8px 10px;text-align:start;vertical-align:top}
+.apd thead th{background:var(--apd-soft);font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+.apd .pg-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;white-space:nowrap}
+.apd .pg-route{font-size:.88rem}
+.apd .pg-mode{display:inline-block;padding:1px 8px;border:1px solid var(--apd-line);border-radius:999px;background:var(--apd-soft);font-size:.78rem;white-space:nowrap}
+.apd tr.pg-group th{background:var(--apd-accent);color:#fff;text-align:start;font-size:.85rem}
+.apd .apd-note{padding:12px 14px;border-inline-start:4px solid var(--apd-accent);background:var(--apd-soft);border-radius:10px}
+.apd [hidden]{display:none!important}
+@media(max-width:600px){.apd table{font-size:.88rem}.apd th,.apd td{padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){.apd *{transition:none!important;animation:none!important}}`;
+
+const bloggerHtml = `<!-- PAGE: Programmes | URL: /p/programmes.html
+     Search description: Search AIOU programme codes from Matric to PhD by code or name, with entry route, study mode and official source notes.
+     Body fragment only. Theme renders the title and global navigation; publish manually and check Blogger preview first. -->
+<div class="key-takeaways" role="note"><strong>Quick answer</strong><p>AIOU ke ${allProgrammes} programmes Matric (SSC) se PhD tak aik hi searchable list mein. Programme ka code ya naam likh kar filter karein; har row entry route aur study mode dikhati hai. Yeh AIOU ka official page nahi — admission se pehle prospectus aur apne admission offer se code confirm karein.</p></div>
+<style>${BLOGGER_CSS}</style>
+<div class="apd" id="apd">
+<p>Yeh directory AIOU ke public prospectus aur Autumn 2026 eligibility schedule se banayi gayi hai. Ismein ${allProgrammes} programmes hain, jin mein se ${codedProgrammes} ke programme codes official schedule mein mile. Jahan AIOU ne programme code publish nahi kiya, wahan “—” likha hai — code guess nahi kiya gaya.</p>
+<p>Search box programme code (jaise 5055) aur naam (jaise MPhil Physics) dono par kaam karta hai. Poori list browser mein filter hoti hai; aap ka search text server par nahi jata.</p>
+${searchBlock('apd')}
+<nav class="apd-jump" aria-label="Programme levels">${data.levels.map(l => `<a href="#dir-${l.id}">${esc(l.title)}</a>`).join('')}</nav>
+${directorySections('h2')}
+<h2>Programme code aur course code mein farq</h2>
+<ul>
+<li><b>Programme code</b> aapki degree ka identifier hai (jaise BBA 5055). Same degree ke multiple codes ho sakte hain — entry route ke hisab se.</li>
+<li><b>Course code</b> aik subject/book ka identifier hai (jaise 9401). Course code se AIOU Soft Books portal par textbook milti hai.</li>
+<li>Admission offer, course allocation aur LMS par jo code likha hai wahi final hai. Directory sirf planning aur verification ke liye hai.</li>
+</ul>
+<h2>Source, accuracy aur legal note</h2>
+<p class="apd-note">AIOU Coaching is an independent study-support project. It is <b>not affiliated with, endorsed by or an official representative of</b> Allama Iqbal Open University. This page lists factual programme names, codes, entry routes and study modes only. It does not reproduce textbooks, past papers, assignment solutions, keybooks or paid course packs, and it does not host AIOU PDFs.</p>
+<p>Programme codes, schemes of study and eligibility change between semesters. Codes were cross-checked on 30 November 2026 against the Autumn 2026 eligibility schedule and AIOU programme pages. Confirm the code printed on your admission offer before buying books or planning a semester. Found an error? <a href="/p/contact.html">Report it on the contact page</a>.</p>
+<ul>
+<li><a href="https://www.aiou.edu.pk/prospectus" rel="noopener">AIOU official prospectus</a> — current schemes of study and eligibility</li>
+<li><a href="https://aiou.edu.pk/sites/default/files/2026-07/Eligibility%20&amp;%20Fee%20Autumn%202026.pdf" rel="noopener">Autumn 2026 eligibility and fee schedule</a> — programme codes used here</li>
+<li><a href="https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp" rel="noopener">AIOU Soft Books search</a> — find material by course code</li>
+</ul>
+</div>
+${searchScript('apd')}`;
+fs.writeFileSync(path.join(root, 'p', 'programmes.html'), bloggerHtml);
+console.log('written p/programmes.html');

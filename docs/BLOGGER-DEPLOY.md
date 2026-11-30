@@ -48,6 +48,7 @@ Page ka URL waisa hi rakhein jo neeche table me hai.
 | Page | URL | File to paste | Abhi live? |
 | --- | --- | --- | --- |
 | AIOU Tool Kit (all tools) | `/p/aiou-tool-kit.html` | `p/aiou-tool-kit.html` | ❌ 404 — **ye pehle banayein** |
+| Programmes directory | `/p/programmes.html` | `p/programmes.html` | ⚠️ live page purani hai — naya searchable source paste karke replace karein |
 | About | `/p/about.html` | `p/about.html` | ✅ 200 (already) |
 | Contact | `/p/contact.html` | `p/contact.html` | ✅ 200 |
 | FAQs | `/p/faqs.html` | `p/faqs.html` | ✅ 200 |

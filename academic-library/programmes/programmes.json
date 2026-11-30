@@ -21,6 +21,7 @@
       "groups": [
         {
           "name": "Secondary School Certificate",
+          "route": "Direct entry (12+ years)",
           "programmes": [
             { "code": "2003", "title": "SSC (Science)", "mode": "ODL" },
             { "code": "0219", "title": "SSC General", "mode": "ODL" },
@@ -40,6 +41,7 @@
       "groups": [
         {
           "name": "Higher Secondary School Certificate",
+          "route": "Matric pass",
           "programmes": [
             { "code": "0332", "title": "HSSC General (FA)", "mode": "ODL" },
             { "code": "333", "title": "I.Com", "mode": "ODL" },
@@ -62,6 +64,7 @@
       "groups": [
         {
           "name": "Associate Degree (ODL)",
+          "route": "12-year education (ODL)",
           "programmes": [
             { "code": "0475", "title": "Associate Degree in Arts (BA General)", "mode": "ODL" },
             { "code": "0480", "title": "BA Open Courses", "mode": "ODL" },
@@ -88,6 +91,7 @@
         },
         {
           "name": "Associate Degree (Face to Face)",
+          "route": "12-year education (campus)",
           "programmes": [
             { "code": "4005", "title": "Associate Degree in Mathematics", "mode": "F2F" },
             { "code": "4006", "title": "Associate Degree in Physics", "mode": "F2F" },
@@ -110,6 +114,7 @@
       "groups": [
         {
           "name": "BS 4-year (HSSC based, ODL)",
+          "route": "HSSC · 4 years",
           "programmes": [
             { "code": "5034", "title": "BS Islamic Studies (General)", "mode": "ODL" },
             { "code": "5035", "title": "BS Islamic Studies (Quran & Tafseer)", "mode": "ODL" },
@@ -145,6 +150,7 @@
         },
         {
           "name": "BS 2.5-year (BA/BSc based, ODL)",
+          "route": "BA/BSc · 2.5 years",
           "programmes": [
             { "code": "5561", "title": "BS Islamic Studies (General)", "mode": "ODL" },
             { "code": "5562", "title": "BS Islamic Studies (Quran & Tafseer)", "mode": "ODL" },
@@ -171,6 +177,7 @@
         },
         {
           "name": "BS 2-year (AD based, ODL)",
+          "route": "AD · 2 years",
           "programmes": [
             { "code": "5568", "title": "BS Islamic Studies (General)", "mode": "ODL" },
             { "code": "5569", "title": "BS Islamic Studies (Quran & Tafseer)", "mode": "ODL" },
@@ -195,14 +202,16 @@
         },
         {
           "name": "BBA",
+          "route": "Intermediate / BA-BSc / AD",
           "programmes": [
-            { "code": "5055", "title": "BBA (Intermediate based)", "mode": "ODL" },
-            { "code": "5593", "title": "BBA (BA/BSc based)", "mode": "ODL" },
-            { "code": "5601", "title": "BBA (AD based)", "mode": "ODL" }
+            { "code": "5055", "title": "BBA (Intermediate based)", "mode": "ODL", "route": "Intermediate based" },
+            { "code": "5593", "title": "BBA (BA/BSc based)", "mode": "ODL", "route": "BA/BSc based" },
+            { "code": "5601", "title": "BBA (AD based)", "mode": "ODL", "route": "AD based" }
           ]
         },
         {
           "name": "BS (Face to Face, selected campuses)",
+          "route": "HSSC · campus",
           "programmes": [
             { "code": "5045", "title": "BS Microbiology", "mode": "F2F" },
             { "code": "5048", "title": "BS Biochemistry", "mode": "F2F" },
@@ -233,6 +242,7 @@
       "groups": [
         {
           "name": "B.Ed 4-year",
+          "route": "HSSC · 4 years",
           "programmes": [
             { "code": "5074", "title": "B.Ed (4 Years) Elementary Teacher Education", "mode": "ODL" },
             { "code": "5075", "title": "B.Ed (4 Years) Secondary Teacher Education", "mode": "ODL" },
@@ -244,6 +254,7 @@
         },
         {
           "name": "B.Ed 2.5-year",
+          "route": "BA/BSc/AD · 2.5 years",
           "programmes": [
             { "code": "5616", "title": "B.Ed Elementary Teacher Education (BA/BSc/AD based)", "mode": "ODL" },
             { "code": "5617", "title": "B.Ed Science Education (BSc/ADS based)", "mode": "ODL" },
@@ -252,6 +263,7 @@
         },
         {
           "name": "B.Ed 2-year (ADE based)",
+          "route": "ADE · 2 years",
           "programmes": [
             { "code": "5619", "title": "B.Ed Elementary Teacher Education (ADE based)", "mode": "ODL" },
             { "code": "5620", "title": "B.Ed Secondary Teacher Education (ADE based)", "mode": "ODL" },
@@ -262,6 +274,7 @@
         },
         {
           "name": "B.Ed 1.5-year",
+          "route": "16-year · 1.5 years",
           "programmes": [
             { "code": "5008", "title": "B.Ed (1.5 Years)", "mode": "ODL" },
             { "code": "5082", "title": "B.Ed (1.5 Years) Special Education", "mode": "ODL" }
@@ -279,10 +292,11 @@
       "groups": [
         {
           "name": "Master's programmes listed by AIOU",
+          "route": "16-year graduate",
           "programmes": [
-            { "code": "1427", "title": "MBA (1.5 years, for business graduates)", "mode": "F2F" },
-            { "code": "1428", "title": "MBA (2 years, 16-year education)", "mode": "F2F" },
-            { "code": "—", "title": "MSc (continuing students only; no fresh admission)", "mode": "Continuing" }
+            { "code": "1427", "title": "MBA (1.5 years, for business graduates)", "mode": "F2F", "route": "Business graduates · 1.5 years" },
+            { "code": "1428", "title": "MBA (2 years, 16-year education)", "mode": "F2F", "route": "16-year any discipline · 2 years" },
+            { "code": "—", "title": "MSc (continuing students only; no fresh admission)", "mode": "Continuing", "route": "Continuing students only" }
           ]
         }
       ]
@@ -297,6 +311,7 @@
       "groups": [
         {
           "name": "MPhil / MS (programme code shown where AIOU publishes one)",
+          "route": "16-year + test/interview",
           "programmes": [
             { "code": "6201", "title": "MPhil Islamic Studies (General)", "mode": "F2F" },
             { "code": "—", "title": "MPhil Islamic Studies (Quran & Tafseer)", "mode": "F2F" },
@@ -341,6 +356,7 @@
         },
         {
           "name": "PhD (programme code shown where AIOU publishes one)",
+          "route": "MPhil/MS + test/interview",
           "programmes": [
             { "code": "8204", "title": "PhD Islamic Studies (General)", "mode": "F2F" },
             { "code": "9023", "title": "PhD Islamic Studies (Seerat Studies)", "mode": "F2F" },
@@ -387,6 +403,7 @@
       "groups": [
         {
           "name": "Postgraduate Diplomas (PGD)",
+          "route": "14-year graduate",
           "programmes": [
             { "code": "1302", "title": "PGD TEFL", "mode": "ODL" },
             { "code": "0716", "title": "PGD Educational Leadership & Management", "mode": "ODL" },
@@ -408,6 +425,7 @@
         },
         {
           "name": "Diplomas",
+          "route": "Matric/12-year",
           "programmes": [
             { "code": "1069", "title": "Diploma in Islamic Law & Jurisprudence", "mode": "ODL" },
             { "code": "1032", "title": "Diploma in Islamic Finance", "mode": "ODL" },
@@ -417,6 +435,7 @@
         },
         {
           "name": "Certificates (AIOU lists 0105 for three Arabic certificates)",
+          "route": "Programme-specific",
           "programmes": [
             { "code": "0105", "title": "Certificate Al-Lisanul Arabi", "mode": "ODL" },
             { "code": "0105", "title": "Certificate Arabi Bole Chall", "mode": "ODL" },
