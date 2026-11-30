@@ -45,7 +45,7 @@ Configure only when separately approved for deployment:
 - `SUPABASE_SECRET_KEYS`: CMS project's secret-key JSON, matching the existing function convention; never expose it to the browser.
 - `SUPABASE_ANON_KEY` or `SUPABASE_PUBLISHABLE_KEY`: CMS public key for the user-scoped staff-role RPC.
 - `LMS_SUPABASE_URL`: existing LMS project URL.
-- `LMS_SUPABASE_PUBLISHABLE_KEY`: existing LMS publishable/anon key.
+- `LMS_SUPABASE_PUBLISHABLE_KEY`: existing LMS publishable/anon key, used only to validate the LMS Auth token.\n- `LMS_SUPABASE_SECRET_KEYS`: LMS project's server-only secret-key JSON, matching the existing Supabase Edge Function runtime convention. The function uses it only after validating the LMS JWT and constrains the lookup to `students.auth_user_id = verified_user.id`; never expose this key to the browser.
 - `CMS_LMS_ALLOWED_ORIGINS`: comma-separated exact origins where the LMS/CMS pages are hosted. Do not use a wildcard.
 
 No service-role or secret key is added to browser files or Git.
@@ -58,7 +58,7 @@ No service-role or secret key is added to browser files or Git.
 - Latest active CMS enrollment roll number must exactly match the active LMS student record.
 - Mapping uniqueness prevents one CMS person, LMS user, or LMS student record from being linked more than once.
 - Code entropy is 192 bits; only a hash is persisted; replacement revokes old unused codes; expiry is seven days.
-- The edge function returns only link status, never the linked person's private profile or academic data.
+- The LMS Auth token is verified against the LMS project first. Only then does the function use the LMS service key for a narrowly constrained lookup by that verified user's `auth_user_id`; the service key is never returned or sent to the browser.\n- The edge function returns only link status, never the linked person's private profile or academic data.
 - CORS is not authentication. Every action independently verifies its bearer token and authorization.
 - No rate limiter is included in this first slice; the high-entropy single-use code limits guessing risk, but production abuse monitoring/rate limits remain a release requirement.
 - If email or roll number differs, the workflow intentionally fails closed and requires staff to correct/verify the source records. It does not auto-merge by name or guess.
