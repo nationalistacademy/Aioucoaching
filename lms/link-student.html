@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f67938">
+<title>Link AIOU Student Record — AIOU Coaching</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#17202a;--muted:#64748b;--line:#e2e8f0;--brand:#f67938;--brand-dark:#c65316;--danger:#b91c1c;--success:#047857}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#fff7f1,var(--bg));color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,36px);box-shadow:0 18px 55px #0f172a12}
+.brand{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--brand-dark)}h1{font-size:clamp(25px,5vw,32px);margin:10px 0}p{line-height:1.65;color:var(--muted)}label{display:block;font-weight:800;margin:22px 0 7px}input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;letter-spacing:.04em;text-transform:uppercase}input:focus{outline:3px solid #f6793830;border-color:var(--brand)}button{min-height:46px;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer}.primary{width:100%;margin-top:14px;background:var(--brand);color:white}.primary:disabled{opacity:.6;cursor:wait}.secondary{background:#fff;border:1px solid var(--line);color:var(--ink)}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.notice{display:none;padding:12px 14px;border-radius:12px;margin-top:16px;line-height:1.5;background:#fff7ed;color:#9a3412}.notice.error{background:#fef2f2;color:var(--danger)}.notice.success{background:#ecfdf5;color:var(--success)}.hint{font-size:13px;margin-top:9px}.security{border-top:1px solid var(--line);margin-top:22px;padding-top:16px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">AIOU COACHING DIGITAL ACADEMY</div>
+<h1>Link your AIOU student record</h1>
+<p>Apna registered AIOU student record secure tareeqay se apne LMS account ke saath link karein. Registration code academy admin issue karta hai.</p>
+<div id="status" class="notice" role="status" aria-live="polite"></div>
+<form id="linkForm" hidden>
+<label for="registrationCode">One-time registration code</label>
+<input id="registrationCode" name="registrationCode" type="text" required maxlength="37" minlength="37" pattern="AIOU-[A-Fa-f0-9]{32}" autocomplete="one-time-code" placeholder="AIOU-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX">
+<p class="hint">Code ek martaba use hota hai aur aam tor par 7 din mein expire ho jata hai.</p>
+<button id="linkButton" class="primary" type="submit">Verify and link student record</button>
+</form>
+<div class="actions"><button id="signOut" class="secondary" type="button">Sign out</button></div>
+<div class="security">Your registration code is checked by the AIOU Coaching secure registration service. It is not saved in this browser or displayed to other students.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(() => {
+ const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
+ const $=id=>document.getElementById(id);
+ const status=$('status'),form=$('linkForm'),button=$('linkButton');
+ let currentUser=null;
+ function show(message,type=''){status.textContent=message;status.className='notice'+(type?' '+type:'');status.style.display='block'}
+ async function init(){
+  try{
+   const {data,error}=await supabase.auth.getUser();
+   if(error||!data.user){location.replace('./signin-signup.html');return}
+   currentUser=data.user;
+   const {data:profile,error:profileError}=await supabase.from('profiles').select('role,student_id').eq('id',currentUser.id).maybeSingle();
+   if(profileError)throw profileError;
+   if(profile?.role==='admin'||profile?.student_id){location.replace(profile?.role==='admin'?'./admin.html':'./dashboard.html');return}
+   if(!currentUser.email_confirmed_at){show('Pehle apni email verify karein. Email verification ke baad dobara sign in karke student record link karein.','error');return}
+   form.hidden=false;
+  }catch(error){show(error.message||'Account details load nahi ho sake. Dobara sign in karein.','error')}
+ }
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!currentUser)return;
+  const code=$('registrationCode').value.trim().toUpperCase();
+  if(!/^AIOU-[A-F0-9]{32}$/.test(code)){show('Registration code ka format sahi nahi hai.','error');return}
+  button.disabled=true;button.textContent='Verifying…';
+  try{
+   const {data,error}=await supabase.functions.invoke('student-registration',{body:{action:'link',code}});
+   if(error)throw error;
+   if(!data?.linked)throw new Error('Student record link confirm nahi ho saka.');
+   const {data:profile,error:profileError}=await supabase.from('profiles').select('student_id').eq('id',currentUser.id).single();
+   if(profileError)throw profileError;
+   if(!profile?.student_id)throw new Error('Link request complete hui, lekin profile sync verify nahi ho saki. Dobara sign in karein ya admin se rabta karein.');
+   show('Aapka student record successfully link ho gaya. LMS khol rahe hain…','success');
+   $('registrationCode').value='';
+   setTimeout(()=>location.replace('./dashboard.html'),700);
+  }catch(error){show(error.message||'Code verify nahi ho saka. Admin se naya code hasil karein.','error')}
+  finally{button.disabled=false;button.textContent='Verify and link student record'}
+ });
+ $('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();location.replace('./signin-signup.html')});
+ init();
+})();
+</script>
+</body>
+</html>
