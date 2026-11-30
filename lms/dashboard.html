@@ -103,6 +103,7 @@ async function initializeDashboard(){
     currentUser=data.user;
     const {data:profile,error:profileError}=await supabase.from('profiles').select('role,student_id,full_name').eq('id',currentUser.id).maybeSingle();
     if(profileError)throw profileError;
+    if(profile?.role==='admin'){location.replace('./admin.html');return}
     if(profile?.role==='student'&&!profile.student_id){location.replace('./link-student.html');return}
     document.getElementById('email').textContent=currentUser.email||'';
     document.getElementById('welcome').textContent='Welcome, '+(profile?.full_name||currentUser.user_metadata?.full_name||'Student')+' 👋';
