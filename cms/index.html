@@ -75,6 +75,7 @@ td{color:#34415a}
  <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">MY AIOU LEARNING SPACE</span><h2 style="font-size:23px;margin:8px 0">Welcome, <span id="portalName">Student</span></h2><p class="muted" style="margin:0">Your admission details and approved academic results in one secure place.</p></div><span class="live-pill"><i></i> PRIVATE PORTAL</span></div>
  <div class="cards" id="portalStats"></div>
  <div class="panel"><h2>My student profile</h2><div id="portalProfile" class="planned"></div></div>
+ <div class="panel"><h2>Account security</h2><p class="muted">Set a strong password for your student account. You can change it again whenever needed.</p><form id="portalPasswordForm"><label for="portalNewPassword">New password</label><input id="portalNewPassword" type="password" minlength="10" autocomplete="new-password" required><button class="primary" type="submit" style="width:auto">Update password</button><span id="portalPasswordStatus" class="muted" style="margin-left:12px" aria-live="polite"></span></form></div>
  <div class="panel"><h2>My AIOU academic record</h2><p class="muted">Only approved transcript records linked to your student profile are displayed.</p><div id="portalAcademic"><div class="empty">Loading academic history…</div></div></div>
  <div class="note">Your account can only view its own student record. For corrections to admission details, contact the academy administration.</div>
 </section>
@@ -233,7 +234,8 @@ td{color:#34415a}
   if(!rows.length)return '<div class="empty">No records available.</div>';
   return '<div class="table-wrap"><table><thead><tr>'+cols.map(k=>'<th>'+esc(k.replaceAll('_',' '))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(k=>'<td>'+esc(row[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }
- async function loadStudentPortal(ctx){
+ async function loadStudentPortal(ctx){ $('portalPasswordForm').onsubmit=async ev=>{ev.preventDefault();const pass=$('portalNewPassword').value;if(pass.length<10){$('portalPasswordStatus').textContent='Use at least 10 characters.';return;}const btn=$('portalPasswordForm').querySelector('button');btn.disabled=true;$('portalPasswordStatus').textContent='Updating…';const {error}=await client.auth.updateUser({password:pass});btn.disabled=false;$('portalPasswordStatus').textContent=error?'Password update failed: '+error.message:'Password updated successfully.';if(!error)$('portalPasswordForm').reset();};
+
   if(!ctx){const {data,error}=await client.rpc('get_my_student_portal_context');if(error||!data?.person_id){$('portalAcademic').innerHTML='<div class="empty">Student profile is not linked to this login. Contact the academy administrator.</div>';return;}ctx=data;}
   $('portalName').textContent=ctx.full_name||'Student';
   const [person,enrol,academic]=await Promise.all([
@@ -243,7 +245,7 @@ td{color:#34415a}
   ]);
   const p=person.data||{},e=(enrol.data||[])[0]||{},rows=academic.data||[];
   const credits=rows.reduce((n,x)=>n+Number(x.credit_hours||0),0),valid=rows.filter(x=>x.grade_points!==null&&Number(x.credit_hours)>0),gpCredits=valid.reduce((n,x)=>n+Number(x.credit_hours),0),cgpa=gpCredits?valid.reduce((n,x)=>n+Number(x.grade_points)*Number(x.credit_hours),0)/gpCredits:null;
-  $('portalStats').innerHTML=[metric('Admission number',ctx.admission_no||'—'),metric('Courses on record',rows.length),metric('Credit hours',credits),metric('Calculated CGPA',cgpa===null?'—':cgpa.toFixed(2))].join('');
+  $('portalStats').innerHTML='<div class="card"><span>Admission number</span><strong style="font-size:20px">'+esc(ctx.admission_no||'—')+'</strong></div>'+metric('Courses on record',rows.length)+metric('Credit hours',credits)+metric('Calculated CGPA',cgpa===null?'—':cgpa.toFixed(2));
   const profile=[['Full name',p.full_name],['Father / guardian',p.father_name],['Email',p.email],['Phone',p.phone],['Gender',p.gender],['Date of birth',p.date_of_birth],['Current class',e.classes?.name],['Roll number',e.roll_no],['Admission status',ctx.status]];
   $('portalProfile').innerHTML=profile.map(([k,v])=>'<div class="card"><span>'+esc(k)+'</span><strong style="font-size:15px">'+esc(v||'Not available')+'</strong></div>').join('');
   if(academic.error){$('portalAcademic').innerHTML='<div class="empty">Academic records are not available: '+esc(academic.error.message)+'</div>';return;}
