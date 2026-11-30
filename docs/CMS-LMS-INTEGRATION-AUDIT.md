@@ -175,8 +175,8 @@ RLS policies alone do not grant table privileges. The active LMS project has sev
 
 - `lms/link-student.html`: signed-in, email-verified students can redeem an admin-issued one-time registration code using the existing `student-registration` Edge Function.
 - `lms/student-access.html`: only an account whose own `profiles.role` is `admin` can list unlinked student records and issue one-time codes. Code issuance remains server-validated by the Edge Function.
-- `lms/dashboard.html`: unlinked student accounts are redirected to the linking flow; admin accounts are routed to the existing admin workspace.
-- `lms/admin.html`: the admin workspace now checks the database-backed admin role and links to student access management.
+- `lms/dashboard.html`: unlinked student accounts are redirected to the linking flow; admin accounts are routed to the existing admin workspace. The dashboard now reads the actual student-owned academic records, semester, study-plan, assignment-submission, attendance and CMS-import tables, plus the published AIOU catalogue.
+- `lms/admin.html`: the admin workspace checks the database-backed admin role, reads the real AIOU catalogue without writing to it, links to student access management, and pauses the old quiz/course authoring controls until their schema is reconciled.
 - `lms/README.md`: documents the registration-code flow and redirect requirement.
 
 These are repository changes only. The active Edge Functions and production Supabase configuration were not modified. Browser/E2E verification of the new pages is still pending.
@@ -191,4 +191,4 @@ The subsequent Playwright run reached the test suite but failed three existing s
 - The homepage test cannot find the expected “Report Engine kholein” link.
 - The PWA test cannot find `#pwa-install-card`.
 
-Seven existing tests passed. A new mocked Playwright suite was added at `tests/lms-registration.spec.js` for student code redemption, email-verification gating, admin code issuance and non-admin denial. Its result is pending a fresh CI run. Do not describe the overall suite as green until the existing site failures are addressed or explicitly triaged.
+Seven existing tests passed. Mocked Playwright suites now cover student code redemption/email verification/admin issuance/non-admin denial (`tests/lms-registration.spec.js`), the dashboard's current academic-table contract (`tests/lms-dashboard.spec.js`), and admin catalogue/role gating (`tests/lms-admin.spec.js`). These additions require a fresh CI run. Do not describe the overall suite as green until the existing site failures are addressed or explicitly triaged.
