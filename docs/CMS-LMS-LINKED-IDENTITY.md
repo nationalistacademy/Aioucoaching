@@ -15,7 +15,7 @@
 
 The two projects have independent Supabase Auth user stores. An access token issued by one project is not a session for the other project. A browser cannot safely reuse one project's JWT to query the other project's database directly. The bridge therefore validates the LMS JWT against the LMS Auth endpoint, then uses a server-only CMS service client to operate on the CMS identity-link tables.
 
-This first slice creates the verified identity mapping. It does **not yet** provide a complete CMS-data API inside the LMS dashboard; that is the next integration step after this mapping is reviewed and tested.
+Phase 1 creates the verified identity mapping. Phase 2 adds a read-only per-student CMS data action to the same Edge Function and renders the linked CMS profile, enrollment history, timetable, imported AIOU academic records, approved CMS marks and notifications in the existing LMS dashboard. See `docs/CMS-LMS-STUDENT-DASHBOARD.md`. The bridge is still source-only and has not been deployed or live-tested.
 
 ## Flow
 
@@ -35,7 +35,9 @@ This first slice creates the verified identity mapping. It does **not yet** prov
 - `lms/link-cms-student.html`: student redemption UI.
 - `cms/index.html`: role-gated navigation entry for Super Admin/receptionist.
 - `lms/dashboard.html`: entry point for the student linking flow.
-- `tests/lms-cms-linking.spec.js`: mocked browser tests; no live credentials or student records.
+- `tests/lms-cms-linking.spec.js`: mocked browser tests for identity linking; no live credentials or student records.
+- `docs/CMS-LMS-STUDENT-DASHBOARD.md`: Phase 2 data contract, read-only access boundaries and release gates.
+- `tests/lms-cms-dashboard.spec.js`: mocked LMS dashboard test for CMS profile, timetable, academic history and notifications.
 
 ## Required Edge Function environment
 
