@@ -34,6 +34,7 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 - The UI's signed-in-user check improves navigation but is not a replacement for database authorization.
 - Enable RLS on exposed tables and test policies using separate user accounts.
 - The current LMS admin and student-code pages require `profiles.role = 'admin'`. The active profile role constraint supports only `student` and `admin`; do not assume teacher-role support exists in this app yet.
+- The admin workspace now reads the real AIOU course catalogue fields and does not write to the official catalogue. Lesson/quiz authoring remains paused until the learning-delivery schema is reconciled; the old UI queried missing legacy tables and mismatched course columns.
 - Assign admin roles only through a trusted server-side or Supabase admin process, never through user-editable `user_metadata`. Add teacher access only after a trusted role mapping and matching RLS policies are implemented.
 - Student enrollment creation/status changes are staff-controlled. Quiz attempts and answers must go through the protected grading flow; correct-answer keys are kept in the non-exposed `private` schema.
 - Existing student access linking uses the deployed `student-registration` Edge Function. Admins issue one-time codes from `student-access.html`; unlinked student accounts are routed to `link-student.html` and must verify their email before linking. The function validates the signed-in user's bearer token for issue/link actions; never expose its service key in browser code.
@@ -67,7 +68,11 @@ Setup and verification:
 
 A successful static deployment does not configure Supabase Auth or third-party OAuth providers automatically.
 
-## 5. Browser QA
+## 5. Current student dashboard data contract
+
+The LMS dashboard reads the existing student-owned `academic_records`, `semesters`, `study_plans`, `assignment_submissions`, `attendance_logs`, and `cms_import_jobs` tables, plus the published AIOU `courses` catalogue. It does not query the missing legacy `enrollments`, `lessons`, `lesson_progress`, or `course_announcements` tables. Course lessons, quiz attempts, and content publishing are still pending schema reconciliation.
+
+## 6. Browser QA
 
 The repository's browser tests are in `tests/site.spec.js`; configuration and npm scripts are in [package.json](../package.json) and [playwright.config.js](../playwright.config.js).
 
@@ -81,7 +86,7 @@ npm test
 
 Use the scripts actually present in `package.json`. Review the latest GitHub Actions result rather than relying on a previous run or on the presence of the workflow file.
 
-## 6. Real-account LMS security E2E
+## 7. Real-account LMS security E2E
 
 The API-backed Playwright suite is [tests/lms-security.spec.js](../tests/lms-security.spec.js). The manual workflow is [lms-security-e2e.yml](../.github/workflows/lms-security-e2e.yml). It uses real Supabase Auth sign-ins for two students and a trusted staff account to test data isolation and forbidden client-side writes.
 
@@ -108,7 +113,7 @@ The suite checks cross-student row isolation, self-enrollment attempts, forged q
 
 **Status:** the test harness is committed, but a real-account run remains pending until the test accounts, fixture IDs, and GitHub Actions secrets are configured. Do not report the E2E suite as passed before a successful run is visible in Actions.
 
-## 7. Production readiness checklist
+## 8. Production readiness checklist
 
 - [ ] Latest Browser QA run succeeds.
 - [ ] Latest Pages deployment run succeeds and live URL is confirmed.
