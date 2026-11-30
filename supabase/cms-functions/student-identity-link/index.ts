@@ -53,7 +53,9 @@ Deno.serve(async (req: Request) => {
     const cmsAnon = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
     const lmsUrl = Deno.env.get("LMS_SUPABASE_URL");
     const lmsAnon = Deno.env.get("LMS_SUPABASE_PUBLISHABLE_KEY");
-    if (!cmsUrl || !cmsSecret || !cmsAnon || !lmsUrl || !lmsAnon) {
+    const lmsSecretKeys = JSON.parse(Deno.env.get("LMS_SUPABASE_SECRET_KEYS") ?? "{}");
+    const lmsSecret = lmsSecretKeys.default;
+    if (!cmsUrl || !cmsSecret || !cmsAnon || !lmsUrl || !lmsAnon || !lmsSecret) {
       return json({ error: "Identity-link service configuration is incomplete." }, 500, origin);
     }
 
@@ -108,17 +110,14 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "redeem" || action === "status") {
-      const lmsClient = createClient(lmsUrl, lmsAnon, { auth: { autoRefreshToken: false, persistSession: false } });
-      const { data: authData, error: authError } = await lmsClient.auth.getUser(token);
+      const lmsAuthClient = createClient(lmsUrl, lmsAnon, { auth: { autoRefreshToken: false, persistSession: false } });
+      const lmsAdmin = createClient(lmsUrl, lmsSecret, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { data: authData, error: authError } = await lmsAuthClient.auth.getUser(token);
       const lmsUser = authData.user;
       if (authError || !lmsUser?.email || !lmsUser.email_confirmed_at) {
         return json({ error: "Verified LMS student account required." }, 403, origin);
       }
-      const lmsUserClient = createClient(lmsUrl, lmsAnon, {
-        global: { headers: { Authorization: `Bearer ${token}` } },
-        auth: { autoRefreshToken: false, persistSession: false },
-      });
-      const { data: lmsStudent, error: studentError } = await lmsUserClient
+      const { data: lmsStudent, error: studentError } = await lmsAdmin
         .from("students").select("id,roll_no,auth_user_id")
         .eq("auth_user_id", lmsUser.id).maybeSingle();
       if (studentError || !lmsStudent || !lmsStudent.roll_no || lmsStudent.auth_user_id !== lmsUser.id) {
