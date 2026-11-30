@@ -3,170 +3,271 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AIOU Coaching student dashboard">
-<title>AIOU Coaching LMS — Student Dashboard</title>
-<style>
-:root{--bg:#f5f7fb;--card:#fff;--text:#17202a;--muted:#687386;--line:#e7eaf0;--brand:#f67938;--soft:#fff1e9;--green:#16834a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 35px #00000008}
-.brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
-.profile{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{font-size:19px;margin:0 0 14px}.stack{display:grid;gap:10px}.record,.course,.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.record{display:flex;align-items:center;justify-content:space-between;gap:12px}.record b,.plan b{display:block}.record small,.plan small{display:block;margin-top:5px}.grade{border-radius:99px;background:var(--soft);color:#a74412;padding:6px 10px;font-size:12px;font-weight:800}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-code{font-size:12px;font-weight:900;color:#b94e18}.course h3{font-size:15px;margin:7px 0}.course p{font-size:13px;color:var(--muted);margin:0 0 8px}.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}.plan-status.done{background:#eaf8ef;color:var(--green)}.empty{padding:18px;border:1px dashed #d6dce5;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}.error{margin-top:14px;padding:13px 15px;background:#fff1f0;color:#a32620;border-radius:12px;font-size:13px;line-height:1.5}.error[hidden]{display:none}
-@media(max-width:780px){.shell{padding:13px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.panel{padding:16px}}
-</style>
+<title>AIOU Coaching LMS — Dashboard</title>
+<link rel="stylesheet" href="./assets/css/dashboard-design-system.css">
 </head>
 <body>
-<main class="shell" id="app">
-<div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
-<header class="top"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
-<div class="error" id="error" role="status" hidden></div>
-<section class="stats">
-<div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
-<div class="stat"><span class="muted">Semesters</span><strong id="semesterCount">0</strong></div>
-<div class="stat"><span class="muted">Pending study tasks</span><strong id="taskCount">0</strong></div>
-</section>
-<section class="grid">
-<div class="panel"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
-<div class="panel"><h2>My Study Planner</h2><div class="stack" id="plans"><div class="empty">Loading your study plan…</div></div></div>
-</section>
-<section class="panel" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
+<div class="app-shell">
+<aside class="sidebar" aria-label="Primary navigation">
+ <div class="brand-lockup"><span class="brand-mark" aria-hidden="true">✦</span><span>AIOU Coaching<small>STUDENT PORTAL</small></span></div>
+ <div class="nav-label">STUDENT SPACE</div>
+ <nav class="side-nav">
+  <a class="active" href="#overview"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></a>
+  <a href="#catalogueSection"><span class="nav-icon">▣</span><span data-i18n="myLearning">My Learning</span></a>
+  <a href="#submissionsSection"><span class="nav-icon">☷</span><span data-i18n="assignments">Assignments</span></a>
+  <a href="#recordsSection"><span class="nav-icon">◈</span><span data-i18n="results">Exams & Results</span></a>
+  <a href="#cmsTimetableSection"><span class="nav-icon">▦</span><span data-i18n="timetable">Workshops & Timetable</span></a>
+  <a href="#catalogue"><span class="nav-icon">▤</span><span data-i18n="library">Digital Library</span></a>
+  <a href="#cmsProfile"><span class="nav-icon">◎</span><span data-i18n="profile">Academic Profile</span></a>
+  <a href="#cmsNotificationsSection"><span class="nav-icon">♧</span><span data-i18n="notifications">Notifications</span></a>
+ </nav>
+ <div class="sidebar-foot">AIOU Coaching · Student learning space</div>
+</aside>
+<main class="wrap" id="app">
+ <div class="loading" id="loadingState" role="status">Dashboard load ho raha hai…</div>
+ <header class="topbar top">
+  <div class="page-intro"><div class="eyebrow">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="muted" id="studentMeta"></div></div>
+  <div class="top-actions"><button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">☾</button><button class="language-button" id="languageToggle" type="button" aria-label="Change language">اردو</button><button class="logout" id="logout" type="button" data-i18n="logout">Log out</button></div>
+ </header>
+ <section class="welcome-card" id="overview"><div><div class="welcome-kicker">YOUR ACADEMIC JOURNEY</div><h2 data-i18n="academicOverview">Your learning overview</h2><p class="muted">Your existing AIOU Coaching academic information, in one place.</p></div><div class="welcome-symbol" aria-hidden="true">🎓</div></section>
+ <div id="error" class="error" role="alert"></div>
+ <section class="panel" id="cmsStudentData" style="margin-top:16px;display:none">
+  <div class="panel-heading"><div><h2 data-i18n="cmsRecord">Academy CMS student record</h2><p class="panel-kicker">Your linked CMS profile and academic information · Read-only</p></div><span class="badge" id="cmsSourceBadge">CMS linked</span></div>
+  <div id="cmsProfile" class="courses"></div>
+  <div class="section-grid section-stack"><section class="panel" id="cmsTimetableSection"><h2 data-i18n="cmsTimetable">CMS timetable</h2><div id="cmsTimetable" class="courses"></div></section><section class="panel" id="cmsNotificationsSection"><h2 data-i18n="cmsNotifications">CMS notifications</h2><div id="cmsNotifications" class="courses"></div></section></div>
+  <section class="panel section-stack" id="cmsHistory"><h2 data-i18n="cmsHistory">CMS academic history & approved marks</h2><div id="cmsAcademicHistory" class="courses"></div></section>
+  <section class="panel section-stack" id="cmsEnrollmentsSection"><h2 data-i18n="cmsEnrollments">CMS enrollments</h2><div id="cmsEnrollments" class="courses"></div></section>
+ </section>
+ <section class="panel section-stack" id="cmsLinkPrompt" style="display:none"><h2 data-i18n="connectCms">Connect your CMS student portal</h2><p class="muted">Your existing CMS student record has not been linked yet. Ask academy staff for a one-time link code, then connect it to this LMS account.</p><a class="primary" href="./link-cms-student.html" data-i18n="linkCms">Link CMS student record</a></section>
+ <section class="panel section-stack" id="cmsIntegrationMessage" style="display:none"><div class="muted" id="cmsIntegrationMessageText"></div></section>
+ <section class="stats" aria-label="Academic summary">
+  <div class="stat"><div class="stat-label"><span class="stat-icon">▣</span><span data-i18n="coursesInRecord">Courses in academic record</span></div><strong id="courseCount">0</strong></div>
+  <div class="stat"><div class="stat-label"><span class="stat-icon">◈</span><span data-i18n="academicRecords">Academic records</span></div><strong id="lessonCount">0</strong></div>
+  <div class="stat"><div class="stat-label"><span class="stat-icon">◷</span><span data-i18n="studyTime">Recent study time</span></div><strong id="progressCount">0h</strong></div>
+ </section>
+ <section class="content-grid">
+  <section class="panel" id="recordsSection"><h2 data-i18n="records">Academic records</h2><div id="records" class="courses"><div class="loading">Loading your academic records…</div></div></section>
+  <aside class="panel" id="studyPlansSection"><h2 data-i18n="studyPlan">Study plan</h2><div id="studyPlans"><div class="loading">Loading your study plan…</div></div></aside>
+ </section>
+ <section class="content-grid">
+  <section class="panel" id="submissionsSection"><h2 data-i18n="submissions">Assignment submissions</h2><div id="submissions"><div class="loading">Loading your submissions…</div></div></section>
+  <aside class="panel" id="attendanceSection"><h2 data-i18n="attendance">Study & attendance log</h2><div id="attendance"><div class="loading">Loading your study activity…</div></div></aside>
+ </section>
+ <section class="panel section-stack" id="catalogueSection"><h2 data-i18n="catalogue">AIOU course catalogue</h2><p class="muted">Official AIOU catalogue records are shown here. Academy lessons, quizzes and course enrollments will be connected after the existing learning schema is reconciled; this page does not create duplicate course records.</p><div id="catalogue" class="courses"><div class="loading">Loading course catalogue…</div></div></section>
+ <section class="panel section-stack" id="importsSection"><h2 data-i18n="imports">Transcript import history</h2><div id="imports"><div class="loading">Loading import history…</div></div></section>
 </main>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+ <a class="active" href="#overview"><span>⌂</span><span data-i18n="dashboard">Home</span></a>
+ <a href="#catalogue"><span>▣</span><span data-i18n="myLearning">Courses</span></a>
+ <a href="#cmsTimetable"><span>▦</span><span data-i18n="timetable">Schedule</span></a>
+ <a href="#submissions"><span>☷</span><span data-i18n="assignments">Tasks</span></a>
+ <a href="#cmsProfile"><span>◎</span><span data-i18n="profile">Profile</span></a>
+</nav>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
+<script src="../cms/supabase-config.js"></script>
+<script src="./assets/js/dashboard-preferences.js"></script>
 <script>
-const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
-  ? window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    })
-  : null;
-const app = document.getElementById('app');
-const errorBox = document.getElementById('error');
-const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[char]));
-const showError = message => {
-  errorBox.textContent = message;
-  errorBox.hidden = false;
-};
-const moneyOrText = value => value == null || value === '' ? '—' : esc(value);
-
-function renderRecords(records, semesters) {
-  const box = document.getElementById('records');
-  if (!records.length) {
-    box.innerHTML = '<div class="empty">Abhi aapka academic record account ke sath link nahi hua. Admin/CMS se record sync hone ke baad yahan nazar aayega.</div>';
-    return;
-  }
-  const semesterMap = new Map(semesters.map(item => [item.id, item.semester_label]));
-  box.innerHTML = records.map(record => {
-    const semester = semesterMap.get(record.semester_id) || 'Academic record';
-    return '<article class="record"><div><b>' + esc(record.course_code || 'Course') + ' — ' + esc(record.course_title) +
-      '</b><small>' + esc(semester) + ' · ' + esc(record.credit_hours ?? '—') + ' credit hours</small></div>' +
-      '<span class="grade">' + esc(record.grade || 'Pending') + '</span></article>';
-  }).join('');
+const supabase=(window.supabase?.createClient&&window.AIOU_SUPABASE_URL&&window.AIOU_SUPABASE_PUBLISHABLE_KEY)
+ ? window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}})
+ : null;
+const signInPath='./signin-signup.html';
+const app=document.querySelector('.wrap');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentUser=null;
+function showError(message){const el=document.getElementById('error');el.textContent=message;el.style.display='block'}
+function hideError(){document.getElementById('error').style.display='none'}
+function empty(message){const ur={'Abhi academic records add nahi huay. Transcript import ya admin sync ke baad yahan nazar aayenge.':'ابھی تعلیمی ریکارڈ شامل نہیں ہوئے۔ ٹرانسکرپٹ امپورٹ یا ایڈمن سنک کے بعد یہاں نظر آئیں گے۔','Aapka study plan abhi khali hai.':'آپ کا اسٹڈی پلان ابھی خالی ہے۔','Abhi koi assignment submission record nahi hai.':'ابھی کوئی اسائنمنٹ جمع کرانے کا ریکارڈ موجود نہیں۔','Abhi study/attendance activity record nahi hui.':'ابھی مطالعے یا حاضری کی سرگرمی ریکارڈ نہیں ہوئی۔','Koi transcript/CMS import history nahi mili.':'ٹرانسکرپٹ یا CMS امپورٹ کی ہسٹری نہیں ملی۔','Published AIOU course catalogue filhal available nahi.':'شائع شدہ AIOU کورس کی فہرست فی الحال دستیاب نہیں۔','CMS profile details are not available.':'CMS پروفائل کی تفصیلات دستیاب نہیں۔','Abhi CMS timetable slots available nahi hain.':'ابھی CMS ٹائم ٹیبل دستیاب نہیں۔','CMS mein abhi transcript ya approved marks ka record available nahi.':'CMS میں ابھی ٹرانسکرپٹ یا منظور شدہ نمبروں کا ریکارڈ دستیاب نہیں۔','CMS enrollment history is not available.':'CMS داخلے کی ہسٹری دستیاب نہیں۔','Aapke liye koi CMS notification nahi hai.':'آپ کے لیے کوئی CMS اطلاع موجود نہیں۔'};return '<div class="empty">'+esc(window.AIOUDashboardPrefs?.language==='ur'?(ur[message]||message):message)+'</div>'}
+function formatDate(value,withTime=false){
+ if(!value)return '—';
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return '—';
+ return date.toLocaleString(window.AIOUDashboardPrefs?.language==='ur'?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',year:'numeric',month:'short',day:'numeric',...(withTime?{hour:'2-digit',minute:'2-digit'}:{})});
 }
-
-function renderCourses(courses) {
-  const box = document.getElementById('courses');
-  if (!courses.length) {
-    box.innerHTML = '<div class="empty">Filhal koi published course available nahi.</div>';
-    return;
-  }
-  box.innerHTML = courses.map(course =>
-    '<article class="course"><div class="course-code">' + esc(course.course_code) + '</div>' +
-    '<h3>' + esc(course.course_title) + '</h3>' +
-    '<p>' + esc(course.programme || course.level || 'AIOU course') + '</p>' +
-    '<small>' + esc(course.credit_hours ?? '—') + ' credit hours</small></article>'
-  ).join('');
+function formatNumber(value){return value==null?'—':Number(value).toLocaleString(window.AIOUDashboardPrefs?.language==='ur'?'ur-PK':'en-PK',{maximumFractionDigits:2})}
+async function loadDashboard(){
+ hideError();
+ const loading=document.getElementById('loadingState');
+ const queries=await Promise.all([
+  supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,marks_obtained,total_marks,grade,grade_points,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
+  supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id',currentUser.id).order('start_date',{ascending:false}),
+  supabase.from('study_plans').select('id,title,details,due_at,completed,created_at').eq('user_id',currentUser.id).order('due_at',{ascending:true}).limit(20),
+  supabase.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published',true).order('course_code',{ascending:true}).limit(50)
+ ]);
+ const [recordsRes,semestersRes,plansRes,coursesRes]=queries;
+ const failures=[];
+ const take=(result,label)=>{if(result.error){failures.push(label+': '+result.error.message);return [];}return result.data||[];};
+ const records=take(recordsRes,'Academic records');
+ const semesters=take(semestersRes,'Semesters');
+ const plans=take(plansRes,'Study planner');
+ const courses=take(coursesRes,'Course catalogue');
+ const uniqueCourses=new Set(records.map(row=>row.course_code).filter(Boolean));
+ document.getElementById('courseCount').textContent=uniqueCourses.size;
+ document.getElementById('lessonCount').textContent=records.length;
+ document.getElementById('progressCount').textContent='—';
+ renderRecords(records,semesters);
+ renderStudyPlans(plans);
+ renderSubmissions([]);
+ renderAttendance([]);
+ renderImports([]);
+ renderCatalogue(courses);
+ if(failures.length)showError('Kuch dashboard data load nahi hua: '+failures.join(' | '));
+ if(loading)loading.hidden=true;
 }
-
-function renderPlans(plans) {
-  const box = document.getElementById('plans');
-  if (!plans.length) {
-    box.innerHTML = '<div class="empty">Aapka study planner abhi khaali hai.</div>';
-    return;
-  }
-  box.innerHTML = plans.map(plan =>
-    '<article class="plan"><span class="plan-status ' + (plan.completed ? 'done' : '') + '">' +
-    (plan.completed ? 'Completed' : 'To do') + '</span><b>' + esc(plan.title) + '</b>' +
-    '<small>' + (plan.due_at ? 'Due: ' + esc(new Date(plan.due_at).toLocaleDateString()) : 'No due date') + '</small></article>'
-  ).join('');
+function renderRecords(records,semesters){
+ const box=document.getElementById('records');
+ if(!records.length){box.innerHTML=empty('Abhi academic records add nahi huay. Transcript import ya admin sync ke baad yahan nazar aayenge.');return}
+ const labels=new Map(semesters.map(row=>[row.id,row.semester_label]));
+ box.innerHTML=records.map(row=>{
+  const semester=labels.get(row.semester_id);
+  const marks=row.marks_obtained==null?'Marks pending':formatNumber(row.marks_obtained)+(row.total_marks==null?'':' / '+formatNumber(row.total_marks));
+  const details=[semester?'Semester: '+semester:null,row.credit_hours==null?null:'Credit hours: '+formatNumber(row.credit_hours),row.grade_points==null?null:'Grade points: '+formatNumber(row.grade_points)].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><div><span class="badge">'+esc(row.course_code||'AIOU course')+'</span><h3>'+esc(row.course_title)+'</h3></div><span class="badge">'+esc(row.grade||'Pending')+'</span></div><p>'+esc(details||'Academic record')+'</p><div class="course-foot"><span>'+esc(marks)+'</span><span>'+esc(formatDate(row.created_at))+'</span></div></article>';
+ }).join('');
 }
-
-async function initializeDashboard() {
-  const loading = document.getElementById('loadingState');
-  app.hidden = false;
-  try {
-    if (!supabase) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
-    const authResult = await Promise.race([
-      supabase.auth.getUser(),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase se response nahi mila. Page refresh karke dobara try karein.')), 12000))
-    ]);
-    if (authResult.error || !authResult.data.user) {
-      window.location.replace('./signin-signup.html');
-      return;
-    }
-    const user = authResult.data.user;
-    const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
-      supabase.from('profiles').select('full_name,student_id,programme,role').eq('id', user.id).maybeSingle(),
-      supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
-      supabase.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published', true).order('course_title', { ascending: true }).limit(12)
-    ]);
-
-    const failures = [];
-    const take = (result, label) => {
-      if (result.error) {
-        failures.push(label + ': ' + result.error.message);
-        return [];
-      }
-      return result.data || [];
-    };
-    const profile = profileRes.error ? null : profileRes.data;
-    if (profileRes.error) failures.push('Profile: ' + profileRes.error.message);
-    const semesters = take(semesterRes, 'Semesters');
-    const records = take(recordRes, 'Academic record');
-    const plans = take(planRes, 'Study planner');
-    const courses = take(courseRes, 'Course catalogue');
-
-    const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
-    document.getElementById('welcome').textContent = 'Welcome, ' + name;
-    document.getElementById('email').textContent = user.email || '';
-    document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
-    document.getElementById('programme').textContent = profile?.programme || 'Programme not added';
-    document.getElementById('courseCount').textContent = records.length;
-    document.getElementById('semesterCount').textContent = semesters.length;
-    document.getElementById('taskCount').textContent = plans.filter(plan => !plan.completed).length;
-    renderRecords(records, semesters);
-    renderCourses(courses);
-    renderPlans(plans);
-    app.hidden = false;
-    if (loading) loading.hidden = true;
-    if (failures.length) showError('Kuch dashboard data load nahi hua: ' + failures.join(' | '));
-  } catch (error) {
-    app.hidden = false;
-    if (loading) loading.hidden = true;
-    showError(error?.message || 'Dashboard load nahi ho saka. Page refresh karke dobara try karein.');
-  }
+function renderStudyPlans(plans){
+ const box=document.getElementById('studyPlans');
+ if(!plans.length){box.innerHTML=empty('Aapka study plan abhi khali hai.');return}
+ box.innerHTML=plans.map(row=>{
+  const detail=row.details&&typeof row.details==='object'?(row.details.description||row.details.note||row.details.notes||''):'';
+  return '<div class="announcement"><b>'+esc(row.title)+'</b><div class="muted">'+esc(row.completed?'Completed':row.due_at?'Due: '+formatDate(row.due_at,true):'No due date')+'</div>'+(detail?'<p>'+esc(detail)+'</p>':'')+'</div>';
+ }).join('');
 }
-
-if (supabase) {
-  supabase.auth.onAuthStateChange(event => {
-    if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
+function renderSubmissions(items){
+ const box=document.getElementById('submissions');
+ if(!items.length){box.innerHTML=empty('Abhi koi assignment submission record nahi hai.');return}
+ box.innerHTML=items.map(row=>{
+  const feedback=row.feedback?'<p>'+esc(row.feedback)+'</p>':'<p class="muted">Feedback abhi available nahi.</p>';
+  return '<div class="announcement"><b>'+esc(row.assignment_title)+'</b><div class="muted">'+esc(row.course_code)+' · '+esc(row.status)+' · '+esc(formatDate(row.submitted_at||row.created_at,true))+'</div>'+feedback+'</div>';
+ }).join('');
+}
+function renderAttendance(items){
+ const box=document.getElementById('attendance');
+ if(!items.length){box.innerHTML=empty('Abhi study/attendance activity record nahi hui.');return}
+ box.innerHTML=items.map(row=>{
+  const minutes=Math.max(0,Number(row.minutes)||0);
+  return '<div class="announcement"><b>'+esc(row.course_code||'Study activity')+' · '+esc(row.activity_type)+'</b><div class="muted">'+esc(formatDate(row.activity_date))+' · '+minutes+' minutes</div>'+(row.notes?'<p>'+esc(row.notes)+'</p>':'')+'</div>';
+ }).join('');
+}
+function renderImports(items){
+ const box=document.getElementById('imports');
+ if(!items.length){box.innerHTML=empty('Koi transcript/CMS import history nahi mili.');return}
+ box.innerHTML=items.map(row=>{
+  const warningCount=Array.isArray(row.warnings)?row.warnings.length:0;
+  const detail=row.error_message?'<p class="muted">'+esc(row.error_message)+'</p>':'';
+  return '<div class="announcement"><b>'+esc(row.source_file_name)+'</b><div class="muted">'+esc(row.status)+' · '+esc(formatDate(row.created_at,true))+' · '+warningCount+' warnings</div>'+detail+'</div>';
+ }).join('');
+}
+function renderCatalogue(items){
+ const box=document.getElementById('catalogue');
+ if(!items.length){box.innerHTML=empty('Published AIOU course catalogue filhal available nahi.');return}
+ box.innerHTML=items.map(row=>{
+  const meta=[row.programme,row.level,row.credit_hours==null?null:formatNumber(row.credit_hours)+' credit hours'].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><div><span class="badge">'+esc(row.course_code)+'</span><h3>'+esc(row.course_title)+'</h3></div></div><p>'+esc(meta||'AIOU course catalogue')+'</p></article>';
+ }).join('');
+}
+function showCmsMessage(message){
+ const panel=document.getElementById('cmsIntegrationMessage');
+ document.getElementById('cmsIntegrationMessageText').textContent=message;
+ panel.style.display='block';
+}
+function formatCmsTime(value){
+ if(!value)return '—';
+ const parts=String(value).split(':');
+ return parts.length>=2?parts[0]+':'+parts[1]:String(value);
+}
+function renderCmsDashboard(data){
+ const panel=document.getElementById('cmsStudentData');
+ document.getElementById('cmsLinkPrompt').style.display='none';
+ panel.style.display='block';
+ const profile=data.profile||{};
+ const latest=(data.enrollments||[]).find(row=>row.status==='active')||(data.enrollments||[])[0]||{};
+ const info=[
+  ['Student',profile.full_name],
+  ['Father name',profile.father_name],
+  ['CMS roll number',latest.roll_no],
+  ['Email',profile.email],
+  ['Phone',profile.phone],
+  ['Address',profile.postal_address]
+ ].filter(item=>item[1]);
+ document.getElementById('cmsProfile').innerHTML=info.length?'<article class="course">'+info.map(item=>'<p><b>'+esc(item[0])+':</b> '+esc(item[1])+'</p>').join('')+'</article>':empty('CMS profile details are not available.');
+ const dayNames=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+ const timetable=data.timetable||[];
+ document.getElementById('cmsTimetable').innerHTML=timetable.length?timetable.map(row=>'<article class="course"><div class="course-head"><b>'+esc(row.course_code||'Course')+' · '+esc(row.course_title||'')+'</b><span class="badge">'+esc(dayNames[Number(row.day_of_week)]||'Day '+row.day_of_week)+'</span></div><p>'+esc(formatCmsTime(row.starts_at))+' – '+esc(formatCmsTime(row.ends_at))+(row.room?' · '+esc(row.room):'')+'</p></article>').join(''):empty('Abhi CMS timetable slots available nahi hain.');
+ const history=data.academic_history||[];
+ document.getElementById('cmsAcademicHistory').innerHTML=history.length?history.map(row=>{
+  const marks=row.marks==null?'Marks not recorded':formatNumber(row.marks)+(row.total_marks==null?'':' / '+formatNumber(row.total_marks));
+  const meta=[row.semester?'Semester: '+row.semester:null,row.grade?'Grade: '+row.grade:null,row.grade_points==null?null:'Grade points: '+formatNumber(row.grade_points),row.record_type].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><div><h3>'+esc(row.course_title||row.course_code||'Academic record')+'</h3><p class="muted">'+esc(row.course_code||'')+'</p></div><span class="badge">'+esc(row.grade||'Record')+'</span></div><p>'+esc(meta)+'</p><div class="course-foot"><b>'+esc(marks)+'</b><span>'+esc(formatDate(row.created_at))+'</span></div>'+(row.feedback?'<p>'+esc(row.feedback)+'</p>':'')+'</article>';
+ }).join(''):empty('CMS mein abhi transcript ya approved marks ka record available nahi.');
+ const enrollments=data.enrollments||[];
+ document.getElementById('cmsEnrollments').innerHTML=enrollments.length?enrollments.map(row=>{
+  const session=row.academic_sessions?.name||'';
+  const className=row.classes?.name||'';
+  const section=row.sections?.name||'';
+  const batch=row.academic_batches?.name||'';
+  const meta=[session,className,section,batch].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><b>'+esc(row.roll_no||'Enrollment')+'</b><span class="badge">'+esc(row.status)+'</span></div><p>'+esc(meta||'CMS enrollment')+'</p><p class="muted">'+esc(formatDate(row.enrolled_on))+(row.ended_on?' – '+esc(formatDate(row.ended_on)):'')+'</p></article>';
+ }).join(''):empty('CMS enrollment history is not available.');
+ const notifications=data.notifications||[];
+ const unread=notifications.filter(row=>!row.read_at).length;
+ document.getElementById('cmsSourceBadge').textContent='CMS linked · '+unread+' unread';
+ document.getElementById('cmsNotifications').innerHTML=notifications.length?notifications.map(row=>'<article class="course"><div class="course-head"><b>'+esc(row.title)+'</b><span class="badge">'+esc(row.read_at?'Read':row.severity||'New')+'</span></div><p>'+esc(row.message)+'</p><small class="muted">'+esc(row.category||'Academy update')+' · '+esc(formatDate(row.created_at,true))+'</small></article>').join(''):empty('Aapke liye koi CMS notification nahi hai.');
+}
+async function loadCmsDashboard(){
+ try{
+  if(!window.AIOU_CMS_SUPABASE_URL||!window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY){
+   showCmsMessage('CMS connection configuration is missing. The LMS dashboard remains available; CMS integration can be enabled after configuration.');
+   return;
+  }
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!sessionData.session?.access_token){showCmsMessage('Please sign in again to load your linked CMS record.');return;}
+  const response=await fetch(window.AIOU_CMS_SUPABASE_URL+'/functions/v1/student-identity-link',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},
+   body:JSON.stringify({action:'dashboard'})
   });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'CMS student data could not be loaded.');
+  if(!payload.linked){document.getElementById('cmsLinkPrompt').style.display='block';return}
+  renderCmsDashboard(payload);
+ }catch(error){
+  showCmsMessage(error.message||'CMS integration is temporarily unavailable. Your LMS records are unaffected.');
+ }
 }
-document.getElementById('logout').addEventListener('click', async event => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  button.textContent = 'Signing out…';
-  const result = await supabase.auth.signOut();
-  if (result.error) {
-    button.disabled = false;
-    button.textContent = 'Logout';
-    showError(result.error.message);
-  } else {
-    window.location.replace('./signin-signup.html');
-  }
-});
+async function initializeDashboard(){
+ const loading=document.getElementById('loadingState');
+ app.style.visibility='visible';
+ try{
+  if(!supabase)throw new Error('Supabase configuration load nahi hui. Page refresh karein ya administrator se rabta karein.');
+  const authResult=await Promise.race([
+   supabase.auth.getUser(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Supabase se 12 seconds tak response nahi mila. Page refresh karke dobara try karein.')),12000))
+  ]);
+  if(authResult.error||!authResult.data.user){location.replace(signInPath);return;}
+  currentUser=authResult.data.user;
+  const {data:profile,error:profileError}=await supabase.from('profiles').select('role,student_id,full_name').eq('id',currentUser.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(profile?.role==='admin'){location.replace('./admin.html');return;}
+  if(profile?.role==='student'&&!profile.student_id){location.replace('./link-student.html');return;}
+  document.getElementById('email').textContent=currentUser.email||'';
+  document.getElementById('welcome').textContent='Welcome, '+(profile?.full_name||currentUser.user_metadata?.full_name||'Student')+' 👋';
+  document.getElementById('studentMeta').textContent=profile?.student_id?'AIOU Student ID: '+profile.student_id:'';
+  await loadDashboard();
+  await loadCmsDashboard();
+ }catch(error){
+  app.style.visibility='visible';
+  if(loading)loading.hidden=true;
+  showError(error.message||'Could not load your LMS data.');
+ }
+}
+if(supabase)supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace(signInPath)});
+document.getElementById('logout').onclick=async()=>{
+ const button=document.getElementById('logout');button.disabled=true;button.textContent='Signing out…';
+ try{if(!supabase)throw new Error('Login service unavailable.');const {error}=await supabase.auth.signOut();if(error)throw error;location.replace(signInPath)}
+ catch(error){button.disabled=false;button.textContent='Logout';showError(error.message||'Sign out failed. Please try again.')}
+};
 initializeDashboard();
 </script>
 </body>
