@@ -62,6 +62,7 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
 @media(max-width:1050px){.shell{grid-template-columns:220px minmax(0,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding:22px}.top{margin:-22px -22px 22px;padding:15px 22px}}
 @media(max-width:760px){.shell{display:block}.sidebar{position:relative;width:100%;height:auto;padding:12px 14px;overflow:visible}.side-brand{padding:5px 8px 12px}.nav{display:flex;overflow-x:auto;gap:6px;padding-bottom:5px}.nav button{white-space:nowrap;min-width:max-content;padding:9px 11px}.main{padding:16px}.top{margin:-16px -16px 17px;padding:13px 16px}.top h1{font-size:20px}.panel,.welcome{padding:16px;border-radius:11px}.cards{gap:10px}.card{padding:14px}.card strong{font-size:23px}}
 @media(max-width:420px){.cards{grid-template-columns:1fr 1fr}.card strong{font-size:21px}.top{align-items:flex-start}.logout{padding:8px 10px}}
+.nav a{display:block;text-decoration:none;color:#aab6cc;border-radius:11px;padding:12px 13px;font-size:13px;font-weight:600}.nav a:hover{background:#1b2a45;color:#fff}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
 </form></section>
 <div id="appView" class="shell hidden">
 <aside class="sidebar"><div class="side-brand"><img src="./favicon.svg" width="30" height="30" alt="AIOU Coaching logo" style="vertical-align:middle;margin-right:9px">AIOU COACHING<small>MANAGEMENT PLATFORM</small></div><nav class="nav" aria-label="Main navigation">
-<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button id="staffNav" class="hidden" data-page="staff">Staff Management</button><button id="studentNav" class="hidden" data-page="students">Student Management</button><button id="studentPortalNav" class="hidden" data-page="studentPortal">My Student Portal</button><button data-page="academics">Academics</button><button data-page="learning">Learning & Assessment</button><button data-page="attendance">Attendance</button><button id="tutorNav" class="hidden" data-page="tutor">Tutor Workspace</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
+<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button id="staffNav" class="hidden" data-page="staff">Staff Management</button><button id="studentNav" class="hidden" data-page="students">Student Management</button><button id="studentPortalNav" class="hidden" data-page="studentPortal">My Student Portal</button><a id="studentLinkingNav" class="hidden" href="./student-linking.html">Link LMS student</a><button data-page="academics">Academics</button><button data-page="learning">Learning & Assessment</button><button data-page="attendance">Attendance</button><button id="tutorNav" class="hidden" data-page="tutor">Tutor Workspace</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
 </nav></aside>
 <main class="main"><header class="top"><div><h1 id="pageTitle">Command Center</h1><p id="userEmail">Signed in <span id="userRole" class="role-chip">Staff</span></p></div><button id="logoutBtn" class="logout">Sign out</button></header>
 <section id="overviewPage"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">WORKSPACE OVERVIEW</span><h2 style="font-size:24px;margin:8px 0">Your academy, in one command center.</h2><p class="muted" style="margin:0">Monitor people, learning operations, attendance and finance from one secure workspace.</p></div><span class="live-pill"><i></i> LIVE DATA</span></div>
@@ -386,7 +387,7 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
   const canTutor=roles.includes('teacher')||roles.includes('coordinator')||roles.includes('principal')||isAdmin;
   $('tutorNav').classList.toggle('hidden',!canTutor);
   if(canTutor){$('tutorAttendanceDate').value=new Date().toISOString().slice(0,10);await loadTutorDashboard();}
-  $('studentNav').classList.toggle('hidden',!canManageStudents);
+  $('studentNav').classList.toggle('hidden',!canManageStudents);$('studentLinkingNav').classList.toggle('hidden',!canManageStudents);
   if(canManageStudents){await loadStudentOptions();await loadStudents();await loadCourseEnrollmentOptions();}
   if(isAdmin)await loadSuperAdmin();
   if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();

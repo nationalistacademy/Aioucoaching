@@ -53,6 +53,9 @@ Before a PR is considered ready:
 
 ## Change log
 ### 2026-11-30
+- Owner confirmed a linked student experience while preserving the existing CMS and LMS Supabase projects. No separate KPI system, new app, or third Supabase project.
+- Started Phase 1 cross-project student identity linking on `feat/cms-lms-phase1-linked-identity`, stacked on the open first integration PR. Added a CMS-only source migration, server-verified Edge Function source, staff code-issuance page, LMS redemption page, and mocked Playwright coverage.
+- The identity bridge is source-only: no CMS migration was applied, no Edge Function was deployed, no production auth/data/config was changed, and no deployment or merge occurred. The bridge creates identity mapping only; a per-student read-only CMS data endpoint is the next step toward a single student workspace.
 - Reaffirmed the owner-approved integrated CMS/LMS completion priority in the existing repository.
 - Added a read-only inventory of the existing LMS public and college schemas, CMS project workflows, frontend dependencies, and current Supabase advisor findings in `docs/CMS-LMS-INTEGRATION-AUDIT.md`.
 - No production database, authentication, deployment, or student data changes were made.
