@@ -192,7 +192,31 @@ td{color:#34415a}
  const $=id=>document.getElementById(id);
  const cfg={url:window.AIOU_CMS_SUPABASE_URL,key:window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY};
  if(!window.supabase||!cfg.url||!cfg.key){$('loginError').textContent='CMS configuration missing. Please contact the administrator.';$('loginError').classList.remove('hidden');return;}
+
  const client=window.supabase.createClient(cfg.url,cfg.key);
+ // Keep authentication controls available even if a later dashboard module fails.
+ $('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('loginBtn'),msg=$('loginError');btn.disabled=true;btn.textContent='Signing in…';msg.classList.add('hidden');
+  try{
+   const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+   if(error)throw error;if(!data?.session)throw new Error('Sign-in returned no active session.');
+   await showApp(data.session);
+  }catch(err){msg.textContent='Sign-in failed: '+(err?.message||'Please try again.');msg.classList.remove('hidden');}
+  finally{btn.disabled=false;btn.textContent='Sign in securely';}
+ });
+ $('forgotPassword').addEventListener('click',async()=>{
+  const email=$('email').value.trim(),msg=$('loginError'),btn=$('forgotPassword');
+  msg.classList.add('hidden');
+  if(!email){msg.textContent='Pehle registered email address enter karein.';msg.classList.remove('hidden');$('email').focus();return;}
+  btn.disabled=true;btn.textContent='Sending reset link…';
+  try{
+   const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+   if(error)throw error;
+   msg.textContent='Agar email registered hai to password reset link bhej diya gaya hai. Inbox aur spam folder check karein.';
+  }catch(err){msg.textContent='Password reset request failed: '+(err?.message||'Please try again.');}
+  msg.classList.remove('hidden');btn.disabled=false;btn.textContent='Forgot password?';
+ });
+
  const tables=['people','classes','enrollments','attendance_daily','academic_sessions','sections','subjects','attendance_class_records','student_invoices','payments','expenses'];
  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  let accessContext=null;
@@ -552,8 +576,7 @@ td{color:#34415a}
   $('syncStatus').textContent='Approved. '+(data.inserted_courses||0)+' new course records academic history mein add huay. Duplicate rows skip ki gayi.';
  });
 
- $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
- $('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){$('loginError').textContent='Enter your registered email first.';$('loginError').classList.remove('hidden');return;}const {error}=await client.auth.resetPasswordForEmail(email);$('loginError').textContent=error?error.message:'If this email is registered, a password reset link has been sent.';$('loginError').classList.remove('hidden');});
+ // Authentication handlers are registered immediately after client initialization.
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
  document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','students','staff','academics','attendance','finance','import','superAdmin','studentPortal'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
