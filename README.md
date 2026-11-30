@@ -62,3 +62,10 @@ To hand this project to another AI assistant or developer, start with [AGENTS.md
 - [Copy/paste AI handoff prompt](docs/AI-HANDOFF-PROMPT.md)
 
 These files preserve product intent and safety boundaries across AI models. Always verify live code, branches, deployments, and provider configuration because memory notes can become stale.
+
+
+## Separate Vercel applications
+
+- LMS app: [lms/](lms/README.md) — Supabase project AIOU Coaching.
+- CMS app: [cms/](cms/README.md) — separate College Management System and Supabase project CMS.
+- Deployment mapping and security boundaries: [docs/VERCEL-PROJECT-MAPPING.md](docs/VERCEL-PROJECT-MAPPING.md).
