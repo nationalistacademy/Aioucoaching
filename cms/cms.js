@@ -140,7 +140,6 @@
   const isAdminDashboard=isAdmin||roleList.includes('admin')||roleList.includes('principal');
   const isReceptionist=roleList.includes('receptionist');
   const isTeacher=roleList.includes('teacher')||roleList.includes('coordinator');
-  await loadOverview();
   if(!isAdminDashboard&&(isReceptionist||isTeacher)){
     $('overviewAdminMetrics').classList.add('hidden');
     $('recentPeoplePanel').classList.add('hidden');
@@ -149,6 +148,7 @@
     $('roleDashboard').classList.add('hidden');
     $('overviewAdminMetrics').classList.remove('hidden');
     $('recentPeoplePanel').classList.remove('hidden');
+    await loadOverview();
   }
  }
  async function loadRoleDashboard({isReceptionist,isTeacher}){
