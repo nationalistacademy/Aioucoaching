@@ -142,3 +142,41 @@ Do not “fix” these by broadly revoking all function access or changing SECUR
 ## Immediate next implementation task
 
 Complete the detailed page-to-schema/RPC/storage/RLS dependency map for both existing applications, then implement the first additive compatibility migration and adapt the LMS pages to the existing AIOU catalogue without changing production configuration.
+
+
+## 8. Additional frontend, grants and identity findings
+
+A second read-only pass checked table grants, RLS policies, storage buckets and the active Edge Functions.
+
+### Identity and student linking
+
+- `public.handle_new_user()` creates a `profiles` row from Auth user metadata. The database role defaults to `student`; the role constraint allows only `student` and `admin`.
+- The active `student-registration` Edge Function (version 5) already supports one-time code validation, admin issuance and linking a verified Auth account to an existing `students` row. The private code table and helper functions are not directly exposed to browser roles.
+- Before this branch, the LMS sign-up/login flow did not route an unlinked student through that existing registration workflow.
+- This branch now adds `lms/link-student.html` and `lms/student-access.html`, routes unlinked student profiles from the dashboard to the link page, routes admin profiles to the admin workspace, and adds an admin-only role check to the existing admin page. The admin access page issues codes through the existing Edge Function; it does not create a second registration database or store plaintext codes.
+- The Edge Function has an explicit CORS allow-list including the current AIOU Coaching Vercel domains and Blogger. Confirm the actual LMS deployment origin is on that list before using this flow; GitHub Pages is not currently in the inspected allow-list.
+- The current sign-up flow still permits account creation before a student record is linked. The dashboard gate now prevents an unlinked student from entering the student dashboard until the one-time code is redeemed.
+
+### Grants and RLS alignment
+
+RLS policies alone do not grant table privileges. The active LMS project has several policy/grant combinations that need deliberate reconciliation:
+
+- `public.profiles` has authenticated SELECT but no direct UPDATE grant; profile edits must use a trusted server-side flow.
+- `public.students` has authenticated SELECT/DELETE but no INSERT/UPDATE grant. An existing public-submit RLS policy therefore does not by itself enable anonymous inserts. Keep this closed unless a reviewed registration workflow explicitly needs it.
+- `public.question_bank` has a published-row SELECT policy but no authenticated table SELECT grant, so the current browser cannot read it. Do not grant broad SELECT on the existing table until answer-key exposure is addressed; use a public question projection that omits `correct_answer` and a protected grading path.
+- `public.fees` is currently admin-only through its grants and policies; student self-view is not implemented in the current public schema.
+- The `profile-photos` and `student-submissions` storage buckets are private. Their observed limits are 2 MiB for profile photos and 10 MiB for student submissions, with explicit MIME allow-lists.
+
+### Existing test harness alignment
+
+`tests/lms-security.spec.js` currently tests the legacy public `enrollments`, `quiz_attempts` and `quiz_answers` contract. Those tables were not found in the active AIOU public schema, so the existing real-account test harness is not yet a valid proof of the current production schema. Rewrite/retarget it only after the additive learning-delivery schema is designed and deployed to a safe test target.
+
+## 9. Phase 1 work added on this branch
+
+- `lms/link-student.html`: signed-in, email-verified students can redeem an admin-issued one-time registration code using the existing `student-registration` Edge Function.
+- `lms/student-access.html`: only an account whose own `profiles.role` is `admin` can list unlinked student records and issue one-time codes. Code issuance remains server-validated by the Edge Function.
+- `lms/dashboard.html`: unlinked student accounts are redirected to the linking flow; admin accounts are routed to the existing admin workspace.
+- `lms/admin.html`: the admin workspace now checks the database-backed admin role and links to student access management.
+- `lms/README.md`: documents the registration-code flow and redirect requirement.
+
+These are repository changes only. The active Edge Functions and production Supabase configuration were not modified. Browser/E2E verification of the new pages is still pending.
