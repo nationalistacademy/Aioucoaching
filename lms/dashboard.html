@@ -4,54 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIOU Coaching LMS — Dashboard</title>
-<style>
-:root{--bg:#f5f7fb;--card:#fff;--text:#17202a;--muted:#6b7280;--line:#e5e7eb;--brand:#f67938;--brand2:#ea580c;--soft:#fff1e9;--ok:#15803d}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button{font:inherit}.wrap{max-width:1180px;margin:auto;padding:22px;visibility:hidden}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 12px 35px #0000000a}.brand{font-weight:800;color:var(--brand2);font-size:14px}.top h1{margin:3px 0 4px;font-size:28px}.muted{color:var(--muted)}.logout,.primary{border:0;border-radius:12px;padding:11px 16px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6;cursor:wait}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel,.course,.lesson{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:27px;margin-top:4px}.layout{display:grid;grid-template-columns:1.6fr .9fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{margin:0 0 14px;font-size:19px}.courses{display:grid;gap:12px}.course{padding:16px}.course-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.course h3{margin:0 0 5px;font-size:17px}.badge{display:inline-flex;padding:5px 9px;border-radius:999px;background:var(--soft);color:var(--brand2);font-size:12px;font-weight:800}.course p{margin:9px 0;color:var(--muted);line-height:1.5}.progress{height:8px;background:#edf0f3;border-radius:99px;overflow:hidden;margin:12px 0 7px}.progress i{display:block;height:100%;background:var(--brand);border-radius:99px}.course-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}.lessons{display:grid;gap:9px;margin-top:12px}.lesson{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.lesson-title{font-weight:700}.lesson small{color:var(--muted)}.complete{border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer}.complete.done{background:#ecfdf3;color:var(--ok);border-color:#bbf7d0}.announcement{padding:12px 0;border-bottom:1px solid var(--line)}.announcement:last-child{border-bottom:0}.announcement b{display:block;margin-bottom:4px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #d1d5db;border-radius:14px}.error{margin-top:14px;background:#fef2f2;color:#b91c1c;padding:12px;border-radius:12px;display:none}.loading{color:var(--muted)}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wrap{padding:14px}.top h1{font-size:23px}}
-</style>
+<link rel="stylesheet" href="./assets/css/dashboard-design-system.css">
 </head>
 <body>
+<div class="app-shell">
+<aside class="sidebar" aria-label="Primary navigation">
+ <div class="brand-lockup"><span class="brand-mark" aria-hidden="true">✦</span><span>AIOU Coaching<small>STUDENT PORTAL</small></span></div>
+ <div class="nav-label">STUDENT SPACE</div>
+ <nav class="side-nav">
+  <a class="active" href="#overview"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></a>
+  <a href="#catalogue"><span class="nav-icon">▣</span><span data-i18n="myLearning">My Learning</span></a>
+  <a href="#submissions"><span class="nav-icon">☷</span><span data-i18n="assignments">Assignments</span></a>
+  <a href="#records"><span class="nav-icon">◈</span><span data-i18n="results">Exams & Results</span></a>
+  <a href="#cmsTimetable"><span class="nav-icon">▦</span><span data-i18n="timetable">Workshops & Timetable</span></a>
+  <a href="#catalogue"><span class="nav-icon">▤</span><span data-i18n="library">Digital Library</span></a>
+  <a href="#cmsProfile"><span class="nav-icon">◎</span><span data-i18n="profile">Academic Profile</span></a>
+  <a href="#cmsNotifications"><span class="nav-icon">♧</span><span data-i18n="notifications">Notifications</span></a>
+ </nav>
+ <div class="sidebar-foot">AIOU Coaching · Student learning space</div>
+</aside>
 <main class="wrap">
-<section class="top">
-<div><div class="brand">AIOU COACHING LMS</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="muted" id="studentMeta"></div></div>
-<button class="logout" id="logout" type="button">Logout</button>
-</section>
-<div id="error" class="error"></div>
-<section class="panel" id="cmsStudentData" style="margin-top:16px;display:none">
- <div class="course-head"><div><h2>🏫 Academy CMS student record</h2><p class="muted">Your linked profile and academic information from the existing AIOU Coaching CMS. This information is read-only.</p></div><span class="badge" id="cmsSourceBadge">CMS linked</span></div>
- <div id="cmsProfile" class="courses"></div>
- <div class="layout" style="margin-top:16px">
-  <div class="panel"><h2>🗓️ CMS timetable</h2><div id="cmsTimetable" class="courses"></div></div>
-  <div class="panel"><h2>🔔 CMS notifications</h2><div id="cmsNotifications" class="courses"></div></div>
- </div>
- <div class="panel" style="margin-top:16px"><h2>🎓 CMS academic history & approved marks</h2><div id="cmsAcademicHistory" class="courses"></div></div>
- <div class="panel" style="margin-top:16px"><h2>📚 CMS enrollments</h2><div id="cmsEnrollments" class="courses"></div></div>
-</section>
-<section class="panel" id="cmsLinkPrompt" style="margin-top:16px;display:none">
- <h2>🔗 Connect your CMS student portal</h2>
- <p class="muted">Your existing CMS student record has not been linked yet. Ask academy staff for a one-time link code, then connect it to this LMS account.</p>
- <a class="primary" href="./link-cms-student.html" style="display:inline-flex;text-decoration:none;margin-top:4px">Link CMS student record</a>
-</section>
-<section class="panel" id="cmsIntegrationMessage" style="margin-top:16px;display:none"><div class="muted" id="cmsIntegrationMessageText"></div></section>
-<section class="stats">
-<div class="stat"><span class="muted">Courses in academic record</span><strong id="courseCount">0</strong></div>
-<div class="stat"><span class="muted">Academic records</span><strong id="lessonCount">0</strong></div>
-<div class="stat"><span class="muted">Recent study time</span><strong id="progressCount">0%</strong></div>
-</section>
-<section class="layout">
-<div class="panel"><h2>📘 Academic records</h2><div id="records" class="courses"><div class="loading">Loading your academic records…</div></div></div>
-<aside class="panel"><h2>🗓️ Study plan</h2><div id="studyPlans"><div class="loading">Loading your study plan…</div></div></aside>
-</section>
-<section class="layout">
-<div class="panel"><h2>📝 Assignment submissions</h2><div id="submissions"><div class="loading">Loading your submissions…</div></div></div>
-<aside class="panel"><h2>⏱️ Study & attendance log</h2><div id="attendance"><div class="loading">Loading your study activity…</div></div></aside>
-</section>
-<section class="panel" style="margin-top:16px"><h2>📚 AIOU course catalogue</h2><p class="muted">Official AIOU catalogue records are shown here. Academy lessons, quizzes and course enrollments will be connected after the existing learning schema is reconciled; this page does not create duplicate course records.</p><div id="catalogue" class="courses"><div class="loading">Loading course catalogue…</div></div></section>
-<section class="panel" style="margin-top:16px"><h2>📄 Transcript import history</h2><div id="imports"><div class="loading">Loading import history…</div></div></section>
+ <header class="topbar top">
+  <div class="page-intro"><div class="eyebrow">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="muted" id="studentMeta"></div></div>
+  <div class="top-actions"><button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">☾</button><button class="language-button" id="languageToggle" type="button" aria-label="Change language">اردو</button><button class="logout" id="logout" type="button" data-i18n="logout">Log out</button></div>
+ </header>
+ <section class="welcome-card" id="overview"><div><div class="welcome-kicker">YOUR ACADEMIC JOURNEY</div><h2 data-i18n="academicOverview">Your learning overview</h2><p class="muted">Your existing AIOU Coaching academic information, in one place.</p></div><div class="welcome-symbol" aria-hidden="true">🎓</div></section>
+ <div id="error" class="error" role="alert"></div>
+ <section class="panel" id="cmsStudentData" style="margin-top:16px;display:none">
+  <div class="panel-heading"><div><h2 data-i18n="cmsRecord">Academy CMS student record</h2><p class="panel-kicker">Your linked CMS profile and academic information · Read-only</p></div><span class="badge" id="cmsSourceBadge">CMS linked</span></div>
+  <div id="cmsProfile" class="courses"></div>
+  <div class="section-grid section-stack"><section class="panel" id="cmsTimetable"><h2 data-i18n="cmsTimetable">CMS timetable</h2><div id="cmsTimetableList" class="courses"></div></section><section class="panel" id="cmsNotifications"><h2 data-i18n="cmsNotifications">CMS notifications</h2><div id="cmsNotificationsList" class="courses"></div></section></div>
+  <section class="panel section-stack" id="cmsHistory"><h2 data-i18n="cmsHistory">CMS academic history & approved marks</h2><div id="cmsAcademicHistory" class="courses"></div></section>
+  <section class="panel section-stack" id="cmsEnrollments"><h2 data-i18n="cmsEnrollments">CMS enrollments</h2><div id="cmsEnrollmentsList" class="courses"></div></section>
+ </section>
+ <section class="panel section-stack" id="cmsLinkPrompt" style="display:none"><h2 data-i18n="connectCms">Connect your CMS student portal</h2><p class="muted">Your existing CMS student record has not been linked yet. Ask academy staff for a one-time link code, then connect it to this LMS account.</p><a class="primary" href="./link-cms-student.html" data-i18n="linkCms">Link CMS student record</a></section>
+ <section class="panel section-stack" id="cmsIntegrationMessage" style="display:none"><div class="muted" id="cmsIntegrationMessageText"></div></section>
+ <section class="stats" aria-label="Academic summary">
+  <div class="stat"><div class="stat-label"><span class="stat-icon">▣</span><span data-i18n="coursesInRecord">Courses in academic record</span></div><strong id="courseCount">0</strong></div>
+  <div class="stat"><div class="stat-label"><span class="stat-icon">◈</span><span data-i18n="academicRecords">Academic records</span></div><strong id="lessonCount">0</strong></div>
+  <div class="stat"><div class="stat-label"><span class="stat-icon">◷</span><span data-i18n="studyTime">Recent study time</span></div><strong id="progressCount">0h</strong></div>
+ </section>
+ <section class="content-grid">
+  <section class="panel" id="records"><h2 data-i18n="records">Academic records</h2><div id="recordsList" class="courses"><div class="loading">Loading your academic records…</div></div></section>
+  <aside class="panel" id="studyPlans"><h2 data-i18n="studyPlan">Study plan</h2><div id="studyPlansList"><div class="loading">Loading your study plan…</div></div></aside>
+ </section>
+ <section class="content-grid">
+  <section class="panel" id="submissions"><h2 data-i18n="submissions">Assignment submissions</h2><div id="submissionsList"><div class="loading">Loading your submissions…</div></div></section>
+  <aside class="panel" id="attendance"><h2 data-i18n="attendance">Study & attendance log</h2><div id="attendanceList"><div class="loading">Loading your study activity…</div></div></aside>
+ </section>
+ <section class="panel section-stack" id="catalogue"><h2 data-i18n="catalogue">AIOU course catalogue</h2><p class="muted">Official AIOU catalogue records are shown here. Academy lessons, quizzes and course enrollments will be connected after the existing learning schema is reconciled; this page does not create duplicate course records.</p><div id="catalogueList" class="courses"><div class="loading">Loading course catalogue…</div></div></section>
+ <section class="panel section-stack" id="imports"><h2 data-i18n="imports">Transcript import history</h2><div id="importsList"><div class="loading">Loading import history…</div></div></section>
 </main>
+<nav class="mobile-nav" aria-label="Mobile navigation">
+ <a class="active" href="#overview"><span>⌂</span><span data-i18n="dashboard">Home</span></a>
+ <a href="#catalogue"><span>▣</span><span data-i18n="myLearning">Courses</span></a>
+ <a href="#cmsTimetable"><span>▦</span><span data-i18n="timetable">Schedule</span></a>
+ <a href="#submissions"><span>☷</span><span data-i18n="assignments">Tasks</span></a>
+ <a href="#cmsProfile"><span>◎</span><span data-i18n="profile">Profile</span></a>
+</nav>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="../cms/supabase-config.js"></script>
+<script src="./assets/js/dashboard-preferences.js"></script>
 <script>
 const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
 const signInPath='./signin-signup.html';
