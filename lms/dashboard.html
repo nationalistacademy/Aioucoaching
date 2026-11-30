@@ -13,13 +13,13 @@
  <div class="nav-label">STUDENT SPACE</div>
  <nav class="side-nav">
   <a class="active" href="#overview"><span class="nav-icon">⌂</span><span data-i18n="dashboard">Dashboard</span></a>
-  <a href="#catalogue"><span class="nav-icon">▣</span><span data-i18n="myLearning">My Learning</span></a>
-  <a href="#submissions"><span class="nav-icon">☷</span><span data-i18n="assignments">Assignments</span></a>
-  <a href="#records"><span class="nav-icon">◈</span><span data-i18n="results">Exams & Results</span></a>
-  <a href="#cmsTimetable"><span class="nav-icon">▦</span><span data-i18n="timetable">Workshops & Timetable</span></a>
+  <a href="#catalogueSection"><span class="nav-icon">▣</span><span data-i18n="myLearning">My Learning</span></a>
+  <a href="#submissionsSection"><span class="nav-icon">☷</span><span data-i18n="assignments">Assignments</span></a>
+  <a href="#recordsSection"><span class="nav-icon">◈</span><span data-i18n="results">Exams & Results</span></a>
+  <a href="#cmsTimetableSection"><span class="nav-icon">▦</span><span data-i18n="timetable">Workshops & Timetable</span></a>
   <a href="#catalogue"><span class="nav-icon">▤</span><span data-i18n="library">Digital Library</span></a>
   <a href="#cmsProfile"><span class="nav-icon">◎</span><span data-i18n="profile">Academic Profile</span></a>
-  <a href="#cmsNotifications"><span class="nav-icon">♧</span><span data-i18n="notifications">Notifications</span></a>
+  <a href="#cmsNotificationsSection"><span class="nav-icon">♧</span><span data-i18n="notifications">Notifications</span></a>
  </nav>
  <div class="sidebar-foot">AIOU Coaching · Student learning space</div>
 </aside>
@@ -33,9 +33,9 @@
  <section class="panel" id="cmsStudentData" style="margin-top:16px;display:none">
   <div class="panel-heading"><div><h2 data-i18n="cmsRecord">Academy CMS student record</h2><p class="panel-kicker">Your linked CMS profile and academic information · Read-only</p></div><span class="badge" id="cmsSourceBadge">CMS linked</span></div>
   <div id="cmsProfile" class="courses"></div>
-  <div class="section-grid section-stack"><section class="panel" id="cmsTimetable"><h2 data-i18n="cmsTimetable">CMS timetable</h2><div id="cmsTimetableList" class="courses"></div></section><section class="panel" id="cmsNotifications"><h2 data-i18n="cmsNotifications">CMS notifications</h2><div id="cmsNotificationsList" class="courses"></div></section></div>
+  <div class="section-grid section-stack"><section class="panel" id="cmsTimetableSection"><h2 data-i18n="cmsTimetable">CMS timetable</h2><div id="cmsTimetable" class="courses"></div></section><section class="panel" id="cmsNotificationsSection"><h2 data-i18n="cmsNotifications">CMS notifications</h2><div id="cmsNotifications" class="courses"></div></section></div>
   <section class="panel section-stack" id="cmsHistory"><h2 data-i18n="cmsHistory">CMS academic history & approved marks</h2><div id="cmsAcademicHistory" class="courses"></div></section>
-  <section class="panel section-stack" id="cmsEnrollments"><h2 data-i18n="cmsEnrollments">CMS enrollments</h2><div id="cmsEnrollmentsList" class="courses"></div></section>
+  <section class="panel section-stack" id="cmsEnrollmentsSection"><h2 data-i18n="cmsEnrollments">CMS enrollments</h2><div id="cmsEnrollments" class="courses"></div></section>
  </section>
  <section class="panel section-stack" id="cmsLinkPrompt" style="display:none"><h2 data-i18n="connectCms">Connect your CMS student portal</h2><p class="muted">Your existing CMS student record has not been linked yet. Ask academy staff for a one-time link code, then connect it to this LMS account.</p><a class="primary" href="./link-cms-student.html" data-i18n="linkCms">Link CMS student record</a></section>
  <section class="panel section-stack" id="cmsIntegrationMessage" style="display:none"><div class="muted" id="cmsIntegrationMessageText"></div></section>
@@ -45,15 +45,15 @@
   <div class="stat"><div class="stat-label"><span class="stat-icon">◷</span><span data-i18n="studyTime">Recent study time</span></div><strong id="progressCount">0h</strong></div>
  </section>
  <section class="content-grid">
-  <section class="panel" id="records"><h2 data-i18n="records">Academic records</h2><div id="recordsList" class="courses"><div class="loading">Loading your academic records…</div></div></section>
-  <aside class="panel" id="studyPlans"><h2 data-i18n="studyPlan">Study plan</h2><div id="studyPlansList"><div class="loading">Loading your study plan…</div></div></aside>
+  <section class="panel" id="recordsSection"><h2 data-i18n="records">Academic records</h2><div id="records" class="courses"><div class="loading">Loading your academic records…</div></div></section>
+  <aside class="panel" id="studyPlansSection"><h2 data-i18n="studyPlan">Study plan</h2><div id="studyPlans"><div class="loading">Loading your study plan…</div></div></aside>
  </section>
  <section class="content-grid">
-  <section class="panel" id="submissions"><h2 data-i18n="submissions">Assignment submissions</h2><div id="submissionsList"><div class="loading">Loading your submissions…</div></div></section>
-  <aside class="panel" id="attendance"><h2 data-i18n="attendance">Study & attendance log</h2><div id="attendanceList"><div class="loading">Loading your study activity…</div></div></aside>
+  <section class="panel" id="submissionsSection"><h2 data-i18n="submissions">Assignment submissions</h2><div id="submissions"><div class="loading">Loading your submissions…</div></div></section>
+  <aside class="panel" id="attendanceSection"><h2 data-i18n="attendance">Study & attendance log</h2><div id="attendance"><div class="loading">Loading your study activity…</div></div></aside>
  </section>
- <section class="panel section-stack" id="catalogue"><h2 data-i18n="catalogue">AIOU course catalogue</h2><p class="muted">Official AIOU catalogue records are shown here. Academy lessons, quizzes and course enrollments will be connected after the existing learning schema is reconciled; this page does not create duplicate course records.</p><div id="catalogueList" class="courses"><div class="loading">Loading course catalogue…</div></div></section>
- <section class="panel section-stack" id="imports"><h2 data-i18n="imports">Transcript import history</h2><div id="importsList"><div class="loading">Loading import history…</div></div></section>
+ <section class="panel section-stack" id="catalogueSection"><h2 data-i18n="catalogue">AIOU course catalogue</h2><p class="muted">Official AIOU catalogue records are shown here. Academy lessons, quizzes and course enrollments will be connected after the existing learning schema is reconciled; this page does not create duplicate course records.</p><div id="catalogue" class="courses"><div class="loading">Loading course catalogue…</div></div></section>
+ <section class="panel section-stack" id="importsSection"><h2 data-i18n="imports">Transcript import history</h2><div id="imports"><div class="loading">Loading import history…</div></div></section>
 </main>
 <nav class="mobile-nav" aria-label="Mobile navigation">
  <a class="active" href="#overview"><span>⌂</span><span data-i18n="dashboard">Home</span></a>
