@@ -90,26 +90,26 @@ td{color:#34415a}
   <div class="staff-grid">
    <form id="sessionSetupForm" class="card" style="display:grid;gap:10px">
     <h3 style="margin:0">Add admission session</h3>
-    <label for="setupSessionName">Session name</label><input id="setupSessionName" required minlength="4" maxlength="40" placeholder="e.g. Autumn 2026">
-    <label for="setupSessionStart">Start date</label><input id="setupSessionStart" type="date" required>
-    <label for="setupSessionEnd">End date</label><input id="setupSessionEnd" type="date" required>
-     <label for="setupSessionStatus">Session status</label><select id="setupSessionStatus" required><option value="planned" selected>Planned</option><option value="active">Active</option><option value="closed">Closed</option></select>
-    <button class="primary" type="submit">Create session</button><span id="sessionSetupStatus" class="muted" aria-live="polite"></span>
+    <label for="setupSessionName">Session name</label><input class="form-control" id="setupSessionName" required minlength="4" maxlength="40" placeholder="e.g. Autumn 2026">
+    <label for="setupSessionStart">Start date</label><input class="form-control" id="setupSessionStart" type="date" required>
+    <label for="setupSessionEnd">End date</label><input class="form-control" id="setupSessionEnd" type="date" required>
+     <label for="setupSessionStatus">Session status</label><select class="form-select" id="setupSessionStatus" required><option value="planned" selected>Planned</option><option value="active">Active</option><option value="closed">Closed</option></select>
+    <button class="btn btn-primary primary" type="submit">Create session</button><span id="sessionSetupStatus" class="muted" aria-live="polite"></span>
    </form>
    <form id="classSetupForm" class="setup-card">
     <h3 style="margin:0">Add programme / class</h3>
-    <label for="setupClassName">Programme / class name</label><input id="setupClassName" required minlength="2" maxlength="80" placeholder="e.g. BS Computer Science">
-    <label for="setupClassLevel">Level / category</label><select id="setupClassLevel" required><option value="">Select level</option><option value="matric">Matric</option><option value="intermediate">Intermediate</option><option value="adp">ADP</option><option value="bs">BS</option><option value="other">Other</option></select>
-    <label for="setupProgrammeCode">Programme code (optional)</label><input id="setupProgrammeCode" maxlength="20" placeholder="e.g. BSCS">
-    <button class="primary" type="submit">Create programme</button><span id="classSetupStatus" class="muted" aria-live="polite"></span>
+    <label for="setupClassName">Programme / class name</label><input class="form-control" id="setupClassName" required minlength="2" maxlength="80" placeholder="e.g. BS Computer Science">
+    <label for="setupClassLevel">Level / category</label><select class="form-select" id="setupClassLevel" required><option value="">Select level</option><option value="matric">Matric</option><option value="intermediate">Intermediate</option><option value="adp">ADP</option><option value="bs">BS</option><option value="other">Other</option></select>
+    <label for="setupProgrammeCode">Programme code (optional)</label><input class="form-control" id="setupProgrammeCode" maxlength="20" placeholder="e.g. BSCS">
+    <button class="btn btn-primary primary" type="submit">Create programme</button><span id="classSetupStatus" class="muted" aria-live="polite"></span>
    </form>
    <form id="sectionSetupForm" class="setup-card">
     <h3 style="margin:0">Add section</h3>
-    <label for="setupSectionClass">Programme / class</label><select id="setupSectionClass" required><option value="">Create a programme first</option></select>
-    <label for="setupSectionName">Section name</label><input id="setupSectionName" required maxlength="40" placeholder="e.g. A">
-    <label for="setupSectionCapacity">Capacity (optional)</label><input id="setupSectionCapacity" type="number" min="1" max="200" placeholder="30">
-     <label for="setupSectionTeacher">Class teacher (optional)</label><select id="setupSectionTeacher"><option value="">Not assigned</option></select>
-    <button class="primary" type="submit">Create section</button><span id="sectionSetupStatus" class="muted" aria-live="polite"></span>
+    <label for="setupSectionClass">Programme / class</label><select class="form-select" id="setupSectionClass" required><option value="">Create a programme first</option></select>
+    <label for="setupSectionName">Section name</label><input class="form-control" id="setupSectionName" required maxlength="40" placeholder="e.g. A">
+    <label for="setupSectionCapacity">Capacity (optional)</label><input class="form-control" id="setupSectionCapacity" type="number" min="1" max="200" placeholder="30">
+     <label for="setupSectionTeacher">Class teacher (optional)</label><select class="form-select" id="setupSectionTeacher"><option value="">Not assigned</option></select>
+    <button class="btn btn-primary primary" type="submit">Create section</button><span id="sectionSetupStatus" class="muted" aria-live="polite"></span>
    </form>
     <form id="subjectSetupForm" class="setup-card">
      <h3>Create course / subject</h3>
