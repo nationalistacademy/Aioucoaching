@@ -180,6 +180,7 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
  <div><label for="studentEmergency">Emergency contact</label><input id="studentEmergency" type="tel" placeholder="+923001234567"></div>
  <div><label for="studentClass">Class / programme</label><select id="studentClass"><option value="">Not assigned yet</option></select></div>
  <div><label for="studentSection">Section</label><select id="studentSection"><option value="">Select class first</option></select></div>
+ <div><label for="studentBatch">Coaching batch (optional)</label><select id="studentBatch"><option value="">No batch assignment</option></select></div>
  <div><label for="studentRoll">Roll number</label><input id="studentRoll" maxlength="12"></div>
  <div style="grid-column:1/-1"><label for="studentAddress">Postal address</label><textarea id="studentAddress" rows="2" maxlength="500"></textarea></div>
  </div><button class="primary" id="studentSave" type="submit" style="width:auto">Register student</button><span id="studentFormStatus" class="muted" style="margin-left:12px" aria-live="polite"></span></form></div>
@@ -412,13 +413,23 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
   if(tt.error)$('setupSectionTeacher').innerHTML='<option value="">Staff list unavailable</option>';
  $('studentSection').innerHTML='<option value="">Select class first</option>';
  await loadStudentSections();
+ await loadAdmissionBatches();
  }
  async function loadStudentSections(){
- const id=$('studentClass').value;$('studentSection').innerHTML='<option value="">Not assigned yet</option>';if(!id)return;
+ const id=$('studentClass').value;$('studentSection').innerHTML='<option value="">Not assigned yet</option>';if(!id){await loadAdmissionBatches();return;}
  const {data,error}=await client.from('sections').select('id,name').eq('class_id',id).eq('is_active',true).order('name');
  if(error){$('studentSection').innerHTML='<option value="">Sections unavailable — '+esc(error.message)+'</option>';return;}
  $('studentSection').innerHTML='<option value="">Select section</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
  if(!(data||[]).length)$('studentSection').innerHTML='<option value="">No sections — add one in Academic setup</option>';
+ await loadAdmissionBatches();
+ }
+ async function loadAdmissionBatches(){
+  const session=$('studentSession').value,cls=$('studentClass').value,section=$('studentSection').value,select=$('studentBatch');
+  select.innerHTML='<option value="">No batch assignment</option>';
+  if(!session||!cls||!section)return;
+  const {data,error}=await client.from('academic_batches').select('id,name,starts_on,ends_on,status').eq('session_id',session).eq('class_id',cls).eq('section_id',section).neq('status','closed').order('starts_on',{ascending:false});
+  if(error){select.innerHTML='<option value="">Batch list unavailable</option>';return;}
+  select.innerHTML='<option value="">No batch assignment</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+esc(x.status)+'</option>').join('');
  }
  async function loadStudents(){
  const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
@@ -683,9 +694,14 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist')){$('studentFormStatus').textContent='Admin or receptionist access required.';return;}
  const b=$('studentSave');b.disabled=true;b.textContent='Registering…';$('studentFormStatus').textContent='Saving admission and learner profile…';
  const args={p_full_name:$('studentName').value.trim(),p_father_name:$('studentFather').value.trim()||null,p_gender:$('studentGender').value||null,p_date_of_birth:$('studentDob').value||null,p_phone:$('studentPhone').value.trim()||null,p_email:$('studentEmail').value.trim()||null,p_postal_address:$('studentAddress').value.trim()||null,p_admission_no:$('studentAdmission').value.trim().toUpperCase(),p_admitted_session_id:$('studentSession').value,p_blood_group:$('studentBlood').value||null,p_emergency_contact:$('studentEmergency').value.trim()||null,p_class_id:$('studentClass').value||null,p_section_id:$('studentSection').value||null,p_roll_no:$('studentRoll').value.trim()||null};
+ const selectedBatch=$('studentBatch').value;
  const {data,error}=await client.rpc('create_student_admission',args);b.disabled=false;b.textContent='Register student';
  if(error){$('studentFormStatus').textContent='Admission failed: '+error.message;return;}
- $('studentForm').reset();$('studentFormStatus').textContent='Student registered successfully. Record ID: '+data;
+ if(selectedBatch){
+  const {data:updated,error:batchError}=await client.from('enrollments').update({batch_id:selectedBatch}).eq('student_person_id',data).eq('session_id',args.p_admitted_session_id).eq('status','active').select('id').maybeSingle();
+  if(batchError||!updated){$('studentFormStatus').textContent='Admission created, lekin batch assign nahi hua: '+(batchError?.message||'Active enrollment not found. Student edit screen se batch assign karein.');await loadStudents();await loadOverview();return;}
+ }
+ $('studentForm').reset();$('studentFormStatus').textContent='Student registered successfully.'+(selectedBatch?' Batch bhi assign ho gaya.':'');
  await loadStudentOptions();await loadStudents();await loadCourseEnrollmentOptions();await loadOverview();
  });
  async function loadCourseEnrollmentOptions(){
