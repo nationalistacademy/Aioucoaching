@@ -67,5 +67,10 @@ These files preserve product intent and safety boundaries across AI models. Alwa
 ## Separate Vercel applications
 
 - LMS app: [lms/](lms/README.md) — Supabase project AIOU Coaching.
-- CMS app: [cms/](cms/README.md) — separate College Management System and Supabase project CMS.
+- Coaching Management System app: [cms/](cms/README.md) — separate College Management System and Supabase project Coaching Management System.
 - Deployment mapping and security boundaries: [docs/VERCEL-PROJECT-MAPPING.md](docs/VERCEL-PROJECT-MAPPING.md).
+
+
+## Coaching Management System
+
+The academy operations product is branded **AIOU Coaching Management System**. Its app source is in [`cms/`](cms/), with secure Super Admin bootstrap instructions in [`cms/README.md`](cms/README.md). The internal Vercel project slug remains `aioucoaching` to preserve existing project wiring.
