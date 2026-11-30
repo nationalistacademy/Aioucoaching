@@ -14,8 +14,20 @@ const modeEl = document.getElementById('mode-line');
 const signOutBtn = document.getElementById('sign-out');
 const sidebar = document.getElementById('sidebar');
 const menuBtn = document.getElementById('menu-toggle');
+const mainEl = document.getElementById('main');
 
 let flashTimer = null;
+
+function setDrawer(open, restoreFocus = false) {
+  sidebar.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  if (open) {
+    sidebar.querySelector('a[href], button:not([disabled])')?.focus();
+  } else if (restoreFocus) {
+    menuBtn.focus();
+  }
+}
 
 function currentRoute() {
   const hash = location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -56,19 +68,23 @@ function setChrome(route) {
 function loginView() {
   const session = api.getSession();
   const live = session.mode === 'live';
+  titleEl.textContent = live ? 'Sign in' : 'Demo workspace';
+  subEl.textContent = live ? 'Staff account for this Supabase project.' : 'Sample college data in this browser.';
+  document.title = `${titleEl.textContent} — AIOU Coaching`;
   viewEl.innerHTML = `
     <div class="login-wrap">
       <div class="card">
         <div class="login-brand">
           <span class="brand-mark" aria-hidden="true">A</span>
-          <div><strong>AIOU Coaching</strong><br><span class="muted" style="font-size:12.5px">College workspace</span></div>
+          <div><strong translate="no">AIOU Coaching</strong><br><span class="muted" style="font-size:12.5px">College workspace</span></div>
         </div>
         <h2 style="margin-top:10px">${live ? 'Sign in' : 'Open the demo workspace'}</h2>
-        <p class="sub">${live ? 'Use the staff account from your Supabase project.' : 'Nine students, three classes, fees, attendance and results — seeded locally. No keys needed.'}</p>
+        <p class="sub">${live ? 'Use the staff account from your Supabase project.' : '9 students, 3 classes, fees, attendance and results — seeded locally. No keys needed.'}</p>
         <form id="login-form" class="stack">
           ${live ? `
-          <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required></div>
-          <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required></div>` : ''}
+          <div class="field"><label for="l-email">Email</label><input id="l-email" name="email" type="email" autocomplete="username" spellcheck="false" required></div>
+          <div class="field"><label for="l-pass">Password</label><input id="l-pass" name="password" type="password" autocomplete="current-password" required></div>` : ''}
+          <p id="login-error" class="notice error" role="alert" hidden></p>
           <button class="btn" type="submit">${live ? 'Sign in' : 'Enter demo'}</button>
         </form>
         <div class="sep"></div>
@@ -81,7 +97,11 @@ function loginView() {
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type=submit]');
+    const errEl = document.getElementById('login-error');
+    const label = btn.textContent;
     btn.disabled = true;
+    btn.textContent = live ? 'Signing in…' : 'Opening…';
+    errEl.hidden = true;
     try {
       await api.signIn({
         email: live ? document.getElementById('l-email').value : 'demo@aioucoaching.local',
@@ -89,9 +109,12 @@ function loginView() {
       });
       await render();
     } catch (err) {
-      flash(err.message, 'error');
+      errEl.hidden = false;
+      errEl.textContent = err.message;
+      document.getElementById('l-email')?.focus();
     } finally {
       btn.disabled = false;
+      btn.textContent = label;
     }
   });
 }
@@ -100,8 +123,7 @@ async function render() {
   const route = currentRoute();
   const session = api.getSession();
   setChrome(route);
-  sidebar.classList.remove('open');
-  menuBtn.setAttribute('aria-expanded', 'false');
+  setDrawer(false);
 
   if (session.mode === 'live' && !session.token) {
     loginView();
@@ -127,15 +149,15 @@ async function render() {
   }
 }
 
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', async () => {
+  await render();
+  mainEl.focus({ preventScroll: true });
+});
 
 window.addEventListener('app:flash', (e) => flash(e.detail.text, e.detail.tone));
 window.addEventListener('app:rerender', () => render());
 
-menuBtn.addEventListener('click', () => {
-  const open = sidebar.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded', String(open));
-});
+menuBtn.addEventListener('click', () => setDrawer(!sidebar.classList.contains('open'), true));
 
 signOutBtn.addEventListener('click', async () => {
   await api.signOut();
@@ -143,10 +165,24 @@ signOutBtn.addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && sidebar.classList.contains('open')) {
-    sidebar.classList.remove('open');
-    menuBtn.setAttribute('aria-expanded', 'false');
-    menuBtn.focus();
+  if (!sidebar.classList.contains('open')) return;
+  if (e.key === 'Escape') {
+    setDrawer(false, true);
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const items = [...sidebar.querySelectorAll('a[href], button:not([disabled])')]
+    .filter((el) => el.offsetParent !== null);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const inside = sidebar.contains(document.activeElement);
+  if (e.shiftKey && (!inside || document.activeElement === first)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+    e.preventDefault();
+    first.focus();
   }
 });
 

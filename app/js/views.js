@@ -6,7 +6,8 @@ export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ 
 export const money = (value) => 'Rs ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
 const pct = (value) => (value === null || value === undefined ? '—' : Math.round(value) + '%');
 const dateLabel = (value) => (value ? new Date(value).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const localISO = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const todayStr = () => localISO(new Date());
 
 const statusBadge = (status) => {
   const map = { paid: 'ok', present: 'ok', verified: 'ok', received: 'ok', completed: 'info', partial: 'warn', late: 'warn', pending: 'warn', issued: 'neutral', scheduled: 'info', absent: 'bad', rejected: 'bad', cancelled: 'bad' };
@@ -95,12 +96,12 @@ async function admissions(root) {
       </div>
       <form class="toolbar" id="student-filter">
         <div class="field"><label for="f-section">Class</label>
-          <select id="f-section"><option value="">All classes</option>
+          <select id="f-section" name="section_id"><option value="">All classes</option>
             ${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)} · ${esc(s.shift)}</option>`).join('')}
           </select>
         </div>
         <div class="field" style="flex:1;min-width:200px"><label for="f-search">Search</label>
-          <input id="f-search" type="search" placeholder="Name, roll number or phone">
+          <input id="f-search" name="search" type="search" autocomplete="off" placeholder="Name, roll no. or phone…">
         </div>
         <button class="btn" type="submit">Apply</button>
       </form>
@@ -112,19 +113,19 @@ async function admissions(root) {
       <p class="sub">Creates a person, a student record and a class enrolment in one go.</p>
       <form id="add-form" class="stack">
         <div class="grid three">
-          <div class="field"><label for="a-name">Full name *</label><input id="a-name" required autocomplete="name"></div>
-          <div class="field"><label for="a-father">Father / guardian name</label><input id="a-father"></div>
-          <div class="field"><label for="a-roll">Roll number *</label><input id="a-roll" required placeholder="BSCS-26-005"></div>
-          <div class="field"><label for="a-phone">Phone</label><input id="a-phone" inputmode="tel" placeholder="0300-0000000"></div>
-          <div class="field"><label for="a-cnic">CNIC</label><input id="a-cnic" inputmode="numeric" placeholder="35202-0000000-0"></div>
+          <div class="field"><label for="a-name">Full name *</label><input id="a-name" name="full_name" required autocomplete="name" placeholder="e.g. Ali Khan…"></div>
+          <div class="field"><label for="a-father">Father / guardian name</label><input id="a-father" name="father_name" autocomplete="off" placeholder="e.g. Ahmed Khan…"></div>
+          <div class="field"><label for="a-roll">Roll number *</label><input id="a-roll" name="roll_no" required autocomplete="off" spellcheck="false" placeholder="e.g. BSCS-26-005…"></div>
+          <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="off" placeholder="e.g. 0300-0000000…"></div>
+          <div class="field"><label for="a-cnic">CNIC</label><input id="a-cnic" name="cnic" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="e.g. 35202-0000000-0…"></div>
           <div class="field"><label for="a-programme">Programme *</label>
-            <select id="a-programme" required>${programmes.map((p) => `<option value="${esc(p.id)}">${esc(p.code)} — ${esc(p.title)}</option>`).join('')}</select>
+            <select id="a-programme" name="programme_id" required>${programmes.map((p) => `<option value="${esc(p.id)}">${esc(p.code)} — ${esc(p.title)}</option>`).join('')}</select>
           </div>
           <div class="field"><label for="a-session">Session *</label>
-            <select id="a-session" required>${sessions.map((s) => `<option value="${esc(s.id)}" ${s.is_current ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+            <select id="a-session" name="session_id" required>${sessions.map((s) => `<option value="${esc(s.id)}" ${s.is_current ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
           </div>
           <div class="field"><label for="a-section">Class</label>
-            <select id="a-section"><option value="">Assign later</option>${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
+            <select id="a-section" name="section_id"><option value="">Assign later</option>${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
           </div>
         </div>
         <div class="actions">
@@ -169,8 +170,7 @@ async function admissions(root) {
   };
 
   const drawClasses = async () => {
-    const counts = new Map();
-    for (const s of sections) counts.set(s.id, (await api.listStudents({ sectionId: s.id })).length);
+    const counts = new Map(await Promise.all(sections.map(async (s) => [s.id, (await api.listStudents({ sectionId: s.id })).length])));
     classRows.innerHTML = sections.map((s) => `<tr>
       <td><strong>${esc(s.label)}</strong></td>
       <td>${esc(s.programme_title || '')}</td>
@@ -231,16 +231,16 @@ async function attendance(root) {
       </div>
       <form class="toolbar" id="att-filter">
         <div class="field"><label for="att-section">Class</label>
-          <select id="att-section">${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)} · ${esc(s.shift)}</option>`).join('')}</select>
+          <select id="att-section" name="section_id">${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)} · ${esc(s.shift)}</option>`).join('')}</select>
         </div>
-        <div class="field"><label for="att-date">Date</label><input id="att-date" type="date" value="${todayStr()}" max="${todayStr()}"></div>
+        <div class="field"><label for="att-date">Date</label><input id="att-date" name="date" type="date" value="${todayStr()}" max="${todayStr()}"></div>
         <button class="btn" type="submit">Load</button>
         <button class="btn secondary" type="button" id="mark-all">Mark all present</button>
       </form>
       <div class="table-wrap" id="att-table"></div>
       <div class="actions" style="margin-top:12px">
         <button class="btn" id="att-save" disabled>Save attendance</button>
-        <span class="muted" id="att-hint" style="font-size:12.5px"></span>
+        <span class="muted" id="att-hint" aria-live="polite" style="font-size:12.5px"></span>
       </div>
     </div>
 
@@ -328,7 +328,7 @@ async function fees(root) {
     <div class="card">
       <div class="card-head"><div><h2>Invoices</h2><p class="sub">Balance comes from payment allocations, never from a stored total.</p></div></div>
       <form class="toolbar" id="inv-filter">
-        <div class="field" style="flex:1;min-width:220px"><label for="inv-search">Search</label><input id="inv-search" type="search" placeholder="Student, roll number or invoice"></div>
+        <div class="field" style="flex:1;min-width:220px"><label for="inv-search">Search</label><input id="inv-search" name="search" type="search" autocomplete="off" placeholder="Student, roll no. or invoice…"></div>
         <button class="btn" type="submit">Search</button>
       </form>
       <div class="table-wrap" id="inv-table"></div>
@@ -340,11 +340,11 @@ async function fees(root) {
         <p class="sub">One invoice per active student in the chosen class.</p>
         <form id="gen-form" class="stack">
           <div class="field"><label for="g-section">Class</label>
-            <select id="g-section" required>${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
+            <select id="g-section" name="section_id" required>${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join('')}</select>
           </div>
           <div class="grid two">
-            <div class="field"><label for="g-amount">Amount (PKR) *</label><input id="g-amount" type="number" min="1" step="1" value="25000" required></div>
-            <div class="field"><label for="g-due">Due date *</label><input id="g-due" type="date" required></div>
+            <div class="field"><label for="g-amount">Amount (PKR) *</label><input id="g-amount" name="amount" type="number" min="1" step="1" value="25000" required></div>
+            <div class="field"><label for="g-due">Due date *</label><input id="g-due" name="due_date" type="date" required></div>
           </div>
           <button class="btn" type="submit">Generate</button>
         </form>
@@ -354,14 +354,14 @@ async function fees(root) {
         <h2>Record a payment</h2>
         <p class="sub">A receipt is issued first, then allocated to the invoice.</p>
         <form id="pay-form" class="stack">
-          <div class="field"><label for="p-invoice">Invoice *</label><select id="p-invoice" required></select></div>
+          <div class="field"><label for="p-invoice">Invoice *</label><select id="p-invoice" name="invoice_id" required></select></div>
           <div class="grid two">
-            <div class="field"><label for="p-amount">Amount *</label><input id="p-amount" type="number" min="1" step="1" required></div>
+            <div class="field"><label for="p-amount">Amount *</label><input id="p-amount" name="amount" type="number" min="1" step="1" required></div>
             <div class="field"><label for="p-method">Method</label>
-              <select id="p-method">${['cash', 'bank', 'jazzcash', 'easypaisa', 'card', 'other'].map((m) => `<option>${m}</option>`).join('')}</select>
+              <select id="p-method" name="method">${['cash', 'bank', 'jazzcash', 'easypaisa', 'card', 'other'].map((m) => `<option>${m}</option>`).join('')}</select>
             </div>
           </div>
-          <div class="field"><label for="p-note">Note</label><input id="p-note" placeholder="Optional reference or remark"></div>
+          <div class="field"><label for="p-note">Note</label><input id="p-note" name="note" autocomplete="off" placeholder="Optional reference or remark…"></div>
           <button class="btn" type="submit">Record payment</button>
         </form>
       </div>
@@ -395,7 +395,7 @@ async function fees(root) {
   };
 
   await draw();
-  root.querySelector('#g-due').value = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+  root.querySelector('#g-due').value = localISO(new Date(Date.now() + 14 * 864e5));
 
   root.querySelector('#inv-filter').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -466,7 +466,7 @@ async function results(root) {
       <div class="card-head"><div><h2>Marks entry</h2><p class="sub">Published marks are immutable — the schema rejects edits after publication.</p></div></div>
       <form class="toolbar" id="res-filter">
         <div class="field" style="min-width:280px"><label for="r-exam">Exam</label>
-          <select id="r-exam">${exams.map((e) => `<option value="${esc(e.id)}">${esc(e.name)} · ${esc(e.section_label)} · ${esc(e.subject_label)}</option>`).join('')}</select>
+          <select id="r-exam" name="exam_id">${exams.map((e) => `<option value="${esc(e.id)}">${esc(e.name)} · ${esc(e.section_label)} · ${esc(e.subject_label)}</option>`).join('')}</select>
         </div>
         <button class="btn" type="submit">Load</button>
       </form>
@@ -474,7 +474,7 @@ async function results(root) {
       <div class="actions" style="margin-top:12px">
         <button class="btn" id="marks-save" disabled>Save marks</button>
         <button class="btn secondary" id="marks-publish" disabled>Publish</button>
-        <span class="muted" id="marks-hint" style="font-size:12.5px"></span>
+        <span class="muted" id="marks-hint" aria-live="polite" style="font-size:12.5px"></span>
       </div>
     </div>
 
@@ -505,7 +505,7 @@ async function results(root) {
         return `<tr>
           <td class="mono">${esc(r.rollNo)}</td>
           <td>${esc(r.name)}</td>
-          <td class="num"><input type="number" min="0" max="${esc(exam.total_marks)}" step="0.5" value="${r.obtained}" data-i="${i}" ${r.published ? 'disabled' : ''} style="max-width:110px;text-align:right"></td>
+          <td class="num"><input type="number" min="0" max="${esc(exam.total_marks)}" step="0.5" value="${r.obtained}" data-i="${i}" aria-label="Marks for ${esc(r.name)}" ${r.published ? 'disabled' : ''} style="max-width:110px;text-align:right"></td>
           <td class="num">${esc(exam.total_marks)}</td>
           <td class="num">${pctValue === null ? '—' : Math.round(pctValue) + '%'}</td>
           <td>${r.published ? statusBadge('published') : '<span class="muted">draft</span>'}</td>
@@ -566,7 +566,7 @@ async function parents(root) {
       <div class="card-head"><div><h2>Guardian view</h2><p class="sub">Exactly what a verified guardian sees: attendance, marks and dues for one child.</p></div></div>
       <form class="toolbar" id="par-filter">
         <div class="field" style="min-width:280px"><label for="par-student">Child</label>
-          <select id="par-student">${students.map((s) => `<option value="${esc(s.id)}">${esc(s.full_name)} · ${esc(s.roll_no)}</option>`).join('')}</select>
+          <select id="par-student" name="student_id">${students.map((s) => `<option value="${esc(s.id)}">${esc(s.full_name)} · ${esc(s.roll_no)}</option>`).join('')}</select>
         </div>
         <button class="btn" type="submit">Load</button>
       </form>
@@ -626,8 +626,8 @@ async function settings(root) {
       <h2>Connection</h2>
       <p class="sub">Point the workspace at your own Supabase project. Values stay in this browser only.</p>
       <form id="cfg-form" class="stack">
-        <div class="field"><label for="c-url">Project URL</label><input id="c-url" type="url" placeholder="https://your-project.supabase.co" value="${esc(cfg.url)}"></div>
-        <div class="field"><label for="c-key">Anon public key</label><input id="c-key" type="password" autocomplete="off" placeholder="eyJhbGciOi…"><span class="hint">Public client key. Never paste a service-role key here.</span></div>
+        <div class="field"><label for="c-url">Project URL</label><input id="c-url" name="url" type="url" autocomplete="off" placeholder="https://your-project.supabase.co" value="${esc(cfg.url)}"></div>
+        <div class="field"><label for="c-key">Anon public key</label><input id="c-key" name="anon_key" type="password" autocomplete="off" placeholder="eyJhbGciOi…"><span class="hint">Public client key. Never paste a service-role key here.</span></div>
         <div class="actions">
           <button class="btn" type="submit">Save and reload</button>
           ${session.mode === 'live' ? '<button class="btn danger" type="button" id="cfg-clear">Disconnect</button>' : ''}
@@ -651,7 +651,7 @@ async function settings(root) {
         <div class="actions"><button class="btn" id="run-test"${canProbe ? '' : ' disabled'}>Run self-test</button></div>
       </div>
       ${canProbe ? '' : '<p class="notice warn" style="margin:12px 0 0">Live sign-in needed. Connect a project in the card above and sign in — demo mode has nothing to probe.</p>'}
-      <p id="test-summary" class="muted" style="font-size:12.5px;margin:12px 0 0"></p>
+      <p id="test-summary" class="muted" aria-live="polite" style="font-size:12.5px;margin:12px 0 0"></p>
       <div class="table-wrap" id="test-results"></div>
     </div>
 
@@ -662,13 +662,13 @@ async function settings(root) {
         <p style="margin:0 0 12px">Signed in as <strong>${esc(session.email || 'demo user')}</strong> · role <strong>${esc(api.role())}</strong></p>
         ${session.mode === 'demo' ? `
           <div class="field" style="max-width:280px"><label for="s-role">Demo role</label>
-            <select id="s-role">${roles.map((r) => `<option ${r === api.role() ? 'selected' : ''}>${r}</option>`).join('')}</select>
+            <select id="s-role" name="role">${roles.map((r) => `<option ${r === api.role() ? 'selected' : ''}>${r}</option>`).join('')}</select>
           </div>` : ''}
       </div>
 
       <div class="card">
         <h2>Demo data</h2>
-        <p class="sub">A small seeded college: 9 students, 3 classes, invoices, attendance and two exams.</p>
+        <p class="sub">A small seeded college: 9 students, 3 classes, invoices, attendance and 2 exams.</p>
         <div class="actions">
           <button class="btn secondary" id="reset-demo">Reset demo data</button>
         </div>
@@ -684,6 +684,7 @@ async function settings(root) {
   });
 
   root.querySelector('#cfg-clear')?.addEventListener('click', () => {
+    if (!window.confirm('Disconnect this project and clear the saved URL and key from this browser?')) return;
     api.clearConfig();
     window.location.hash = '#/dashboard';
     window.location.reload();
