@@ -90,6 +90,7 @@ td{color:#34415a}
     <label for="setupSessionName">Session name</label><input id="setupSessionName" required minlength="4" maxlength="40" placeholder="e.g. Autumn 2026">
     <label for="setupSessionStart">Start date</label><input id="setupSessionStart" type="date" required>
     <label for="setupSessionEnd">End date</label><input id="setupSessionEnd" type="date" required>
+     <label for="setupSessionStatus">Session status</label><select id="setupSessionStatus" required><option value="planned" selected>Planned</option><option value="active">Active</option><option value="closed">Closed</option></select>
     <button class="primary" type="submit">Create session</button><span id="sessionSetupStatus" class="muted" aria-live="polite"></span>
    </form>
    <form id="classSetupForm" class="card" style="display:grid;gap:10px">
@@ -104,6 +105,7 @@ td{color:#34415a}
     <label for="setupSectionClass">Programme / class</label><select id="setupSectionClass" required><option value="">Create a programme first</option></select>
     <label for="setupSectionName">Section name</label><input id="setupSectionName" required maxlength="40" placeholder="e.g. A">
     <label for="setupSectionCapacity">Capacity (optional)</label><input id="setupSectionCapacity" type="number" min="1" max="200" placeholder="30">
+     <label for="setupSectionTeacher">Class teacher (optional)</label><select id="setupSectionTeacher"><option value="">Not assigned</option></select>
     <button class="primary" type="submit">Create section</button><span id="sectionSetupStatus" class="muted" aria-live="polite"></span>
    </form>
   </div>
@@ -305,7 +307,7 @@ td{color:#34415a}
  async function loadStudentOptions(){
  const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist'))return;
- const [ss,cc]=await Promise.all([client.from('academic_sessions').select('id,name,status').order('starts_on',{ascending:false}),client.from('classes').select('id,name,programme_code').eq('is_active',true).order('sort_order')]);
+ const [ss,cc,tt]=await Promise.all([client.from('academic_sessions').select('id,name,status').order('starts_on',{ascending:false}),client.from('classes').select('id,name,programme_code').eq('is_active',true).order('sort_order'),client.from('staff_profiles').select('person_id,designation,people!inner(full_name)').eq('status','active').order('created_at',{ascending:false})]);
  $('studentSession').innerHTML='<option value="">Select academic session</option>'+(ss.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+esc(x.status)+')</option>').join('');
  if(ss.error)$('studentSession').innerHTML='<option value="">Sessions unavailable — '+esc(ss.error.message)+'</option>';
  else if(!(ss.data||[]).length)$('studentSession').innerHTML='<option value="">No sessions yet — create one above</option>';
@@ -313,6 +315,8 @@ td{color:#34415a}
  if(cc.error)$('studentClass').innerHTML='<option value="">Programmes unavailable — '+esc(cc.error.message)+'</option>';
  $('setupSectionClass').innerHTML='<option value="">Select programme</option>'+(cc.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
  if(!(cc.data||[]).length)$('setupSectionClass').innerHTML='<option value="">Create a programme first</option>';
+  $('setupSectionTeacher').innerHTML='<option value="">Not assigned</option>'+(tt.data||[]).map(x=>'<option value="'+x.person_id+'">'+esc(x.people?.full_name)+(x.designation?' · '+esc(x.designation):'')+'</option>').join('');
+  if(tt.error)$('setupSectionTeacher').innerHTML='<option value="">Staff list unavailable</option>';
  $('studentSection').innerHTML='<option value="">Select class first</option>';
  await loadStudentSections();
  }
@@ -593,9 +597,9 @@ td{color:#34415a}
  });
  $('studentClass').addEventListener('change',loadStudentSections);$('studentFilter').addEventListener('input',loadStudents);
  if(accessContext?.is_super_admin!==true)$('academicSetupPanel').classList.add('hidden');
- $('sessionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sessionSetupStatus').textContent='Saving session…';const start=$('setupSessionStart').value,end=$('setupSessionEnd').value;if(end<start){$('sessionSetupStatus').textContent='End date must be after start date.';b.disabled=false;return;}const {error}=await client.from('academic_sessions').insert({name:$('setupSessionName').value.trim(),starts_on:start,ends_on:end,status:'active'});b.disabled=false;if(error){$('sessionSetupStatus').textContent='Could not create session: '+error.message;return;}e.currentTarget.reset();$('sessionSetupStatus').textContent='Session created.';await loadStudentOptions();});
+ $('sessionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sessionSetupStatus').textContent='Saving session…';const start=$('setupSessionStart').value,end=$('setupSessionEnd').value;if(end<start){$('sessionSetupStatus').textContent='End date must be after start date.';b.disabled=false;return;}const {error}=await client.from('academic_sessions').insert({name:$('setupSessionName').value.trim(),starts_on:start,ends_on:end,status:$('setupSessionStatus').value});b.disabled=false;if(error){$('sessionSetupStatus').textContent='Could not create session: '+error.message;return;}e.currentTarget.reset();$('sessionSetupStatus').textContent='Session created.';await loadStudentOptions();});
  $('classSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('classSetupStatus').textContent='Saving programme…';const {error}=await client.from('classes').insert({name:$('setupClassName').value.trim(),level:$('setupClassLevel').value.trim(),programme_code:$('setupProgrammeCode').value.trim()||null,sort_order:100,is_active:true});b.disabled=false;if(error){$('classSetupStatus').textContent='Could not create programme: '+error.message;return;}e.currentTarget.reset();$('classSetupStatus').textContent='Programme created.';await loadStudentOptions();});
- $('sectionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sectionSetupStatus').textContent='Saving section…';const capacity=$('setupSectionCapacity').value;const {error}=await client.from('sections').insert({class_id:$('setupSectionClass').value,name:$('setupSectionName').value.trim(),capacity:capacity?Number(capacity):null,is_active:true});b.disabled=false;if(error){$('sectionSetupStatus').textContent='Could not create section: '+error.message;return;}e.currentTarget.reset();$('sectionSetupStatus').textContent='Section created.';await loadStudentOptions();});
+ $('sectionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sectionSetupStatus').textContent='Saving section…';const capacity=$('setupSectionCapacity').value;const {error}=await client.from('sections').insert({class_id:$('setupSectionClass').value,name:$('setupSectionName').value.trim(),capacity:capacity?Number(capacity):null,class_teacher_person_id:$('setupSectionTeacher').value||null,is_active:true});b.disabled=false;if(error){$('sectionSetupStatus').textContent='Could not create section: '+error.message;return;}e.currentTarget.reset();$('sectionSetupStatus').textContent='Section created.';await loadStudentOptions();});
  $('staffJoined').value=new Date().toISOString().slice(0,10);
  $('staffForm').addEventListener('submit',async e=>{
   e.preventDefault();if(accessContext?.is_super_admin!==true){$('staffFormStatus').textContent='Admin access required.';return;}
