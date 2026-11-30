@@ -3,113 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIOU Coaching LMS — Dashboard</title>
+<meta name="description" content="AIOU Coaching student dashboard">
+<title>AIOU Coaching LMS — Student Dashboard</title>
 <style>
-:root{--bg:#f5f7fb;--card:#fff;--text:#17202a;--muted:#6b7280;--line:#e5e7eb;--brand:#f67938;--brand2:#ea580c;--soft:#fff1e9;--ok:#15803d}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button{font:inherit}.wrap{max-width:1180px;margin:auto;padding:22px;visibility:hidden}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:0 12px 35px #0000000a}.brand{font-weight:800;color:var(--brand2);font-size:14px}.top h1{margin:3px 0 4px;font-size:28px}.muted{color:var(--muted)}.logout,.primary{border:0;border-radius:12px;padding:11px 16px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6;cursor:wait}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel,.course,.lesson{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:27px;margin-top:4px}.layout{display:grid;grid-template-columns:1.6fr .9fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{margin:0 0 14px;font-size:19px}.courses{display:grid;gap:12px}.course{padding:16px}.course-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.course h3{margin:0 0 5px;font-size:17px}.badge{display:inline-flex;padding:5px 9px;border-radius:999px;background:var(--soft);color:var(--brand2);font-size:12px;font-weight:800}.course p{margin:9px 0;color:var(--muted);line-height:1.5}.progress{height:8px;background:#edf0f3;border-radius:99px;overflow:hidden;margin:12px 0 7px}.progress i{display:block;height:100%;background:var(--brand);border-radius:99px}.course-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}.lessons{display:grid;gap:9px;margin-top:12px}.lesson{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.lesson-title{font-weight:700}.lesson small{color:var(--muted)}.complete{border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:7px 10px;cursor:pointer}.complete.done{background:#ecfdf3;color:var(--ok);border-color:#bbf7d0}.announcement{padding:12px 0;border-bottom:1px solid var(--line)}.announcement:last-child{border-bottom:0}.announcement b{display:block;margin-bottom:4px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #d1d5db;border-radius:14px}.error{margin-top:14px;background:#fef2f2;color:#b91c1c;padding:12px;border-radius:12px;display:none}.loading{color:var(--muted)}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wrap{padding:14px}.top h1{font-size:23px}}
+:root{--bg:#f5f7fb;--card:#fff;--text:#17202a;--muted:#687386;--line:#e7eaf0;--brand:#f67938;--soft:#fff1e9;--green:#16834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 35px #00000008}
+.brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
+.profile{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{font-size:19px;margin:0 0 14px}.stack{display:grid;gap:10px}.record,.course,.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.record{display:flex;align-items:center;justify-content:space-between;gap:12px}.record b,.plan b{display:block}.record small,.plan small{display:block;margin-top:5px}.grade{border-radius:99px;background:var(--soft);color:#a74412;padding:6px 10px;font-size:12px;font-weight:800}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-code{font-size:12px;font-weight:900;color:#b94e18}.course h3{font-size:15px;margin:7px 0}.course p{font-size:13px;color:var(--muted);margin:0 0 8px}.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}.plan-status.done{background:#eaf8ef;color:var(--green)}.empty{padding:18px;border:1px dashed #d6dce5;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}.error{margin-top:14px;padding:13px 15px;background:#fff1f0;color:#a32620;border-radius:12px;font-size:13px;line-height:1.5}.error[hidden]{display:none}
+@media(max-width:780px){.shell{padding:13px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.panel{padding:16px}}
 </style>
 </head>
 <body>
-<main class="wrap">
-<section class="top">
-<div><div class="brand">AIOU COACHING LMS</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div></div>
-<button class="logout" id="logout" type="button">Logout</button>
-</section>
-<div id="error" class="error"></div>
+<main class="shell" id="app" hidden>
+<header class="top"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
+<div class="error" id="error" role="status" hidden></div>
 <section class="stats">
-<div class="stat"><span class="muted">Enrolled courses</span><strong id="courseCount">0</strong></div>
-<div class="stat"><span class="muted">Completed lessons</span><strong id="lessonCount">0</strong></div>
-<div class="stat"><span class="muted">Overall progress</span><strong id="progressCount">0%</strong></div>
+<div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
+<div class="stat"><span class="muted">Semesters</span><strong id="semesterCount">0</strong></div>
+<div class="stat"><span class="muted">Pending study tasks</span><strong id="taskCount">0</strong></div>
 </section>
-<section class="layout">
-<div class="panel"><h2>📚 My Courses</h2><div id="courses" class="courses"><div class="loading">Loading your courses…</div></div></div>
-<aside class="panel"><h2>📢 Announcements</h2><div id="announcements"><div class="loading">Loading announcements…</div></div></aside>
+<section class="grid">
+<div class="panel"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
+<div class="panel"><h2>My Study Planner</h2><div class="stack" id="plans"><div class="empty">Loading your study plan…</div></div></div>
 </section>
+<section class="panel" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script>
-const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
-const signInPath='./signin-signup.html';
-const app=document.querySelector('.wrap');
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null;
-let progressRows=[];
+const supabase = window.supabase.createClient(
+  window.AIOU_SUPABASE_URL,
+  window.AIOU_SUPABASE_PUBLISHABLE_KEY
+);
+const app = document.getElementById('app');
+const errorBox = document.getElementById('error');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+const showError = message => {
+  errorBox.textContent = message;
+  errorBox.hidden = false;
+};
+const moneyOrText = value => value == null || value === '' ? '—' : esc(value);
 
-function showError(message){const el=document.getElementById('error');el.textContent=message;el.style.display='block'}
-function hideError(){document.getElementById('error').style.display='none'}
-function progressForLesson(id){return progressRows.find(x=>x.lesson_id===id)?.completed===true}
-
-async function loadDashboard(){
-  hideError();
-  const [enrollRes,progressRes,courseRes,announceRes]=await Promise.all([
-    supabase.from('enrollments').select('id,course_id,status,enrolled_at').eq('student_id',currentUser.id).neq('status','cancelled'),
-    supabase.from('lesson_progress').select('lesson_id,completed').eq('student_id',currentUser.id),
-    supabase.from('courses').select('id,title,slug,description,thumbnail_url,published').eq('published',true).order('created_at',{ascending:false}),
-    supabase.from('course_announcements').select('id,course_id,title,body,created_at').eq('published',true).order('created_at',{ascending:false}).limit(8)
-  ]);
-  for(const result of [enrollRes,progressRes,courseRes,announceRes])if(result.error)throw result.error;
-  const enrollments=enrollRes.data||[]; progressRows=progressRes.data||[]; const courses=courseRes.data||[]; const announcements=announceRes.data||[];
-  const enrolledIds=new Set(enrollments.map(x=>x.course_id));
-  document.getElementById('courseCount').textContent=enrollments.length;
-  document.getElementById('lessonCount').textContent=progressRows.filter(x=>x.completed).length;
-  renderAnnouncements(announcements, courses);
-  await renderCourses(courses.filter(c=>enrolledIds.has(c.id)), enrollments);
-  const allLessons=await getLessonCounts(courses.filter(c=>enrolledIds.has(c.id)).map(c=>c.id));
-  const total=allLessons.reduce((n,x)=>n+x.total,0), done=progressRows.filter(x=>x.completed).length;
-  document.getElementById('progressCount').textContent=total?Math.round(done/total*100)+'%':'0%';
-}
-
-async function getLessonCounts(courseIds){
-  if(!courseIds.length)return [];
-  const {data,error}=await supabase.from('lessons').select('id,course_id,title,slug,sort_order,published').in('course_id',courseIds).eq('published',true).order('sort_order');
-  if(error)throw error;
-  return courseIds.map(id=>{const lessons=(data||[]).filter(x=>x.course_id===id);return {id,total:lessons.length,lessons}});
-}
-
-async function renderCourses(courses,enrollments){
-  const box=document.getElementById('courses');
-  if(!courses.length){box.innerHTML='<div class="empty">You have no active course enrollment yet.</div>';return}
-  const groups=await getLessonCounts(courses.map(c=>c.id));
-  box.innerHTML=groups.map(group=>{
-    const c=courses.find(x=>x.id===group.id); const done=group.lessons.filter(l=>progressForLesson(l.id)).length; const pct=group.total?Math.round(done/group.total*100):0;
-    return `<article class="course"><div class="course-head"><div><span class="badge">${esc(enrollments.find(e=>e.course_id===c.id)?.status||'active')}</span><h3>${esc(c.title)}</h3></div><span class="muted">${pct}%</span></div><p>${esc(c.description||'Continue your AIOU Coaching lessons and track your progress here.')}</p><div class="progress"><i style="width:${pct}%"></i></div><div class="course-foot"><span class="muted">${done}/${group.total} lessons completed</span></div><div class="lessons">${group.lessons.length?group.lessons.map(l=>`<div class="lesson"><div><div class="lesson-title">${esc(l.title)}</div><small>Lesson ${Number(l.sort_order)+1}</small></div><button class="complete ${progressForLesson(l.id)?'done':''}" data-lesson="${l.id}" type="button">${progressForLesson(l.id)?'✓ Completed':'Mark complete'}</button></div>`).join(''):'<div class="empty">No published lessons yet.</div>'}</div></article>`;
+function renderRecords(records, semesters) {
+  const box = document.getElementById('records');
+  if (!records.length) {
+    box.innerHTML = '<div class="empty">Abhi aapka academic record account ke sath link nahi hua. Admin/CMS se record sync hone ke baad yahan nazar aayega.</div>';
+    return;
+  }
+  const semesterMap = new Map(semesters.map(item => [item.id, item.semester_label]));
+  box.innerHTML = records.map(record => {
+    const semester = semesterMap.get(record.semester_id) || 'Academic record';
+    return '<article class="record"><div><b>' + esc(record.course_code || 'Course') + ' — ' + esc(record.course_title) +
+      '</b><small>' + esc(semester) + ' · ' + esc(record.credit_hours ?? '—') + ' credit hours</small></div>' +
+      '<span class="grade">' + esc(record.grade || 'Pending') + '</span></article>';
   }).join('');
-  box.querySelectorAll('[data-lesson]').forEach(btn=>btn.addEventListener('click',()=>toggleLesson(btn.dataset.lesson,btn)));
 }
 
-function renderAnnouncements(items,courses){
-  const box=document.getElementById('announcements');
-  if(!items.length){box.innerHTML='<div class="empty">No announcements yet.</div>';return}
-  box.innerHTML=items.map(a=>{const course=courses.find(c=>c.id===a.course_id);return `<div class="announcement"><b>${esc(a.title)}</b><div class="muted">${esc(course?.title||'Course')} · ${new Date(a.created_at).toLocaleDateString()}</div><p>${esc(a.body)}</p></div>`}).join('');
+function renderCourses(courses) {
+  const box = document.getElementById('courses');
+  if (!courses.length) {
+    box.innerHTML = '<div class="empty">Filhal koi published course available nahi.</div>';
+    return;
+  }
+  box.innerHTML = courses.map(course =>
+    '<article class="course"><div class="course-code">' + esc(course.course_code) + '</div>' +
+    '<h3>' + esc(course.course_title) + '</h3>' +
+    '<p>' + esc(course.programme || course.level || 'AIOU course') + '</p>' +
+    '<small>' + esc(course.credit_hours ?? '—') + ' credit hours</small></article>'
+  ).join('');
 }
 
-async function toggleLesson(lessonId,button){
-  button.disabled=true;
-  const completed=button.classList.contains('done');
-  const payload={student_id:currentUser.id,lesson_id:lessonId,completed:!completed,completed_at:completed?null:new Date().toISOString()};
-  try{
-    const {error}=await supabase.from('lesson_progress').upsert(payload,{onConflict:'student_id,lesson_id'});
-    if(error)throw error;
-    await loadDashboard();
-  }catch(error){showError(error.message||'Could not update lesson progress.');button.disabled=false}
+function renderPlans(plans) {
+  const box = document.getElementById('plans');
+  if (!plans.length) {
+    box.innerHTML = '<div class="empty">Aapka study planner abhi khaali hai.</div>';
+    return;
+  }
+  box.innerHTML = plans.map(plan =>
+    '<article class="plan"><span class="plan-status ' + (plan.completed ? 'done' : '') + '">' +
+    (plan.completed ? 'Completed' : 'To do') + '</span><b>' + esc(plan.title) + '</b>' +
+    '<small>' + (plan.due_at ? 'Due: ' + esc(new Date(plan.due_at).toLocaleDateString()) : 'No due date') + '</small></article>'
+  ).join('');
 }
 
-async function initializeDashboard(){
-  try{
-    const {data,error}=await supabase.auth.getUser();
-    if(error||!data.user){location.replace(signInPath);return}
-    currentUser=data.user;
-    document.getElementById('email').textContent=currentUser.email||'';
-    document.getElementById('welcome').textContent='Welcome, '+(currentUser.user_metadata?.full_name||'Student')+' 👋';
-    app.style.visibility='visible';
-    await loadDashboard();
-  }catch(error){app.style.visibility='visible';showError(error.message||'Could not load your LMS data.')}
+async function initializeDashboard() {
+  try {
+    const authResult = await supabase.auth.getUser();
+    if (authResult.error || !authResult.data.user) {
+      window.location.replace('./signin-signup.html');
+      return;
+    }
+    const user = authResult.data.user;
+    const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
+      supabase.from('profiles').select('full_name,student_id,programme,role').eq('id', user.id).maybeSingle(),
+      supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
+      supabase.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published', true).order('course_title', { ascending: true }).limit(12)
+    ]);
+
+    const failures = [];
+    const take = (result, label) => {
+      if (result.error) {
+        failures.push(label + ': ' + result.error.message);
+        return [];
+      }
+      return result.data || [];
+    };
+    const profile = profileRes.error ? null : profileRes.data;
+    if (profileRes.error) failures.push('Profile: ' + profileRes.error.message);
+    const semesters = take(semesterRes, 'Semesters');
+    const records = take(recordRes, 'Academic record');
+    const plans = take(planRes, 'Study planner');
+    const courses = take(courseRes, 'Course catalogue');
+
+    const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
+    document.getElementById('welcome').textContent = 'Welcome, ' + name;
+    document.getElementById('email').textContent = user.email || '';
+    document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
+    document.getElementById('programme').textContent = profile?.programme || 'Programme not added';
+    document.getElementById('courseCount').textContent = records.length;
+    document.getElementById('semesterCount').textContent = semesters.length;
+    document.getElementById('taskCount').textContent = plans.filter(plan => !plan.completed).length;
+    renderRecords(records, semesters);
+    renderCourses(courses);
+    renderPlans(plans);
+    app.hidden = false;
+    if (failures.length) showError('Kuch dashboard data load nahi hua: ' + failures.join(' | '));
+  } catch (error) {
+    app.hidden = false;
+    showError(error?.message || 'Dashboard load nahi ho saka. Page refresh karke dobara try karein.');
+  }
 }
 
-supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace(signInPath)});
-document.getElementById('logout').onclick=async()=>{const button=document.getElementById('logout');button.disabled=true;button.textContent='Signing out…';try{const {error}=await supabase.auth.signOut();if(error)throw error;location.replace(signInPath)}catch(error){button.disabled=false;button.textContent='Logout';showError(error.message||'Sign out failed. Please try again.')}};
+supabase.auth.onAuthStateChange(event => {
+  if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
+});
+document.getElementById('logout').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = 'Signing out…';
+  const result = await supabase.auth.signOut();
+  if (result.error) {
+    button.disabled = false;
+    button.textContent = 'Logout';
+    showError(result.error.message);
+  } else {
+    window.location.replace('./signin-signup.html');
+  }
+});
 initializeDashboard();
 </script>
 </body>
