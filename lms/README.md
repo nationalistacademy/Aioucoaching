@@ -6,13 +6,14 @@ The LMS is a static browser application backed by Supabase Auth and database pol
 
 Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
 
-1. Set **Site URL** to the exact public origin used by the deployed LMS.
+1. Set **Site URL** to `https://aiou-coaching.vercel.app` for the existing LMS Vercel project.
 2. Add the exact callback destinations needed by the application:
-   - `<deployed-base-url>/lms/dashboard.html`
-   - `<deployed-base-url>/lms/reset-password.html`
-3. For local testing, add only the local URLs you actually use, such as `http://localhost:8000/lms/**`.
-4. Keep email/password authentication enabled if the app is intended to use it.
-5. If email confirmation is enabled, confirm each account before testing sign-in.
+   - `https://aiou-coaching.vercel.app/dashboard.html`
+   - `https://aiou-coaching.vercel.app/reset-password.html`
+3. The Vercel LMS project uses repository root directory `lms/`, so deployed page URLs do not include an extra `/lms/` path segment.
+4. For local testing, add only the local URLs you actually use, such as `http://localhost:8000/lms/**`.
+5. Keep email/password authentication enabled if the app is intended to use it.
+6. If email confirmation is enabled, confirm each account before testing sign-in.
 
 Supabase only permits redirect destinations on its configured allow list. Read the [official redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls).
 
@@ -37,36 +38,25 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 - Assign admin roles only through a trusted server-side or Supabase admin process, never through user-editable `user_metadata`. Add teacher access only after a trusted role mapping and matching RLS policies are implemented.
 - Student enrollment creation/status changes are staff-controlled. Quiz attempts and answers must go through the protected grading flow; correct-answer keys are kept in the non-exposed `private` schema.
 - Existing student access linking uses the deployed `student-registration` Edge Function. Admins issue one-time codes from `student-access.html`; unlinked student accounts are routed to `link-student.html` and must verify their email before linking. The function validates the signed-in user's bearer token for issue/link actions; never expose its service key in browser code.
-- The Edge Function CORS allow-list currently includes AIOU Coaching Vercel origins and Blogger, but not the GitHub Pages origin documented below. Before using student linking from GitHub Pages, explicitly add that exact origin to the function's allow-list and deploy the function; do not assume the static site deploy changes Edge Function CORS.
+- The Edge Function CORS allow-list includes `https://aiou-coaching.vercel.app`, `https://aioun-coaching.vercel.app` and Blogger origins. This includes the intended LMS Vercel domain. GitHub Pages is not in the allow-list; do not switch hosting to GitHub Pages without a separately reviewed CORS update.
 - The hardening migration is [20261028000000_harden_lms_enrollment_and_quiz_writes.sql](../supabase/migrations/20261028000000_harden_lms_enrollment_and_quiz_writes.sql).
 
 The 2026-11-30 read-only audit found existing advisor warnings in both connected projects, including function-execution/search-path and permissive-policy findings. The current findings are documented in [CMS/LMS integration audit](../docs/CMS-LMS-INTEGRATION-AUDIT.md). Re-run the advisor after future schema or policy changes; do not rely on the older no-warning statement.
 
-## 4. GitHub Pages deployment
+## 4. Vercel deployment
 
-A deployment workflow is defined in [deploy-pages.yml](../.github/workflows/deploy-pages.yml). It is intended to deploy only after Browser QA succeeds on `main`.
+The existing deployment mapping is:
 
-Expected project URL, **subject to confirmation in the successful deployment run**:
+| App | Vercel project | Repository root directory | Intended domain |
+|---|---|---|---|
+| Student LMS | `aiou-coaching` | `lms/` | `https://aiou-coaching.vercel.app` |
+| Staff CMS | `aioucoaching` | `cms/` | Existing CMS project domain |
 
-```text
-https://nationalistacademy.github.io/AIOUN-Coaching/
-```
+The LMS preview deployment was previously marked READY, but preview access may be protected by Vercel SSO. Verify with an authorized account; a READY preview is not proof of public access or production promotion.
 
-LMS sign-in page:
+This PR does not deploy, promote, or change production domains. Keep the current Vercel mapping; do not treat the repository's older GitHub Pages workflow/URL as the active LMS host unless the owner explicitly changes hosting direction.
 
-```text
-https://nationalistacademy.github.io/AIOUN-Coaching/lms/signin-signup.html
-```
-
-Setup and verification:
-
-1. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the publishing source if prompted.
-2. Check the [Browser QA workflow runs](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/browser-qa.yml).
-3. Check the [Pages deployment workflow runs](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/deploy-pages.yml) and confirm the latest run succeeded.
-4. Open the actual deployment URL and verify the sign-in page and assets load.
-5. Only after confirming the deployed URL, update Supabase **Site URL** and the redirect allow list to match it exactly.
-
-A successful static deployment does not configure Supabase Auth or third-party OAuth providers automatically.
+Before enabling the student registration flow on a new origin, verify the Supabase Auth redirect allow-list and the `student-registration` Edge Function CORS allow-list for that exact origin.
 
 ## 5. Current student dashboard data contract
 
