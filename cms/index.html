@@ -20,7 +20,7 @@
 </form></section>
 <div id="appView" class="shell hidden">
 <aside class="sidebar"><div class="side-brand">AIOU COACHING<small>COLLEGE MANAGEMENT CMS</small></div><nav class="nav" aria-label="Main navigation">
-<button class="active" data-page="overview">Overview</button><button data-page="people">People</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="roadmap">Import & Sync</button>
+<button class="active" data-page="overview">Overview</button><button data-page="people">People</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">PDF Import</button>
 </nav></aside>
 <main class="main"><header class="top"><div><h1 id="pageTitle">CMS Overview</h1><p id="userEmail">Signed in</p></div><button id="logoutBtn" class="logout">Sign out</button></header>
 <section id="overviewPage">
@@ -32,14 +32,29 @@
 <section id="academicsPage" class="hidden"><div class="cards" id="academicStats"></div><div class="panel"><h2>Academic setup</h2><p class="muted">Academic sessions, classes, sections, subjects, class assignments and enrollments are stored in the CMS database. Changes remain governed by staff workflows and RLS policies.</p></div></section>
 <section id="attendancePage" class="hidden"><div class="cards" id="attendanceStats"></div><div class="panel"><h2>Attendance management</h2><p class="muted">Gate events, daily attendance and class register records are separated in the database. Corrections and approvals must use the approved database workflow.</p></div></section>
 <section id="financePage" class="hidden"><div class="cards" id="financeStats"></div><div class="panel"><h2>Finance records</h2><p class="muted">Invoices, payments, allocations, reversals and expenses are protected records. The UI will not directly edit issued invoices, approved expenses or append-only payment history.</p></div></section>
-<section id="roadmapPage" class="hidden"><div class="planned">
-<div class="card"><span class="tag">Phase 2</span><h3>CMS PDF Import</h3><p class="muted">PDF upload, text extraction and validation pipeline. Not enabled until a private storage bucket and trusted import function are configured.</p></div>
-<div class="card"><span class="tag">Phase 2</span><h3>Auto Profile Fill</h3><p class="muted">Extracted fields will be shown for human review before any profile update. No automatic overwrite of student identity data.</p></div>
-<div class="card"><span class="tag">Phase 2</span><h3>Academic Record Sync</h3><p class="muted">Controlled sync with duplicate detection, audit trail and explicit approval before applying imported records.</p></div>
-<div class="card"><span class="tag">Phase 2</span><h3>Assignment Similarity Check</h3><p class="muted">Basic similarity screening with source matching and human review; not a definitive plagiarism verdict.</p></div>
-</div><div class="note">These modules are roadmap placeholders, not live import/sync or plagiarism services yet.</div></section>
+<section id="importPage" class="hidden">
+<div class="panel">
+<h2>Import AIOU CMS PDF</h2>
+<p class="muted">PDF ko yahan select karein. Text browser mein locally extract hoga; file server par upload nahi hoti. Extracted details review ke liye dikhengi.</p>
+<label for="pdfFile">Select PDF document</label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
+<div class="note">Supported: text-based PDF result cards, transcripts aur student documents. Scanned/image-only PDFs ke liye OCR abhi enabled nahi hai.</div>
+<div id="pdfStatus" class="muted" style="margin-top:12px" aria-live="polite">No PDF selected.</div>
+</div>
+<div id="pdfPreview" class="panel hidden">
+<h2>Extracted information — review before use</h2>
+<div id="pdfFields" class="planned"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+<button id="downloadJson" class="logout" type="button">Download JSON</button>
+<button id="downloadText" class="logout" type="button">Download extracted text</button>
+</div>
+<h2 style="margin-top:20px">Full extracted text</h2>
+<textarea id="pdfText" rows="12" readonly style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:13px/1.5 ui-monospace,monospace"></textarea>
+</div>
+<div class="note">Safety: is stage par koi student profile, marks, enrollment ya academic record database mein save/update nahi hota. Human verification aur approved sync workflow aglay stage mein connect hoga.</div>
+</section>
 </main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="./supabase-config.js"></script>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -63,9 +78,61 @@
   for(const [id,list] of Object.entries(sets)){const counts=await Promise.all(list.map(count));$(id+'Stats').innerHTML=list.map((t,i)=>metric(t.replaceAll('_',' '),counts[i])).join('');}
  }
  function renderPeople(rows){if(!rows.length)return '<div class="empty">No records are visible yet.</div>';return '<table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Created</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.full_name)+'</td><td>'+esc(r.email||'—')+'</td><td><span class="status">'+esc(r.status)+'</span></td><td>'+esc(r.created_at?new Date(r.created_at).toLocaleDateString():'—')+'</td></tr>').join('')+'</tbody></table>';}
+
+ // PDF import: parse in-browser only; no file upload or database writes.
+ let extractedPdfData=null;
+ if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+ function detectFields(text){
+  const patterns=[
+   ['Student name',/(?:student\s*name|name\s*of\s*student)\s*[:：-]\s*([^\n]{2,100})/i],
+   ['Father name',/(?:father(?:'s)?\s*name|guardian\s*name)\s*[:：-]\s*([^\n]{2,100})/i],
+   ['Roll number',/(?:roll\s*(?:no|number)|registration\s*(?:no|number))\s*[:：-]\s*([A-Z0-9/-]{3,30})/i],
+   ['Student ID',/(?:student\s*id|user\s*id)\s*[:：-]\s*([A-Z0-9/-]{3,30})/i],
+   ['Programme',/(?:programme|program|degree)\s*[:：-]\s*([^\n]{2,100})/i],
+   ['Course code',/(?:course\s*code|course\s*no)\s*[:：-]\s*([A-Z]{2,5}\s*[- ]?\s*\d{2,5})/i],
+   ['Semester',/(?:semester|term)\s*[:：-]\s*([^\n]{1,50})/i],
+   ['Result',/(?:result|status)\s*[:：-]\s*(pass|fail|complete|incomplete|\w+)/i],
+   ['Marks',/(?:obtained\s*marks|marks\s*obtained|total\s*marks)\s*[:：-]\s*([0-9.]+\s*(?:\/|out of)\s*[0-9.]+)?/i],
+   ['CGPA',/(?:cgpa|cumulative\s*gpa)\s*[:：-]\s*([0-9.]+)/i],
+   ['GPA',/(?:\bgpa\b|grade\s*point\s*average)\s*[:：-]\s*([0-9.]+)/i]
+  ];
+  return patterns.map(([label,re])=>({field:label,value:(text.match(re)||[])[1]?.trim()||'',matched:re.test(text)}));
+ }
+ async function readPdf(file){
+  if(!window.pdfjsLib)throw new Error('PDF reader library load nahi hui. Internet connection check karein.');
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))throw new Error('Sirf PDF file select karein.');
+  if(file.size>20*1024*1024)throw new Error('PDF 20 MB se chhoti honi chahiye.');
+  const bytes=await file.arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data:bytes}).promise;
+  let chunks=[];
+  for(let p=1;p<=doc.numPages;p++){
+   const page=await doc.getPage(p);const content=await page.getTextContent();
+   chunks.push(content.items.map(x=>x.str).join(' '));
+  }
+  const text=chunks.join('\n\n').trim();
+  if(!text)throw new Error('PDF mein selectable text nahi mila. Mumkin hai yeh scanned PDF ho; OCR feature abhi available nahi.');
+  return {fileName:file.name,pageCount:doc.numPages,fields:detectFields(text),text};
+ }
+ function renderPdfPreview(data){
+  $('pdfFields').innerHTML=data.fields.map(f=>'<div class="card"><span>'+esc(f.field)+'</span><strong style="font-size:16px;overflow-wrap:anywhere">'+esc(f.value||'Not detected')+'</strong><small class="muted">'+(f.matched?'Detected — verify':'Manual entry required')+'</small></div>').join('');
+  $('pdfText').value=data.text;$('pdfPreview').classList.remove('hidden');
+ }
+ function downloadFile(name,content,type){
+  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+ }
+ $('pdfFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  $('pdfPreview').classList.add('hidden');$('pdfStatus').textContent='PDF read ho rahi hai…';
+  try{extractedPdfData=await readPdf(file);renderPdfPreview(extractedPdfData);$('pdfStatus').textContent='Extracted: '+extractedPdfData.pageCount+' page(s). '+extractedPdfData.fields.filter(x=>x.value).length+' field(s) detected. Review zaroor karein.';}
+  catch(err){extractedPdfData=null;$('pdfStatus').textContent=err.message;}
+ });
+ $('downloadJson').addEventListener('click',()=>{if(!extractedPdfData)return;downloadFile('cms-import-preview.json',JSON.stringify({fileName:extractedPdfData.fileName,pageCount:extractedPdfData.pageCount,fields:extractedPdfData.fields,text:extractedPdfData.text},null,2),'application/json');});
+ $('downloadText').addEventListener('click',()=>{if(!extractedPdfData)return;downloadFile('cms-extracted-text.txt',extractedPdfData.text,'text/plain');});
+
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','roadmap'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'CMS Overview':btn.textContent;}));
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'CMS Overview':btn.textContent;}));
  client.auth.getSession().then(({data})=>data.session?showApp(data.session):showLogin());
  client.auth.onAuthStateChange((_event,session)=>session?showApp(session):showLogin());
 })();
