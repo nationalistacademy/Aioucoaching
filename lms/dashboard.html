@@ -101,8 +101,11 @@ async function initializeDashboard(){
     const {data,error}=await supabase.auth.getUser();
     if(error||!data.user){location.replace(signInPath);return}
     currentUser=data.user;
+    const {data:profile,error:profileError}=await supabase.from('profiles').select('role,student_id,full_name').eq('id',currentUser.id).maybeSingle();
+    if(profileError)throw profileError;
+    if(profile?.role==='student'&&!profile.student_id){location.replace('./link-student.html');return}
     document.getElementById('email').textContent=currentUser.email||'';
-    document.getElementById('welcome').textContent='Welcome, '+(currentUser.user_metadata?.full_name||'Student')+' 👋';
+    document.getElementById('welcome').textContent='Welcome, '+(profile?.full_name||currentUser.user_metadata?.full_name||'Student')+' 👋';
     app.style.visibility='visible';
     await loadDashboard();
   }catch(error){app.style.visibility='visible';showError(error.message||'Could not load your LMS data.')}
