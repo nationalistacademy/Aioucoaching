@@ -37,9 +37,10 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 - Assign admin roles only through a trusted server-side or Supabase admin process, never through user-editable `user_metadata`. Add teacher access only after a trusted role mapping and matching RLS policies are implemented.
 - Student enrollment creation/status changes are staff-controlled. Quiz attempts and answers must go through the protected grading flow; correct-answer keys are kept in the non-exposed `private` schema.
 - Existing student access linking uses the deployed `student-registration` Edge Function. Admins issue one-time codes from `student-access.html`; unlinked student accounts are routed to `link-student.html` and must verify their email before linking. The function validates the signed-in user's bearer token for issue/link actions; never expose its service key in browser code.
+- The Edge Function CORS allow-list currently includes AIOU Coaching Vercel origins and Blogger, but not the GitHub Pages origin documented below. Before using student linking from GitHub Pages, explicitly add that exact origin to the function's allow-list and deploy the function; do not assume the static site deploy changes Edge Function CORS.
 - The hardening migration is [20261028000000_harden_lms_enrollment_and_quiz_writes.sql](../supabase/migrations/20261028000000_harden_lms_enrollment_and_quiz_writes.sql).
 
-The last recorded security-advisor review reported no security warnings and one intentional informational item for the private answer-key table. Re-run the advisor after future schema or policy changes; do not assume that old results certify future changes.
+The 2026-11-30 read-only audit found existing advisor warnings in both connected projects, including function-execution/search-path and permissive-policy findings. The current findings are documented in [CMS/LMS integration audit](../docs/CMS-LMS-INTEGRATION-AUDIT.md). Re-run the advisor after future schema or policy changes; do not rely on the older no-warning statement.
 
 ## 4. GitHub Pages deployment
 
@@ -89,28 +90,27 @@ Use the scripts actually present in `package.json`. Review the latest GitHub Act
 
 ## 7. Real-account LMS security E2E
 
-The API-backed Playwright suite is [tests/lms-security.spec.js](../tests/lms-security.spec.js). The manual workflow is [lms-security-e2e.yml](../.github/workflows/lms-security-e2e.yml). It uses real Supabase Auth sign-ins for two students and a trusted staff account to test data isolation and forbidden client-side writes.
+The API-backed Playwright suite is [tests/lms-security.spec.js](../tests/lms-security.spec.js). The manual workflow is [lms-security-e2e.yml](../.github/workflows/lms-security-e2e.yml). It uses real Supabase Auth sign-ins for two linked students and a trusted administrator to test current-schema data isolation and protected tables.
 
 ### Prepare dedicated test fixtures
 
 Use a **non-production test project** where possible.
 
 1. Create dedicated Student A, Student B, and Staff accounts in Supabase Auth. Confirm both student accounts can sign in.
-2. Set the staff test account's `app_metadata.role` to `admin` or `teacher` through a trusted admin process. Do not set staff privileges through user-editable metadata.
-3. Create a published test course and quiz. Enroll both students in that course and submit the quiz from each account at least once.
-4. Create a second course that Student A is not enrolled in.
-5. In GitHub repository **Settings → Secrets and variables → Actions**, add these repository secrets:
+2. Link both student test accounts to dedicated student records using the one-time registration-code flow. Confirm both `profiles.student_id` and `students.auth_user_id` are linked.
+3. Assign the administrator test account `profiles.role = 'admin'` through a trusted server-side/Supabase admin process. The current LMS role constraint supports only `student` and `admin`; do not set staff privileges through user-editable metadata.
+4. In GitHub repository **Settings → Secrets and variables → Actions**, add these repository secrets:
    - `LMS_TEST_SUPABASE_URL`
    - `LMS_TEST_SUPABASE_ANON_KEY` (public publishable/anon key only)
    - `LMS_TEST_STUDENT_A_EMAIL`
    - `LMS_TEST_STUDENT_A_PASSWORD`
    - `LMS_TEST_STUDENT_B_EMAIL`
    - `LMS_TEST_STUDENT_B_PASSWORD`
-   - `LMS_TEST_STAFF_EMAIL`
-   - `LMS_TEST_STAFF_PASSWORD`
-6. Open **Actions → LMS Security E2E → Run workflow** and provide the shared course UUID, shared quiz UUID, and course UUID that Student A is not enrolled in.
+   - `LMS_TEST_ADMIN_EMAIL`
+   - `LMS_TEST_ADMIN_PASSWORD`
+5. Open **Actions → LMS Security E2E → Run workflow**. No course or quiz IDs are required for the current-schema RLS checks.
 
-The suite checks cross-student row isolation, self-enrollment attempts, forged quiz-attempt creation, score/answer tampering, and staff visibility. It is designed to avoid creating persistent test data. Never put passwords or service-role keys in workflow inputs or logs.
+The suite checks cross-student profile/student/academic-record isolation, student access to admin-only fees and the protected question bank, and administrator visibility of both linked student records. It is read-only and does not create persistent test data. Quiz-attempt and score-tampering tests are deferred until the learning-delivery schema exists. Never put passwords or service-role keys in workflow inputs or logs.
 
 **Status:** the test harness is committed, but a real-account run remains pending until the test accounts, fixture IDs, and GitHub Actions secrets are configured. Do not report the E2E suite as passed before a successful run is visible in Actions.
 
