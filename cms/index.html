@@ -125,7 +125,7 @@ td{color:#34415a}
  <div style="grid-column:1/-1"><label for="studentAddress">Postal address</label><textarea id="studentAddress" rows="2" maxlength="500"></textarea></div>
  </div><button class="primary" id="studentSave" type="submit" style="width:auto">Register student</button><span id="studentFormStatus" class="muted" style="margin-left:12px" aria-live="polite"></span></form></div>
  <div class="panel"><div class="section-head"><div><h2>Student directory</h2><p class="muted">Search by name, admission number or email</p></div><input id="studentFilter" placeholder="Search students…" style="max-width:260px"></div><div id="studentTable" class="table-wrap"><div class="empty">Loading student records…</div></div></div>
- <div class="panel"><h2>Academic history</h2><p class="muted">Select a student to view approved AIOU course records.</p><div id="studentAcademic"><div class="empty">No student selected.</div></div></div>
+ <div class="panel hidden" id="studentEditPanel"><h2>Edit student profile</h2><form id="studentEditForm"><input id="editStudentPersonId" type="hidden"><div class="staff-grid"><div><label>Full name *</label><input id="editStudentName" required></div><div><label>Father / guardian</label><input id="editStudentFather"></div><div><label>Admission number *</label><input id="editStudentAdmission" required></div><div><label>Gender</label><select id="editStudentGender"><option value="">Not specified</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div><div><label>Date of birth</label><input id="editStudentDob" type="date"></div><div><label>Phone</label><input id="editStudentPhone"></div><div><label>Email</label><input id="editStudentEmail" type="email"></div><div><label>Admission session</label><select id="editStudentSession" required></select></div><div><label>Programme</label><select id="editStudentClass"><option value="">Not assigned</option></select></div><div><label>Section</label><select id="editStudentSection"><option value="">Not assigned</option></select></div><div><label>Roll number</label><input id="editStudentRoll"></div><div><label>Blood group</label><select id="editStudentBlood"><option value="">Not specified</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div><label>Emergency contact</label><input id="editStudentEmergency"></div><div><label>Status</label><select id="editStudentStatus"><option value="active">Active</option><option value="suspended">Suspended</option><option value="left">Left</option><option value="graduated">Graduated</option></select></div></div><button class="primary" id="saveStudentEdit" type="submit" style="width:auto">Save changes</button><button class="logout" type="button" id="cancelStudentEdit">Cancel</button><span id="studentEditStatus" class="muted"></span></form></div><div class="panel"><h2>Academic history</h2><p class="muted">Select a student to view approved AIOU course records.</p><div id="studentAcademic"><div class="empty">No student selected.</div></div></div>
 </section>
 <section id="staffPage" class="hidden">
  <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">TEAM & ACCESS</span><h2 style="font-size:23px;margin:8px 0">Staff Management</h2><p class="muted" style="margin:0">Create staff records, assign institution roles and revoke access with an audit trail.</p></div><span class="live-pill"><i></i> ADMIN ONLY</span></div>
@@ -302,14 +302,15 @@ td{color:#34415a}
  async function loadStudents(){
  const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist'))return;
- const {data,error}=await client.from('student_profiles').select('person_id,admission_no,status,blood_group,people!inner(full_name,father_name,email,phone,status),academic_sessions!student_profiles_admitted_session_id_fkey(name),classes!student_profiles_current_class_id_fkey(name),sections!student_profiles_current_section_id_fkey(name)').order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await client.from('student_profiles').select('person_id,admission_no,status,blood_group,emergency_contact,admitted_session_id,current_class_id,current_section_id,people!inner(full_name,father_name,email,phone,status,gender,date_of_birth,postal_address),academic_sessions!student_profiles_admitted_session_id_fkey(name),classes!student_profiles_current_class_id_fkey(name),sections!student_profiles_current_section_id_fkey(name),enrollments(roll_no,status,created_at)).order('created_at',{ascending:false}).limit(500);
  if(error){$('studentTable').innerHTML='<div class="empty">Student records unavailable: '+esc(error.message)+'</div>';return;}
  const all=data||[],term=($('studentFilter').value||'').trim().toLowerCase();
  const rows=all.filter(x=>[x.people?.full_name,x.admission_no,x.people?.email,x.people?.phone].some(v=>(v||'').toLowerCase().includes(term)));
  $('studentStats').innerHTML=[metric('Registered students',all.length),metric('Active students',all.filter(x=>x.status==='active').length),metric('Suspended students',all.filter(x=>x.status==='suspended').length)].join('');
  if(!rows.length){$('studentTable').innerHTML='<div class="empty">'+(term?'No matching students found.':'No student admissions yet.')+'</div>';return;}
- $('studentTable').innerHTML='<table><thead><tr><th>Student</th><th>Admission no.</th><th>Session</th><th>Programme / class</th><th>Section</th><th>Contact</th><th>Status</th><th>Profile</th><th>Login access</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+esc(x.people?.full_name)+'</strong><br><small class="muted">'+esc(x.people?.father_name||'')+'</small></td><td>'+esc(x.admission_no)+'</td><td>'+esc(x.academic_sessions?.name||'—')+'</td><td>'+esc(x.classes?.name||'Not assigned')+'</td><td>'+esc(x.sections?.name||'—')+'</td><td>'+esc(x.people?.phone||x.people?.email||'—')+'</td><td>'+esc(x.status)+'</td><td><button class="logout" type="button" data-student="'+x.person_id+'">View record</button></td><td><button class="logout" type="button" data-invite-student="'+x.person_id+'">Send login invite</button></td></tr>').join('')+'</tbody></table>';
+ $('studentTable').innerHTML='<table><thead><tr><th>Student</th><th>Admission no.</th><th>Session</th><th>Programme / class</th><th>Section</th><th>Contact</th><th>Status</th><th>Profile</th><th>Edit</th><th>Login access</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+esc(x.people?.full_name)+'</strong><br><small class="muted">'+esc(x.people?.father_name||'')+'</small></td><td>'+esc(x.admission_no)+'</td><td>'+esc(x.academic_sessions?.name||'—')+'</td><td>'+esc(x.classes?.name||'Not assigned')+'</td><td>'+esc(x.sections?.name||'—')+'</td><td>'+esc(x.people?.phone||x.people?.email||'—')+'</td><td>'+esc(x.status)+'</td><td><button class="logout" type="button" data-student="'+x.person_id+'">View record</button></td><td><button class="logout" type="button" data-edit-student="'+x.person_id+'">Edit</button></td><td><button class="logout" type="button" data-invite-student="'+x.person_id+'">Send login invite</button></td></tr>').join('')+'</tbody></table>';
  $('studentTable').querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',()=>loadStudentAcademic(btn.dataset.student,rows.find(x=>x.person_id===btn.dataset.student))));
+ $('studentTable').querySelectorAll('[data-edit-student]').forEach(btn=>btn.addEventListener('click',()=>openStudentEditor(rows.find(x=>x.person_id===btn.dataset.editStudent))));
  $('studentTable').querySelectorAll('[data-invite-student]').forEach(btn=>btn.addEventListener('click',async()=>{
   if(!confirm('Send a secure student login invitation to the email on this student record?'))return;
   btn.disabled=true;btn.textContent='Sending…';
@@ -319,6 +320,51 @@ td{color:#34415a}
   alert('Invitation sent to '+data.email+'. Student can set a password using the email link.');
  }));
  }
+
+ async function openStudentEditor(row){
+  if(!row)return;const p=row.people||{},active=(row.enrollments||[]).filter(e=>e.status==='active').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];
+  $('studentEditPanel').classList.remove('hidden');$('editStudentPersonId').value=row.person_id;
+  $('editStudentName').value=p.full_name||'';$('editStudentFather').value=p.father_name||'';$('editStudentAdmission').value=row.admission_no||'';
+  $('editStudentGender').value=p.gender||'';$('editStudentDob').value=p.date_of_birth||'';$('editStudentPhone').value=p.phone||'';$('editStudentEmail').value=p.email||'';
+  $('editStudentBlood').value=row.blood_group||'';$('editStudentEmergency').value=row.emergency_contact||'';$('editStudentStatus').value=row.status||'active';
+  $('studentEditStatus').textContent='Loading academic options…';
+  const [ss,cc]=await Promise.all([client.from('academic_sessions').select('id,name').order('starts_on',{ascending:false}),client.from('classes').select('id,name').eq('is_active',true).order('sort_order')]);
+  if(ss.error||cc.error){$('studentEditStatus').textContent=ss.error?.message||cc.error?.message;return;}
+  $('editStudentSession').innerHTML=(ss.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  $('editStudentClass').innerHTML='<option value="">Not assigned</option>'+(cc.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  $('editStudentSession').value=row.admitted_session_id||'';$('editStudentClass').value=row.current_class_id||'';
+  await loadEditSections(row.current_section_id||'');$('editStudentRoll').value=active?.roll_no||'';
+  $('studentEditStatus').textContent=(ss.data||[]).length?'':'No sessions configured; create one in Academic Setup.';
+  $('studentEditPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ async function loadEditSections(selected=''){
+  const id=$('editStudentClass').value;$('editStudentSection').innerHTML='<option value="">Not assigned</option>';if(!id)return;
+  const {data,error}=await client.from('sections').select('id,name').eq('class_id',id).eq('is_active',true).order('name');
+  if(error){$('studentEditStatus').textContent=error.message;return;}
+  $('editStudentSection').innerHTML='<option value="">Not assigned</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');$('editStudentSection').value=selected;
+ }
+ $('editStudentClass').addEventListener('change',()=>loadEditSections());
+ $('cancelStudentEdit').addEventListener('click',()=>$('studentEditPanel').classList.add('hidden'));
+ $('studentEditForm').addEventListener('submit',async e=>{
+  e.preventDefault();const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
+  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist')){$('studentEditStatus').textContent='Admin/receptionist access required.';return;}
+  const id=$('editStudentPersonId').value,btn=$('saveStudentEdit');btn.disabled=true;$('studentEditStatus').textContent='Saving…';
+  const pp={full_name:$('editStudentName').value.trim(),father_name:$('editStudentFather').value.trim()||null,gender:$('editStudentGender').value||null,date_of_birth:$('editStudentDob').value||null,phone:$('editStudentPhone').value.trim()||null,email:$('editStudentEmail').value.trim()||null};
+  const person=await client.from('people').update(pp).eq('id',id).select('id').maybeSingle();
+  if(person.error||!person.data){btn.disabled=false;$('studentEditStatus').textContent='Personal details: '+(person.error?.message||'No row updated');return;}
+  const patch={admission_no:$('editStudentAdmission').value.trim().toUpperCase(),admitted_session_id:$('editStudentSession').value,current_class_id:$('editStudentClass').value||null,current_section_id:$('editStudentSection').value||null,blood_group:$('editStudentBlood').value||null,emergency_contact:$('editStudentEmergency').value.trim()||null,status:$('editStudentStatus').value};
+  const prof=await client.from('student_profiles').update(patch).eq('person_id',id).select('person_id').maybeSingle();
+  if(prof.error||!prof.data){btn.disabled=false;$('studentEditStatus').textContent='Admission details: '+(prof.error?.message||'No row updated');return;}
+  const {data:enrs,error:ee}=await client.from('enrollments').select('id').eq('student_person_id',id).eq('status','active').order('created_at',{ascending:false}).limit(1);
+  if(ee){btn.disabled=false;$('studentEditStatus').textContent='Enrollment lookup: '+ee.message;return;}
+  if(enrs?.length&&patch.current_class_id&&patch.current_section_id){
+   const changes={session_id:patch.admitted_session_id,class_id:patch.current_class_id,section_id:patch.current_section_id};
+   if($('editStudentRoll').value.trim())changes.roll_no=$('editStudentRoll').value.trim();
+   const upd=await client.from('enrollments').update(changes).eq('id',enrs[0].id);
+   if(upd.error){btn.disabled=false;$('studentEditStatus').textContent='Enrollment update: '+upd.error.message;return;}
+  }
+  btn.disabled=false;$('studentEditStatus').textContent='Student updated successfully.';await loadStudents();await loadOverview();
+ });
  async function loadStudentAcademic(personId,student){
  $('studentAcademic').innerHTML='<div class="empty">Loading academic history…</div>';
  const {data,error}=await client.from('aiou_academic_records').select('semester,course_code,course_title,credit_hours,marks,grade,grade_points').eq('person_id',personId).order('semester');
