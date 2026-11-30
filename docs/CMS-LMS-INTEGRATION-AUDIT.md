@@ -180,3 +180,15 @@ RLS policies alone do not grant table privileges. The active LMS project has sev
 - `lms/README.md`: documents the registration-code flow and redirect requirement.
 
 These are repository changes only. The active Edge Functions and production Supabase configuration were not modified. Browser/E2E verification of the new pages is still pending.
+
+
+## 10. CI validation update
+
+The first PR workflow attempt could not install Chromium because `ubuntu-latest` had moved to Ubuntu 26.04, which Playwright 1.56.1 does not support. The Browser QA and Node.js CI workflows are now pinned to `ubuntu-24.04`; Chromium installation succeeded on the subsequent run.
+
+The subsequent Playwright run reached the test suite but failed three existing site-wide tests unrelated to the LMS registration changes:
+- Repository-local links point to missing Academic Library targets.
+- The homepage test cannot find the expected “Report Engine kholein” link.
+- The PWA test cannot find `#pwa-install-card`.
+
+Seven existing tests passed. A new mocked Playwright suite was added at `tests/lms-registration.spec.js` for student code redemption, email-verification gating, admin code issuance and non-admin denial. Its result is pending a fresh CI run. Do not describe the overall suite as green until the existing site failures are addressed or explicitly triaged.
