@@ -121,7 +121,7 @@ Deno.serve(async (req: Request) => {
         .from("students").select("id,roll_no,auth_user_id")
         .eq("auth_user_id", lmsUser.id).maybeSingle();
       if (studentError || !lmsStudent || !lmsStudent.roll_no || lmsStudent.auth_user_id !== lmsUser.id) {
-        return json({ error: "An active, already-linked LMS student record is required first." }, 403, origin);
+        return json({ error: "An already-linked LMS student record is required first." }, 403, origin);
       }
 
       if (action === "status") {
