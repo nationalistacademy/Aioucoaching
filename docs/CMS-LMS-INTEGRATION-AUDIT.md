@@ -19,8 +19,8 @@
 
 | Repository area | Current purpose | Supabase project |
 |---|---|---|
-| `lms/` | Student learning portal: sign-in, dashboard, course/lesson pages, quizzes, results and admin authoring | `tjfqkawhojobdartjoki` (AIOU Coaching) |
-| `cms/` | Staff/admin academy operations: people, academic setup, learning/assessment, attendance, finance, transcript import, student portal and notifications | `rumigitmputjpemgwpza` (CMS) |
+| `lms/` | Student learning portal: sign-in, dashboard, course/lesson pages, quizzes, results and admin authoring; Vercel project `aiou-coaching`, root `lms/`, intended domain `https://aiou-coaching.vercel.app` | `tjfqkawhojobdartjoki` (AIOU Coaching) |
+| `cms/` | Staff/admin academy operations: people, academic setup, learning/assessment, attendance, finance, transcript import, student portal and notifications; Vercel project `aioucoaching`, root `cms/` | `rumigitmputjpemgwpza` (CMS) |
 
 Both projects were observed as `ACTIVE_HEALTHY` during this read-only audit. They are currently separate databases and do not share a Supabase Auth user store. This is an integration boundary, not a reason to create another project.
 
@@ -154,7 +154,7 @@ A second read-only pass checked table grants, RLS policies, storage buckets and 
 - The active `student-registration` Edge Function (version 5) already supports one-time code validation, admin issuance and linking a verified Auth account to an existing `students` row. The private code table and helper functions are not directly exposed to browser roles.
 - Before this branch, the LMS sign-up/login flow did not route an unlinked student through that existing registration workflow.
 - This branch now adds `lms/link-student.html` and `lms/student-access.html`, routes unlinked student profiles from the dashboard to the link page, routes admin profiles to the admin workspace, and adds an admin-only role check to the existing admin page. The admin access page issues codes through the existing Edge Function; it does not create a second registration database or store plaintext codes.
-- The Edge Function has an explicit CORS allow-list including the current AIOU Coaching Vercel domains and Blogger. Confirm the actual LMS deployment origin is on that list before using this flow; GitHub Pages is not currently in the inspected allow-list.
+- The Edge Function has an explicit CORS allow-list including `https://aiou-coaching.vercel.app`, `https://aioun-coaching.vercel.app` and Blogger. The intended LMS Vercel domain is included; GitHub Pages is not.
 - The current sign-up flow still permits account creation before a student record is linked. The dashboard gate now prevents an unlinked student from entering the student dashboard until the one-time code is redeemed.
 
 ### Grants and RLS alignment
