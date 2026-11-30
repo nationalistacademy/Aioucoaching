@@ -10,7 +10,6 @@ Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/pr
 2. Add the exact callback destinations needed by the application:
    - `<deployed-base-url>/lms/dashboard.html`
    - `<deployed-base-url>/lms/reset-password.html`
-   - `<deployed-base-url>/lms/link-student.html`
 3. For local testing, add only the local URLs you actually use, such as `http://localhost:8000/lms/**`.
 4. Keep email/password authentication enabled if the app is intended to use it.
 5. If email confirmation is enabled, confirm each account before testing sign-in.
