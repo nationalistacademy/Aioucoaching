@@ -75,7 +75,9 @@ The LMS dashboard reads the existing student-owned `academic_records`, `semester
 
 The repository's browser tests are in `tests/site.spec.js`; configuration and npm scripts are in [package.json](../package.json) and [playwright.config.js](../playwright.config.js).
 
-Run locally with a supported Node.js version:
+The focused LMS-only suite is `tests/lms-*.spec.js` and can be run independently with `npm run test:lms`. The `LMS QA` GitHub Actions workflow runs these mocked browser tests without production accounts or production data.
+
+Run the full site suite locally with a supported Node.js version:
 
 ```bash
 npm install
