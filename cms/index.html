@@ -117,9 +117,19 @@ td{color:#34415a}
      <label class="form-label" for="setupSubjectName">Course title</label><input class="form-control" id="setupSubjectName" required minlength="2" maxlength="80" placeholder="e.g. Introduction to Computing">
      <button class="btn btn-primary" type="submit">Create course</button><span id="subjectSetupStatus" class="muted" aria-live="polite"></span>
     </form>
+    <form id="semesterSetupForm" class="setup-card">
+     <h3>Create semester / term</h3>
+     <label class="form-label" for="setupSemesterSession">Academic session</label><select class="form-select" id="setupSemesterSession" required><option value="">Create session first</option></select>
+     <label class="form-label" for="setupSemesterName">Semester name</label><input class="form-control" id="setupSemesterName" required maxlength="40" placeholder="Semester 1 / Spring">
+     <label class="form-label" for="setupSemesterStart">Start date</label><input class="form-control" id="setupSemesterStart" type="date" required>
+     <label class="form-label" for="setupSemesterEnd">End date</label><input class="form-control" id="setupSemesterEnd" type="date" required>
+     <label class="form-label" for="setupSemesterStatus">Status</label><select class="form-select" id="setupSemesterStatus"><option value="planned">Planned</option><option value="active">Active</option><option value="closed">Closed</option></select>
+     <button class="btn btn-primary" type="submit">Create semester</button><span id="semesterSetupStatus" class="muted" aria-live="polite"></span>
+    </form>
     <form id="offeringSetupForm" class="setup-card">
      <h3>Assign course to programme</h3>
      <label class="form-label" for="offeringSession">Academic session</label><select class="form-select" id="offeringSession" required><option value="">Create a session first</option></select>
+     <label class="form-label" for="offeringSemester">Semester / term</label><select class="form-select" id="offeringSemester"><option value="">No semester selected</option></select>
      <label class="form-label" for="offeringClass">Programme</label><select class="form-select" id="offeringClass" required><option value="">Create a programme first</option></select>
      <label class="form-label" for="offeringSection">Study group / section</label><select class="form-select" id="offeringSection" required><option value="">Select programme first</option></select>
      <label class="form-label" for="offeringSubject">Course</label><select class="form-select" id="offeringSubject" required><option value="">Create a course first</option></select>
@@ -137,6 +147,7 @@ td{color:#34415a}
    <h3>Edit course assignment</h3><input type="hidden" id="editOfferingId">
    <div class="staff-grid">
     <div><label class="form-label" for="editOfferingSession">Session</label><select class="form-select" id="editOfferingSession" required></select></div>
+    <div><label class="form-label" for="editOfferingSemester">Semester / term</label><select class="form-select" id="editOfferingSemester"></select></div>
     <div><label class="form-label" for="editOfferingClass">Programme</label><select class="form-select" id="editOfferingClass" required></select></div>
     <div><label class="form-label" for="editOfferingSection">Section</label><select class="form-select" id="editOfferingSection" required></select></div>
     <div><label class="form-label" for="editOfferingSubject">Course</label><select class="form-select" id="editOfferingSubject" required></select></div>
@@ -637,20 +648,32 @@ td{color:#34415a}
  $('sessionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sessionSetupStatus').textContent='Saving session…';const start=$('setupSessionStart').value,end=$('setupSessionEnd').value;if(end<start){$('sessionSetupStatus').textContent='End date must be after start date.';b.disabled=false;return;}const {error}=await client.from('academic_sessions').insert({name:$('setupSessionName').value.trim(),starts_on:start,ends_on:end,status:$('setupSessionStatus').value});b.disabled=false;if(error){$('sessionSetupStatus').textContent='Could not create session: '+error.message;return;}e.currentTarget.reset();$('sessionSetupStatus').textContent='Session created.';await loadStudentOptions();});
  $('classSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('classSetupStatus').textContent='Saving programme…';const {error}=await client.from('classes').insert({name:$('setupClassName').value.trim(),level:$('setupClassLevel').value.trim(),programme_code:$('setupProgrammeCode').value.trim()||null,sort_order:100,is_active:true});b.disabled=false;if(error){$('classSetupStatus').textContent='Could not create programme: '+error.message;return;}e.currentTarget.reset();$('classSetupStatus').textContent='Programme created.';await loadStudentOptions();});
  $('sectionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sectionSetupStatus').textContent='Saving section…';const capacity=$('setupSectionCapacity').value;const {error}=await client.from('sections').insert({class_id:$('setupSectionClass').value,name:$('setupSectionName').value.trim(),capacity:capacity?Number(capacity):null,class_teacher_person_id:$('setupSectionTeacher').value||null,is_active:true});b.disabled=false;if(error){$('sectionSetupStatus').textContent='Could not create section: '+error.message;return;}e.currentTarget.reset();$('sectionSetupStatus').textContent='Section created.';await loadStudentOptions();});
+
+  $('semesterSetupForm').addEventListener('submit',async e=>{
+   e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('semesterSetupStatus').textContent='Saving semester…';
+   const start=$('setupSemesterStart').value,end=$('setupSemesterEnd').value;
+   if(end<start){b.disabled=false;$('semesterSetupStatus').textContent='End date must be on or after start date.';return;}
+   const {error}=await client.from('academic_semesters').insert({session_id:$('setupSemesterSession').value,name:$('setupSemesterName').value.trim(),starts_on:start,ends_on:end,status:$('setupSemesterStatus').value});
+   b.disabled=false;if(error){$('semesterSetupStatus').textContent='Could not create semester: '+error.message;return;}
+   e.currentTarget.reset();$('semesterSetupStatus').textContent='Semester created.';await loadAcademicSetupOptions();
+  });
   async function loadAcademicSetupOptions(){
-   const [ss,cc,sub,staff]=await Promise.all([
+   const [ss,cc,sub,staff,sem]=await Promise.all([
     client.from('academic_sessions').select('id,name,status').order('starts_on',{ascending:false}),
     client.from('classes').select('id,name').eq('is_active',true).order('sort_order'),
     client.from('subjects').select('id,code,name').eq('is_active',true).order('code'),
-    client.from('staff_profiles').select('person_id,people!inner(full_name)').eq('status','active').order('created_at',{ascending:false})
+    client.from('staff_profiles').select('person_id,people!inner(full_name)').eq('status','active').order('created_at',{ascending:false}),
+    client.from('academic_semesters').select('id,name,session_id').order('starts_on',{ascending:false})
    ]);
    const opts=(rows,fn,empty)=>rows?.length?rows.map(fn).join(''):'<option value="">'+empty+'</option>';
    $('offeringSession').innerHTML='<option value="">Select session</option>'+opts(ss.data,x=>'<option value="'+x.id+'">'+esc(x.name)+' · '+esc(x.status)+'</option>','No sessions');
+   $('setupSemesterSession').innerHTML='<option value="">Select session</option>'+opts(ss.data,x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>','No sessions');
+   $('offeringSemester').innerHTML='<option value="">No semester selected</option>'+opts(sem.data,x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>','No semesters');
    $('offeringClass').innerHTML='<option value="">Select programme</option>'+opts(cc.data,x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>','No programmes');
    $('offeringSection').innerHTML='<option value="">Select programme first</option>';
    $('offeringSubject').innerHTML='<option value="">Select course</option>'+opts(sub.data,x=>'<option value="'+x.id+'">'+esc(x.code)+' · '+esc(x.name)+'</option>','No courses');
    $('offeringTeacher').innerHTML='<option value="">Not assigned</option>'+opts(staff.data,x=>'<option value="'+x.person_id+'">'+esc(x.people?.full_name||'Staff')+'</option>','No active tutors');
-   const err=[ss,cc,sub,staff].find(x=>x.error);if(err)$('offeringSetupStatus').textContent='Some setup lists could not load: '+err.error.message;
+   const err=[ss,cc,sub,staff,sem].find(x=>x.error);if(err)$('offeringSetupStatus').textContent='Some setup lists could not load: '+err.error.message;
   }
   $('offeringClass').addEventListener('change',async()=>{
    const id=$('offeringClass').value;$('offeringSection').innerHTML='<option value="">Loading sections…</option>';
@@ -666,7 +689,7 @@ td{color:#34415a}
   });
   $('offeringSetupForm').addEventListener('submit',async e=>{
    e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('offeringSetupStatus').textContent='Assigning course…';
-   const payload={session_id:$('offeringSession').value,class_id:$('offeringClass').value,section_id:$('offeringSection').value,subject_id:$('offeringSubject').value,teacher_person_id:$('offeringTeacher').value||null,weekly_periods:Number($('offeringPeriods').value||0),is_active:true};
+   const payload={session_id:$('offeringSession').value,semester_id:$('offeringSemester').value||null,class_id:$('offeringClass').value,section_id:$('offeringSection').value,subject_id:$('offeringSubject').value,teacher_person_id:$('offeringTeacher').value||null,weekly_periods:Number($('offeringPeriods').value||0),is_active:true};
    const {error}=await client.from('class_subjects').insert(payload);
    b.disabled=false;if(error){$('offeringSetupStatus').textContent='Could not assign course: '+error.message;return;}
    $('offeringSetupStatus').textContent='Course assigned to programme, study group and session.';await loadAcademicSetupOptions();
@@ -674,7 +697,7 @@ td{color:#34415a}
 
   async function loadCourseAssignments(){
    const body=$('courseAssignmentsBody');body.innerHTML='<tr><td colspan="7" class="text-muted">Loading…</td></tr>';
-   const {data,error}=await client.from('class_subjects').select('id,session_id,class_id,section_id,subject_id,teacher_person_id,weekly_periods,is_active,academic_sessions(name),classes(name),sections(name),subjects(code,name),people!class_subjects_teacher_person_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500);
+   const {data,error}=await client.from('class_subjects').select('id,session_id,semester_id,class_id,section_id,subject_id,teacher_person_id,weekly_periods,is_active,academic_sessions(name),classes(name),sections(name),subjects(code,name),people!class_subjects_teacher_person_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500);
    if(error){body.innerHTML='<tr><td colspan="7" class="text-danger">Could not load: '+esc(error.message)+'</td></tr>';return;}
    if(!data?.length){body.innerHTML='<tr><td colspan="7" class="text-muted">No course assignments yet.</td></tr>';return;}
    body.innerHTML=data.map(x=>'<tr><td><strong>'+esc(x.subjects?.code||'')+'</strong><br>'+esc(x.subjects?.name||'')+'</td><td>'+esc(x.classes?.name||'')+' / '+esc(x.sections?.name||'')+'</td><td>'+esc(x.academic_sessions?.name||'')+'</td><td>'+esc(x.people?.full_name||'Not assigned')+'</td><td>'+x.weekly_periods+'</td><td><span class="badge '+(x.is_active?'text-bg-success':'text-bg-secondary')+'">'+(x.is_active?'Active':'Inactive')+'</span></td><td><button class="btn btn-sm btn-outline-primary" type="button" data-edit-offering="'+x.id+'">Edit</button></td></tr>').join('');
@@ -690,6 +713,8 @@ td{color:#34415a}
    ]);
    const set=(id,rows,label,fn)=>$(id).innerHTML='<option value="">'+label+'</option>'+(rows||[]).map(fn).join('');
    set('editOfferingSession',ss.data,'Select session',x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>');
+   const sems=await client.from('academic_semesters').select('id,name,session_id').order('starts_on',{ascending:false});
+   set('editOfferingSemester',sems.data,'No semester',x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>');
    set('editOfferingClass',cc.data,'Select programme',x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>');
    set('editOfferingSubject',sub.data,'Select course',x=>'<option value="'+x.id+'">'+esc(x.code)+' · '+esc(x.name)+'</option>');
    set('editOfferingTeacher',staff.data,'Not assigned',x=>'<option value="'+x.person_id+'">'+esc(x.people?.full_name||'Staff')+'</option>');
@@ -697,7 +722,7 @@ td{color:#34415a}
   }
   async function openCourseAssignmentEditor(row){
    if(!row)return;await fillOfferingSelects();
-   $('editOfferingId').value=row.id;$('editOfferingSession').value=row.session_id;$('editOfferingClass').value=row.class_id;$('editOfferingSubject').value=row.subject_id;$('editOfferingTeacher').value=row.teacher_person_id||'';$('editOfferingPeriods').value=row.weekly_periods;$('editOfferingActive').value=String(row.is_active);
+   $('editOfferingId').value=row.id;$('editOfferingSession').value=row.session_id;$('editOfferingSemester').value=row.semester_id||'';$('editOfferingClass').value=row.class_id;$('editOfferingSubject').value=row.subject_id;$('editOfferingTeacher').value=row.teacher_person_id||'';$('editOfferingPeriods').value=row.weekly_periods;$('editOfferingActive').value=String(row.is_active);
    const sections=JSON.parse($('editOfferingClass').dataset.sections||'[]').filter(x=>x.class_id===row.class_id);
    $('editOfferingSection').innerHTML='<option value="">Select section</option>'+sections.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');$('editOfferingSection').value=row.section_id;
    $('courseAssignmentEdit').classList.remove('hidden');$('editOfferingStatus').textContent='';$('courseAssignmentEdit').scrollIntoView({behavior:'smooth',block:'center'});
@@ -705,7 +730,7 @@ td{color:#34415a}
   $('editOfferingClass').addEventListener('change',()=>{const rows=JSON.parse($('editOfferingClass').dataset.sections||'[]').filter(x=>x.class_id===$('editOfferingClass').value);$('editOfferingSection').innerHTML='<option value="">Select section</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');});
   $('courseAssignmentEdit').addEventListener('submit',async e=>{
    e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;$('editOfferingStatus').textContent='Saving…';
-   const payload={session_id:$('editOfferingSession').value,class_id:$('editOfferingClass').value,section_id:$('editOfferingSection').value,subject_id:$('editOfferingSubject').value,teacher_person_id:$('editOfferingTeacher').value||null,weekly_periods:Number($('editOfferingPeriods').value),is_active:$('editOfferingActive').value==='true'};
+   const payload={session_id:$('editOfferingSession').value,semester_id:$('editOfferingSemester').value||null,class_id:$('editOfferingClass').value,section_id:$('editOfferingSection').value,subject_id:$('editOfferingSubject').value,teacher_person_id:$('editOfferingTeacher').value||null,weekly_periods:Number($('editOfferingPeriods').value),is_active:$('editOfferingActive').value==='true'};
    const {error}=await client.from('class_subjects').update(payload).eq('id',$('editOfferingId').value);
    b.disabled=false;if(error){$('editOfferingStatus').textContent='Save failed: '+error.message;return;}
    $('editOfferingStatus').textContent='Assignment updated.';await loadCourseAssignments();await loadAcademicSetupOptions();
