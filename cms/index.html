@@ -65,7 +65,7 @@ td{color:#34415a}
 </form></section>
 <div id="appView" class="shell hidden">
 <aside class="sidebar"><div class="side-brand"><img src="./favicon.svg" width="30" height="30" alt="AIOU Coaching logo" style="vertical-align:middle;margin-right:9px">AIOU COACHING<small>MANAGEMENT PLATFORM</small></div><nav class="nav" aria-label="Main navigation">
-<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button id="staffNav" class="hidden" data-page="staff">Staff Management</button><button id="studentNav" class="hidden" data-page="students">Student Management</button><button id="studentPortalNav" class="hidden" data-page="studentPortal">My Student Portal</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
+<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button id="staffNav" class="hidden" data-page="staff">Staff Management</button><button id="studentNav" class="hidden" data-page="students">Student Management</button><button id="studentPortalNav" class="hidden" data-page="studentPortal">My Student Portal</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button id="tutorNav" class="hidden" data-page="tutor">Tutor Workspace</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
 </nav></aside>
 <main class="main"><header class="top"><div><h1 id="pageTitle">Command Center</h1><p id="userEmail">Signed in <span id="userRole" class="role-chip">Staff</span></p></div><button id="logoutBtn" class="logout">Sign out</button></header>
 <section id="overviewPage"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">WORKSPACE OVERVIEW</span><h2 style="font-size:24px;margin:8px 0">Your academy, in one command center.</h2><p class="muted" style="margin:0">Monitor people, learning operations, attendance and finance from one secure workspace.</p></div><span class="live-pill"><i></i> LIVE DATA</span></div>
@@ -196,7 +196,7 @@ td{color:#34415a}
  </form></div>
  <div class="panel"><div class="section-head"><div><h2>Staff directory & access</h2><p class="muted">Active staff records and assigned roles</p></div><button id="staffRefresh" class="logout" type="button">Refresh</button></div><div id="staffTable" class="table-wrap"><div class="empty">Loading staff…</div></div></div>
 </section>
-<section id="academicsPage" class="hidden"><div class="cards" id="academicStats"></div><div class="panel"><h2>Academic setup</h2><p class="muted">Academic sessions, classes, sections, subjects, class assignments and enrollments are stored in the CMS database. Changes remain governed by staff workflows and RLS policies.</p></div></section>
+<section id="tutorPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">TEACHING WORKSPACE</span><h2 style="font-size:23px;margin:8px 0">Tutor Dashboard</h2><p class="muted" style="margin:0">Assigned courses, enrolled learners and class attendance.</p></div><span class="live-pill"><i></i> ASSIGNED COURSES</span></div><div class="panel"><div class="section-head"><div><h2>My course assignments</h2><p class="muted">Only courses assigned to your staff profile appear here.</p></div><button class="btn btn-outline-primary" id="refreshTutorCourses" type="button">Refresh</button></div><div id="tutorCourses" class="table-responsive">Loading…</div></div><div class="panel"><h2>Class attendance register</h2><div class="staff-grid"><div><label class="form-label" for="tutorCourseSelect">Assigned course</label><select class="form-select" id="tutorCourseSelect"><option value="">Select course</option></select></div><div><label class="form-label" for="tutorAttendanceDate">Class date</label><input class="form-control" id="tutorAttendanceDate" type="date" required></div></div><div id="tutorRoster" class="mt-3">Select an assigned course.</div><div class="d-flex gap-2 mt-3"><button class="btn btn-primary" id="saveTutorAttendance" type="button" disabled>Save attendance</button><span id="tutorAttendanceStatus" class="muted" aria-live="polite"></span></div></div></section><section id="academicsPage" class="hidden"><div class="cards" id="academicStats"></div><div class="panel"><h2>Academic setup</h2><p class="muted">Academic sessions, classes, sections, subjects, class assignments and enrollments are stored in the CMS database. Changes remain governed by staff workflows and RLS policies.</p></div></section>
 <section id="attendancePage" class="hidden"><div class="cards" id="attendanceStats"></div><div class="panel"><h2>Attendance management</h2><p class="muted">Gate events, daily attendance and class register records are separated in the database. Corrections and approvals must use the approved database workflow.</p></div></section>
 <section id="financePage" class="hidden"><div class="cards" id="financeStats"></div><div class="panel"><h2>Finance records</h2><p class="muted">Invoices, payments, allocations, reversals and expenses are protected records. The UI will not directly edit issued invoices, approved expenses or append-only payment history.</p></div></section>
 <section id="importPage" class="hidden">
@@ -270,6 +270,38 @@ td{color:#34415a}
  const tables=['people','classes','enrollments','attendance_daily','academic_sessions','sections','subjects','attendance_class_records','student_invoices','payments','expenses'];
  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  let accessContext=null;
+
+ let tutorAssignments=[];
+ async function loadTutorDashboard(){
+  const personId=accessContext?.person_id;if(!personId)return;
+  const box=$('tutorCourses');box.textContent='Loading assigned courses…';
+  const {data,error}=await client.from('class_subjects').select('id,session_id,section_id,weekly_periods,academic_sessions(name),classes(name),sections(name),subjects(code,name)').eq('teacher_person_id',personId).eq('is_active',true).order('created_at',{ascending:false});
+  if(error){box.textContent='Assigned courses unavailable: '+error.message;return;}
+  tutorAssignments=data||[];
+  $('tutorCourseSelect').innerHTML='<option value="">Select your course</option>'+tutorAssignments.map(x=>'<option value="'+x.id+'">'+esc(x.subjects?.code)+' · '+esc(x.subjects?.name)+' — '+esc(x.sections?.name)+' / '+esc(x.academic_sessions?.name)+'</option>').join('');
+  box.innerHTML=tutorAssignments.length?'<table class="table table-hover"><thead><tr><th>Course</th><th>Programme</th><th>Section</th><th>Session</th><th>Weekly periods</th></tr></thead><tbody>'+tutorAssignments.map(x=>'<tr><td>'+esc(x.subjects?.code)+' · '+esc(x.subjects?.name)+'</td><td>'+esc(x.classes?.name)+'</td><td>'+esc(x.sections?.name)+'</td><td>'+esc(x.academic_sessions?.name)+'</td><td>'+x.weekly_periods+'</td></tr>').join('')+'</tbody></table>':'No active course assignments yet.';
+ }
+ async function loadTutorRoster(){
+  const id=$('tutorCourseSelect').value,course=tutorAssignments.find(x=>x.id===id);
+  $('tutorRoster').textContent='Loading enrolled students…';$('saveTutorAttendance').disabled=true;
+  if(!course){$('tutorRoster').textContent='Select an assigned course.';return;}
+  const {data:enrollments,error}=await client.from('enrollments').select('student_person_id,roll_no,people!enrollments_student_person_id_fkey(full_name)').eq('session_id',course.session_id).eq('section_id',course.section_id).eq('status','active').order('roll_no');
+  if(error){$('tutorRoster').textContent='Roster unavailable: '+error.message;return;}
+  const {data:records,error:attendanceError}=await client.from('attendance_class_records').select('id,student_person_id,status,remarks').eq('class_subject_id',id).eq('session_date',$('tutorAttendanceDate').value);
+  if(attendanceError){$('tutorRoster').textContent='Attendance unavailable: '+attendanceError.message;return;}
+  const existing=new Map((records||[]).map(x=>[x.student_person_id,x]));
+  $('tutorRoster').innerHTML=enrollments?.length?'<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Roll no.</th><th>Student</th><th>Attendance</th><th>Remarks</th></tr></thead><tbody>'+enrollments.map(x=>{const a=existing.get(x.student_person_id);return '<tr data-student="'+x.student_person_id+'" data-record="'+(a?.id||'')+'"><td>'+esc(x.roll_no||'—')+'</td><td>'+esc(x.people?.full_name||'Student')+'</td><td><select class="form-select attendance-status"><option value="present" '+(a?.status==='present'?'selected':'')+'>Present</option><option value="absent" '+(a?.status==='absent'?'selected':'')+'>Absent</option><option value="late" '+(a?.status==='late'?'selected':'')+'>Late</option><option value="excused" '+(a?.status==='excused'?'selected':'')+'>Excused</option></select></td><td><input class="form-control attendance-remarks" value="'+esc(a?.remarks||'')+'" maxlength="300" placeholder="Optional"></td></tr>';}).join('')+'</tbody></table></div>':'No active students enrolled in this section yet.';
+  $('saveTutorAttendance').disabled=!enrollments?.length;
+ }
+ $('tutorCourseSelect').addEventListener('change',loadTutorRoster);
+ $('tutorAttendanceDate').addEventListener('change',loadTutorRoster);
+ $('refreshTutorCourses').addEventListener('click',loadTutorDashboard);
+ $('saveTutorAttendance').addEventListener('click',async()=>{
+  const courseId=$('tutorCourseSelect').value,date=$('tutorAttendanceDate').value,rows=[...$('tutorRoster').querySelectorAll('tr[data-student]')];if(!courseId||!date||!rows.length)return;
+  const b=$('saveTutorAttendance');b.disabled=true;$('tutorAttendanceStatus').textContent='Saving register…';
+  try{for(const row of rows){const payload={class_subject_id:courseId,session_date:date,student_person_id:row.dataset.student,status:row.querySelector('.attendance-status').value,remarks:row.querySelector('.attendance-remarks').value.trim()||null,marked_by:accessContext.person_id};const result=row.dataset.record?await client.from('attendance_class_records').update(payload).eq('id',row.dataset.record):await client.from('attendance_class_records').insert(payload);if(result.error)throw result.error;}$('tutorAttendanceStatus').textContent='Attendance saved for '+rows.length+' students.';await loadTutorRoster();}catch(err){$('tutorAttendanceStatus').textContent='Save failed: '+err.message;}b.disabled=false;
+ });
+
  async function showApp(session){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   $('userEmail').firstChild.textContent=(session.user.email||'Authorized staff')+' ';
@@ -285,7 +317,7 @@ td{color:#34415a}
    $('userRole').textContent='STUDENT';
    document.querySelectorAll('[data-page]').forEach(btn=>{btn.classList.toggle('hidden',btn.dataset.page!=='studentPortal');btn.classList.toggle('active',btn.dataset.page==='studentPortal');});
    $('studentPortalNav').classList.remove('hidden');
-   ['overview','people','students','staff','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
+   ['overview','people','students','staff','academics','attendance','tutor','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
    $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);return;
   }
   const isAdmin=data?.is_super_admin===true;
@@ -304,6 +336,9 @@ td{color:#34415a}
   $('staffNav').classList.toggle('hidden',!isAdmin);
   const roles=Array.isArray(data?.roles)?data.roles:[];
   const canManageStudents=isAdmin||roles.includes('receptionist');
+  const canTutor=roles.includes('teacher')||roles.includes('coordinator')||roles.includes('principal')||isAdmin;
+  $('tutorNav').classList.toggle('hidden',!canTutor);
+  if(canTutor){$('tutorAttendanceDate').value=new Date().toISOString().slice(0,10);await loadTutorDashboard();}
   $('studentNav').classList.toggle('hidden',!canManageStudents);
   if(canManageStudents){await loadStudentOptions();await loadStudents();}
   if(isAdmin)await loadSuperAdmin();
