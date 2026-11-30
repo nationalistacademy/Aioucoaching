@@ -31,50 +31,117 @@ function guard(root, allowed, message) {
 /* ------------------------------------------------------------------ dashboard */
 
 async function dashboard(root) {
-  const [stats, invoices] = await Promise.all([api.stats(), api.listInvoices()]);
+  const today = todayStr();
+  const [stats, invoices, sections] = await Promise.all([api.stats(), api.listInvoices(), api.listSections()]);
+
+  // One row per class, with today's register state. A section that cannot be read
+  // (missing policy in live mode) shows as unavailable instead of breaking the desk.
+  const register = await Promise.all(sections.slice(0, 6).map(async (section) => {
+    try {
+      const rows = await api.attendanceFor(section.id, today);
+      return { section, total: rows.length, marked: rows.filter((r) => r.saved).length };
+    } catch {
+      return { section, total: null, marked: null };
+    }
+  }));
+
+  const open = invoices.filter((i) => i.balance > 0);
+  const overdue = open
+    .filter((i) => i.due_date && i.due_date < today)
+    .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+  const dueToday = open.filter((i) => i.due_date === today);
+  const unmarked = register.filter((row) => row.total && row.marked === 0);
+  const nothingPending = !unmarked.length && !overdue.length && !dueToday.length;
+
+  const registerState = (row) => {
+    if (row.total === null) return '<span class="muted">unavailable</span>';
+    if (!row.total) return '<span class="muted">no students</span>';
+    if (row.marked === row.total) return '<span class="badge ok">marked</span>';
+    if (row.marked) return `<span class="muted">${row.marked}/${row.total} marked</span>`;
+    return '<span class="badge warn">not marked</span>';
+  };
+
+  const registerLink = (row) => {
+    const done = row.total && row.marked === row.total;
+    const action = done ? 'Review' : 'Mark';
+    return `<a href="#/attendance?section=${encodeURIComponent(row.section.id)}" aria-label="${action} attendance for ${esc(row.section.label)}">${action}</a>`;
+  };
+
   root.innerHTML = `
-    <div class="grid kpi">
-      <div class="kpi-card"><div class="label">Active students</div><div class="value">${stats.active}</div><div class="note">${stats.students} on record</div></div>
-      <div class="kpi-card"><div class="label">Attendance (7 days)</div><div class="value">${pct(stats.attendanceRate)}</div><div class="note">present or late</div></div>
-      <div class="kpi-card"><div class="label">Collected</div><div class="value">${money(stats.collected)}</div><div class="note">of ${money(stats.billed)} billed</div></div>
-      <div class="kpi-card"><div class="label">Outstanding</div><div class="value">${money(stats.outstanding)}</div><div class="note">${stats.invoices} invoices</div></div>
-    </div>
+    <div class="desk">
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <div><h2>Today's register</h2><p class="sub">${dateLabel(today)} · ${sections.length} ${sections.length === 1 ? 'class' : 'classes'} in this session</p></div>
+            <a class="btn secondary small" href="#/attendance">Open attendance</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Class</th><th>Shift</th><th class="num">Students</th><th>Register</th><th></th></tr></thead>
+              <tbody>
+                ${register.map((row) => `<tr>
+                  <td><strong>${esc(row.section.label)}</strong><br><span class="muted">${esc(row.section.programme_title || '—')}</span></td>
+                  <td>${esc(row.section.shift)}</td>
+                  <td class="num">${row.total === null ? '—' : row.total}</td>
+                  <td>${registerState(row)}</td>
+                  <td class="right">${registerLink(row)}</td>
+                </tr>`).join('') || `<tr><td colspan="5">${empty('No classes in this session yet — add one from Admissions.')}</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          ${sections.length > 6 ? `<p class="muted" style="margin:10px 0 0;font-size:12.5px">Showing 6 of ${sections.length} classes.</p>` : ''}
+        </section>
 
-    <div class="grid two">
-      <div class="card">
-        <div class="card-head">
-          <div><h2>Quick actions</h2><p class="sub">The four jobs that come up every day.</p></div>
-        </div>
-        <div class="actions">
-          <a class="btn" href="#/attendance">Mark attendance</a>
-          <a class="btn secondary" href="#/fees">Fees desk</a>
-          <a class="btn secondary" href="#/results">Enter results</a>
-          <a class="btn secondary" href="#/admissions">Admit a student</a>
-        </div>
-        <div class="sep"></div>
-        <p class="muted" style="margin:0;font-size:12.5px">
-          ${stats.staffCount === null ? 'Staff count is shown on the admissions page in live mode.' : `${stats.staffCount} active staff members.`}
-          ${invoices.filter((i) => i.balance > 0).length} of ${invoices.length} invoices still open.
-        </p>
+        <section class="card">
+          <div class="card-head"><div><h2>Latest invoices</h2><p class="sub">Newest first, with the balance still owed.</p></div><a class="btn secondary small" href="#/fees">Fees desk</a></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Invoice</th><th>Student</th><th class="num">Balance</th><th>Status</th></tr></thead>
+              <tbody>
+                ${invoices.slice(0, 6).map((inv) => `<tr>
+                  <td class="mono">${esc(inv.invoice_no)}</td>
+                  <td>${esc(inv.full_name)}<br><span class="muted mono">${esc(inv.roll_no)}</span></td>
+                  <td class="num">${money(inv.balance)}</td>
+                  <td>${statusBadge(inv.status)}</td>
+                </tr>`).join('') || `<tr><td colspan="4">${empty('No invoices yet.')}</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
-      <div class="card">
-        <div class="card-head"><div><h2>Latest invoices</h2><p class="sub">Newest first, with what is still owed.</p></div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Invoice</th><th>Student</th><th class="num">Total</th><th class="num">Balance</th><th>Status</th></tr></thead>
-            <tbody>
-              ${invoices.slice(0, 6).map((inv) => `<tr>
-                <td class="mono">${esc(inv.invoice_no)}</td>
-                <td>${esc(inv.full_name)}<br><span class="muted mono">${esc(inv.roll_no)}</span></td>
-                <td class="num">${money(inv.total_amount)}</td>
-                <td class="num">${money(inv.balance)}</td>
-                <td>${statusBadge(inv.status)}</td>
-              </tr>`).join('') || `<tr><td colspan="5">${empty('No invoices yet.')}</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <aside class="stack">
+        <section class="card">
+          <h2>Needs attention</h2>
+          <p class="sub">Pulled from today's registers and open invoices.</p>
+          ${nothingPending
+            ? '<p class="muted" style="margin:0">All clear — every register is marked and no invoice is overdue.</p>'
+            : `<ul class="checklist">
+                ${unmarked.length ? `<li><a href="#/attendance">${unmarked.length} ${unmarked.length === 1 ? 'register' : 'registers'} not marked</a><span class="muted">${unmarked.map((row) => esc(row.section.label)).join(' · ')}</span></li>` : ''}
+                ${overdue.length ? `<li><a href="#/fees">${overdue.length} ${overdue.length === 1 ? 'invoice' : 'invoices'} overdue</a><span class="muted">oldest due ${dateLabel(overdue[0].due_date)}</span></li>` : ''}
+                ${dueToday.length ? `<li><a href="#/fees">${dueToday.length} ${dueToday.length === 1 ? 'invoice' : 'invoices'} due today</a></li>` : ''}
+              </ul>`}
+        </section>
+
+        <section class="card">
+          <h2>Desk totals</h2>
+          <p class="sub">Session to date.</p>
+          <div class="stat-line"><span>Active students</span><strong>${stats.active}<span class="muted"> / ${stats.students}</span></strong></div>
+          <div class="stat-line"><span>Attendance, 7 days</span><strong>${pct(stats.attendanceRate)}</strong></div>
+          <div class="stat-line"><span>Collected</span><strong>${money(stats.collected)}</strong></div>
+          <div class="stat-line"><span>Outstanding</span><strong>${money(stats.outstanding)}</strong></div>
+          <div class="stat-line"><span>Open invoices</span><strong>${open.length}</strong></div>
+          ${stats.staffCount === null ? '' : `<div class="stat-line"><span>Staff</span><strong>${stats.staffCount}</strong></div>`}
+        </section>
+
+        <section class="card">
+          <h2>Common tasks</h2>
+          <div class="actions">
+            <a class="btn secondary small" href="#/admissions">Admit a student</a>
+            <a class="btn secondary small" href="#/results">Enter results</a>
+          </div>
+        </section>
+      </aside>
     </div>`;
 }
 
@@ -223,7 +290,8 @@ async function admissions(root) {
 async function attendance(root) {
   const sections = await api.listSections();
   if (!sections.length) { root.innerHTML = empty('No classes defined yet.'); return; }
-  const section = sections[0];
+  const requested = new URLSearchParams(location.hash.split('?')[1] || '').get('section');
+  const section = sections.find((s) => s.id === requested) || sections[0];
 
   root.innerHTML = `
     <div class="card">
@@ -232,7 +300,7 @@ async function attendance(root) {
       </div>
       <form class="toolbar" id="att-filter">
         <div class="field"><label for="att-section">Class</label>
-          <select id="att-section" name="section_id">${sections.map((s) => `<option value="${esc(s.id)}">${esc(s.label)} · ${esc(s.shift)}</option>`).join('')}</select>
+          <select id="att-section" name="section_id">${sections.map((s) => `<option value="${esc(s.id)}" ${s.id === section.id ? 'selected' : ''}>${esc(s.label)} · ${esc(s.shift)}</option>`).join('')}</select>
         </div>
         <div class="field"><label for="att-date">Date</label><input id="att-date" name="date" type="date" value="${todayStr()}" max="${todayStr()}"></div>
         <button class="btn" type="submit">Load</button>
@@ -757,7 +825,7 @@ async function settings(root) {
 export const views = { dashboard, admissions, attendance, fees, results, parents, settings };
 
 export const titles = {
-  dashboard: ['Dashboard', 'Today at a glance'],
+  dashboard: ['Dashboard', 'The desk for today'],
   admissions: ['Admissions', 'Students, classes and enrolment'],
   attendance: ['Attendance', 'Mark a class, then review the summary'],
   fees: ['Fees desk', 'Invoices, receipts and allocations'],

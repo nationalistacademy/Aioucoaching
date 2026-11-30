@@ -12,11 +12,27 @@ const CONFIG_KEY = 'cms.config.v1';
 const SESSION_KEY = 'cms.session.v1';
 const DEMO_KEY = 'cms.demo.v2';
 
-const today = () => new Date().toISOString().slice(0, 10);
+/* Keys used before the rename. Copy them across once so a saved Supabase
+ * connection, session or demo data is not lost on upgrade. */
+[
+  [CONFIG_KEY, 'aiou.saas.config.v1'],
+  [SESSION_KEY, 'aiou.saas.session.v1'],
+  [DEMO_KEY, 'aiou.saas.demo.v2'],
+].forEach(([key, legacy]) => {
+  try {
+    const old = localStorage.getItem(legacy);
+    if (old !== null && localStorage.getItem(key) === null) localStorage.setItem(key, old);
+  } catch {
+    /* storage unavailable — nothing to migrate */
+  }
+});
+
+const localISO = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const today = () => localISO(new Date());
 const isoDay = (offset) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  return d.toISOString().slice(0, 10);
+  return localISO(d);
 };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2));
 
