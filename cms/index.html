@@ -44,6 +44,18 @@
 <div id="pdfPreview" class="panel hidden">
 <h2>Student & transcript details — verify before use</h2>
 <div id="pdfFields" class="planned"></div>
+<div class="panel" style="margin-top:16px">
+<h2>Match this transcript to an existing student</h2>
+<p class="muted">Name se search karein aur sahi student select karein. Duplicate profile create nahi hoga.</p>
+<label for="studentSearch">Search student by name</label><input id="studentSearch" type="search" placeholder="Type student name…">
+<div id="studentMatches" class="planned" style="margin-top:10px"></div>
+<div id="selectedStudent" class="note">No student selected.</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button id="saveImport" class="primary" type="button" style="width:auto;margin:0">Save for review</button>
+<button id="approveImport" class="logout" type="button" disabled>Approve & sync academic records</button>
+</div>
+<div id="syncStatus" class="muted" style="margin-top:10px" aria-live="polite">Approval requires admin/principal role.</div>
+</div>
 <h2 style="margin-top:20px">Course records detected</h2>
 <div id="courseRows" class="table-wrap"></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
@@ -173,6 +185,47 @@
  });
  $('downloadJson').addEventListener('click',()=>{if(!extractedPdfData)return;downloadFile('aiou-transcript-import-preview.json',JSON.stringify(extractedPdfData,null,2),'application/json');});
  $('downloadText').addEventListener('click',()=>{if(!extractedPdfData)return;downloadFile('aiou-transcript-ocr-text.txt',extractedPdfData.text,'text/plain');});
+
+
+ let selectedPerson=null,savedImportId=null;
+ $('studentSearch').addEventListener('input',async e=>{
+  const term=e.target.value.trim();selectedPerson=null;$('selectedStudent').textContent='No student selected.';$('approveImport').disabled=true;
+  if(term.length<2){$('studentMatches').innerHTML='';return;}
+  const {data,error}=await client.from('people').select('id,full_name,father_name,email').eq('person_type','student').ilike('full_name','%'+term+'%').limit(15);
+  if(error){$('studentMatches').innerHTML='<div class="empty">Student search unavailable. Check staff role and RLS.</div>';return;}
+  $('studentMatches').innerHTML=(data||[]).map(p=>'<button type="button" class="logout" data-person="'+esc(p.id)+'" style="text-align:left;white-space:normal"><strong>'+esc(p.full_name)+'</strong><br><small>'+esc(p.father_name||'Father name not recorded')+' · '+esc(p.email||'No email')+'</small></button>').join('')||'<div class="empty">No matching student found.</div>';
+  $('studentMatches').querySelectorAll('[data-person]').forEach(btn=>btn.addEventListener('click',()=>{
+   selectedPerson=(data||[]).find(x=>x.id===btn.dataset.person);savedImportId=null;
+   $('selectedStudent').textContent='Selected: '+selectedPerson.full_name+' · '+(selectedPerson.father_name||'Father name not recorded');
+   $('syncStatus').textContent='Student selected. Save transcript for review first.';
+   $('approveImport').disabled=true;
+  }));
+ });
+ $('saveImport').addEventListener('click',async()=>{
+  if(!extractedPdfData){$('syncStatus').textContent='Pehle transcript upload aur extract karein.';return;}
+  if(!selectedPerson){$('syncStatus').textContent='Pehle existing student select karein.';return;}
+  if(!extractedPdfData.courses.length){$('syncStatus').textContent='Course rows detect nahi huay; reliable data ke baghair save/sync rok diya gaya.';return;}
+  $('saveImport').disabled=true;$('syncStatus').textContent='Saving transcript for review…';
+  try{
+   const payload={source_filename:extractedPdfData.fileName,extraction_method:extractedPdfData.method,raw_text:extractedPdfData.text,extracted_fields:Object.fromEntries(extractedPdfData.fields.map(x=>[x.field,x.value])),matched_person_id:selectedPerson.id,status:'matched'};
+   const {data:head,error:headErr}=await client.from('aiou_transcript_imports').insert(payload).select('id').single();
+   if(headErr)throw headErr;
+   const rows=extractedPdfData.courses.map(c=>({import_id:head.id,semester:c.semester,course_code:c.code,course_title:c.title,credit_hours:Number(c.creditHours),marks:c.marks===''?null:Number(c.marks),grade:c.grade||null,grade_points:c.gradePoints===''?null:Number(c.gradePoints)}));
+   const {error:courseErr}=await client.from('aiou_transcript_courses').insert(rows);
+   if(courseErr)throw courseErr;
+   savedImportId=head.id;$('approveImport').disabled=false;
+   $('syncStatus').textContent='Saved as MATCHED / pending approval. '+rows.length+' course rows ready. Academic history abhi update nahi hui.';
+  }catch(err){$('syncStatus').textContent='Save failed: '+(err.message||'Check staff permissions and database policies.');}
+  finally{$('saveImport').disabled=false;}
+ });
+ $('approveImport').addEventListener('click',async()=>{
+  if(!savedImportId)return;
+  if(!confirm('Confirm: selected student ke academic history mein transcript courses add karein? Existing records overwrite nahi honge.'))return;
+  $('approveImport').disabled=true;$('syncStatus').textContent='Approving and syncing…';
+  const {data,error}=await client.rpc('approve_aiou_transcript_import',{p_import_id:savedImportId});
+  if(error){$('syncStatus').textContent='Approval failed: '+error.message;$('approveImport').disabled=false;return;}
+  $('syncStatus').textContent='Approved. '+(data.inserted_courses||0)+' new course records academic history mein add huay. Duplicate rows skip ki gayi.';
+ });
 
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
