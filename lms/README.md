@@ -33,8 +33,8 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 - Never put a Supabase `service_role` key or secret API key in browser JavaScript, Blogger content, public GitHub files, or screenshots.
 - The UI's signed-in-user check improves navigation but is not a replacement for database authorization.
 - Enable RLS on exposed tables and test policies using separate user accounts.
-- Admin/teacher access must be based on trusted `app_metadata.role` values such as `admin` or `teacher`, not user-editable `user_metadata`.
-- Assign staff roles only through a trusted server-side or Supabase admin process.
+- The current LMS admin and student-code pages require `profiles.role = 'admin'`. The active profile role constraint supports only `student` and `admin`; do not assume teacher-role support exists in this app yet.
+- Assign admin roles only through a trusted server-side or Supabase admin process, never through user-editable `user_metadata`. Add teacher access only after a trusted role mapping and matching RLS policies are implemented.
 - Student enrollment creation/status changes are staff-controlled. Quiz attempts and answers must go through the protected grading flow; correct-answer keys are kept in the non-exposed `private` schema.
 - Existing student access linking uses the deployed `student-registration` Edge Function. Admins issue one-time codes from `student-access.html`; unlinked student accounts are routed to `link-student.html` and must verify their email before linking. The function validates the signed-in user's bearer token for issue/link actions; never expose its service key in browser code.
 - The hardening migration is [20261028000000_harden_lms_enrollment_and_quiz_writes.sql](../supabase/migrations/20261028000000_harden_lms_enrollment_and_quiz_writes.sql).
