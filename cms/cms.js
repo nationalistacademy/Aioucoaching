@@ -136,7 +136,53 @@
   if(canManageStudents){await loadStudentOptions();await loadStudents();await loadCourseEnrollmentOptions();}
   if(isAdmin)await loadSuperAdmin();
   if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();
+  const roleList=Array.isArray(data?.roles)?data.roles:[];
+  const isAdminDashboard=isAdmin||roleList.includes('admin')||roleList.includes('principal');
+  const isReceptionist=roleList.includes('receptionist');
+  const isTeacher=roleList.includes('teacher')||roleList.includes('coordinator');
   await loadOverview();
+  if(!isAdminDashboard&&(isReceptionist||isTeacher)){
+    $('overviewAdminMetrics').classList.add('hidden');
+    $('recentPeoplePanel').classList.add('hidden');
+    await loadRoleDashboard({isReceptionist,isTeacher});
+  }else{
+    $('roleDashboard').classList.add('hidden');
+    $('overviewAdminMetrics').classList.remove('hidden');
+    $('recentPeoplePanel').classList.remove('hidden');
+  }
+ }
+ async function loadRoleDashboard({isReceptionist,isTeacher}){
+  const box=$('roleDashboard');box.classList.remove('hidden');
+  const personId=accessContext?.person_id;
+  const today=new Date().toISOString().slice(0,10);
+  const roles=[];
+  if(isReceptionist)roles.push('Receptionist');
+  if(isTeacher)roles.push('Teacher / Coordinator');
+  const metricRows=[];
+  const safeCount=async(q)=>{const r=await q;return r.error?null:r.count;};
+  if(isReceptionist){
+    const [students,enrolments,sessions]=await Promise.all([
+      safeCount(client.from('student_profiles').select('*',{count:'exact',head:true})),
+      safeCount(client.from('enrollments').select('*',{count:'exact',head:true}).eq('status','active')),
+      safeCount(client.from('academic_sessions').select('*',{count:'exact',head:true}).eq('status','active'))
+    ]);
+    metricRows.push(['Student profiles',students],['Active enrolments',enrolments],['Active sessions',sessions]);
+  }
+  if(isTeacher){
+    const [courses,attendance,assignments,exams]=await Promise.all([
+      safeCount(client.from('class_subjects').select('*',{count:'exact',head:true}).eq('teacher_person_id',personId).eq('is_active',true)),
+      safeCount(client.from('attendance_class_records').select('*',{count:'exact',head:true}).eq('session_date',today)),
+      safeCount(client.from('course_assignments').select('*',{count:'exact',head:true}).eq('status','published')),
+      safeCount(client.from('course_exams').select('*',{count:'exact',head:true}).in('status',['scheduled','completed']))
+    ]);
+    metricRows.push(['My active courses',courses],["Today's attendance entries",attendance],['Published assignments',assignments],['Scheduled / completed exams',exams]);
+  }
+  const links=[];
+  if(isReceptionist)links.push(['students','Admissions & student records'],['people','People directory'],['academics','Sessions & programme setup']);
+  if(isTeacher)links.push(['tutor','My teaching & attendance'],['learning','Assignments, exams & marks'],['academics','My course timetable']);
+  const description=isReceptionist&&isTeacher?'Your dashboard combines front-desk and teaching responsibilities.':isReceptionist?'Admissions, enrolment and student administration at a glance.':'Your assigned teaching workload, attendance and assessment activity.';
+  box.innerHTML='<div class="section-head"><div><span class="eyebrow">PERSONAL WORKSPACE</span><h2 style="margin:7px 0">'+esc(roles.join(' + '))+' Command Center</h2><p class="muted">'+esc(description)+'</p></div><span class="live-pill"><i></i> ROLE-BASED VIEW</span></div><div class="cards">'+metricRows.map(([label,value])=>metric(label,value)).join('')+'</div><h3 style="font-size:14px;font-weight:750;margin:20px 0 10px">Quick actions</h3><div class="d-flex flex-wrap gap-2">'+links.map(([page,label])=>'<button class="btn btn-outline-primary btn-sm" type="button" data-dashboard-page="'+page+'">'+esc(label)+' →</button>').join('')+'</div><p class="muted" style="font-size:11px;margin:16px 0 0">Numbers reflect records visible to your account under Supabase Row Level Security. A dash means the metric could not be read.</p>';
+  box.querySelectorAll('[data-dashboard-page]').forEach(btn=>btn.addEventListener('click',()=>{const nav=document.querySelector('[data-page="'+btn.dataset.dashboardPage+'"]');if(nav&&!nav.classList.contains('hidden'))nav.click();}));
  }
  function showAccessNotice(message){
   let el=$('accessNotice');
