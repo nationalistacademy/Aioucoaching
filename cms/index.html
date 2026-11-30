@@ -62,9 +62,9 @@ td{color:#34415a}
 </form></section>
 <div id="appView" class="shell hidden">
 <aside class="sidebar"><div class="side-brand"><img src="./favicon.svg" width="30" height="30" alt="AIOU Coaching logo" style="vertical-align:middle;margin-right:9px">AIOU COACHING<small>MANAGEMENT PLATFORM</small></div><nav class="nav" aria-label="Main navigation">
-<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button>
+<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
 </nav></aside>
-<main class="main"><header class="top"><div><h1 id="pageTitle">Command Center</h1><p id="userEmail">Signed in</p></div><button id="logoutBtn" class="logout">Sign out</button></header>
+<main class="main"><header class="top"><div><h1 id="pageTitle">Command Center</h1><p id="userEmail">Signed in <span id="userRole" class="role-chip">Staff</span></p></div><button id="logoutBtn" class="logout">Sign out</button></header>
 <section id="overviewPage"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">WORKSPACE OVERVIEW</span><h2 style="font-size:24px;margin:8px 0">Your academy, in one command center.</h2><p class="muted" style="margin:0">Monitor people, learning operations, attendance and finance from one secure workspace.</p></div><span class="live-pill"><i></i> LIVE DATA</span></div>
 <div class="section-head"><div><h2>Key metrics</h2><p class="muted">Latest records visible to your account</p></div></div><div class="cards" id="stats"><div class="card"><span>People</span><strong>—</strong></div><div class="card"><span>Classes</span><strong>—</strong></div><div class="card"><span>Enrollments</span><strong>—</strong></div><div class="card"><span>Attendance records</span><strong>—</strong></div></div>
 <div class="panel"><div class="section-head"><div><h2>Recently added people</h2><p class="muted">Latest student, staff and guardian profiles</p></div></div><div id="peopleTable" class="table-wrap"><div class="empty">Loading records…</div></div></div>
@@ -109,6 +109,7 @@ td{color:#34415a}
 </div>
 <div class="note">Safety: is stage par koi student profile, marks, enrollment ya academic record database mein save/update nahi hota. Human verification aur approved sync workflow aglay stage mein connect hoga.</div>
 </section>
+<section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="./supabase-config.js"></script>
 <script>
@@ -119,7 +120,18 @@ td{color:#34415a}
  const client=window.supabase.createClient(cfg.url,cfg.key);
  const tables=['people','classes','enrollments','attendance_daily','academic_sessions','sections','subjects','attendance_class_records','student_invoices','payments','expenses'];
  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function showApp(session){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=session.user.email||'Authorized staff';loadOverview();}
+ let accessContext=null;
+ async function showApp(session){
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('userEmail').firstChild.textContent=(session.user.email||'Authorized staff')+' ';
+  const {data,error}=await client.rpc('get_my_access_context');
+  accessContext=error?null:data;
+  const isAdmin=!!accessContext?.is_super_admin;
+  $('userRole').textContent=isAdmin?'SUPER ADMIN':(accessContext?.roles||[]).join(' · ').toUpperCase()||'STAFF';
+  $('adminNav').classList.toggle('hidden',!isAdmin);
+  if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();
+  loadOverview();
+ }
  function showLogin(){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
  async function count(table){const {count,error}=await client.from(table).select('*',{count:'exact',head:true});return error?null:count;}
  function metric(label,value){return '<div class="card"><span>'+esc(label)+'</span><strong>'+(value===null?'—':Number(value).toLocaleString())+'</strong></div>';}
@@ -273,7 +285,7 @@ td{color:#34415a}
 
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;}));
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin){const names=['people','classes','enrollments','attendance_daily'];const vals=await Promise.all(names.map(count));$('adminStats').innerHTML=names.map((n,i)=>metric(['People','Classes','Enrollments','Attendance events'][i],vals[i])).join('');}}));
  client.auth.getSession().then(({data})=>data.session?showApp(data.session):showLogin());
  client.auth.onAuthStateChange((_event,session)=>session?showApp(session):showLogin());
 })();
