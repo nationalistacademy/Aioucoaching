@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff7ed"><title>Link CMS Student Portal — AIOU Coaching</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#17202a;background:#f5f7fb;--brand:#f67938;--line:#e5e7eb;--muted:#6b7280}
+*{box-sizing:border-box}body{margin:0;padding:22px}.wrap{max-width:700px;margin:6vh auto}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 35px #0000000a}.brand{font-weight:850;color:#ea580c;font-size:12px;letter-spacing:.13em}h1{font-size:25px;margin:9px 0}.muted{color:var(--muted);line-height:1.6}label{display:block;font-size:13px;font-weight:750;margin:18px 0 7px}input,button{font:inherit}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px}button,.back{display:inline-flex;align-items:center;justify-content:center;margin-top:16px;padding:11px 15px;border:0;border-radius:10px;background:var(--brand);color:white;font-weight:800;text-decoration:none;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.back{background:#fff1e9;color:#9a3412;margin-left:8px}.status{margin-top:16px;padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af}.status.error{background:#fef2f2;color:#991b1b}.hidden{display:none!important}
+</style></head>
+<body><main class="wrap"><section class="panel">
+<div class="brand">AIOU COACHING · STUDENT ACCESS</div><h1>Connect your CMS student record</h1>
+<p class="muted">This links your existing LMS student account to the matching AIOU Coaching CMS record. Your LMS account must already be linked to an active student record. The email address and active roll number are checked by the server; the code is single-use and expires after seven days.</p>
+<div id="status" class="status">Checking your signed-in LMS account…</div>
+<form id="form" class="hidden"><label for="code">One-time CMS link code</label><input id="code" name="code" autocomplete="one-time-code" autocapitalize="characters" maxlength="58" placeholder="AIOU-LINK-…" required pattern="AIOU-LINK-[A-Fa-f0-9]{48}"><button id="submit" type="submit">Link my CMS student record</button></form>
+<a class="back" href="./dashboard.html">Back to student dashboard</a>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script src="../cms/supabase-config.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id),status=$('status');
+ const client=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
+ const cmsUrl=window.AIOU_CMS_SUPABASE_URL,cmsKey=window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY;
+ const showError=message=>{status.textContent=message;status.classList.add('error')};
+ async function callCms(action,code){
+  const {data:{session},error}=await client.auth.getSession();if(error||!session)throw new Error('Please sign in to the LMS again.');
+  const response=await fetch(cmsUrl+'/functions/v1/student-identity-link',{method:'POST',headers:{'Content-Type':'application/json','apikey':cmsKey,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action,...(code?{code}:{})})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'CMS identity service returned an error.');
+  return payload;
+ }
+ async function init(){
+  const {data:{user},error}=await client.auth.getUser();if(error||!user){location.replace('./signin-signup.html');return;}
+  if(!user.email_confirmed_at){showError('Please verify your LMS account email before linking.');return;}
+  const {data:profile,error:profileError}=await client.from('profiles').select('role,student_id').eq('id',user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(profile?.role!=='student'||!profile.student_id){showError('First link your LMS account to your existing AIOU student record.');return;}
+  const result=await callCms('status');
+  if(result.linked){status.classList.remove('error');status.textContent='Your LMS and CMS student identities are already linked. The shared student workspace can now use this verified identity.';return;}
+  $('form').classList.remove('hidden');status.textContent='Your LMS student account is verified. Enter the one-time code issued by CMS staff.';
+ }
+ $('form').addEventListener('submit',async event=>{
+  event.preventDefault();const code=$('code').value.trim().toUpperCase();const btn=$('submit');btn.disabled=true;btn.textContent='Verifying…';
+  try{await callCms('redeem',code);status.classList.remove('error');status.textContent='Success! Your LMS and CMS student identities are now linked. You can return to your student dashboard.';$('form').classList.add('hidden');}
+  catch(err){showError(err.message||'The student identity could not be linked.');}
+  finally{btn.disabled=false;btn.textContent='Link my CMS student record';}
+ });
+ init().catch(err=>showError(err.message||'Could not initialize account linking.'));
+})();
+</script></body></html>
