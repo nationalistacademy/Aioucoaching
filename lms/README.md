@@ -4,7 +4,7 @@ The LMS is a static browser application backed by Supabase Auth and database pol
 
 ## 1. Supabase Auth configuration
 
-Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/ktmeipbspavgvgecqzwg/auth/url-configuration).
+Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
 
 1. Set **Site URL** to the exact public origin used by the deployed LMS.
 2. Add the exact callback destinations needed by the application:
@@ -21,7 +21,7 @@ Supabase only permits redirect destinations on its configured allow list. Read t
 Google and Facebook buttons require each provider to be enabled and configured in **Authentication → Sign In / Providers**. The Supabase callback URL for this project is:
 
 ```text
-https://ktmeipbspavgvgecqzwg.supabase.co/auth/v1/callback
+https://tjfqkawhojobdartjoki.supabase.co/auth/v1/callback
 ```
 
 Configure provider credentials in their provider consoles and Supabase dashboard. Never commit OAuth client secrets.

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><meta name="description" content="AIOU Coaching Management System — academic, people, attendance, finance and AI-assisted operations."><link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<title>AIOU Coaching Management System</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b4d;background:#f3f6fa;--navy:#102a43;--blue:#176b87;--teal:#21a6a1;--line:#e2e8f0;--muted:#64748b;--paper:#fff}
+*{box-sizing:border-box}body{margin:0}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#d8f3f0,transparent 35%),linear-gradient(135deg,#edf4f8,#f8fafc)}.login{width:min(440px,100%);background:white;padding:34px;border-radius:22px;box-shadow:0 20px 60px #102a4318;border:1px solid var(--line)}.brand{font-weight:850;letter-spacing:.08em;color:var(--teal);font-size:12px}.login h1{margin:10px 0 6px;color:var(--navy)}.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}input{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}button{font:inherit;cursor:pointer}.primary{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:var(--navy);color:white;font-weight:750}.error{margin-top:12px;color:#b91c1c;background:#fef2f2;padding:10px;border-radius:9px;font-size:13px}.shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.sidebar{background:var(--navy);color:white;padding:24px 16px}.side-brand{font-weight:850;font-size:16px;padding:6px 10px 26px}.side-brand small{display:block;color:#8ddbd5;font-size:10px;letter-spacing:.12em;margin-top:5px}.nav{display:grid;gap:6px}.nav button{background:transparent;border:0;color:#dbeafe;text-align:left;padding:11px 12px;border-radius:9px}.nav button.active,.nav button:hover{background:#ffffff18;color:white}.main{padding:28px;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.top h1{margin:0;color:var(--navy);font-size:26px}.top p{margin:5px 0 0;color:var(--muted)}.logout{background:white;border:1px solid var(--line);padding:9px 13px;border-radius:9px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 4px 14px #102a4308}.card span{display:block;color:var(--muted);font-size:12px;font-weight:700}.card strong{display:block;font-size:27px;color:var(--navy);margin-top:8px}.panel{margin-top:16px}.panel h2{font-size:17px;margin:0 0 13px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.status{display:inline-block;background:#e8f7f5;color:#087e78;border-radius:99px;padding:4px 8px;font-size:11px}.note{margin-top:16px;padding:13px 15px;background:#eff8ff;border:1px solid #dbeafe;border-radius:12px;color:#31516d;font-size:13px;line-height:1.5}.planned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.planned .card{box-shadow:none}.planned h3{margin:0 0 8px;font-size:15px}.tag{display:inline-block;background:#fff7ed;color:#9a3412;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:800}.empty{color:var(--muted);padding:20px;text-align:center}.mobile-menu{display:none}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{padding:12px 16px}.side-brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cards,.planned{grid-template-columns:1fr}.top{align-items:flex-start}.top h1{font-size:22px}}
+
+/* SaaS workspace refresh */
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f5f7fb;--navy:#111c32;--blue:#315efb;--teal:#20b8a6;--line:#e7ebf2;--muted:#78849a;--paper:#fff}
+body{background:#f5f7fb;color:#172033}
+.login-wrap{background:radial-gradient(circle at 10% 10%,#dce8ff 0,transparent 30%),radial-gradient(circle at 90% 85%,#d9f5ef 0,transparent 28%),#f6f8fc}
+.login{border-radius:24px;padding:38px;box-shadow:0 28px 90px #172b4d18}
+.brand{color:var(--blue);letter-spacing:.12em}
+.login h1{font-size:30px;letter-spacing:-.04em}
+.shell{grid-template-columns:260px minmax(0,1fr)}
+.sidebar{background:#0b1220;padding:25px 17px;display:flex;flex-direction:column;gap:25px}
+.side-brand{font-size:14px;letter-spacing:.02em;padding:8px 10px 14px}
+.side-brand small{color:#91a2c2;font-size:9px;letter-spacing:.17em}
+.nav{gap:7px}
+.nav button{color:#aab6cc;border-radius:11px;padding:12px 13px;font-size:13px;font-weight:600;transition:background .18s,color .18s}
+.nav button.active,.nav button:hover{background:#1b2a45;color:#fff}
+.main{padding:34px clamp(18px,3vw,48px);max-width:1680px;width:100%;margin:auto}
+.top{margin-bottom:26px}
+.top h1{font-size:27px;letter-spacing:-.04em}
+.logout{border-color:#e1e7f0;color:#26334b;font-weight:650}
+.primary{background:#315efb;border-radius:11px;box-shadow:0 8px 18px #315efb2b}
+input{border-color:#dce3ed;border-radius:11px;background:#fff}
+input:focus{outline:3px solid #315efb20;border-color:#315efb}
+.card,.panel{border:1px solid #e7ebf2;border-radius:17px;box-shadow:0 5px 22px #172b4d08}
+.card{padding:20px;min-height:108px;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 26px #172b4d10}
+.card span{font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.card strong{font-size:30px;letter-spacing:-.04em}
+.panel{padding:22px;margin-top:18px}
+.panel h2{letter-spacing:-.02em}
+th{background:#f8faff;color:#8994a8}
+td{color:#34415a}
+.status{background:#e9f8f3;color:#0b866b}
+.note{background:#f0f5ff;border-color:#e1eaff;color:#405477}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 28px;background:linear-gradient(120deg,#fff 0%,#f0f5ff 100%)}
+.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#315efb}
+.live-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #d9eee7;background:#f0fbf6;color:#16856a;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.1em;white-space:nowrap}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:#22b889;box-shadow:0 0 0 4px #22b88920}.role-chip{display:inline-flex;margin-left:8px;padding:4px 7px;border-radius:6px;background:#eaf0ff;color:#315efb;font-size:9px;font-weight:850;letter-spacing:.08em;vertical-align:middle}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}
+.section-head h2{font-size:16px;margin:0}
+.section-head p{font-size:12px;margin:5px 0 0}
+.mobile-menu{display:none}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{padding:12px 14px;gap:10px}.side-brand{padding:5px 8px}.main{padding:18px}.welcome{align-items:flex-start;flex-direction:column}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}}
+.staff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px}.staff-grid select{width:100%;padding:12px;border:1px solid #dce3ed;border-radius:11px;background:#fff;font:inherit}@media(max-width:850px){.staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.staff-grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<section id="loginView" class="login-wrap"><form id="loginForm" class="login">
+<div class="brand">AIOU COACHING MANAGEMENT SYSTEM</div><h1>Welcome back</h1><p class="muted">Students and authorized staff can sign in with their registered email.</p>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" id="loginBtn" type="submit">Sign in securely</button><button type="button" id="forgotPassword" class="logout" style="width:100%;margin-top:10px">Forgot password?</button><div id="loginError" class="error hidden" role="alert"></div>
+</form></section>
+<div id="appView" class="shell hidden">
+<aside class="sidebar"><div class="side-brand"><img src="./favicon.svg" width="30" height="30" alt="AIOU Coaching logo" style="vertical-align:middle;margin-right:9px">AIOU COACHING<small>MANAGEMENT PLATFORM</small></div><nav class="nav" aria-label="Main navigation">
+<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button id="staffNav" class="hidden" data-page="staff">Staff Management</button><button id="studentNav" class="hidden" data-page="students">Student Management</button><button id="studentPortalNav" class="hidden" data-page="studentPortal">My Student Portal</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
+</nav></aside>
+<main class="main"><header class="top"><div><h1 id="pageTitle">Command Center</h1><p id="userEmail">Signed in <span id="userRole" class="role-chip">Staff</span></p></div><button id="logoutBtn" class="logout">Sign out</button></header>
+<section id="overviewPage"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">WORKSPACE OVERVIEW</span><h2 style="font-size:24px;margin:8px 0">Your academy, in one command center.</h2><p class="muted" style="margin:0">Monitor people, learning operations, attendance and finance from one secure workspace.</p></div><span class="live-pill"><i></i> LIVE DATA</span></div>
+<div class="section-head"><div><h2>Key metrics</h2><p class="muted">Latest records visible to your account</p></div></div><div class="cards" id="stats"><div class="card"><span>People</span><strong>—</strong></div><div class="card"><span>Classes</span><strong>—</strong></div><div class="card"><span>Enrollments</span><strong>—</strong></div><div class="card"><span>Attendance records</span><strong>—</strong></div></div>
+<div class="panel"><div class="section-head"><div><h2>Recently added people</h2><p class="muted">Latest student, staff and guardian profiles</p></div></div><div id="peopleTable" class="table-wrap"><div class="empty">Loading records…</div></div></div>
+<div class="note">Data visibility and permitted actions are enforced by Supabase Row Level Security (RLS). This workspace respects Supabase Row Level Security. Your role controls which records and actions are available.</div>
+</section>
+<section id="peoplePage" class="hidden"><div class="panel"><h2>People directory</h2><div id="peopleDirectory" class="table-wrap"><div class="empty">Loading…</div></div></div></section>
+<section id="studentPortalPage" class="hidden">
+ <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">MY AIOU LEARNING SPACE</span><h2 style="font-size:23px;margin:8px 0">Welcome, <span id="portalName">Student</span></h2><p class="muted" style="margin:0">Your admission details and approved academic results in one secure place.</p></div><span class="live-pill"><i></i> PRIVATE PORTAL</span></div>
+ <div class="cards" id="portalStats"></div>
+ <div class="panel"><h2>My student profile</h2><div id="portalProfile" class="planned"></div></div>
+ <div class="panel"><h2>Account security</h2><p class="muted">Set a strong password for your student account. You can change it again whenever needed.</p><form id="portalPasswordForm"><label for="portalNewPassword">New password</label><input id="portalNewPassword" type="password" minlength="10" autocomplete="new-password" required><button class="primary" type="submit" style="width:auto">Update password</button><span id="portalPasswordStatus" class="muted" style="margin-left:12px" aria-live="polite"></span></form></div>
+ <div class="panel"><h2>My AIOU academic record</h2><p class="muted">Only approved transcript records linked to your student profile are displayed.</p><div id="portalAcademic"><div class="empty">Loading academic history…</div></div></div>
+ <div class="note">Your account can only view its own student record. For corrections to admission details, contact the academy administration.</div>
+</section>
+<section id="studentsPage" class="hidden">
+ <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">ADMISSIONS & LEARNER RECORDS</span><h2 style="font-size:23px;margin:8px 0">Student Management</h2><p class="muted" style="margin:0">Admissions, AIOU learner profiles, enrolments and academic history.</p></div><span class="live-pill"><i></i> ROLE PROTECTED</span></div>
+ <div class="cards" id="studentStats"></div>
+ <div class="panel"><h2>New student admission</h2><p class="muted">Creates an academy student profile. Login invitation is a separate onboarding step.</p><form id="studentForm"><div class="staff-grid">
+ <div><label for="studentName">Student full name *</label><input id="studentName" required minlength="2" maxlength="120"></div>
+ <div><label for="studentFather">Father / guardian name</label><input id="studentFather" maxlength="120"></div>
+ <div><label for="studentAdmission">Admission number *</label><input id="studentAdmission" required maxlength="30" placeholder="AIOU-2026-001"></div>
+ <div><label for="studentSession">Admission session *</label><select id="studentSession" required><option value="">Loading sessions…</option></select></div>
+ <div><label for="studentGender">Gender</label><select id="studentGender"><option value="">Not specified</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+ <div><label for="studentDob">Date of birth</label><input id="studentDob" type="date"></div>
+ <div><label for="studentPhone">Phone</label><input id="studentPhone" type="tel" placeholder="+923001234567"></div>
+ <div><label for="studentEmail">Email</label><input id="studentEmail" type="email" maxlength="254"></div>
+ <div><label for="studentBlood">Blood group</label><select id="studentBlood"><option value="">Not specified</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+ <div><label for="studentEmergency">Emergency contact</label><input id="studentEmergency" type="tel" placeholder="+923001234567"></div>
+ <div><label for="studentClass">Class / programme</label><select id="studentClass"><option value="">Not assigned yet</option></select></div>
+ <div><label for="studentSection">Section</label><select id="studentSection"><option value="">Select class first</option></select></div>
+ <div><label for="studentRoll">Roll number</label><input id="studentRoll" maxlength="12"></div>
+ <div style="grid-column:1/-1"><label for="studentAddress">Postal address</label><textarea id="studentAddress" rows="2" maxlength="500"></textarea></div>
+ </div><button class="primary" id="studentSave" type="submit" style="width:auto">Register student</button><span id="studentFormStatus" class="muted" style="margin-left:12px" aria-live="polite"></span></form></div>
+ <div class="panel"><div class="section-head"><div><h2>Student directory</h2><p class="muted">Search by name, admission number or email</p></div><input id="studentFilter" placeholder="Search students…" style="max-width:260px"></div><div id="studentTable" class="table-wrap"><div class="empty">Loading student records…</div></div></div>
+ <div class="panel"><h2>Academic history</h2><p class="muted">Select a student to view approved AIOU course records.</p><div id="studentAcademic"><div class="empty">No student selected.</div></div></div>
+</section>
+<section id="staffPage" class="hidden">
+ <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">TEAM & ACCESS</span><h2 style="font-size:23px;margin:8px 0">Staff Management</h2><p class="muted" style="margin:0">Create staff records, assign institution roles and revoke access with an audit trail.</p></div><span class="live-pill"><i></i> ADMIN ONLY</span></div>
+ <div class="panel"><h2>Add staff member</h2><p class="muted">This creates an academy staff record. Login invitation and password setup are a separate secure onboarding step.</p>
+ <form id="staffForm">
+  <div class="staff-grid">
+   <div><label for="staffName">Full name *</label><input id="staffName" required minlength="2" maxlength="120"></div>
+   <div><label for="staffEmail">Email</label><input id="staffEmail" type="email" maxlength="254"></div>
+   <div><label for="staffPhone">Phone</label><input id="staffPhone" type="tel" placeholder="+923001234567"></div>
+   <div><label for="staffNo">Employee number *</label><input id="staffNo" required maxlength="30" placeholder="EMP-001"></div>
+   <div><label for="staffDesignation">Designation *</label><input id="staffDesignation" required maxlength="60" placeholder="Subject Teacher"></div>
+   <div><label for="staffDepartment">Department</label><input id="staffDepartment" maxlength="100" placeholder="Academic"></div>
+   <div><label for="staffEmployment">Employment type *</label><select id="staffEmployment"><option value="permanent">Permanent</option><option value="contract">Contract</option><option value="visiting">Visiting</option><option value="part_time">Part time</option></select></div>
+   <div><label for="staffJoined">Joining date *</label><input id="staffJoined" type="date" required></div>
+   <div><label for="staffQualification">Qualification</label><input id="staffQualification" maxlength="160" placeholder="M.A / M.Ed"></div>
+  </div>
+  <button class="primary" id="staffSave" type="submit" style="width:auto">Create staff record</button><span id="staffFormStatus" class="muted" style="margin-left:12px" aria-live="polite"></span>
+ </form></div>
+ <div class="panel"><div class="section-head"><div><h2>Staff directory & access</h2><p class="muted">Active staff records and assigned roles</p></div><button id="staffRefresh" class="logout" type="button">Refresh</button></div><div id="staffTable" class="table-wrap"><div class="empty">Loading staff…</div></div></div>
+</section>
+<section id="academicsPage" class="hidden"><div class="cards" id="academicStats"></div><div class="panel"><h2>Academic setup</h2><p class="muted">Academic sessions, classes, sections, subjects, class assignments and enrollments are stored in the CMS database. Changes remain governed by staff workflows and RLS policies.</p></div></section>
+<section id="attendancePage" class="hidden"><div class="cards" id="attendanceStats"></div><div class="panel"><h2>Attendance management</h2><p class="muted">Gate events, daily attendance and class register records are separated in the database. Corrections and approvals must use the approved database workflow.</p></div></section>
+<section id="financePage" class="hidden"><div class="cards" id="financeStats"></div><div class="panel"><h2>Finance records</h2><p class="muted">Invoices, payments, allocations, reversals and expenses are protected records. The UI will not directly edit issued invoices, approved expenses or append-only payment history.</p></div></section>
+<section id="importPage" class="hidden">
+<div class="panel">
+<h2>AIOU Transcript Import</h2>
+<p class="muted">AIOU transcript ki PDF ya photo upload karein. OCR browser mein chalega; file server par upload nahi hoti.</p>
+<label for="pdfFile">Select transcript PDF or image</label>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp">
+<div class="note">AIOU transcript fields: DMC/registration number, student name, father name, programme, enrollment/final semester, course-wise marks/grades/GP, total credits, obtained marks, percentage aur CGPA. Photo/scanned PDF ke liye OCR use hoga; har field manually verify karein.</div>
+<div id="pdfStatus" class="muted" style="margin-top:12px" aria-live="polite">No PDF selected.</div>
+</div>
+<div id="pdfPreview" class="panel hidden">
+<h2>Student & transcript details — verify before use</h2>
+<div id="pdfFields" class="planned"></div>
+<div class="panel" style="margin-top:16px">
+<h2>Match this transcript to an existing student</h2>
+<p class="muted">Name se search karein aur sahi student select karein. Duplicate profile create nahi hoga.</p>
+<label for="studentSearch">Search student by name</label><input id="studentSearch" type="search" placeholder="Type student name…">
+<div id="studentMatches" class="planned" style="margin-top:10px"></div>
+<div id="selectedStudent" class="note">No student selected.</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button id="saveImport" class="primary" type="button" style="width:auto;margin:0">Save for review</button>
+<button id="approveImport" class="logout" type="button" disabled>Approve & sync academic records</button>
+</div>
+<div id="syncStatus" class="muted" style="margin-top:10px" aria-live="polite">Approval requires admin/principal role.</div>
+</div>
+<h2 style="margin-top:20px">Course records detected</h2>
+<div id="courseRows" class="table-wrap"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+<button id="downloadJson" class="logout" type="button">Download JSON</button>
+<button id="downloadText" class="logout" type="button">Download extracted text</button>
+</div>
+<h2 style="margin-top:20px">Full extracted text</h2>
+<textarea id="pdfText" rows="12" readonly style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:13px/1.5 ui-monospace,monospace"></textarea>
+</div>
+<div class="note">Safety: is stage par koi student profile, marks, enrollment ya academic record database mein save/update nahi hota. Human verification aur approved sync workflow aglay stage mein connect hoga.</div>
+</section>
+<section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>Staff & role directory</h2><p class="muted">Role changes are routed through server-checked database functions and recorded in the audit log.</p><div id="adminRoles"><div class="empty">Loading role grants…</div></div></div><div class="panel"><h2>Academy policy settings</h2><div id="adminSettings"><div class="empty">Loading policy settings…</div></div></div><div class="panel"><h2>Recent audit activity</h2><div id="adminAudit"><div class="empty">Loading audit trail…</div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="./supabase-config.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const cfg={url:window.AIOU_CMS_SUPABASE_URL,key:window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY};
+ if(!window.supabase||!cfg.url||!cfg.key){$('loginError').textContent='CMS configuration missing. Please contact the administrator.';$('loginError').classList.remove('hidden');return;}
+ const client=window.supabase.createClient(cfg.url,cfg.key);
+ const tables=['people','classes','enrollments','attendance_daily','academic_sessions','sections','subjects','attendance_class_records','student_invoices','payments','expenses'];
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ let accessContext=null;
+ async function showApp(session){
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('userEmail').firstChild.textContent=(session.user.email||'Authorized staff')+' ';
+  $('adminNav').classList.add('hidden');
+  $('userRole').textContent='VERIFYING ACCESS…';
+  accessContext=null;
+  let {data,error}=await client.rpc('get_my_access_context');
+  if(Array.isArray(data))data=data[0]||null;
+  if(typeof data==='string'){try{data=JSON.parse(data)}catch(_){data=null}}
+  accessContext=data;
+  const {data:studentPortalContext}=await client.rpc('get_my_student_portal_context');
+  if(studentPortalContext?.person_id){
+   $('userRole').textContent='STUDENT';
+   document.querySelectorAll('[data-page]').forEach(btn=>{btn.classList.toggle('hidden',btn.dataset.page!=='studentPortal');btn.classList.toggle('active',btn.dataset.page==='studentPortal');});
+   $('studentPortalNav').classList.remove('hidden');
+   ['overview','people','students','staff','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
+   $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);return;
+  }
+  const isAdmin=data?.is_super_admin===true;
+  if(error){
+    $('userRole').textContent='ACCESS CHECK FAILED';
+    showAccessNotice('Your login succeeded, but the secure role check failed: '+error.message+'. The Super Admin menu stays locked until the database confirms your role. Use Retry access check below.');
+  }else if(!data||!data.user_id){
+    $('userRole').textContent='ROLE NOT LINKED';
+    showAccessNotice('Your authenticated account has no active profile/person link in the access response. Ask an existing Super Admin to verify profiles and people linkage.');
+  }else{
+    $('userRole').textContent=isAdmin?'SUPER ADMIN':(Array.isArray(data.roles)?data.roles:[]).join(' · ').toUpperCase()||'STAFF';
+    hideAccessNotice();
+  }
+  $('studentPortalNav').classList.add('hidden');
+  $('adminNav').classList.toggle('hidden',!isAdmin);
+  $('staffNav').classList.toggle('hidden',!isAdmin);
+  const roles=Array.isArray(data?.roles)?data.roles:[];
+  const canManageStudents=isAdmin||roles.includes('receptionist');
+  $('studentNav').classList.toggle('hidden',!canManageStudents);
+  if(canManageStudents){await loadStudentOptions();await loadStudents();}
+  if(isAdmin)await loadSuperAdmin();
+  if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();
+  await loadOverview();
+ }
+ function showAccessNotice(message){
+  let el=$('accessNotice');
+  if(!el){el=document.createElement('div');el.id='accessNotice';el.className='note';el.style.borderColor='#f4c98a';el.style.background='#fff8eb';$('overviewPage').prepend(el);}
+  el.innerHTML='<strong>Admin access verification</strong><p>'+esc(message)+'</p><button id="retryAccess" class="logout" type="button">Retry access check</button>';
+  $('retryAccess').onclick=async()=>{const {data}=await client.auth.getSession();if(data.session)await showApp(data.session)};
+ }
+ function hideAccessNotice(){const el=$('accessNotice');if(el)el.remove()}
+ async function loadSuperAdmin(){
+  const metricTables=['people','classes','enrollments','attendance_daily'];
+  const vals=await Promise.all(metricTables.map(count));
+  $('adminStats').innerHTML=metricTables.map((n,i)=>metric(['People','Classes','Enrollments','Attendance events'][i],vals[i])).join('');
+  const [roles,settings,audit]=await Promise.all([
+   client.from('person_roles').select('person_id,role,scope_type,scope_id,granted_at,revoked_at').order('granted_at',{ascending:false}).limit(50),
+   client.from('setting_values').select('*').order('effective_from',{ascending:false}).limit(30),
+   client.from('audit_log').select('*').order('created_at',{ascending:false}).limit(20)
+  ]);
+  const roleBox=$('adminRoles'),settingsBox=$('adminSettings'),auditBox=$('adminAudit');
+  if(roleBox)roleBox.innerHTML=roles.error?'<div class="empty">Role directory is protected for this session: '+esc(roles.error.message)+'</div>':renderAdminTable(roles.data||[],['person_id','role','scope_type','scope_id','granted_at','revoked_at']);
+  if(settingsBox)settingsBox.innerHTML=settings.error?'<div class="empty">Settings are not readable for this session: '+esc(settings.error.message)+'</div>':renderAdminTable(settings.data||[],Object.keys(settings.data?.[0]||{}).slice(0,7));
+  if(auditBox)auditBox.innerHTML=audit.error?'<div class="empty">Audit log is not readable for this session: '+esc(audit.error.message)+'</div>':renderAdminTable(audit.data||[],Object.keys(audit.data?.[0]||{}).slice(0,7));
+ }
+ function renderAdminTable(rows,cols){
+  if(!rows.length)return '<div class="empty">No records available.</div>';
+  return '<div class="table-wrap"><table><thead><tr>'+cols.map(k=>'<th>'+esc(k.replaceAll('_',' '))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(k=>'<td>'+esc(row[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ }
+ async function loadStudentPortal(ctx){ $('portalPasswordForm').onsubmit=async ev=>{ev.preventDefault();const pass=$('portalNewPassword').value;if(pass.length<10){$('portalPasswordStatus').textContent='Use at least 10 characters.';return;}const btn=$('portalPasswordForm').querySelector('button');btn.disabled=true;$('portalPasswordStatus').textContent='Updating…';const {error}=await client.auth.updateUser({password:pass});btn.disabled=false;$('portalPasswordStatus').textContent=error?'Password update failed: '+error.message:'Password updated successfully.';if(!error)$('portalPasswordForm').reset();};
+
+  if(!ctx){const {data,error}=await client.rpc('get_my_student_portal_context');if(error||!data?.person_id){$('portalAcademic').innerHTML='<div class="empty">Student profile is not linked to this login. Contact the academy administrator.</div>';return;}ctx=data;}
+  $('portalName').textContent=ctx.full_name||'Student';
+  const [person,enrol,academic]=await Promise.all([
+   client.from('people').select('full_name,father_name,email,phone,gender,date_of_birth,postal_address,status').eq('id',ctx.person_id).maybeSingle(),
+   client.from('enrollments').select('roll_no,status,session_id,classes(name),sections(name)').eq('student_person_id',ctx.person_id).order('enrolled_on',{ascending:false}).limit(1),
+   client.from('aiou_academic_records').select('semester,course_code,course_title,credit_hours,marks,grade,grade_points').eq('person_id',ctx.person_id).order('semester')
+  ]);
+  const p=person.data||{},e=(enrol.data||[])[0]||{},rows=academic.data||[];
+  const credits=rows.reduce((n,x)=>n+Number(x.credit_hours||0),0),valid=rows.filter(x=>x.grade_points!==null&&Number(x.credit_hours)>0),gpCredits=valid.reduce((n,x)=>n+Number(x.credit_hours),0),cgpa=gpCredits?valid.reduce((n,x)=>n+Number(x.grade_points)*Number(x.credit_hours),0)/gpCredits:null;
+  $('portalStats').innerHTML='<div class="card"><span>Admission number</span><strong style="font-size:20px">'+esc(ctx.admission_no||'—')+'</strong></div>'+metric('Courses on record',rows.length)+metric('Credit hours',credits)+metric('Calculated CGPA',cgpa===null?'—':cgpa.toFixed(2));
+  const profile=[['Full name',p.full_name],['Father / guardian',p.father_name],['Email',p.email],['Phone',p.phone],['Gender',p.gender],['Date of birth',p.date_of_birth],['Current class',e.classes?.name],['Roll number',e.roll_no],['Admission status',ctx.status]];
+  $('portalProfile').innerHTML=profile.map(([k,v])=>'<div class="card"><span>'+esc(k)+'</span><strong style="font-size:15px">'+esc(v||'Not available')+'</strong></div>').join('');
+  if(academic.error){$('portalAcademic').innerHTML='<div class="empty">Academic records are not available: '+esc(academic.error.message)+'</div>';return;}
+  $('portalAcademic').innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Semester</th><th>Course code</th><th>Course title</th><th>Credits</th><th>Marks</th><th>Grade</th><th>Grade points</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.semester)+'</td><td>'+esc(x.course_code)+'</td><td>'+esc(x.course_title)+'</td><td>'+esc(x.credit_hours)+'</td><td>'+esc(x.marks??'—')+'</td><td>'+esc(x.grade||'—')+'</td><td>'+esc(x.grade_points??'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Your approved AIOU transcript records will appear here after administration links and approves your transcript.</div>';
+ }
+ async function loadStudentOptions(){
+ const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
+ if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist'))return;
+ const [ss,cc]=await Promise.all([client.from('academic_sessions').select('id,name,status').order('starts_on',{ascending:false}),client.from('classes').select('id,name,programme_code').eq('is_active',true).order('sort_order')]);
+ $('studentSession').innerHTML='<option value="">Select academic session</option>'+(ss.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+esc(x.status)+')</option>').join('');
+ $('studentClass').innerHTML='<option value="">Not assigned yet</option>'+(cc.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+(x.programme_code?' · '+esc(x.programme_code):'')+'</option>').join('');
+ await loadStudentSections();
+ }
+ async function loadStudentSections(){
+ const id=$('studentClass').value;$('studentSection').innerHTML='<option value="">Not assigned yet</option>';if(!id)return;
+ const {data,error}=await client.from('sections').select('id,name').eq('class_id',id).eq('is_active',true).order('name');
+ if(error){$('studentSection').innerHTML='<option value="">Sections unavailable</option>';return;}
+ $('studentSection').innerHTML='<option value="">Select section</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ }
+ async function loadStudents(){
+ const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
+ if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist'))return;
+ const {data,error}=await client.from('student_profiles').select('person_id,admission_no,status,blood_group,people!inner(full_name,father_name,email,phone,status),academic_sessions!student_profiles_admitted_session_id_fkey(name),classes!student_profiles_current_class_id_fkey(name),sections!student_profiles_current_section_id_fkey(name)').order('created_at',{ascending:false}).limit(500);
+ if(error){$('studentTable').innerHTML='<div class="empty">Student records unavailable: '+esc(error.message)+'</div>';return;}
+ const all=data||[],term=($('studentFilter').value||'').trim().toLowerCase();
+ const rows=all.filter(x=>[x.people?.full_name,x.admission_no,x.people?.email,x.people?.phone].some(v=>(v||'').toLowerCase().includes(term)));
+ $('studentStats').innerHTML=[metric('Registered students',all.length),metric('Active students',all.filter(x=>x.status==='active').length),metric('Suspended students',all.filter(x=>x.status==='suspended').length)].join('');
+ if(!rows.length){$('studentTable').innerHTML='<div class="empty">'+(term?'No matching students found.':'No student admissions yet.')+'</div>';return;}
+ $('studentTable').innerHTML='<table><thead><tr><th>Student</th><th>Admission no.</th><th>Session</th><th>Programme / class</th><th>Section</th><th>Contact</th><th>Status</th><th>Profile</th><th>Login access</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+esc(x.people?.full_name)+'</strong><br><small class="muted">'+esc(x.people?.father_name||'')+'</small></td><td>'+esc(x.admission_no)+'</td><td>'+esc(x.academic_sessions?.name||'—')+'</td><td>'+esc(x.classes?.name||'Not assigned')+'</td><td>'+esc(x.sections?.name||'—')+'</td><td>'+esc(x.people?.phone||x.people?.email||'—')+'</td><td>'+esc(x.status)+'</td><td><button class="logout" type="button" data-student="'+x.person_id+'">View record</button></td><td><button class="logout" type="button" data-invite-student="'+x.person_id+'">Send login invite</button></td></tr>').join('')+'</tbody></table>';
+ $('studentTable').querySelectorAll('[data-student]').forEach(btn=>btn.addEventListener('click',()=>loadStudentAcademic(btn.dataset.student,rows.find(x=>x.person_id===btn.dataset.student))));
+ $('studentTable').querySelectorAll('[data-invite-student]').forEach(btn=>btn.addEventListener('click',async()=>{
+  if(!confirm('Send a secure student login invitation to the email on this student record?'))return;
+  btn.disabled=true;btn.textContent='Sending…';
+  const {data,error}=await client.functions.invoke('invite-student',{body:{person_id:btn.dataset.inviteStudent}});
+  btn.disabled=false;btn.textContent='Send login invite';
+  if(error||data?.error){alert('Invitation failed: '+(data?.error||error.message));return;}
+  alert('Invitation sent to '+data.email+'. Student can set a password using the email link.');
+ }));
+ }
+ async function loadStudentAcademic(personId,student){
+ $('studentAcademic').innerHTML='<div class="empty">Loading academic history…</div>';
+ const {data,error}=await client.from('aiou_academic_records').select('semester,course_code,course_title,credit_hours,marks,grade,grade_points').eq('person_id',personId).order('semester');
+ if(error){$('studentAcademic').innerHTML='<div class="empty">Academic history unavailable: '+esc(error.message)+'</div>';return;}
+ const rows=data||[],credits=rows.reduce((n,x)=>n+Number(x.credit_hours||0),0),valid=rows.filter(x=>x.grade_points!==null&&Number(x.credit_hours)>0),gpCredits=valid.reduce((n,x)=>n+Number(x.credit_hours),0),cgpa=gpCredits?valid.reduce((n,x)=>n+Number(x.grade_points)*Number(x.credit_hours),0)/gpCredits:null;
+ $('studentAcademic').innerHTML='<div class="cards">'+metric('Student',student?.people?.full_name||'—')+metric('Courses',rows.length)+metric('Credit hours',credits)+metric('Calculated CGPA',cgpa===null?'—':cgpa.toFixed(2))+'</div>'+(rows.length?'<table><thead><tr><th>Semester</th><th>Course</th><th>Title</th><th>Credits</th><th>Marks</th><th>Grade</th><th>Grade points</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.semester)+'</td><td>'+esc(x.course_code)+'</td><td>'+esc(x.course_title)+'</td><td>'+esc(x.credit_hours)+'</td><td>'+esc(x.marks??'—')+'</td><td>'+esc(x.grade||'—')+'</td><td>'+esc(x.grade_points??'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No approved AIOU academic records linked yet.</div>');
+ }
+ async function loadStaff(){
+  if(accessContext?.is_super_admin!==true)return;
+  const {data,error}=await client.from('staff_profiles').select('person_id,employee_no,designation,department,employment_type,joined_on,status,people!inner(full_name,email,phone,status),person_roles(id,role,scope_type,revoked_at)').order('joined_on',{ascending:false}).limit(200);
+  if(error){$('staffTable').innerHTML='<div class="empty">Staff records unavailable: '+esc(error.message)+'</div>';return;}
+  const rows=data||[];
+  if(!rows.length){$('staffTable').innerHTML='<div class="empty">No staff members added yet. Use the form above to create the first staff record.</div>';return;}
+  $('staffTable').innerHTML='<table><thead><tr><th>Employee</th><th>Contact</th><th>Designation</th><th>Department</th><th>Employment</th><th>Status</th><th>Roles</th><th>Actions</th></tr></thead><tbody>'+rows.map(r=>{
+   const active=(r.person_roles||[]).filter(x=>!x.revoked_at);
+   const roleText=active.map(x=>esc(x.role.replaceAll('_',' '))).join(', ')||'No role';
+   const roleOptions=['teacher','coordinator','principal','vice_principal','accountant','receptionist','security'];
+   const opts=roleOptions.map(x=>'<option value="'+x+'">'+x.replaceAll('_',' ')+'</option>').join('');
+   return '<tr><td><strong>'+esc(r.people?.full_name)+'</strong><br><small class="muted">'+esc(r.employee_no)+'</small></td><td>'+esc(r.people?.email||'—')+'<br><small class="muted">'+esc(r.people?.phone||'')+'</small></td><td>'+esc(r.designation)+'</td><td>'+esc(r.department||'—')+'</td><td>'+esc(r.employment_type.replaceAll('_',' '))+'</td><td>'+esc(r.status)+'</td><td>'+roleText+'</td><td><div style="display:flex;gap:6px;align-items:center"><select aria-label="Role to assign" id="grant-'+r.person_id+'" style="max-width:135px;padding:7px;border:1px solid var(--line);border-radius:8px">'+opts+'</select><button class="logout" data-grant="'+r.person_id+'" type="button">Grant</button>'+(active.length?'<button class="logout" data-revoke="'+active[0].id+'" type="button">Revoke</button>':'')+'</div></td></tr>';
+  }).join('')+'</tbody></table>';
+  $('staffTable').querySelectorAll('[data-grant]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const personId=btn.dataset.grant,role=$('grant-'+personId).value;
+   if(!confirm('Assign institution role "'+role+'" to this staff member?'))return;
+   btn.disabled=true;const {error}=await client.rpc('grant_staff_role',{p_person_id:personId,p_role:role,p_scope_type:'institution',p_scope_id:null});
+   if(error)alert('Role grant failed: '+error.message);else await loadStaff();
+   btn.disabled=false;
+  }));
+  $('staffTable').querySelectorAll('[data-revoke]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const reason=prompt('Role revoke karne ki wajah likhein (minimum 3 characters):');
+   if(reason===null)return;if(reason.trim().length<3){alert('Reason kam az kam 3 characters ka hona chahiye.');return;}
+   if(!confirm('Is role ko revoke kar dein? Action audit log mein record hoga.'))return;
+   btn.disabled=true;const {error}=await client.rpc('revoke_staff_role',{p_role_grant_id:btn.dataset.revoke,p_reason:reason.trim()});
+   if(error)alert('Role revoke failed: '+error.message);else await loadStaff();
+   btn.disabled=false;
+  }));
+ }
+ function showLogin(){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
+ async function count(table){const {count,error}=await client.from(table).select('*',{count:'exact',head:true});return error?null:count;}
+ function metric(label,value){return '<div class="card"><span>'+esc(label)+'</span><strong>'+(value===null?'—':Number(value).toLocaleString())+'</strong></div>';}
+ async function loadOverview(){
+  const names=['people','classes','enrollments','attendance_daily'];
+  const vals=await Promise.all(names.map(count));
+  $('stats').innerHTML=names.map((n,i)=>metric(['People','Classes','Enrollments','Attendance records'][i],vals[i])).join('');
+  const {data,error}=await client.from('people').select('id,full_name,email,status,created_at').order('created_at',{ascending:false}).limit(12);
+  $('peopleTable').innerHTML=error?'<div class="empty">Records are not available for this account. Check staff role and RLS permissions.</div>':renderPeople(data||[]);
+  $('peopleDirectory').innerHTML=error?'<div class="empty">Records are not available for this account.</div>':renderPeople(data||[]);
+  const sets={academic:['academic_sessions','sections','subjects','class_subjects','enrollments'],attendance:['attendance_gate_events','attendance_daily','attendance_class_records'],finance:['fee_categories','fee_structures','student_invoices','payments','expenses']};
+  for(const [id,list] of Object.entries(sets)){const counts=await Promise.all(list.map(count));$(id+'Stats').innerHTML=list.map((t,i)=>metric(t.replaceAll('_',' '),counts[i])).join('');}
+ }
+ function renderPeople(rows){if(!rows.length)return '<div class="empty">No records are visible yet.</div>';return '<table><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Created</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.full_name)+'</td><td>'+esc(r.email||'—')+'</td><td><span class="status">'+esc(r.status)+'</span></td><td>'+esc(r.created_at?new Date(r.created_at).toLocaleDateString():'—')+'</td></tr>').join('')+'</tbody></table>';}
+
+ // AIOU transcript import: client-side PDF text extraction + OCR for photos/scanned PDFs.
+ let extractedPdfData=null;
+ if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+ let ocrWorkerPromise=null;
+ async function getOcrWorker(){
+  if(!window.Tesseract)throw new Error('OCR library load nahi hui. Internet connection check karein.');
+  if(!ocrWorkerPromise)ocrWorkerPromise=Tesseract.createWorker('eng');
+  return ocrWorkerPromise;
+ }
+ function cleanLines(text){return text.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);}
+ function findValue(text,regex){const m=text.match(regex);return m?m[1].replace(/\s+/g,' ').trim():'';}
+ function parseTranscript(text,fileName,pageCount,method){
+  const flat=text.replace(/\r/g,'\n');
+  const fields=[
+   ['Document type','Transcript'],
+   ['DMC number',findValue(flat,/(?:DMC\s*(?:No\.?|Number)?)\s*[:：-]?\s*([A-Z0-9/-]{4,30})/i)],
+   ['Registration number',findValue(flat,/(?:Registration\s*(?:No\.?|Number))\s*[:：-]?\s*([A-Z0-9/-]{4,30})/i)],
+   ['Student name',findValue(flat,/(?:^|\n)\s*Name\s*[:：-]?\s*([A-Z][A-Z .'-]{3,80})/im)],
+   ['Father name',findValue(flat,/(?:Father(?:'s)?\s*Name)\s*[:：-]?\s*([A-Z][A-Z .'-]{3,80})/i)],
+   ['Programme',findValue(flat,/(?:Associate Degree in [A-Z ]+|Bachelor(?:'s)? Degree in [A-Z ]+|Master(?:'s)? Degree in [A-Z ]+)/i)],
+   ['Enrollment semester',findValue(flat,/(?:Enrollment\s*Semester)\s*[:：-]?\s*([A-Z]{3}-\d{4})/i)],
+   ['Final semester',findValue(flat,/(?:Final\s*Semester)\s*[:：-]?\s*([A-Z]{3}-\d{4})/i)],
+   ['Total credits',findValue(flat,/(?:Total\s*Credits)\s*[:：-]?\s*(\d+(?:\.\d+)?)/i)],
+   ['Obtained / total marks',findValue(flat,/(?:Obtained\s*Marks\s*\/?\s*Total\s*Marks)\s*[:：-]?\s*(\d+\s*\/\s*\d+)/i)],
+   ['Percentage / grade',findValue(flat,/(?:Percentage\s*\/?\s*Grade)\s*[:：-]?\s*([0-9.]+\s*\/?\s*[A-F][+-]?)/i)],
+   ['CGPA',findValue(flat,/(?:CGPA)\s*[:：-]?\s*([0-9.]+\s*\/\s*[0-9.]+)/i)],
+   ['Result declared',findValue(flat,/(?:Result\s*Declared\s*on?)\s*[:：-]?\s*([A-Z]{3}\s+\d{1,2},?\s+\d{4}|[0-9/-]{6,12})/i)],
+   ['Date of issue',findValue(flat,/(?:Date\s*of\s*issue)\s*[:：-]?\s*([A-Z]{3}\s+\d{1,2},?\s+\d{4}|[0-9/-]{6,12})/i)]
+  ].map(([field,value])=>({field,value:value||'',matched:!!value}));
+  const lines=cleanLines(flat),courses=[];
+  for(const line of lines){
+   const m=line.match(/\b(SPR|AUT|SUM|WIN)-20\d{2}\s+([A-Z0-9]{3,5})\s+(.+?)\s+(\d{1,2})\s+(\d{1,3})\s+([A-F][+-]?)\s+(\d{1,2}(?:\.\d{1,2})?)/i);
+   if(m)courses.push({semester:m[1].toUpperCase()+'-'+line.match(/20\d{2}/)?.[0],code:m[2],title:m[3].trim(),creditHours:m[4],marks:m[5],grade:m[6],gradePoints:m[7]});
+  }
+  return {fileName,pageCount,method,fields,courses,text};
+ }
+ async function ocrImage(imageSource){
+  const worker=await getOcrWorker();
+  const result=await worker.recognize(imageSource);
+  return result.data.text||'';
+ }
+ async function readPdf(file){
+  if(!window.pdfjsLib)throw new Error('PDF reader library load nahi hui. Internet connection check karein.');
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  const textParts=[];
+  for(let p=1;p<=doc.numPages;p++){
+   const page=await doc.getPage(p),content=await page.getTextContent();
+   const rows=new Map();
+   for(const item of content.items){const y=Math.round(item.transform?.[5]||0);rows.set(y,[...(rows.get(y)||[]),item.str]);}
+   textParts.push([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.join(' ')).join('\n'));
+  }
+  let text=textParts.join('\n\n').trim(),method='PDF text extraction';
+  if(text.length<80){
+   method='OCR (scanned PDF)';
+   const worker=await getOcrWorker(),ocrParts=[];
+   for(let p=1;p<=doc.numPages;p++){
+    $('pdfStatus').textContent='Scanned PDF OCR: page '+p+' / '+doc.numPages+'…';
+    const page=await doc.getPage(p),viewport=page.getViewport({scale:2});
+    const canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    const result=await worker.recognize(canvas);ocrParts.push(result.data.text||'');
+  }
+   text=ocrParts.join('\n\n');
+  }
+  if(!text.trim())throw new Error('PDF se text read nahi ho saka. Clear scan/photo upload karein.');
+  return parseTranscript(text,file.name,doc.numPages,method);
+ }
+ async function readImage(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error('Image JPG, PNG ya WEBP honi chahiye.');
+  const text=await ocrImage(file);
+  if(!text.trim())throw new Error('Image se text read nahi ho saka. Clear, seedhi photo upload karein.');
+  return parseTranscript(text,file.name,1,'OCR (image)');
+ }
+ function renderPdfPreview(data){
+  $('pdfFields').innerHTML=data.fields.map(f=>'<div class="card"><span>'+esc(f.field)+'</span><strong style="font-size:16px;overflow-wrap:anywhere">'+esc(f.value||'Not detected')+'</strong><small class="muted">'+(f.matched?'Detected — verify':'Not detected — manual review')+'</small></div>').join('');
+  $('courseRows').innerHTML=data.courses.length?'<table><thead><tr><th>Semester</th><th>Course code</th><th>Course title</th><th>Cr. hrs</th><th>Marks</th><th>Grade</th><th>GP</th></tr></thead><tbody>'+data.courses.map(c=>'<tr><td>'+esc(c.semester)+'</td><td>'+esc(c.code)+'</td><td>'+esc(c.title)+'</td><td>'+esc(c.creditHours)+'</td><td>'+esc(c.marks)+'</td><td>'+esc(c.grade)+'</td><td>'+esc(c.gradePoints)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">Course rows reliably detect nahi huay. OCR text ko neeche check karein; course table manual review ki zaroorat ho sakti hai.</div>';
+  $('pdfText').value=data.text;$('pdfPreview').classList.remove('hidden');
+ }
+ function downloadFile(name,content,type){
+  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ $('pdfFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  $('pdfPreview').classList.add('hidden');$('pdfStatus').textContent='Document process ho raha hai…';
+  try{
+   if(file.size>20*1024*1024)throw new Error('File 20 MB se chhoti honi chahiye.');
+   extractedPdfData=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')?await readPdf(file):await readImage(file);
+   renderPdfPreview(extractedPdfData);
+   $('pdfStatus').textContent=extractedPdfData.method+' complete. '+extractedPdfData.fields.filter(x=>x.value).length+' profile fields aur '+extractedPdfData.courses.length+' course rows detect huay. Har value verify karein.';
+  }catch(err){extractedPdfData=null;$('pdfStatus').textContent=err.message||'Import process fail ho gaya.';}
+ });
+ $('downloadJson').addEventListener('click',()=>{if(!extractedPdfData)return;downloadFile('aiou-transcript-import-preview.json',JSON.stringify(extractedPdfData,null,2),'application/json');});
+ $('downloadText').addEventListener('click',()=>{if(!extractedPdfData)return;downloadFile('aiou-transcript-ocr-text.txt',extractedPdfData.text,'text/plain');});
+
+
+ let selectedPerson=null,savedImportId=null;
+ $('studentSearch').addEventListener('input',async e=>{
+  const term=e.target.value.trim();selectedPerson=null;$('selectedStudent').textContent='No student selected.';$('approveImport').disabled=true;
+  if(term.length<2){$('studentMatches').innerHTML='';return;}
+  const {data,error}=await client.from('people').select('id,full_name,father_name,email').eq('person_type','student').ilike('full_name','%'+term+'%').limit(15);
+  if(error){$('studentMatches').innerHTML='<div class="empty">Student search unavailable. Check staff role and RLS.</div>';return;}
+  $('studentMatches').innerHTML=(data||[]).map(p=>'<button type="button" class="logout" data-person="'+esc(p.id)+'" style="text-align:left;white-space:normal"><strong>'+esc(p.full_name)+'</strong><br><small>'+esc(p.father_name||'Father name not recorded')+' · '+esc(p.email||'No email')+'</small></button>').join('')||'<div class="empty">No matching student found.</div>';
+  $('studentMatches').querySelectorAll('[data-person]').forEach(btn=>btn.addEventListener('click',()=>{
+   selectedPerson=(data||[]).find(x=>x.id===btn.dataset.person);savedImportId=null;
+   $('selectedStudent').textContent='Selected: '+selectedPerson.full_name+' · '+(selectedPerson.father_name||'Father name not recorded');
+   $('syncStatus').textContent='Student selected. Save transcript for review first.';
+   $('approveImport').disabled=true;
+  }));
+ });
+ $('saveImport').addEventListener('click',async()=>{
+  if(!extractedPdfData){$('syncStatus').textContent='Pehle transcript upload aur extract karein.';return;}
+  if(!selectedPerson){$('syncStatus').textContent='Pehle existing student select karein.';return;}
+  if(!extractedPdfData.courses.length){$('syncStatus').textContent='Course rows detect nahi huay; reliable data ke baghair save/sync rok diya gaya.';return;}
+  $('saveImport').disabled=true;$('syncStatus').textContent='Saving transcript for review…';
+  try{
+   const payload={source_filename:extractedPdfData.fileName,extraction_method:extractedPdfData.method,raw_text:extractedPdfData.text,extracted_fields:Object.fromEntries(extractedPdfData.fields.map(x=>[x.field,x.value])),matched_person_id:selectedPerson.id,status:'matched'};
+   const {data:head,error:headErr}=await client.from('aiou_transcript_imports').insert(payload).select('id').single();
+   if(headErr)throw headErr;
+   const rows=extractedPdfData.courses.map(c=>({import_id:head.id,semester:c.semester,course_code:c.code,course_title:c.title,credit_hours:Number(c.creditHours),marks:c.marks===''?null:Number(c.marks),grade:c.grade||null,grade_points:c.gradePoints===''?null:Number(c.gradePoints)}));
+   const {error:courseErr}=await client.from('aiou_transcript_courses').insert(rows);
+   if(courseErr)throw courseErr;
+   savedImportId=head.id;$('approveImport').disabled=false;
+   $('syncStatus').textContent='Saved as MATCHED / pending approval. '+rows.length+' course rows ready. Academic history abhi update nahi hui.';
+  }catch(err){$('syncStatus').textContent='Save failed: '+(err.message||'Check staff permissions and database policies.');}
+  finally{$('saveImport').disabled=false;}
+ });
+ $('approveImport').addEventListener('click',async()=>{
+  if(!savedImportId)return;
+  if(!confirm('Confirm: selected student ke academic history mein transcript courses add karein? Existing records overwrite nahi honge.'))return;
+  $('approveImport').disabled=true;$('syncStatus').textContent='Approving and syncing…';
+  const {data,error}=await client.rpc('approve_aiou_transcript_import',{p_import_id:savedImportId});
+  if(error){$('syncStatus').textContent='Approval failed: '+error.message;$('approveImport').disabled=false;return;}
+  $('syncStatus').textContent='Approved. '+(data.inserted_courses||0)+' new course records academic history mein add huay. Duplicate rows skip ki gayi.';
+ });
+
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
+ $('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){$('loginError').textContent='Enter your registered email first.';$('loginError').classList.remove('hidden');return;}const {error}=await client.auth.resetPasswordForEmail(email);$('loginError').textContent=error?error.message:'If this email is registered, a password reset link has been sent.';$('loginError').classList.remove('hidden');});
+ $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','students','staff','academics','attendance','finance','import','superAdmin','studentPortal'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
+  if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
+  if(btn.dataset.page==='students'){await loadStudentOptions();await loadStudents();}}));
+ $('studentForm').addEventListener('submit',async e=>{
+ e.preventDefault();const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
+ if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist')){$('studentFormStatus').textContent='Admin or receptionist access required.';return;}
+ const b=$('studentSave');b.disabled=true;b.textContent='Registering…';$('studentFormStatus').textContent='Saving admission and learner profile…';
+ const args={p_full_name:$('studentName').value.trim(),p_father_name:$('studentFather').value.trim()||null,p_gender:$('studentGender').value||null,p_date_of_birth:$('studentDob').value||null,p_phone:$('studentPhone').value.trim()||null,p_email:$('studentEmail').value.trim()||null,p_postal_address:$('studentAddress').value.trim()||null,p_admission_no:$('studentAdmission').value.trim().toUpperCase(),p_admitted_session_id:$('studentSession').value,p_blood_group:$('studentBlood').value||null,p_emergency_contact:$('studentEmergency').value.trim()||null,p_class_id:$('studentClass').value||null,p_section_id:$('studentSection').value||null,p_roll_no:$('studentRoll').value.trim()||null};
+ const {data,error}=await client.rpc('create_student_admission',args);b.disabled=false;b.textContent='Register student';
+ if(error){$('studentFormStatus').textContent='Admission failed: '+error.message;return;}
+ $('studentForm').reset();$('studentFormStatus').textContent='Student registered successfully. Record ID: '+data;
+ await loadStudentOptions();await loadStudents();await loadOverview();
+ });
+ $('studentClass').addEventListener('change',loadStudentSections);$('studentFilter').addEventListener('input',loadStudents);
+ $('staffJoined').value=new Date().toISOString().slice(0,10);
+ $('staffForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(accessContext?.is_super_admin!==true){$('staffFormStatus').textContent='Admin access required.';return;}
+  const b=$('staffSave');b.disabled=true;b.textContent='Creating…';$('staffFormStatus').textContent='Validating and saving staff record…';
+  const args={p_full_name:$('staffName').value.trim(),p_email:$('staffEmail').value.trim()||null,p_phone:$('staffPhone').value.trim()||null,p_employee_no:$('staffNo').value.trim().toUpperCase(),p_designation:$('staffDesignation').value.trim(),p_department:$('staffDepartment').value.trim()||null,p_employment_type:$('staffEmployment').value,p_joined_on:$('staffJoined').value,p_qualification:$('staffQualification').value.trim()||null};
+  const {data,error}=await client.rpc('create_staff_record',args);
+  b.disabled=false;b.textContent='Create staff record';
+  if(error){$('staffFormStatus').textContent='Could not create: '+error.message;return;}
+  $('staffForm').reset();$('staffJoined').value=new Date().toISOString().slice(0,10);$('staffFormStatus').textContent='Staff record created successfully. Person ID: '+data;
+  await loadStaff();await loadOverview();
+ });
+ $('staffRefresh').addEventListener('click',loadStaff);
+ client.auth.getSession().then(({data})=>data.session?showApp(data.session):showLogin());
+ client.auth.onAuthStateChange((_event,session)=>session?showApp(session):showLogin());
+})();
+</script>
+</body></html>
