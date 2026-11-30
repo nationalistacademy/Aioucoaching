@@ -82,6 +82,16 @@ end $$;
 - The transcript workflow is not a substitute for human verification. OCR quality and authenticated end-to-end access must be tested with real institutional accounts.
 - Role provisioning is a one-time Supabase Dashboard + SQL bootstrap as documented above. No password or service-role key is embedded in the frontend.
 
+## Linked LMS student identity (source-only Phase 1)
+
+The existing CMS staff workspace now has a role-gated link at `student-linking.html`. Super Admin/receptionist users can issue a single-use code for an existing active CMS student record. The student redeems it from the existing LMS account at `../lms/link-cms-student.html`.
+
+The CMS-only SQL source is [20261130150000_student_identity_link.sql](../supabase/cms-migrations/20261130150000_student_identity_link.sql); the Edge Function source is [student-identity-link](../supabase/cms-functions/student-identity-link/index.ts). Neither has been applied/deployed. The function must be deployed with `verify_jwt=false` because it manually validates CMS staff tokens and LMS student tokens against their respective Auth issuers. Configure its environment variables and exact CORS origins only after a separately approved deployment plan.
+
+The bridge fails closed unless the LMS email is verified and matches the existing CMS student's email and latest active roll number. Codes are stored as hashes, expire after seven days, and are single-use. The CMS private tables/RPCs are service-role-only. This identity mapping is the first integration slice; a scoped read-only CMS student-data endpoint is still required before the CMS student portal's profile, timetable and approved academic records can appear in the LMS dashboard.
+
+**Current data note:** the last read-only inspection found no CMS student rows/enrollments to issue codes for yet (the existing `people` records were staff). The page therefore remains empty until legitimate CMS student records exist. Do not create dummy production student data for testing.
+
 ## Deployment
 
 - Vercel project: `aioucoaching`
