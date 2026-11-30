@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f67938">
+<title>Student Access Codes — AIOU Coaching</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#17202a;--muted:#64748b;--line:#e2e8f0;--brand:#f67938;--brand-dark:#c65316;--danger:#b91c1c;--success:#047857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1000px;margin:auto;padding:22px}.top,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--brand-dark)}h1{margin:7px 0;font-size:26px}.muted{color:var(--muted);line-height:1.55}.panel{margin-top:16px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}.student{border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}.student h3{margin:0 0 6px;font-size:17px}.meta{font-size:13px;color:var(--muted);line-height:1.6}.btn{min-height:42px;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer;background:var(--brand);color:white}.btn:disabled{opacity:.6;cursor:wait}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.codebox{margin-top:12px;padding:12px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa}.codebox label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.code-row{display:flex;gap:8px}.code-row input{min-width:0;flex:1;padding:9px;border:1px solid #fdba74;border-radius:8px;font:700 13px ui-monospace,monospace}.notice{display:none;padding:12px 14px;border-radius:12px;margin-top:14px;background:#fff7ed;color:#9a3412}.notice.error{background:#fef2f2;color:var(--danger)}.notice.success{background:#ecfdf5;color:var(--success)}.empty{padding:24px;text-align:center;border:1px dashed #cbd5e1;border-radius:14px;color:var(--muted)}.top-actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:600px){.wrap{padding:12px}.top,.panel{padding:15px}.code-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+ <div><div class="brand">AIOU COACHING · ADMIN</div><h1>Student access codes</h1><div id="who" class="muted">Checking administrator access…</div></div>
+ <div class="top-actions"><a class="btn secondary" href="./admin.html" style="text-decoration:none;display:inline-flex;align-items:center">LMS Admin</a><button id="logout" class="btn secondary" type="button">Sign out</button></div>
+</header>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<section class="panel">
+ <div class="toolbar"><div><h2 style="margin:0">Unlinked student records</h2><p class="muted" style="margin:5px 0 0">Generate a one-time code for an existing student record. Only authorized administrators can issue codes.</p></div><button id="refresh" class="btn secondary" type="button">Refresh list</button></div>
+ <div id="students" class="list"><div class="empty">Loading student records…</div></div>
+</section>
+<section class="panel">
+ <strong>Important</strong>
+ <p class="muted" style="margin-bottom:0">A new code revokes any earlier unused code for the same student. The code is shown only once here; give it directly to the correct student through a private channel. Do not post codes in public groups.</p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(() => {
+ const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
+ const $=id=>document.getElementById(id);
+ const notice=$('notice'),list=$('students');
+ function show(message,type=''){notice.textContent=message;notice.className='notice'+(type?' '+type:'');notice.style.display='block'}
+ function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node}
+ async function requireAdmin(){
+  const {data,error}=await supabase.auth.getUser();
+  if(error||!data.user){location.replace('./signin-signup.html');return false}
+  const {data:profile,error:profileError}=await supabase.from('profiles').select('role,full_name').eq('id',data.user.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(profile?.role!=='admin'){show('Is page ke liye administrator permission required hai.','error');list.replaceChildren(el('div','empty','Aapke account ko student access codes issue karne ki permission nahi hai.'));return false}
+  $('who').textContent=(profile.full_name||data.user.email)+' · Administrator';
+  return true;
+ }
+ async function loadStudents(){
+  list.replaceChildren(el('div','empty','Loading student records…'));
+  const {data,error}=await supabase.from('students').select('id,full_name,roll_no,course,batch,auth_user_id').is('auth_user_id',null).order('roll_no',{ascending:true}).limit(250);
+  if(error)throw error;
+  list.replaceChildren();
+  if(!data?.length){list.append(el('div','empty','Koi unlinked student record nahi mila.'));return}
+  for(const student of data){
+   const card=el('article','student');
+   card.append(el('h3','',student.full_name||'Unnamed student'));
+   card.append(el('div','meta','Roll no: '+(student.roll_no||'—')));
+   card.append(el('div','meta','Programme/course: '+(student.course||'—')));
+   card.append(el('div','meta','Batch: '+(student.batch||'—')));
+   const action=el('button','btn','Generate one-time code');action.type='button';action.addEventListener('click',()=>issueCode(student,action,card));
+   const actions=el('div','');actions.style.marginTop='12px';actions.append(action);card.append(actions);
+   list.append(card);
+  }
+ }
+ async function issueCode(student,button,card){
+  button.disabled=true;button.textContent='Generating…';
+  try{
+   const {data,error}=await supabase.functions.invoke('student-registration',{body:{action:'issue',student_id:student.id}});
+   if(error)throw error;
+   if(!data?.code||!data?.expires_at)throw new Error('Registration service ne code return nahi kiya.');
+   const box=el('div','codebox');
+   box.append(el('label','', 'One-time code · expires '+new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}).format(new Date(data.expires_at))));
+   const row=el('div','code-row');
+   const input=el('input');input.type='text';input.readOnly=true;input.value=data.code;input.setAttribute('aria-label','One-time student registration code');
+   const copy=el('button','btn secondary','Copy');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.code);copy.textContent='Copied'}catch{input.focus();input.select();copy.textContent='Select and copy'}});
+   row.append(input,copy);box.append(row);
+   const old=card.querySelector('.codebox');if(old)old.remove();
+   card.append(box);
+   show('Code generate ho gaya. Isay sirf isi student ko privately dein.','success');
+  }catch(error){show(error.message||'Code generate nahi ho saka.','error')}
+  finally{button.disabled=false;button.textContent='Generate new code'}
+ }
+ $('refresh').addEventListener('click',async()=>{try{await loadStudents();show('Student list refresh ho gayi.','success')}catch(error){show(error.message||'Student list load nahi ho saki.','error')}});
+ $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.replace('./signin-signup.html')});
+ (async()=>{try{if(await requireAdmin())await loadStudents()}catch(error){show(error.message||'Admin page load nahi ho saka.','error');list.replaceChildren(el('div','empty','Records unavailable.'))}})();
+})();
+</script>
+</body>
+</html>

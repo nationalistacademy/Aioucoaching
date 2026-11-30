@@ -13,19 +13,25 @@
 <body>
 <main class="wrap">
 <section class="top">
-<div><div class="brand">AIOU COACHING LMS</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div></div>
+<div><div class="brand">AIOU COACHING LMS</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="muted" id="studentMeta"></div></div>
 <button class="logout" id="logout" type="button">Logout</button>
 </section>
 <div id="error" class="error"></div>
 <section class="stats">
-<div class="stat"><span class="muted">Enrolled courses</span><strong id="courseCount">0</strong></div>
-<div class="stat"><span class="muted">Completed lessons</span><strong id="lessonCount">0</strong></div>
-<div class="stat"><span class="muted">Overall progress</span><strong id="progressCount">0%</strong></div>
+<div class="stat"><span class="muted">Courses in academic record</span><strong id="courseCount">0</strong></div>
+<div class="stat"><span class="muted">Academic records</span><strong id="lessonCount">0</strong></div>
+<div class="stat"><span class="muted">Recent study time</span><strong id="progressCount">0%</strong></div>
 </section>
 <section class="layout">
-<div class="panel"><h2>📚 My Courses</h2><div id="courses" class="courses"><div class="loading">Loading your courses…</div></div></div>
-<aside class="panel"><h2>📢 Announcements</h2><div id="announcements"><div class="loading">Loading announcements…</div></div></aside>
+<div class="panel"><h2>📘 Academic records</h2><div id="records" class="courses"><div class="loading">Loading your academic records…</div></div></div>
+<aside class="panel"><h2>🗓️ Study plan</h2><div id="studyPlans"><div class="loading">Loading your study plan…</div></div></aside>
 </section>
+<section class="layout">
+<div class="panel"><h2>📝 Assignment submissions</h2><div id="submissions"><div class="loading">Loading your submissions…</div></div></div>
+<aside class="panel"><h2>⏱️ Study & attendance log</h2><div id="attendance"><div class="loading">Loading your study activity…</div></div></aside>
+</section>
+<section class="panel" style="margin-top:16px"><h2>📚 AIOU course catalogue</h2><p class="muted">Official AIOU catalogue records are shown here. Academy lessons, quizzes and course enrollments will be connected after the existing learning schema is reconciled; this page does not create duplicate course records.</p><div id="catalogue" class="courses"><div class="loading">Loading course catalogue…</div></div></section>
+<section class="panel" style="margin-top:16px"><h2>📄 Transcript import history</h2><div id="imports"><div class="loading">Loading import history…</div></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
@@ -35,81 +41,111 @@ const signInPath='./signin-signup.html';
 const app=document.querySelector('.wrap');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentUser=null;
-let progressRows=[];
-
 function showError(message){const el=document.getElementById('error');el.textContent=message;el.style.display='block'}
 function hideError(){document.getElementById('error').style.display='none'}
-function progressForLesson(id){return progressRows.find(x=>x.lesson_id===id)?.completed===true}
-
+function empty(message){return '<div class="empty">'+esc(message)+'</div>'}
+function formatDate(value,withTime=false){
+ if(!value)return '—';
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return '—';
+ return date.toLocaleString('en-PK',{timeZone:'Asia/Karachi',year:'numeric',month:'short',day:'numeric',...(withTime?{hour:'2-digit',minute:'2-digit'}:{})});
+}
+function formatNumber(value){return value==null?'—':Number(value).toLocaleString('en-PK',{maximumFractionDigits:2})}
 async function loadDashboard(){
-  hideError();
-  const [enrollRes,progressRes,courseRes,announceRes]=await Promise.all([
-    supabase.from('enrollments').select('id,course_id,status,enrolled_at').eq('student_id',currentUser.id).neq('status','cancelled'),
-    supabase.from('lesson_progress').select('lesson_id,completed').eq('student_id',currentUser.id),
-    supabase.from('courses').select('id,title,slug,description,thumbnail_url,published').eq('published',true).order('created_at',{ascending:false}),
-    supabase.from('course_announcements').select('id,course_id,title,body,created_at').eq('published',true).order('created_at',{ascending:false}).limit(8)
-  ]);
-  for(const result of [enrollRes,progressRes,courseRes,announceRes])if(result.error)throw result.error;
-  const enrollments=enrollRes.data||[]; progressRows=progressRes.data||[]; const courses=courseRes.data||[]; const announcements=announceRes.data||[];
-  const enrolledIds=new Set(enrollments.map(x=>x.course_id));
-  document.getElementById('courseCount').textContent=enrollments.length;
-  document.getElementById('lessonCount').textContent=progressRows.filter(x=>x.completed).length;
-  renderAnnouncements(announcements, courses);
-  await renderCourses(courses.filter(c=>enrolledIds.has(c.id)), enrollments);
-  const allLessons=await getLessonCounts(courses.filter(c=>enrolledIds.has(c.id)).map(c=>c.id));
-  const total=allLessons.reduce((n,x)=>n+x.total,0), done=progressRows.filter(x=>x.completed).length;
-  document.getElementById('progressCount').textContent=total?Math.round(done/total*100)+'%':'0%';
+ hideError();
+ const queries=await Promise.all([
+  supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,marks_obtained,total_marks,grade,grade_points,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(100),
+  supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id',currentUser.id).order('start_date',{ascending:false}),
+  supabase.from('study_plans').select('id,title,details,due_at,completed,created_at').eq('user_id',currentUser.id).order('due_at',{ascending:true}).limit(20),
+  supabase.from('assignment_submissions').select('id,course_code,assignment_title,status,submitted_at,feedback,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(20),
+  supabase.from('attendance_logs').select('id,course_code,activity_date,activity_type,minutes,notes').eq('user_id',currentUser.id).order('activity_date',{ascending:false}).limit(20),
+  supabase.from('cms_import_jobs').select('id,source_file_name,status,warnings,created_at,approved_at,applied_at,error_message').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10),
+  supabase.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published',true).order('course_code',{ascending:true}).limit(50)
+ ]);
+ for(const result of queries)if(result.error)throw result.error;
+ const [recordsRes,semestersRes,plansRes,submissionsRes,attendanceRes,importsRes,coursesRes]=queries;
+ const records=recordsRes.data||[],semesters=semestersRes.data||[],plans=plansRes.data||[],submissions=submissionsRes.data||[],attendance=attendanceRes.data||[],imports=importsRes.data||[],courses=coursesRes.data||[];
+ const uniqueCourses=new Set(records.map(row=>row.course_code).filter(Boolean));
+ const studyMinutes=attendance.reduce((sum,row)=>sum+Math.max(0,Number(row.minutes)||0),0);
+ document.getElementById('courseCount').textContent=uniqueCourses.size;
+ document.getElementById('lessonCount').textContent=records.length;
+ document.getElementById('progressCount').textContent=(studyMinutes/60).toFixed(1)+'h';
+ renderRecords(records,semesters);renderStudyPlans(plans);renderSubmissions(submissions);renderAttendance(attendance);renderImports(imports);renderCatalogue(courses);
 }
-
-async function getLessonCounts(courseIds){
-  if(!courseIds.length)return [];
-  const {data,error}=await supabase.from('lessons').select('id,course_id,title,slug,sort_order,published').in('course_id',courseIds).eq('published',true).order('sort_order');
-  if(error)throw error;
-  return courseIds.map(id=>{const lessons=(data||[]).filter(x=>x.course_id===id);return {id,total:lessons.length,lessons}});
+function renderRecords(records,semesters){
+ const box=document.getElementById('records');
+ if(!records.length){box.innerHTML=empty('Abhi academic records add nahi huay. Transcript import ya admin sync ke baad yahan nazar aayenge.');return}
+ const labels=new Map(semesters.map(row=>[row.id,row.semester_label]));
+ box.innerHTML=records.map(row=>{
+  const semester=labels.get(row.semester_id);
+  const marks=row.marks_obtained==null?'Marks pending':formatNumber(row.marks_obtained)+(row.total_marks==null?'':' / '+formatNumber(row.total_marks));
+  const details=[semester?'Semester: '+semester:null,row.credit_hours==null?null:'Credit hours: '+formatNumber(row.credit_hours),row.grade_points==null?null:'Grade points: '+formatNumber(row.grade_points)].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><div><span class="badge">'+esc(row.course_code||'AIOU course')+'</span><h3>'+esc(row.course_title)+'</h3></div><span class="badge">'+esc(row.grade||'Pending')+'</span></div><p>'+esc(details||'Academic record')+'</p><div class="course-foot"><span>'+esc(marks)+'</span><span>'+esc(formatDate(row.created_at))+'</span></div></article>';
+ }).join('');
 }
-
-async function renderCourses(courses,enrollments){
-  const box=document.getElementById('courses');
-  if(!courses.length){box.innerHTML='<div class="empty">You have no active course enrollment yet.</div>';return}
-  const groups=await getLessonCounts(courses.map(c=>c.id));
-  box.innerHTML=groups.map(group=>{
-    const c=courses.find(x=>x.id===group.id); const done=group.lessons.filter(l=>progressForLesson(l.id)).length; const pct=group.total?Math.round(done/group.total*100):0;
-    return `<article class="course"><div class="course-head"><div><span class="badge">${esc(enrollments.find(e=>e.course_id===c.id)?.status||'active')}</span><h3>${esc(c.title)}</h3></div><span class="muted">${pct}%</span></div><p>${esc(c.description||'Continue your AIOU Coaching lessons and track your progress here.')}</p><div class="progress"><i style="width:${pct}%"></i></div><div class="course-foot"><span class="muted">${done}/${group.total} lessons completed</span></div><div class="lessons">${group.lessons.length?group.lessons.map(l=>`<div class="lesson"><div><div class="lesson-title">${esc(l.title)}</div><small>Lesson ${Number(l.sort_order)+1}</small></div><button class="complete ${progressForLesson(l.id)?'done':''}" data-lesson="${l.id}" type="button">${progressForLesson(l.id)?'✓ Completed':'Mark complete'}</button></div>`).join(''):'<div class="empty">No published lessons yet.</div>'}</div></article>`;
-  }).join('');
-  box.querySelectorAll('[data-lesson]').forEach(btn=>btn.addEventListener('click',()=>toggleLesson(btn.dataset.lesson,btn)));
+function renderStudyPlans(plans){
+ const box=document.getElementById('studyPlans');
+ if(!plans.length){box.innerHTML=empty('Aapka study plan abhi khali hai.');return}
+ box.innerHTML=plans.map(row=>{
+  const detail=row.details&&typeof row.details==='object'?(row.details.description||row.details.note||row.details.notes||''):'';
+  return '<div class="announcement"><b>'+esc(row.title)+'</b><div class="muted">'+esc(row.completed?'Completed':row.due_at?'Due: '+formatDate(row.due_at,true):'No due date')+'</div>'+(detail?'<p>'+esc(detail)+'</p>':'')+'</div>';
+ }).join('');
 }
-
-function renderAnnouncements(items,courses){
-  const box=document.getElementById('announcements');
-  if(!items.length){box.innerHTML='<div class="empty">No announcements yet.</div>';return}
-  box.innerHTML=items.map(a=>{const course=courses.find(c=>c.id===a.course_id);return `<div class="announcement"><b>${esc(a.title)}</b><div class="muted">${esc(course?.title||'Course')} · ${new Date(a.created_at).toLocaleDateString()}</div><p>${esc(a.body)}</p></div>`}).join('');
+function renderSubmissions(items){
+ const box=document.getElementById('submissions');
+ if(!items.length){box.innerHTML=empty('Abhi koi assignment submission record nahi hai.');return}
+ box.innerHTML=items.map(row=>{
+  const feedback=row.feedback?'<p>'+esc(row.feedback)+'</p>':'<p class="muted">Feedback abhi available nahi.</p>';
+  return '<div class="announcement"><b>'+esc(row.assignment_title)+'</b><div class="muted">'+esc(row.course_code)+' · '+esc(row.status)+' · '+esc(formatDate(row.submitted_at||row.created_at,true))+'</div>'+feedback+'</div>';
+ }).join('');
 }
-
-async function toggleLesson(lessonId,button){
-  button.disabled=true;
-  const completed=button.classList.contains('done');
-  const payload={student_id:currentUser.id,lesson_id:lessonId,completed:!completed,completed_at:completed?null:new Date().toISOString()};
-  try{
-    const {error}=await supabase.from('lesson_progress').upsert(payload,{onConflict:'student_id,lesson_id'});
-    if(error)throw error;
-    await loadDashboard();
-  }catch(error){showError(error.message||'Could not update lesson progress.');button.disabled=false}
+function renderAttendance(items){
+ const box=document.getElementById('attendance');
+ if(!items.length){box.innerHTML=empty('Abhi study/attendance activity record nahi hui.');return}
+ box.innerHTML=items.map(row=>{
+  const minutes=Math.max(0,Number(row.minutes)||0);
+  return '<div class="announcement"><b>'+esc(row.course_code||'Study activity')+' · '+esc(row.activity_type)+'</b><div class="muted">'+esc(formatDate(row.activity_date))+' · '+minutes+' minutes</div>'+(row.notes?'<p>'+esc(row.notes)+'</p>':'')+'</div>';
+ }).join('');
 }
-
+function renderImports(items){
+ const box=document.getElementById('imports');
+ if(!items.length){box.innerHTML=empty('Koi transcript/CMS import history nahi mili.');return}
+ box.innerHTML=items.map(row=>{
+  const warningCount=Array.isArray(row.warnings)?row.warnings.length:0;
+  const detail=row.error_message?'<p class="muted">'+esc(row.error_message)+'</p>':'';
+  return '<div class="announcement"><b>'+esc(row.source_file_name)+'</b><div class="muted">'+esc(row.status)+' · '+esc(formatDate(row.created_at,true))+' · '+warningCount+' warnings</div>'+detail+'</div>';
+ }).join('');
+}
+function renderCatalogue(items){
+ const box=document.getElementById('catalogue');
+ if(!items.length){box.innerHTML=empty('Published AIOU course catalogue filhal available nahi.');return}
+ box.innerHTML=items.map(row=>{
+  const meta=[row.programme,row.level,row.credit_hours==null?null:formatNumber(row.credit_hours)+' credit hours'].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><div><span class="badge">'+esc(row.course_code)+'</span><h3>'+esc(row.course_title)+'</h3></div></div><p>'+esc(meta||'AIOU course catalogue')+'</p></article>';
+ }).join('');
+}
 async function initializeDashboard(){
-  try{
-    const {data,error}=await supabase.auth.getUser();
-    if(error||!data.user){location.replace(signInPath);return}
-    currentUser=data.user;
-    document.getElementById('email').textContent=currentUser.email||'';
-    document.getElementById('welcome').textContent='Welcome, '+(currentUser.user_metadata?.full_name||'Student')+' 👋';
-    app.style.visibility='visible';
-    await loadDashboard();
-  }catch(error){app.style.visibility='visible';showError(error.message||'Could not load your LMS data.')}
+ try{
+  const {data,error}=await supabase.auth.getUser();
+  if(error||!data.user){location.replace(signInPath);return}
+  currentUser=data.user;
+  const {data:profile,error:profileError}=await supabase.from('profiles').select('role,student_id,full_name').eq('id',currentUser.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(profile?.role==='admin'){location.replace('./admin.html');return}
+  if(profile?.role==='student'&&!profile.student_id){location.replace('./link-student.html');return}
+  document.getElementById('email').textContent=currentUser.email||'';
+  document.getElementById('welcome').textContent='Welcome, '+(profile?.full_name||currentUser.user_metadata?.full_name||'Student')+' 👋';
+  document.getElementById('studentMeta').textContent=profile?.student_id?'AIOU Student ID: '+profile.student_id:'';
+  app.style.visibility='visible';
+  await loadDashboard();
+ }catch(error){app.style.visibility='visible';showError(error.message||'Could not load your LMS data.')}
 }
-
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace(signInPath)});
-document.getElementById('logout').onclick=async()=>{const button=document.getElementById('logout');button.disabled=true;button.textContent='Signing out…';try{const {error}=await supabase.auth.signOut();if(error)throw error;location.replace(signInPath)}catch(error){button.disabled=false;button.textContent='Logout';showError(error.message||'Sign out failed. Please try again.')}};
+document.getElementById('logout').onclick=async()=>{
+ const button=document.getElementById('logout');button.disabled=true;button.textContent='Signing out…';
+ try{const {error}=await supabase.auth.signOut();if(error)throw error;location.replace(signInPath)}
+ catch(error){button.disabled=false;button.textContent='Logout';showError(error.message||'Sign out failed. Please try again.')}
+};
 initializeDashboard();
 </script>
 </body>

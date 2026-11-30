@@ -1,6 +1,6 @@
 # AIOU Coaching — persistent project memory for AI models
 
-_Last reviewed: 2026-11-02. This is a maintained project brief, not a claim that every remembered item has been re-verified against the live product._
+_Last reviewed: 2026-11-30. This is a maintained project brief, not a claim that every remembered item has been re-verified against the live product._
 
 ## 1. What this project is
 AIOU Coaching is an independent educational support website and tools project for learners associated with Allama Iqbal Open University (AIOU), Pakistan. Its purpose is to help students understand course questions, practise, organize study work, improve their own drafts, and create clean study documents.
@@ -57,8 +57,10 @@ A content/study drafting experience exists or has been planned in `tools/studio.
 ### Educational content and Blogger
 The Blogger site is a key public distribution channel. Content areas discussed include solved/practice assignment guidance, guess/practice papers, past papers, notes, course-code resources, workshop and admission guidance, and student process explainers. Content must be accurate, genuinely useful, current-dated where necessary, and not mass-produced filler.
 
-### LMS and authentication
-An LMS and quiz roadmap has existed, including student progress and authorization requirements. The owner has explicitly deprioritized LMS work in favour of free student-facing tools. Do not expand, migrate, deploy, or alter LMS/auth/quiz/enrollment/score/student-data systems unless asked.
+### LMS, CMS and authentication
+On 2026-11-29, the owner explicitly reprioritized completing the existing AIOU Coaching CMS/LMS as the main Digital Academy. Continue in the existing `Aioucoaching` repository; do not create a standalone KPI product, parallel academy application, or new Supabase project. The intended long-term academy surface is the existing `lms/` application and the existing AIOU Coaching Supabase project (`tjfqkawhojobdartjoki`). The current `cms/` application and its Supabase project (`rumigitmputjpemgwpza`) contain existing staff/operations workflows that must be audited and safely reconciled, not blindly discarded. Preserve accounts, student records, catalogue data, notification automation, and RLS. No production migrations, Auth/config changes, data migration, merge, or deployment without separate explicit approval.
+
+The 2026-11-30 read-only audit found that the AIOU project includes both public AIOU/student tables and a `college` schema; the latter was missed by earlier public-only inventory. The LMS frontend still expects legacy public course/enrollment/lesson/quiz tables and `courses.title/description/published`, while the canonical AIOU catalogue uses bigint IDs and `course_code/course_title/is_published`. See `docs/CMS-LMS-INTEGRATION-AUDIT.md` before changing the contract.
 
 ## 5. Technical context (verify before changing)
 The repository README describes:
