@@ -63,7 +63,7 @@ begin
       and revoked_at is null
   ) then
     insert into public.person_roles (person_id, role, scope_type, scope_id, granted_by)
-    values (v_person_id, 'admin', 'institution', null, null);
+    values (v_person_id, 'admin', 'institution', null, v_uid);
   end if;
 end $$;
 ```
