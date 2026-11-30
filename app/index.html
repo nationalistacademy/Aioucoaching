@@ -4,20 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f6f7f9">
-<title>AIOU Coaching — College Workspace</title>
-<meta name="description" content="College management workspace: admissions, attendance, fees, results and parent portal.">
+<script>
+  // Apply the saved theme before the stylesheet paints.
+  try {
+    var theme = localStorage.getItem('cms.theme') || 'system';
+    var accent = localStorage.getItem('cms.accent') || 'green';
+    var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.accent = accent;
+  } catch (e) {}
+</script>
+<title>Coaching Management System</title>
+<meta name="description" content="Coaching management workspace: admissions, attendance, fees, results and parent portal.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="scrim" id="scrim" hidden></div>
 <div class="shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">A</span>
+      <span class="brand-mark" aria-hidden="true">C</span>
       <span>
-        <strong translate="no">AIOU Coaching</strong>
-        <small>College workspace</small>
+        <strong translate="no">Coaching Management System</strong>
+        <small>Powered by Nationalist Academy</small>
       </span>
     </div>
     <nav class="nav" aria-label="Main">

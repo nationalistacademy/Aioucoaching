@@ -1,16 +1,16 @@
-/* Data layer for the college workspace.
+/* Data layer for the coaching workspace.
  *
  * Two modes, one interface:
- *   demo  — seeded sample college in localStorage. No network, no keys. Default.
+ *   demo  — seeded sample workspace in localStorage. No network, no keys. Default.
  *   live  — the Supabase project's PostgREST API (schema "college") with your own session token.
  *
  * Nothing here is a secret: the anon key is a public client key and RLS does the enforcing.
  * The service-role key must never reach this file or the browser.
  */
 
-const CONFIG_KEY = 'aiou.saas.config.v1';
-const SESSION_KEY = 'aiou.saas.session.v1';
-const DEMO_KEY = 'aiou.saas.demo.v2';
+const CONFIG_KEY = 'cms.config.v1';
+const SESSION_KEY = 'cms.session.v1';
+const DEMO_KEY = 'cms.demo.v2';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const isoDay = (offset) => {
@@ -49,7 +49,7 @@ function loadSession() {
     return { mode: 'live', token: s?.token || null, refresh: s?.refresh || null, email: s?.email || null, role: s?.role || null };
   }
   const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-  return { mode: 'demo', token: null, email: s?.mode === 'demo' ? s.email : 'demo@aioucoaching.local', role: s?.mode === 'demo' ? s.role || 'admin' : 'admin' };
+  return { mode: 'demo', token: null, email: s?.mode === 'demo' ? s.email : 'demo@cms.local', role: s?.mode === 'demo' ? s.role || 'admin' : 'admin' };
 }
 
 let session = loadSession();
@@ -134,7 +134,7 @@ function seed() {
     ['per-t3', 'Rabia Malik', 'Accounts Officer', 'Finance'],
   ];
   staffPeople.forEach(([id, name, designation, department], i) => {
-    people.push({ id, person_type: 'staff', full_name: name, father_name: null, phone: `0300-222200${i + 1}`, email: `${name.split(' ')[0].toLowerCase()}@aioucoaching.local`, status: 'active' });
+    people.push({ id, person_type: 'staff', full_name: name, father_name: null, phone: `0300-222200${i + 1}`, email: `${name.split(' ')[0].toLowerCase()}@cms.local`, status: 'active' });
   });
   const staff = staffPeople.map(([personId, , designation, department], i) => ({
     id: `stf-${i + 1}`, person_id: personId, employee_no: `EMP-${100 + i}`, designation, department, joined_on: '2024-08-01', status: 'active',
@@ -391,7 +391,7 @@ export async function selfTest() {
 
 export async function signIn({ email, password }) {
   if (session.mode === 'demo') {
-    session = { mode: 'demo', token: null, refresh: null, email: email || 'demo@aioucoaching.local', role: session.role || 'admin' };
+    session = { mode: 'demo', token: null, refresh: null, email: email || 'demo@cms.local', role: session.role || 'admin' };
     persistSession();
     return getSession();
   }

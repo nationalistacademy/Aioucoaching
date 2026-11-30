@@ -2,6 +2,10 @@
 
 import * as api from './data.js';
 import { views, titles, esc } from './views.js';
+import { apply as applyTheme, watchSystemTheme } from './theme.js';
+
+applyTheme();
+watchSystemTheme();
 
 const routes = Object.keys(views);
 const viewEl = document.getElementById('view');
@@ -14,12 +18,18 @@ const modeEl = document.getElementById('mode-line');
 const signOutBtn = document.getElementById('sign-out');
 const sidebar = document.getElementById('sidebar');
 const menuBtn = document.getElementById('menu-toggle');
+const scrim = document.getElementById('scrim');
 const mainEl = document.getElementById('main');
 
 let flashTimer = null;
+const mobileQuery = window.matchMedia('(max-width: 900px)');
 
 function setDrawer(open, restoreFocus = false) {
   sidebar.classList.toggle('open', open);
+  // The drawer is only visually off-screen when closed, so keep its links out of
+  // the tab order — and out of the accessibility tree — until it is opened.
+  sidebar.inert = mobileQuery.matches && !open;
+  scrim.hidden = !(open && mobileQuery.matches);
   menuBtn.setAttribute('aria-expanded', String(open));
   menuBtn.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
   if (open) {
@@ -46,7 +56,7 @@ function setChrome(route) {
   const [title, sub] = titles[route] || ['Workspace', ''];
   titleEl.textContent = title;
   subEl.textContent = sub;
-  document.title = `${title} — AIOU Coaching`;
+  document.title = `${title} — Coaching Management System`;
   document.querySelectorAll('.nav a').forEach((a) => {
     if (a.dataset.view === route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -69,14 +79,14 @@ function loginView() {
   const session = api.getSession();
   const live = session.mode === 'live';
   titleEl.textContent = live ? 'Sign in' : 'Demo workspace';
-  subEl.textContent = live ? 'Staff account for this Supabase project.' : 'Sample college data in this browser.';
-  document.title = `${titleEl.textContent} — AIOU Coaching`;
+  subEl.textContent = live ? 'Staff account for this Supabase project.' : 'Sample workspace data in this browser.';
+  document.title = `${titleEl.textContent} — Coaching Management System`;
   viewEl.innerHTML = `
     <div class="login-wrap">
       <div class="card">
         <div class="login-brand">
-          <span class="brand-mark" aria-hidden="true">A</span>
-          <div><strong translate="no">AIOU Coaching</strong><br><span class="muted" style="font-size:12.5px">College workspace</span></div>
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <div><strong translate="no">Coaching Management System</strong><br><span class="muted" style="font-size:12.5px">Powered by Nationalist Academy</span></div>
         </div>
         <h2 style="margin-top:10px">${live ? 'Sign in' : 'Open the demo workspace'}</h2>
         <p class="sub">${live ? 'Use the staff account from your Supabase project.' : '9 students, 3 classes, fees, attendance and results — seeded locally. No keys needed.'}</p>
@@ -104,7 +114,7 @@ function loginView() {
     errEl.hidden = true;
     try {
       await api.signIn({
-        email: live ? document.getElementById('l-email').value : 'demo@aioucoaching.local',
+        email: live ? document.getElementById('l-email').value : 'demo@cms.local',
         password: live ? document.getElementById('l-pass').value : 'demo',
       });
       await render();
@@ -143,7 +153,7 @@ async function render() {
   } catch (err) {
     viewEl.innerHTML = `<div class="card"><h2>This view could not load</h2>
       <p class="sub">${esc(err.message)}</p>
-      <p class="muted" style="font-size:12.5px">In live mode this usually means the <code>college</code> schema is not exposed in Settings → API, or the signed-in role has no policy for this table.</p>
+      <p class="muted" style="font-size:12.5px">In live mode this usually means the database schema is not exposed in Settings → API, or the signed-in role has no policy for this table.</p>
       <div class="actions"><button class="btn secondary" id="retry">Try again</button><a class="btn" href="#/settings">Open settings</a></div></div>`;
     document.getElementById('retry')?.addEventListener('click', render);
   }
@@ -158,6 +168,8 @@ window.addEventListener('app:flash', (e) => flash(e.detail.text, e.detail.tone))
 window.addEventListener('app:rerender', () => render());
 
 menuBtn.addEventListener('click', () => setDrawer(!sidebar.classList.contains('open'), true));
+scrim.addEventListener('click', () => setDrawer(false, true));
+mobileQuery.addEventListener('change', () => setDrawer(false));
 
 signOutBtn.addEventListener('click', async () => {
   await api.signOut();

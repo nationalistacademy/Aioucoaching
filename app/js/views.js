@@ -1,6 +1,7 @@
-/* Views for the college workspace. Plain template strings, no framework, no build step. */
+/* Views for the coaching workspace. Plain template strings, no framework, no build step. */
 
 import * as api from './data.js';
+import { prefs, setTheme, setAccent, THEMES, ACCENTS } from './theme.js';
 
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const money = (value) => 'Rs ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
@@ -53,7 +54,7 @@ async function dashboard(root) {
         <div class="sep"></div>
         <p class="muted" style="margin:0;font-size:12.5px">
           ${stats.staffCount === null ? 'Staff count is shown on the admissions page in live mode.' : `${stats.staffCount} active staff members.`}
-          Everything here is served by the <code>college</code> schema's own policies — no module keeps its own permissions.
+          ${invoices.filter((i) => i.balance > 0).length} of ${invoices.length} invoices still open.
         </p>
       </div>
 
@@ -620,6 +621,9 @@ async function settings(root) {
   const session = api.getSession();
   const roles = ['admin', 'principal', 'coordinator', 'teacher', 'accounts', 'student', 'guardian'];
   const canProbe = session.mode === 'live' && !!session.token;
+  const { theme, accent } = prefs();
+  const themeLabels = { system: 'Match device', light: 'Light', dark: 'Dark' };
+  const accentLabels = { green: 'Green', blue: 'Blue', violet: 'Violet', amber: 'Amber' };
 
   root.innerHTML = `
     <div class="card">
@@ -655,6 +659,23 @@ async function settings(root) {
       <div class="table-wrap" id="test-results"></div>
     </div>
 
+    <div class="card">
+      <h2>Appearance</h2>
+      <p class="sub">Theme and accent colour are saved in this browser only.</p>
+      <div class="grid two">
+        <div class="field"><label for="t-theme">Theme</label>
+          <select id="t-theme" name="theme">
+            ${THEMES.map((value) => `<option value="${value}" ${value === theme ? 'selected' : ''}>${themeLabels[value]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label for="t-accent">Accent colour</label>
+          <select id="t-accent" name="accent">
+            ${ACCENTS.map((value) => `<option value="${value}" ${value === accent ? 'selected' : ''}>${accentLabels[value]}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+
     <div class="grid two">
       <div class="card">
         <h2>Session</h2>
@@ -668,7 +689,7 @@ async function settings(root) {
 
       <div class="card">
         <h2>Demo data</h2>
-        <p class="sub">A small seeded college: 9 students, 3 classes, invoices, attendance and 2 exams.</p>
+        <p class="sub">A small seeded workspace: 9 students, 3 classes, invoices, attendance and 2 exams.</p>
         <div class="actions">
           <button class="btn secondary" id="reset-demo">Reset demo data</button>
         </div>
@@ -690,6 +711,9 @@ async function settings(root) {
     window.location.reload();
   });
 
+  root.querySelector('#t-theme').addEventListener('change', (e) => setTheme(e.target.value));
+  root.querySelector('#t-accent').addEventListener('change', (e) => setAccent(e.target.value));
+
   root.querySelector('#s-role')?.addEventListener('change', (e) => {
     api.setDemoRole(e.target.value);
     window.dispatchEvent(new CustomEvent('app:rerender'));
@@ -705,7 +729,7 @@ async function settings(root) {
     try {
       const results = await api.selfTest();
       const passed = results.filter((r) => r.ok).length;
-      summary.textContent = `${passed} of ${results.length} checks passed` + (passed === results.length ? ' — the college schema is exposed and these paths work.' : '.');
+      summary.textContent = `${passed} of ${results.length} checks passed` + (passed === results.length ? ' — the data schema is exposed and these paths work.' : '.');
       out.innerHTML = `<table>
         <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
         <tbody>${results.map((r) => `<tr>
