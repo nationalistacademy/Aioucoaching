@@ -2,6 +2,9 @@
 
 import * as api from './data.js';
 import { prefs, setTheme, setAccent, THEMES, ACCENTS } from './theme.js';
+import { downloadCsv, downloadJson, fileStamp, slug } from './csv.js';
+
+const flash = (text, tone = 'ok') => window.dispatchEvent(new CustomEvent('app:flash', { detail: { text, tone } }));
 
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const money = (value) => 'Rs ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
@@ -309,19 +312,23 @@ async function attendance(root) {
       <div class="table-wrap" id="att-table"></div>
       <div class="actions" style="margin-top:12px">
         <button class="btn" id="att-save" disabled>Save attendance</button>
+        <button class="btn secondary" id="att-export" type="button">Export register CSV</button>
         <span class="muted" id="att-hint" aria-live="polite" style="font-size:12.5px"></span>
       </div>
     </div>
 
     <div class="card">
-      <h2>Class summary</h2>
-      <p class="sub">Attendance percentage per student across all saved days.</p>
+      <div class="card-head">
+        <div><h2>Class summary</h2><p class="sub">Attendance percentage per student across all saved days.</p></div>
+        <div class="actions"><button class="btn secondary small" id="att-summary-export" type="button">Export summary CSV</button></div>
+      </div>
       <div class="table-wrap" id="att-summary"></div>
     </div>`;
 
   const table = root.querySelector('#att-table');
   let rows = [];
   let current = { sectionId: section.id, date: todayStr() };
+  let currentLabel = section.label;
 
   const draw = async () => {
     table.innerHTML = `<p class="empty">Loading…</p>`;
@@ -364,6 +371,7 @@ async function attendance(root) {
   root.querySelector('#att-filter').addEventListener('submit', (e) => {
     e.preventDefault();
     current = { sectionId: root.querySelector('#att-section').value, date: root.querySelector('#att-date').value };
+    currentLabel = sections.find((s) => s.id === current.sectionId)?.label || current.sectionId;
     Promise.all([draw(), drawSummary()]);
   });
 
@@ -382,6 +390,42 @@ async function attendance(root) {
       window.dispatchEvent(new CustomEvent('app:flash', { detail: { text: err.message, tone: 'error' } }));
     } finally {
       e.target.disabled = false;
+    }
+  });
+
+  root.querySelector('#att-export').addEventListener('click', () => {
+    if (!rows.length) { flash('Nothing to export — load a class first.', 'warn'); return; }
+    downloadCsv(
+      `attendance-${slug(currentLabel)}-${current.date}.csv`,
+      ['Date', 'Class', 'Roll no', 'Student', 'Status', 'Saved'],
+      rows.map((r) => [current.date, currentLabel, r.rollNo, r.name, r.status, r.saved ? 'yes' : 'no']),
+    );
+    flash(`Register exported for ${currentLabel} · ${dateLabel(current.date)}.`, 'ok');
+  });
+
+  root.querySelector('#att-summary-export').addEventListener('click', async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    try {
+      const [students, summary] = await Promise.all([
+        api.listStudents({ sectionId: current.sectionId }),
+        api.attendanceSummary(current.sectionId),
+      ]);
+      if (!students.length) { flash('Nothing to export — this class has no students.', 'warn'); return; }
+      downloadCsv(
+        `attendance-summary-${slug(currentLabel)}.csv`,
+        ['Class', 'Roll no', 'Student', 'Days present', 'Days recorded', 'Attendance %', 'Below 75%'],
+        students.map((s) => {
+          const a = summary.get(s.id) || { present: 0, total: 0 };
+          const rate = a.total ? Math.round((a.present / a.total) * 100) : '';
+          return [currentLabel, s.roll_no, s.full_name, a.present, a.total, rate, rate === '' ? '' : rate < 75 ? 'yes' : 'no'];
+        }),
+      );
+      flash(`Summary exported for ${currentLabel}.`, 'ok');
+    } catch (err) {
+      flash(err.message, 'error');
+    } finally {
+      btn.disabled = false;
     }
   });
 }
@@ -434,6 +478,17 @@ async function fees(root) {
           <button class="btn" type="submit">Record payment</button>
         </form>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Ledger exports</h2><p class="sub">CSV files for Excel or Google Sheets. Invoices follow the search above; receipts are every receipt in the session.</p></div>
+        <div class="actions">
+          <button class="btn secondary small" id="exp-invoices" type="button">Invoices CSV</button>
+          <button class="btn secondary small" id="exp-receipts" type="button">Receipts CSV</button>
+        </div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin:0">A receipt is exported with the student it belongs to and how much of it has been allocated to invoices, so the file still balances after a part payment.</p>
     </div>`;
 
   const invTable = root.querySelector('#inv-table');
@@ -517,6 +572,41 @@ async function fees(root) {
       await draw();
     } catch (err) {
       window.dispatchEvent(new CustomEvent('app:flash', { detail: { text: err.message, tone: 'error' } }));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  root.querySelector('#exp-invoices').addEventListener('click', () => {
+    if (!invoices.length) { flash('Nothing to export — no invoices matched.', 'warn'); return; }
+    downloadCsv(
+      `fees-invoices-${fileStamp()}.csv`,
+      ['Invoice no', 'Roll no', 'Student', 'Issued', 'Due', 'Total (PKR)', 'Paid (PKR)', 'Balance (PKR)', 'Status'],
+      invoices.map((i) => [
+        i.invoice_no, i.roll_no, i.full_name, i.issue_date || '', i.due_date || '',
+        Number(i.total_amount || 0), Number(i.paid || 0), Number(i.balance || 0), i.status,
+      ]),
+    );
+    flash(`${invoices.length} invoice(s) exported.`, 'ok');
+  });
+
+  root.querySelector('#exp-receipts').addEventListener('click', async (e) => {
+    const btn = e.target;
+    btn.disabled = true;
+    try {
+      const payments = await api.listPayments();
+      if (!payments.length) { flash('Nothing to export — no receipts recorded yet.', 'warn'); return; }
+      downloadCsv(
+        `fees-receipts-${fileStamp()}.csv`,
+        ['Receipt no', 'Date', 'Roll no', 'Student', 'Method', 'Amount (PKR)', 'Allocated (PKR)', 'Status', 'Note'],
+        payments.map((p) => [
+          p.receipt_no, String(p.paid_at || '').slice(0, 10), p.roll_no, p.full_name,
+          p.payment_method, Number(p.amount || 0), Number(p.allocated || 0), p.status, p.note || '',
+        ]),
+      );
+      flash(`${payments.length} receipt(s) exported.`, 'ok');
+    } catch (err) {
+      flash(err.message, 'error');
     } finally {
       btn.disabled = false;
     }
@@ -757,11 +847,18 @@ async function settings(root) {
 
       <div class="card">
         <h2>Demo data</h2>
-        <p class="sub">A small seeded workspace: 9 students, 3 classes, invoices, attendance and 2 exams.</p>
+        <p class="sub">${session.mode === 'demo'
+          ? 'Sample records stored in this browser: 9 students, 3 classes, invoices, attendance and 2 exams.'
+          : 'Live mode — records live in your Supabase project, not in this browser. Backup and restore below only cover the sample workspace.'}</p>
+        ${session.mode === 'demo' ? `
         <div class="actions">
-          <button class="btn secondary" id="reset-demo">Reset demo data</button>
-        </div>
-        <p class="muted" style="font-size:12.5px;margin-bottom:0">Resetting replaces every demo record in this browser. It never touches a live project.</p>
+          <button class="btn secondary" id="backup-demo" type="button">Download backup</button>
+          <button class="btn secondary" id="restore-demo" type="button">Restore from backup</button>
+          <input id="restore-file" type="file" accept="application/json,.json" hidden>
+          <button class="btn secondary" id="reset-demo" type="button">Reset demo data</button>
+        </div>` : ''}
+        <p class="muted" style="font-size:12.5px;margin:12px 0 0">A backup is one JSON file with students, classes, invoices, payments, attendance and marks. Restoring or resetting replaces every demo record in this browser; neither ever touches a live project.</p>
+        <p id="demo-error" class="notice error" role="alert" hidden style="margin:10px 0 0"></p>
       </div>
     </div>`;
 
@@ -814,10 +911,44 @@ async function settings(root) {
     }
   });
 
-  root.querySelector('#reset-demo').addEventListener('click', () => {
+  root.querySelector('#backup-demo')?.addEventListener('click', () => {
+    const backup = api.demoBackup();
+    downloadJson(`cms-demo-backup-${fileStamp()}.json`, backup);
+    flash(`Backup downloaded — ${backup.data.students.length} students, ${backup.data.invoices.length} invoices, ${backup.data.attendance.length} attendance rows.`, 'ok');
+  });
+
+  const restoreInput = root.querySelector('#restore-file');
+  const demoError = root.querySelector('#demo-error');
+  root.querySelector('#restore-demo')?.addEventListener('click', () => restoreInput.click());
+
+  restoreInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    demoError.hidden = true;
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('That file is larger than 5 MB, so it is not a demo backup.');
+      if (!window.confirm(`Replace every demo record in this browser with “${file.name}”?`)) return;
+      let parsed;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch {
+        throw new Error('That file is not valid JSON.');
+      }
+      const counts = api.importDemo(parsed);
+      flash(`Backup restored — ${counts.students} students, ${counts.sections} classes, ${counts.invoices} invoices, ${counts.payments} receipts, ${counts.attendance} attendance rows, ${counts.marks} marks.`);
+      window.dispatchEvent(new CustomEvent('app:rerender'));
+    } catch (err) {
+      demoError.textContent = err.message;
+      demoError.hidden = false;
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  root.querySelector('#reset-demo')?.addEventListener('click', () => {
     if (!window.confirm('Replace all demo records in this browser?')) return;
     api.resetDemo();
-    window.dispatchEvent(new CustomEvent('app:flash', { detail: { text: 'Demo data reset.', tone: 'ok' } }));
+    flash('Demo data reset.', 'ok');
     window.dispatchEvent(new CustomEvent('app:rerender'));
   });
 }

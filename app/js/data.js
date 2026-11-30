@@ -249,6 +249,60 @@ export function resetDemo() {
   saveDemo();
 }
 
+/* A full copy of the demo workspace, wrapped with enough metadata to recognise the file
+ * later. It holds sample records only — never the Supabase URL, key or session. */
+export function demoBackup() {
+  return {
+    app: 'Coaching Management System',
+    kind: 'demo-backup',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data: JSON.parse(JSON.stringify(demoDb)),
+  };
+}
+
+const DEMO_COLLECTIONS = [
+  'programmes', 'sessions', 'sections', 'subjects', 'feeCategories', 'people', 'students', 'staff',
+  'enrollments', 'feeStructures', 'invoices', 'payments', 'allocations', 'attendance', 'exams',
+  'marks', 'guardians', 'links',
+];
+
+/* Restore is deliberately strict about shape and forgiving about missing optional lists:
+ * a half-written JSON file must fail loudly instead of replacing the workspace with junk. */
+export function importDemo(payload) {
+  const raw = payload && typeof payload === 'object' && payload.data && typeof payload.data === 'object'
+    ? payload.data
+    : payload;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('That file is not a workspace backup.');
+
+  const next = {};
+  for (const key of DEMO_COLLECTIONS) {
+    const value = raw[key];
+    if (value === undefined) {
+      next[key] = [];
+      continue;
+    }
+    if (!Array.isArray(value)) throw new Error(`The backup's ${key} list is not an array.`);
+    if (!value.every((row) => row && typeof row === 'object' && !Array.isArray(row))) {
+      throw new Error(`The backup's ${key} list contains a row that is not a record.`);
+    }
+    next[key] = value;
+  }
+  if (!next.students.length) throw new Error('The backup has no students.');
+  if (!next.sections.length) throw new Error('The backup has no classes.');
+
+  demoDb = next;
+  saveDemo();
+  return {
+    students: next.students.length,
+    sections: next.sections.length,
+    invoices: next.invoices.length,
+    payments: next.payments.length,
+    attendance: next.attendance.length,
+    marks: next.marks.length,
+  };
+}
+
 /* ------------------------------------------------------------------ live transport */
 
 function authHeaders() {
@@ -687,6 +741,31 @@ export async function recordPayment({ studentId, amount, method, invoiceId, note
     });
   }
   return pay;
+}
+
+/* Receipts for the ledger export: one row per payment, with the student it belongs to and how
+ * much of it has been allocated to invoices. */
+export async function listPayments() {
+  if (session.mode === 'demo') {
+    const h = demoHelpers();
+    return [...demoDb.payments]
+      .map((p) => {
+        const student = demoDb.students.find((s) => s.id === p.student_id);
+        const person = student ? h.student(student) : { full_name: '', roll_no: '' };
+        const allocated = demoDb.allocations
+          .filter((a) => a.payment_id === p.id)
+          .reduce((sum, a) => sum + iso(a.allocated_amount), 0);
+        return { ...p, full_name: person.full_name, roll_no: person.roll_no, allocated };
+      })
+      .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)));
+  }
+  const rows = await rest('payments?select=id,receipt_no,student_id,amount,payment_method,reference_no,paid_at,status,note,students(roll_no,people(full_name)),payment_allocations(allocated_amount)&order=paid_at.desc');
+  return rows.map((r) => ({
+    ...r,
+    full_name: r.students?.people?.full_name || '',
+    roll_no: r.students?.roll_no || '',
+    allocated: (r.payment_allocations || []).reduce((sum, a) => sum + iso(a.allocated_amount), 0),
+  }));
 }
 
 /* ------------------------------------------------------------------ results */

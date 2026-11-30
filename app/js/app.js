@@ -15,6 +15,7 @@ const subEl = document.getElementById('page-sub');
 const roleEl = document.getElementById('role-chip');
 const avatarEl = document.getElementById('avatar');
 const modeEl = document.getElementById('mode-line');
+const bannerEl = document.getElementById('mode-banner');
 const signOutBtn = document.getElementById('sign-out');
 const sidebar = document.getElementById('sidebar');
 const menuBtn = document.getElementById('menu-toggle');
@@ -65,14 +66,24 @@ function setChrome(route) {
   roleEl.textContent = role;
   avatarEl.textContent = (role || 'A').slice(0, 1).toUpperCase();
   const session = api.getSession();
+  const host = (api.readConfig().url || '').replace(/^https?:\/\//, '');
   if (session.mode === 'demo') {
     modeEl.textContent = 'Demo mode · sample data stays in this browser';
     signOutBtn.hidden = true;
+    bannerEl.className = 'mode-banner warn';
+    bannerEl.innerHTML = '<strong>Demo mode</strong> — sample records in this browser only; nothing is sent to a server. <a href="#/settings">Connect a project</a> to work with real data.';
+  } else if (session.token) {
+    modeEl.textContent = `Live · ${host}`;
+    signOutBtn.hidden = false;
+    bannerEl.className = 'mode-banner live';
+    bannerEl.innerHTML = `<strong>Live data</strong> — changes are saved to <span class="mono">${esc(host)}</span> as ${esc(session.email || 'the signed-in user')}.`;
   } else {
-    const host = (api.readConfig().url || '').replace(/^https?:\/\//, '');
-    modeEl.textContent = session.token ? `Live · ${host}` : `Not signed in · ${host}`;
-    signOutBtn.hidden = !session.token;
+    modeEl.textContent = `Not signed in · ${host}`;
+    signOutBtn.hidden = true;
+    bannerEl.className = 'mode-banner live';
+    bannerEl.innerHTML = `<strong>Live mode, not signed in</strong> — <span class="mono">${esc(host)}</span>. Sign in to read or change records.`;
   }
+  bannerEl.hidden = false;
 }
 
 function loginView() {
