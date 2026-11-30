@@ -51,7 +51,7 @@ td{color:#34415a}
 .section-head p{font-size:12px;margin:5px 0 0}
 .mobile-menu{display:none}
 @media(max-width:850px){.shell{grid-template-columns:1fr}.sidebar{padding:12px 14px;gap:10px}.side-brand{padding:5px 8px}.main{padding:18px}.welcome{align-items:flex-start;flex-direction:column}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}}
-</style>
+.staff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px}.staff-grid select{width:100%;padding:12px;border:1px solid #dce3ed;border-radius:11px;background:#fff;font:inherit}@media(max-width:850px){.staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.staff-grid{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <section id="loginView" class="login-wrap"><form id="loginForm" class="login">
@@ -62,7 +62,7 @@ td{color:#34415a}
 </form></section>
 <div id="appView" class="shell hidden">
 <aside class="sidebar"><div class="side-brand"><img src="./favicon.svg" width="30" height="30" alt="AIOU Coaching logo" style="vertical-align:middle;margin-right:9px">AIOU COACHING<small>MANAGEMENT PLATFORM</small></div><nav class="nav" aria-label="Main navigation">
-<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
+<button class="active" data-page="overview">Command Center</button><button data-page="people">People</button><button id="staffNav" class="hidden" data-page="staff">Staff Management</button><button data-page="academics">Academics</button><button data-page="attendance">Attendance</button><button data-page="finance">Finance</button><button data-page="import">Transcript Import</button><button id="adminNav" class="hidden" data-page="superAdmin">Super Admin</button>
 </nav></aside>
 <main class="main"><header class="top"><div><h1 id="pageTitle">Command Center</h1><p id="userEmail">Signed in <span id="userRole" class="role-chip">Staff</span></p></div><button id="logoutBtn" class="logout">Sign out</button></header>
 <section id="overviewPage"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">WORKSPACE OVERVIEW</span><h2 style="font-size:24px;margin:8px 0">Your academy, in one command center.</h2><p class="muted" style="margin:0">Monitor people, learning operations, attendance and finance from one secure workspace.</p></div><span class="live-pill"><i></i> LIVE DATA</span></div>
@@ -71,6 +71,25 @@ td{color:#34415a}
 <div class="note">Data visibility and permitted actions are enforced by Supabase Row Level Security (RLS). This workspace respects Supabase Row Level Security. Your role controls which records and actions are available.</div>
 </section>
 <section id="peoplePage" class="hidden"><div class="panel"><h2>People directory</h2><div id="peopleDirectory" class="table-wrap"><div class="empty">Loading…</div></div></div></section>
+<section id="staffPage" class="hidden">
+ <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">TEAM & ACCESS</span><h2 style="font-size:23px;margin:8px 0">Staff Management</h2><p class="muted" style="margin:0">Create staff records, assign institution roles and revoke access with an audit trail.</p></div><span class="live-pill"><i></i> ADMIN ONLY</span></div>
+ <div class="panel"><h2>Add staff member</h2><p class="muted">This creates an academy staff record. Login invitation and password setup are a separate secure onboarding step.</p>
+ <form id="staffForm">
+  <div class="staff-grid">
+   <div><label for="staffName">Full name *</label><input id="staffName" required minlength="2" maxlength="120"></div>
+   <div><label for="staffEmail">Email</label><input id="staffEmail" type="email" maxlength="254"></div>
+   <div><label for="staffPhone">Phone</label><input id="staffPhone" type="tel" placeholder="+923001234567"></div>
+   <div><label for="staffNo">Employee number *</label><input id="staffNo" required maxlength="30" placeholder="EMP-001"></div>
+   <div><label for="staffDesignation">Designation *</label><input id="staffDesignation" required maxlength="60" placeholder="Subject Teacher"></div>
+   <div><label for="staffDepartment">Department</label><input id="staffDepartment" maxlength="100" placeholder="Academic"></div>
+   <div><label for="staffEmployment">Employment type *</label><select id="staffEmployment"><option value="permanent">Permanent</option><option value="contract">Contract</option><option value="visiting">Visiting</option><option value="part_time">Part time</option></select></div>
+   <div><label for="staffJoined">Joining date *</label><input id="staffJoined" type="date" required></div>
+   <div><label for="staffQualification">Qualification</label><input id="staffQualification" maxlength="160" placeholder="M.A / M.Ed"></div>
+  </div>
+  <button class="primary" id="staffSave" type="submit" style="width:auto">Create staff record</button><span id="staffFormStatus" class="muted" style="margin-left:12px" aria-live="polite"></span>
+ </form></div>
+ <div class="panel"><div class="section-head"><div><h2>Staff directory & access</h2><p class="muted">Active staff records and assigned roles</p></div><button id="staffRefresh" class="logout" type="button">Refresh</button></div><div id="staffTable" class="table-wrap"><div class="empty">Loading staff…</div></div></div>
+</section>
 <section id="academicsPage" class="hidden"><div class="cards" id="academicStats"></div><div class="panel"><h2>Academic setup</h2><p class="muted">Academic sessions, classes, sections, subjects, class assignments and enrollments are stored in the CMS database. Changes remain governed by staff workflows and RLS policies.</p></div></section>
 <section id="attendancePage" class="hidden"><div class="cards" id="attendanceStats"></div><div class="panel"><h2>Attendance management</h2><p class="muted">Gate events, daily attendance and class register records are separated in the database. Corrections and approvals must use the approved database workflow.</p></div></section>
 <section id="financePage" class="hidden"><div class="cards" id="financeStats"></div><div class="panel"><h2>Finance records</h2><p class="muted">Invoices, payments, allocations, reversals and expenses are protected records. The UI will not directly edit issued invoices, approved expenses or append-only payment history.</p></div></section>
@@ -109,7 +128,7 @@ td{color:#34415a}
 </div>
 <div class="note">Safety: is stage par koi student profile, marks, enrollment ya academic record database mein save/update nahi hota. Human verification aur approved sync workflow aglay stage mein connect hoga.</div>
 </section>
-<section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>Staff & role directory</h2><p class="muted">Read-only security view. Role changes remain restricted to approved private database workflows; this browser will never write role grants directly.</p><div id="adminRoles"><div class="empty">Loading role grants…</div></div></div><div class="panel"><h2>Academy policy settings</h2><div id="adminSettings"><div class="empty">Loading policy settings…</div></div></div><div class="panel"><h2>Recent audit activity</h2><div id="adminAudit"><div class="empty">Loading audit trail…</div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
+<section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>Staff & role directory</h2><p class="muted">Role changes are routed through server-checked database functions and recorded in the audit log.</p><div id="adminRoles"><div class="empty">Loading role grants…</div></div></div><div class="panel"><h2>Academy policy settings</h2><div id="adminSettings"><div class="empty">Loading policy settings…</div></div></div><div class="panel"><h2>Recent audit activity</h2><div id="adminAudit"><div class="empty">Loading audit trail…</div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="./supabase-config.js"></script>
 <script>
@@ -143,6 +162,8 @@ td{color:#34415a}
     hideAccessNotice();
   }
   $('adminNav').classList.toggle('hidden',!isAdmin);
+  $('staffNav').classList.toggle('hidden',!isAdmin);
+  if(isAdmin)await loadStaff();
   if(isAdmin)await loadSuperAdmin();
   if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();
   await loadOverview();
@@ -171,6 +192,35 @@ td{color:#34415a}
  function renderAdminTable(rows,cols){
   if(!rows.length)return '<div class="empty">No records available.</div>';
   return '<div class="table-wrap"><table><thead><tr>'+cols.map(k=>'<th>'+esc(k.replaceAll('_',' '))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(k=>'<td>'+esc(row[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ }
+ async function loadStaff(){
+  if(accessContext?.is_super_admin!==true)return;
+  const {data,error}=await client.from('staff_profiles').select('person_id,employee_no,designation,department,employment_type,joined_on,status,people!inner(full_name,email,phone,status),person_roles(id,role,scope_type,revoked_at)').order('joined_on',{ascending:false}).limit(200);
+  if(error){$('staffTable').innerHTML='<div class="empty">Staff records unavailable: '+esc(error.message)+'</div>';return;}
+  const rows=data||[];
+  if(!rows.length){$('staffTable').innerHTML='<div class="empty">No staff members added yet. Use the form above to create the first staff record.</div>';return;}
+  $('staffTable').innerHTML='<table><thead><tr><th>Employee</th><th>Contact</th><th>Designation</th><th>Department</th><th>Employment</th><th>Status</th><th>Roles</th><th>Actions</th></tr></thead><tbody>'+rows.map(r=>{
+   const active=(r.person_roles||[]).filter(x=>!x.revoked_at);
+   const roleText=active.map(x=>esc(x.role.replaceAll('_',' '))).join(', ')||'No role';
+   const roleOptions=['teacher','coordinator','principal','vice_principal','accountant','receptionist','security'];
+   const opts=roleOptions.map(x=>'<option value="'+x+'">'+x.replaceAll('_',' ')+'</option>').join('');
+   return '<tr><td><strong>'+esc(r.people?.full_name)+'</strong><br><small class="muted">'+esc(r.employee_no)+'</small></td><td>'+esc(r.people?.email||'—')+'<br><small class="muted">'+esc(r.people?.phone||'')+'</small></td><td>'+esc(r.designation)+'</td><td>'+esc(r.department||'—')+'</td><td>'+esc(r.employment_type.replaceAll('_',' '))+'</td><td>'+esc(r.status)+'</td><td>'+roleText+'</td><td><div style="display:flex;gap:6px;align-items:center"><select aria-label="Role to assign" id="grant-'+r.person_id+'" style="max-width:135px;padding:7px;border:1px solid var(--line);border-radius:8px">'+opts+'</select><button class="logout" data-grant="'+r.person_id+'" type="button">Grant</button>'+(active.length?'<button class="logout" data-revoke="'+active[0].id+'" type="button">Revoke</button>':'')+'</div></td></tr>';
+  }).join('')+'</tbody></table>';
+  $('staffTable').querySelectorAll('[data-grant]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const personId=btn.dataset.grant,role=$('grant-'+personId).value;
+   if(!confirm('Assign institution role "'+role+'" to this staff member?'))return;
+   btn.disabled=true;const {error}=await client.rpc('grant_staff_role',{p_person_id:personId,p_role:role,p_scope_type:'institution',p_scope_id:null});
+   if(error)alert('Role grant failed: '+error.message);else await loadStaff();
+   btn.disabled=false;
+  }));
+  $('staffTable').querySelectorAll('[data-revoke]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const reason=prompt('Role revoke karne ki wajah likhein (minimum 3 characters):');
+   if(reason===null)return;if(reason.trim().length<3){alert('Reason kam az kam 3 characters ka hona chahiye.');return;}
+   if(!confirm('Is role ko revoke kar dein? Action audit log mein record hoga.'))return;
+   btn.disabled=true;const {error}=await client.rpc('revoke_staff_role',{p_role_grant_id:btn.dataset.revoke,p_reason:reason.trim()});
+   if(error)alert('Role revoke failed: '+error.message);else await loadStaff();
+   btn.disabled=false;
+  }));
  }
  function showLogin(){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
  async function count(table){const {count,error}=await client.from(table).select('*',{count:'exact',head:true});return error?null:count;}
@@ -325,7 +375,20 @@ td{color:#34415a}
 
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}}));
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','staff','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
+  if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}}));
+ $('staffJoined').value=new Date().toISOString().slice(0,10);
+ $('staffForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(accessContext?.is_super_admin!==true){$('staffFormStatus').textContent='Admin access required.';return;}
+  const b=$('staffSave');b.disabled=true;b.textContent='Creating…';$('staffFormStatus').textContent='Validating and saving staff record…';
+  const args={p_full_name:$('staffName').value.trim(),p_email:$('staffEmail').value.trim()||null,p_phone:$('staffPhone').value.trim()||null,p_employee_no:$('staffNo').value.trim().toUpperCase(),p_designation:$('staffDesignation').value.trim(),p_department:$('staffDepartment').value.trim()||null,p_employment_type:$('staffEmployment').value,p_joined_on:$('staffJoined').value,p_qualification:$('staffQualification').value.trim()||null};
+  const {data,error}=await client.rpc('create_staff_record',args);
+  b.disabled=false;b.textContent='Create staff record';
+  if(error){$('staffFormStatus').textContent='Could not create: '+error.message;return;}
+  $('staffForm').reset();$('staffJoined').value=new Date().toISOString().slice(0,10);$('staffFormStatus').textContent='Staff record created successfully. Person ID: '+data;
+  await loadStaff();await loadOverview();
+ });
+ $('staffRefresh').addEventListener('click',loadStaff);
  client.auth.getSession().then(({data})=>data.session?showApp(data.session):showLogin());
  client.auth.onAuthStateChange((_event,session)=>session?showApp(session):showLogin());
 })();
