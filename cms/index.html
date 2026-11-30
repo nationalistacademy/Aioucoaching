@@ -82,6 +82,32 @@ td{color:#34415a}
 <section id="studentsPage" class="hidden">
  <div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">ADMISSIONS & LEARNER RECORDS</span><h2 style="font-size:23px;margin:8px 0">Student Management</h2><p class="muted" style="margin:0">Admissions, AIOU learner profiles, enrolments and academic history.</p></div><span class="live-pill"><i></i> ROLE PROTECTED</span></div>
  <div class="cards" id="studentStats"></div>
+ <div class="panel" id="academicSetupPanel">
+  <div class="section-head"><div><h2>Academic setup</h2><p class="muted">Create sessions, programmes/classes and sections before registering students. These lists are currently empty in the database.</p></div><span class="live-pill"><i></i> ADMIN SETUP</span></div>
+  <div class="staff-grid">
+   <form id="sessionSetupForm" class="card" style="display:grid;gap:10px">
+    <h3 style="margin:0">Add admission session</h3>
+    <label for="setupSessionName">Session name</label><input id="setupSessionName" required maxlength="80" placeholder="e.g. Autumn 2026">
+    <label for="setupSessionStart">Start date</label><input id="setupSessionStart" type="date" required>
+    <label for="setupSessionEnd">End date</label><input id="setupSessionEnd" type="date" required>
+    <button class="primary" type="submit">Create session</button><span id="sessionSetupStatus" class="muted" aria-live="polite"></span>
+   </form>
+   <form id="classSetupForm" class="card" style="display:grid;gap:10px">
+    <h3 style="margin:0">Add programme / class</h3>
+    <label for="setupClassName">Programme / class name</label><input id="setupClassName" required maxlength="100" placeholder="e.g. BS Computer Science">
+    <label for="setupClassLevel">Level / category</label><input id="setupClassLevel" required maxlength="50" placeholder="e.g. Undergraduate">
+    <label for="setupProgrammeCode">Programme code (optional)</label><input id="setupProgrammeCode" maxlength="30" placeholder="e.g. BSCS">
+    <button class="primary" type="submit">Create programme</button><span id="classSetupStatus" class="muted" aria-live="polite"></span>
+   </form>
+   <form id="sectionSetupForm" class="card" style="display:grid;gap:10px">
+    <h3 style="margin:0">Add section</h3>
+    <label for="setupSectionClass">Programme / class</label><select id="setupSectionClass" required><option value="">Create a programme first</option></select>
+    <label for="setupSectionName">Section name</label><input id="setupSectionName" required maxlength="40" placeholder="e.g. A">
+    <label for="setupSectionCapacity">Capacity (optional)</label><input id="setupSectionCapacity" type="number" min="1" max="500" placeholder="30">
+    <button class="primary" type="submit">Create section</button><span id="sectionSetupStatus" class="muted" aria-live="polite"></span>
+   </form>
+  </div>
+ </div>
  <div class="panel"><h2>New student admission</h2><p class="muted">Creates an academy student profile. Login invitation is a separate onboarding step.</p><form id="studentForm"><div class="staff-grid">
  <div><label for="studentName">Student full name *</label><input id="studentName" required minlength="2" maxlength="120"></div>
  <div><label for="studentFather">Father / guardian name</label><input id="studentFather" maxlength="120"></div>
@@ -257,14 +283,21 @@ td{color:#34415a}
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist'))return;
  const [ss,cc]=await Promise.all([client.from('academic_sessions').select('id,name,status').order('starts_on',{ascending:false}),client.from('classes').select('id,name,programme_code').eq('is_active',true).order('sort_order')]);
  $('studentSession').innerHTML='<option value="">Select academic session</option>'+(ss.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ('+esc(x.status)+')</option>').join('');
+ if(ss.error)$('studentSession').innerHTML='<option value="">Sessions unavailable — '+esc(ss.error.message)+'</option>';
+ else if(!(ss.data||[]).length)$('studentSession').innerHTML='<option value="">No sessions yet — create one above</option>';
  $('studentClass').innerHTML='<option value="">Not assigned yet</option>'+(cc.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+(x.programme_code?' · '+esc(x.programme_code):'')+'</option>').join('');
+ if(cc.error)$('studentClass').innerHTML='<option value="">Programmes unavailable — '+esc(cc.error.message)+'</option>';
+ $('setupSectionClass').innerHTML='<option value="">Select programme</option>'+(cc.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ if(!(cc.data||[]).length)$('setupSectionClass').innerHTML='<option value="">Create a programme first</option>';
+ $('studentSection').innerHTML='<option value="">Select class first</option>';
  await loadStudentSections();
  }
  async function loadStudentSections(){
  const id=$('studentClass').value;$('studentSection').innerHTML='<option value="">Not assigned yet</option>';if(!id)return;
  const {data,error}=await client.from('sections').select('id,name').eq('class_id',id).eq('is_active',true).order('name');
- if(error){$('studentSection').innerHTML='<option value="">Sections unavailable</option>';return;}
+ if(error){$('studentSection').innerHTML='<option value="">Sections unavailable — '+esc(error.message)+'</option>';return;}
  $('studentSection').innerHTML='<option value="">Select section</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ if(!(data||[]).length)$('studentSection').innerHTML='<option value="">No sections — add one in Academic setup</option>';
  }
  async function loadStudents(){
  const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
@@ -490,6 +523,10 @@ td{color:#34415a}
  await loadStudentOptions();await loadStudents();await loadOverview();
  });
  $('studentClass').addEventListener('change',loadStudentSections);$('studentFilter').addEventListener('input',loadStudents);
+ if(accessContext?.is_super_admin!==true)$('academicSetupPanel').classList.add('hidden');
+ $('sessionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sessionSetupStatus').textContent='Saving session…';const start=$('setupSessionStart').value,end=$('setupSessionEnd').value;if(end<start){$('sessionSetupStatus').textContent='End date must be after start date.';b.disabled=false;return;}const {error}=await client.from('academic_sessions').insert({name:$('setupSessionName').value.trim(),starts_on:start,ends_on:end,status:'active'});b.disabled=false;if(error){$('sessionSetupStatus').textContent='Could not create session: '+error.message;return;}e.currentTarget.reset();$('sessionSetupStatus').textContent='Session created.';await loadStudentOptions();});
+ $('classSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('classSetupStatus').textContent='Saving programme…';const {error}=await client.from('classes').insert({name:$('setupClassName').value.trim(),level:$('setupClassLevel').value.trim(),programme_code:$('setupProgrammeCode').value.trim()||null,sort_order:100,is_active:true});b.disabled=false;if(error){$('classSetupStatus').textContent='Could not create programme: '+error.message;return;}e.currentTarget.reset();$('classSetupStatus').textContent='Programme created.';await loadStudentOptions();});
+ $('sectionSetupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;$('sectionSetupStatus').textContent='Saving section…';const capacity=$('setupSectionCapacity').value;const {error}=await client.from('sections').insert({class_id:$('setupSectionClass').value,name:$('setupSectionName').value.trim(),capacity:capacity?Number(capacity):null,is_active:true});b.disabled=false;if(error){$('sectionSetupStatus').textContent='Could not create section: '+error.message;return;}e.currentTarget.reset();$('sectionSetupStatus').textContent='Section created.';await loadStudentOptions();});
  $('staffJoined').value=new Date().toISOString().slice(0,10);
  $('staffForm').addEventListener('submit',async e=>{
   e.preventDefault();if(accessContext?.is_super_admin!==true){$('staffFormStatus').textContent='Admin access required.';return;}
