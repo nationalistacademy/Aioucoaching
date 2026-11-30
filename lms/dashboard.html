@@ -166,7 +166,7 @@ function renderCmsDashboard(data){
   ['Address',profile.postal_address]
  ].filter(item=>item[1]);
  document.getElementById('cmsProfile').innerHTML=info.length?'<article class="course">'+info.map(item=>'<p><b>'+esc(item[0])+':</b> '+esc(item[1])+'</p>').join('')+'</article>':empty('CMS profile details are not available.');
- const dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const dayNames=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
  const timetable=data.timetable||[];
  document.getElementById('cmsTimetable').innerHTML=timetable.length?timetable.map(row=>'<article class="course"><div class="course-head"><b>'+esc(row.course_code||'Course')+' · '+esc(row.course_title||'')+'</b><span class="badge">'+esc(dayNames[Number(row.day_of_week)]||'Day '+row.day_of_week)+'</span></div><p>'+esc(formatCmsTime(row.starts_at))+' – '+esc(formatCmsTime(row.ends_at))+(row.room?' · '+esc(row.room):'')+'</p></article>').join(''):empty('Abhi CMS timetable slots available nahi hain.');
  const history=data.academic_history||[];
