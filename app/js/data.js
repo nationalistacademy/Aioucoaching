@@ -308,7 +308,7 @@ async function rest(path, { method = 'GET', body, prefer, retry = true } = {}) {
    embeds match the migration, and does the token carry a role the policies can read? Nothing here
    writes; a failure returns the server's own words so the cause is not guesswork. */
 
-const HINT_SCHEMA = 'The college schema is probably not listed under Settings → API → Exposed schemas.';
+const HINT_SCHEMA = 'The data schema (named college in Supabase) is probably not listed under Settings → API → Exposed schemas.';
 
 function explain(status, message) {
   const raw = `${status || ''} ${message || ''}`;

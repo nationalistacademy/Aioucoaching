@@ -710,7 +710,7 @@ async function settings(root) {
         <summary>What must be enabled in Supabase</summary>
         <ul style="margin:8px 0 0;padding-left:18px;line-height:1.8">
           <li>Run the migrations in <code>supabase/migrations/</code> in filename order.</li>
-          <li>Expose the <code>college</code> schema in Settings → API → Exposed schemas.</li>
+          <li>Expose the data schema (named <code>college</code> in Supabase) in Settings → API → Exposed schemas.</li>
           <li>Set each staff member's role in <code>app_metadata.role</code>; RLS reads it from the JWT.</li>
           <li>Auth → Email: turn off "Confirm email" for staff onboarding, or invite users.</li>
         </ul>
