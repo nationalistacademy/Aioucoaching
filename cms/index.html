@@ -349,7 +349,7 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
   $('tutorNav').classList.toggle('hidden',!canTutor);
   if(canTutor){$('tutorAttendanceDate').value=new Date().toISOString().slice(0,10);await loadTutorDashboard();}
   $('studentNav').classList.toggle('hidden',!canManageStudents);
-  if(canManageStudents){await loadStudentOptions();await loadStudents();}
+  if(canManageStudents){await loadStudentOptions();await loadStudents();await loadCourseEnrollmentOptions();}
   if(isAdmin)await loadSuperAdmin();
   if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();
   await loadOverview();
