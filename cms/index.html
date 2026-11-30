@@ -109,7 +109,7 @@ td{color:#34415a}
 </div>
 <div class="note">Safety: is stage par koi student profile, marks, enrollment ya academic record database mein save/update nahi hota. Human verification aur approved sync workflow aglay stage mein connect hoga.</div>
 </section>
-<section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
+<section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>Staff & role directory</h2><p class="muted">Read-only security view. Role changes remain restricted to approved private database workflows; this browser will never write role grants directly.</p><div id="adminRoles"><div class="empty">Loading role grants…</div></div></div><div class="panel"><h2>Academy policy settings</h2><div id="adminSettings"><div class="empty">Loading policy settings…</div></div></div><div class="panel"><h2>Recent audit activity</h2><div id="adminAudit"><div class="empty">Loading audit trail…</div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="./supabase-config.js"></script>
 <script>
@@ -124,13 +124,53 @@ td{color:#34415a}
  async function showApp(session){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   $('userEmail').firstChild.textContent=(session.user.email||'Authorized staff')+' ';
-  const {data,error}=await client.rpc('get_my_access_context');
-  accessContext=error?null:data;
-  const isAdmin=!!accessContext?.is_super_admin;
-  $('userRole').textContent=isAdmin?'SUPER ADMIN':(accessContext?.roles||[]).join(' · ').toUpperCase()||'STAFF';
+  $('adminNav').classList.add('hidden');
+  $('userRole').textContent='VERIFYING ACCESS…';
+  accessContext=null;
+  let {data,error}=await client.rpc('get_my_access_context');
+  if(Array.isArray(data))data=data[0]||null;
+  if(typeof data==='string'){try{data=JSON.parse(data)}catch(_){data=null}}
+  accessContext=data;
+  const isAdmin=data?.is_super_admin===true;
+  if(error){
+    $('userRole').textContent='ACCESS CHECK FAILED';
+    showAccessNotice('Your login succeeded, but the secure role check failed: '+error.message+'. The Super Admin menu stays locked until the database confirms your role. Use Retry access check below.');
+  }else if(!data||!data.user_id){
+    $('userRole').textContent='ROLE NOT LINKED';
+    showAccessNotice('Your authenticated account has no active profile/person link in the access response. Ask an existing Super Admin to verify profiles and people linkage.');
+  }else{
+    $('userRole').textContent=isAdmin?'SUPER ADMIN':(Array.isArray(data.roles)?data.roles:[]).join(' · ').toUpperCase()||'STAFF';
+    hideAccessNotice();
+  }
   $('adminNav').classList.toggle('hidden',!isAdmin);
+  if(isAdmin)await loadSuperAdmin();
   if(!isAdmin&&document.querySelector('[data-page="superAdmin"].active'))document.querySelector('[data-page="overview"]').click();
-  loadOverview();
+  await loadOverview();
+ }
+ function showAccessNotice(message){
+  let el=$('accessNotice');
+  if(!el){el=document.createElement('div');el.id='accessNotice';el.className='note';el.style.borderColor='#f4c98a';el.style.background='#fff8eb';$('overviewPage').prepend(el);}
+  el.innerHTML='<strong>Admin access verification</strong><p>'+esc(message)+'</p><button id="retryAccess" class="logout" type="button">Retry access check</button>';
+  $('retryAccess').onclick=async()=>{const {data}=await client.auth.getSession();if(data.session)await showApp(data.session)};
+ }
+ function hideAccessNotice(){const el=$('accessNotice');if(el)el.remove()}
+ async function loadSuperAdmin(){
+  const metricTables=['people','classes','enrollments','attendance_daily'];
+  const vals=await Promise.all(metricTables.map(count));
+  $('adminStats').innerHTML=metricTables.map((n,i)=>metric(['People','Classes','Enrollments','Attendance events'][i],vals[i])).join('');
+  const [roles,settings,audit]=await Promise.all([
+   client.from('person_roles').select('person_id,role,scope_type,scope_id,granted_at,revoked_at').order('granted_at',{ascending:false}).limit(50),
+   client.from('setting_values').select('*').order('effective_from',{ascending:false}).limit(30),
+   client.from('audit_log').select('*').order('created_at',{ascending:false}).limit(20)
+  ]);
+  const roleBox=$('adminRoles'),settingsBox=$('adminSettings'),auditBox=$('adminAudit');
+  if(roleBox)roleBox.innerHTML=roles.error?'<div class="empty">Role directory is protected for this session: '+esc(roles.error.message)+'</div>':renderAdminTable(roles.data||[],['person_id','role','scope_type','scope_id','granted_at','revoked_at']);
+  if(settingsBox)settingsBox.innerHTML=settings.error?'<div class="empty">Settings are not readable for this session: '+esc(settings.error.message)+'</div>':renderAdminTable(settings.data||[],Object.keys(settings.data?.[0]||{}).slice(0,7));
+  if(auditBox)auditBox.innerHTML=audit.error?'<div class="empty">Audit log is not readable for this session: '+esc(audit.error.message)+'</div>':renderAdminTable(audit.data||[],Object.keys(audit.data?.[0]||{}).slice(0,7));
+ }
+ function renderAdminTable(rows,cols){
+  if(!rows.length)return '<div class="empty">No records available.</div>';
+  return '<div class="table-wrap"><table><thead><tr>'+cols.map(k=>'<th>'+esc(k.replaceAll('_',' '))+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+cols.map(k=>'<td>'+esc(row[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  }
  function showLogin(){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');}
  async function count(table){const {count,error}=await client.from(table).select('*',{count:'exact',head:true});return error?null:count;}
@@ -285,7 +325,7 @@ td{color:#34415a}
 
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin){const names=['people','classes','enrollments','attendance_daily'];const vals=await Promise.all(names.map(count));$('adminStats').innerHTML=names.map((n,i)=>metric(['People','Classes','Enrollments','Attendance events'][i],vals[i])).join('');}}));
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}}));
  client.auth.getSession().then(({data})=>data.session?showApp(data.session):showLogin());
  client.auth.onAuthStateChange((_event,session)=>session?showApp(session):showLogin());
 })();
