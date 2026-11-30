@@ -10,6 +10,7 @@ Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/pr
 2. Add the exact callback destinations needed by the application:
    - `<deployed-base-url>/lms/dashboard.html`
    - `<deployed-base-url>/lms/reset-password.html`
+   - `<deployed-base-url>/lms/link-student.html`
 3. For local testing, add only the local URLs you actually use, such as `http://localhost:8000/lms/**`.
 4. Keep email/password authentication enabled if the app is intended to use it.
 5. If email confirmation is enabled, confirm each account before testing sign-in.
@@ -35,6 +36,7 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 - Admin/teacher access must be based on trusted `app_metadata.role` values such as `admin` or `teacher`, not user-editable `user_metadata`.
 - Assign staff roles only through a trusted server-side or Supabase admin process.
 - Student enrollment creation/status changes are staff-controlled. Quiz attempts and answers must go through the protected grading flow; correct-answer keys are kept in the non-exposed `private` schema.
+- Existing student access linking uses the deployed `student-registration` Edge Function. Admins issue one-time codes from `student-access.html`; unlinked student accounts are routed to `link-student.html` and must verify their email before linking. The function validates the signed-in user's bearer token for issue/link actions; never expose its service key in browser code.
 - The hardening migration is [20261028000000_harden_lms_enrollment_and_quiz_writes.sql](../supabase/migrations/20261028000000_harden_lms_enrollment_and_quiz_writes.sql).
 
 The last recorded security-advisor review reported no security warnings and one intentional informational item for the private answer-key table. Re-run the advisor after future schema or policy changes; do not assume that old results certify future changes.
