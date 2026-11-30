@@ -17,11 +17,22 @@
 <button class="logout" id="logout" type="button">Logout</button>
 </section>
 <div id="error" class="error"></div>
-<section class="panel" style="margin-top:16px">
+<section class="panel" id="cmsStudentData" style="margin-top:16px;display:none">
+ <div class="course-head"><div><h2>🏫 Academy CMS student record</h2><p class="muted">Your linked profile and academic information from the existing AIOU Coaching CMS. This information is read-only.</p></div><span class="badge" id="cmsSourceBadge">CMS linked</span></div>
+ <div id="cmsProfile" class="courses"></div>
+ <div class="layout" style="margin-top:16px">
+  <div class="panel"><h2>🗓️ CMS timetable</h2><div id="cmsTimetable" class="courses"></div></div>
+  <div class="panel"><h2>🔔 CMS notifications</h2><div id="cmsNotifications" class="courses"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h2>🎓 CMS academic history & approved marks</h2><div id="cmsAcademicHistory" class="courses"></div></div>
+ <div class="panel" style="margin-top:16px"><h2>📚 CMS enrollments</h2><div id="cmsEnrollments" class="courses"></div></div>
+</section>
+<section class="panel" id="cmsLinkPrompt" style="margin-top:16px;display:none">
  <h2>🔗 Connect your CMS student portal</h2>
- <p class="muted">If you also have an existing AIOU Coaching CMS student record, link it once using the code issued by academy staff. Your verified email and active roll number must match.</p>
+ <p class="muted">Your existing CMS student record has not been linked yet. Ask academy staff for a one-time link code, then connect it to this LMS account.</p>
  <a class="primary" href="./link-cms-student.html" style="display:inline-flex;text-decoration:none;margin-top:4px">Link CMS student record</a>
 </section>
+<section class="panel" id="cmsIntegrationMessage" style="margin-top:16px;display:none"><div class="muted" id="cmsIntegrationMessageText"></div></section>
 <section class="stats">
 <div class="stat"><span class="muted">Courses in academic record</span><strong id="courseCount">0</strong></div>
 <div class="stat"><span class="muted">Academic records</span><strong id="lessonCount">0</strong></div>
@@ -40,6 +51,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
+<script src="../cms/supabase-config.js"></script>
 <script>
 const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
 const signInPath='./signin-signup.html';
@@ -129,6 +141,75 @@ function renderCatalogue(items){
   return '<article class="course"><div class="course-head"><div><span class="badge">'+esc(row.course_code)+'</span><h3>'+esc(row.course_title)+'</h3></div></div><p>'+esc(meta||'AIOU course catalogue')+'</p></article>';
  }).join('');
 }
+function showCmsMessage(message){
+ const panel=document.getElementById('cmsIntegrationMessage');
+ document.getElementById('cmsIntegrationMessageText').textContent=message;
+ panel.style.display='block';
+}
+function formatCmsTime(value){
+ if(!value)return '—';
+ const parts=String(value).split(':');
+ return parts.length>=2?parts[0]+':'+parts[1]:String(value);
+}
+function renderCmsDashboard(data){
+ const panel=document.getElementById('cmsStudentData');
+ document.getElementById('cmsLinkPrompt').style.display='none';
+ panel.style.display='block';
+ const profile=data.profile||{};
+ const latest=(data.enrollments||[]).find(row=>row.status==='active')||(data.enrollments||[])[0]||{};
+ const info=[
+  ['Student',profile.full_name],
+  ['Father name',profile.father_name],
+  ['CMS roll number',latest.roll_no],
+  ['Email',profile.email],
+  ['Phone',profile.phone],
+  ['Address',profile.postal_address]
+ ].filter(item=>item[1]);
+ document.getElementById('cmsProfile').innerHTML=info.length?'<article class="course">'+info.map(item=>'<p><b>'+esc(item[0])+':</b> '+esc(item[1])+'</p>').join('')+'</article>':empty('CMS profile details are not available.');
+ const dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const timetable=data.timetable||[];
+ document.getElementById('cmsTimetable').innerHTML=timetable.length?timetable.map(row=>'<article class="course"><div class="course-head"><b>'+esc(row.course_code||'Course')+' · '+esc(row.course_title||'')+'</b><span class="badge">'+esc(dayNames[Number(row.day_of_week)]||'Day '+row.day_of_week)+'</span></div><p>'+esc(formatCmsTime(row.starts_at))+' – '+esc(formatCmsTime(row.ends_at))+(row.room?' · '+esc(row.room):'')+'</p></article>').join(''):empty('Abhi CMS timetable slots available nahi hain.');
+ const history=data.academic_history||[];
+ document.getElementById('cmsAcademicHistory').innerHTML=history.length?history.map(row=>{
+  const marks=row.marks==null?'Marks not recorded':formatNumber(row.marks)+(row.total_marks==null?'':' / '+formatNumber(row.total_marks));
+  const meta=[row.semester?'Semester: '+row.semester:null,row.grade?'Grade: '+row.grade:null,row.grade_points==null?null:'Grade points: '+formatNumber(row.grade_points),row.record_type].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><div><h3>'+esc(row.course_title||row.course_code||'Academic record')+'</h3><p class="muted">'+esc(row.course_code||'')+'</p></div><span class="badge">'+esc(row.grade||'Record')+'</span></div><p>'+esc(meta)+'</p><div class="course-foot"><b>'+esc(marks)+'</b><span>'+esc(formatDate(row.created_at))+'</span></div>'+(row.feedback?'<p>'+esc(row.feedback)+'</p>':'')+'</article>';
+ }).join(''):empty('CMS mein abhi transcript ya approved marks ka record available nahi.');
+ const enrollments=data.enrollments||[];
+ document.getElementById('cmsEnrollments').innerHTML=enrollments.length?enrollments.map(row=>{
+  const session=row.academic_sessions?.name||'';
+  const className=row.classes?.name||'';
+  const section=row.sections?.name||'';
+  const batch=row.academic_batches?.name||'';
+  const meta=[session,className,section,batch].filter(Boolean).join(' · ');
+  return '<article class="course"><div class="course-head"><b>'+esc(row.roll_no||'Enrollment')+'</b><span class="badge">'+esc(row.status)+'</span></div><p>'+esc(meta||'CMS enrollment')+'</p><p class="muted">'+esc(formatDate(row.enrolled_on))+(row.ended_on?' – '+esc(formatDate(row.ended_on)):'')+'</p></article>';
+ }).join(''):empty('CMS enrollment history is not available.');
+ const notifications=data.notifications||[];
+ const unread=notifications.filter(row=>!row.read_at).length;
+ document.getElementById('cmsSourceBadge').textContent='CMS linked · '+unread+' unread';
+ document.getElementById('cmsNotifications').innerHTML=notifications.length?notifications.map(row=>'<article class="course"><div class="course-head"><b>'+esc(row.title)+'</b><span class="badge">'+esc(row.read_at?'Read':row.severity||'New')+'</span></div><p>'+esc(row.message)+'</p><small class="muted">'+esc(row.category||'Academy update')+' · '+esc(formatDate(row.created_at,true))+'</small></article>').join(''):empty('Aapke liye koi CMS notification nahi hai.');
+}
+async function loadCmsDashboard(){
+ try{
+  if(!window.AIOU_CMS_SUPABASE_URL||!window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY){
+   showCmsMessage('CMS connection configuration is missing. The LMS dashboard remains available; CMS integration can be enabled after configuration.');
+   return;
+  }
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!sessionData.session?.access_token){showCmsMessage('Please sign in again to load your linked CMS record.');return;}
+  const response=await fetch(window.AIOU_CMS_SUPABASE_URL+'/functions/v1/student-identity-link',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},
+   body:JSON.stringify({action:'dashboard'})
+  });
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||'CMS student data could not be loaded.');
+  if(!payload.linked){document.getElementById('cmsLinkPrompt').style.display='block';return}
+  renderCmsDashboard(payload);
+ }catch(error){
+  showCmsMessage(error.message||'CMS integration is temporarily unavailable. Your LMS records are unaffected.');
+ }
+}
 async function initializeDashboard(){
  try{
   const {data,error}=await supabase.auth.getUser();
@@ -143,6 +224,7 @@ async function initializeDashboard(){
   document.getElementById('studentMeta').textContent=profile?.student_id?'AIOU Student ID: '+profile.student_id:'';
   app.style.visibility='visible';
   await loadDashboard();
+  await loadCmsDashboard();
  }catch(error){app.style.visibility='visible';showError(error.message||'Could not load your LMS data.')}
 }
 supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')location.replace(signInPath)});
