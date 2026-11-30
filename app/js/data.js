@@ -454,6 +454,26 @@ export async function selfTest() {
     add('invoices + student embed', false, e.message, explain(e.status, e.message));
   }
 
+  // Receipts: the CSV export reads payments with the student embed and its allocations, so probe
+  // exactly that shape — the first live sign-in then proves the export path, not just the table.
+  try {
+    const { body } = await send('payments?select=receipt_no,amount,paid_at,status,students(roll_no,people(full_name)),payment_allocations(allocated_amount)&limit=3');
+    const rows = Array.isArray(body) ? body : [];
+    const first = rows.find((r) => r?.students);
+    const sample = first ? ` · first: ${first.receipt_no || 'receipt'} / ${first.students.people?.full_name || 'unnamed'}` : '';
+    add('payments + student/allocation embed', true, `${rows.length} row(s)${sample}`);
+  } catch (e) {
+    add('payments + student/allocation embed', false, e.message, explain(e.status, e.message));
+  }
+
+  try {
+    const { body } = await send('payment_allocations?select=payment_id,invoice_id,allocated_amount&limit=3');
+    const rows = Array.isArray(body) ? body : [];
+    add('payment_allocations', true, `${rows.length} row(s)`);
+  } catch (e) {
+    add('payment_allocations', false, e.message, explain(e.status, e.message));
+  }
+
   return results;
 }
 

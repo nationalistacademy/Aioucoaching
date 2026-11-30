@@ -107,6 +107,8 @@ pass/fail row per check:
    broken embed is visible per table.
 4. **students (count)** — exact count via `Prefer: count=exact` and `Content-Range`.
 5. **invoices + student embed** — the deepest join the fees screen uses.
+6. **payments + student/allocation embed**, **payment_allocations** — the two reads the receipts
+   CSV export depends on, so its path is proven on the first live sign-in.
 
 Failures carry the server's own message plus a hint (schema not exposed → Settings → API → Exposed
 schemas; `42P01` → migrations not applied; `42501`/RLS → no policy for that role; 401 → sign in
