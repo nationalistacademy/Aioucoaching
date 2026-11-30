@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build:vendor": "node scripts/copy-vendor.js",
+    "build:pages": "node scripts/build-programmes.js && node scripts/build-site-directory.js",
     "test": "npm run build:vendor && playwright test",
     "test:lms-security": "playwright test tests/lms-security.spec.js"
   },

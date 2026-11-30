@@ -2,6 +2,8 @@
 
 Independent study-support tools, Blogger resources, and a separate Supabase-backed LMS for AIOU students. This project is not affiliated with AIOU.
 
+- Study app (installable, offline-ready): [app/index.html](app/index.html)
+- All pages directory: [site-directory.html](site-directory.html)
 - Study tools: [index.html](index.html)
 - AI Studio: [tools/studio.html](tools/studio.html)
 - Blogger PWA/Cloudflare/Firebase guide: [docs/BLOGGER-PWA-CLOUDFLARE-FIREBASE.md](docs/BLOGGER-PWA-CLOUDFLARE-FIREBASE.md)
@@ -26,10 +28,11 @@ Independent study-support tools, Blogger resources, and a separate Supabase-back
 The programme-wise academic library is maintained separately from the LMS and interactive tools. It contains course-code navigation, original student study guidance and links to AIOU's official book resources:
 
 - Library home: [academic-library/index.html](academic-library/index.html)
+- Programme directory (Matric → MPhil/PhD): [academic-library/programmes/index.html](academic-library/programmes/index.html)
 - Matric programme overview: [academic-library/programmes/matric/overview.html](academic-library/programmes/matric/overview.html)
 - Matric course and book guides: [academic-library/programmes/matric/](academic-library/programmes/matric/)
 
-Course codes and programme structures should be checked against the current official AIOU prospectus and programme pages. Study guides are original explanations; use the official Soft Books portal for current textbook editions. Do not assume an overview page is a complete chapter-by-chapter textbook summary.
+The programme directory lists verified AIOU programme codes, titles, modes and entry summaries from the public prospectus and Autumn 2026 eligibility schedule. It deliberately excludes fee tables and does not reproduce textbooks, past papers, assignment solutions or paid material. `academic-library/programmes/programmes.json` is the data source; `node scripts/build-programmes.js` regenerates the level pages. Course codes and programme structures should always be checked against the current official AIOU prospectus and your admission record.
 
 ## Firebase starter
 The Firebase starter provides email/password Auth, profile documents, password reset, private uploads, notification reads and FCM token registration. Copy `firebase/config.example.js` to `firebase/config.js` and fill values from the actual Firebase project. The local config is ignored by Git. Push sending is implemented as a callable Cloud Function requiring the trusted `admin: true` custom claim and targeting one user per call; never put Admin SDK credentials in browser code.
@@ -46,6 +49,9 @@ The companion app is separate from Blogger and the Blogger XML must be uploaded 
 - LMS/authenticated routes remain excluded from public PWA caching.
 - Admin access must be enforced by trusted server-side claims and Security Rules, not client-side roles.
 - Never commit service-account JSON, private keys, API secrets or Cloudflare tokens.
+
+## Repo-wide linking
+`site-directory.html` lists every HTML file in the repository. Every standalone page carries a footer linking back to the directory, the Study App, the academic library, the programme directory and tools. Blogger body fragments (`p/`, `post/`, `posts/`, `geo/`, `workshop/` and the root home fragment) keep Blogger-safe absolute links instead of repository-relative ones. Run `npm run build:pages` after adding pages or changing `programmes.json`.
 
 ## QA
 Check GitHub Actions before claiming deployment or browser tests passed: [Browser QA](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/browser-qa.yml), [Pages deploy](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/deploy-pages.yml), [LMS security tests](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/lms-security-e2e.yml).
@@ -66,5 +72,6 @@ To hand this project to another AI assistant or developer, start with [AGENTS.md
 - [Decisions and current priorities](docs/AI-DECISIONS-AND-STATUS.md)
 - [Academic integrity, legal and privacy guardrails](docs/ACADEMIC-INTEGRITY-AND-LEGAL-GUARDRAILS.md)
 - [Copy/paste AI handoff prompt](docs/AI-HANDOFF-PROMPT.md)
+- [Repository structure map](docs/REPO-STRUCTURE.md)
 
 These files preserve product intent and safety boundaries across AI models. Always verify live code, branches, deployments, and provider configuration because memory notes can become stale.

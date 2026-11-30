@@ -1,0 +1,445 @@
+{
+  "updated": "2026-11-30",
+  "source": {
+    "prospectus": "https://www.aiou.edu.pk/prospectus",
+    "eligibility": "https://aiou.edu.pk/sites/default/files/2026-07/Eligibility%20&%20Fee%20Autumn%202026.pdf",
+    "softBooks": "https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp",
+    "bachelors": "https://www.aiou.edu.pk/bachelor-programmes",
+    "bed": "https://aiou.edu.pk/bed-programme",
+    "masters": "https://www.aiou.edu.pk/master-programmes",
+    "mphil": "https://www.aiou.edu.pk/mphil-ms-programmes",
+    "phd": "https://www.aiou.edu.pk/phd-programmes"
+  },
+  "levels": [
+    {
+      "id": "matric",
+      "title": "Matric (SSC)",
+      "duration": "4 semesters",
+      "entry": "Literate, minimum 12 years of age (AIOU Autumn 2026 eligibility schedule)",
+      "page": "matric/overview.html",
+      "official": ["https://www.aiou.edu.pk/prospectus"],
+      "groups": [
+        {
+          "name": "Secondary School Certificate",
+          "programmes": [
+            { "code": "2003", "title": "SSC (Science)", "mode": "ODL" },
+            { "code": "0219", "title": "SSC General", "mode": "ODL" },
+            { "code": "220", "title": "SSC Dars-e-Nizami", "mode": "ODL" },
+            { "code": "0221", "title": "SSC Open Courses", "mode": "ODL" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "title": "Intermediate (HSSC)",
+      "duration": "2 years (4 semesters)",
+      "entry": "Matric pass; Science groups require Matric Science",
+      "page": "intermediate/overview.html",
+      "official": ["https://www.aiou.edu.pk/prospectus"],
+      "groups": [
+        {
+          "name": "Higher Secondary School Certificate",
+          "programmes": [
+            { "code": "0332", "title": "HSSC General (FA)", "mode": "ODL" },
+            { "code": "333", "title": "I.Com", "mode": "ODL" },
+            { "code": "3003", "title": "HSSC Pre-Medical", "mode": "ODL" },
+            { "code": "3004", "title": "HSSC Pre-Engineering", "mode": "ODL" },
+            { "code": "0334", "title": "HSSC Dars-e-Nizami", "mode": "ODL" },
+            { "code": "3002", "title": "Open Course Deeni Madaris", "mode": "ODL" },
+            { "code": "0335", "title": "HSSC Open Courses", "mode": "ODL" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "associate-degree",
+      "title": "Associate Degree (2 years)",
+      "duration": "2 years",
+      "entry": "FA/FSc/A-Levels or 12 years of education (varies by programme)",
+      "page": "associate-degree/overview.html",
+      "official": ["https://www.aiou.edu.pk/bachelor-programmes"],
+      "groups": [
+        {
+          "name": "Associate Degree (ODL)",
+          "programmes": [
+            { "code": "0475", "title": "Associate Degree in Arts (BA General)", "mode": "ODL" },
+            { "code": "0480", "title": "BA Open Courses", "mode": "ODL" },
+            { "code": "4019", "title": "Associate Degree in Commerce (B.Com)", "mode": "ODL" },
+            { "code": "4008", "title": "Associate Degree in Mass Communication", "mode": "ODL" },
+            { "code": "4009", "title": "Associate Degree in Business Administration", "mode": "ODL" },
+            { "code": "4010", "title": "Associate Degree in Urdu", "mode": "ODL" },
+            { "code": "4011", "title": "Associate Degree in Pakistan Studies", "mode": "ODL" },
+            { "code": "4012", "title": "Associate Degree in English", "mode": "ODL" },
+            { "code": "4013", "title": "Associate Degree in Gender & Women Studies", "mode": "ODL" },
+            { "code": "4014", "title": "Associate Degree in Library & Information Sciences", "mode": "ODL" },
+            { "code": "4015", "title": "Associate Degree in Sociology", "mode": "ODL" },
+            { "code": "4016", "title": "Associate Degree in Economics", "mode": "ODL" },
+            { "code": "4017", "title": "Associate Degree in History", "mode": "ODL" },
+            { "code": "4018", "title": "Associate Degree in Arabic", "mode": "ODL" },
+            { "code": "4020", "title": "Associate Degree in Instructional Design & Technology", "mode": "ODL" },
+            { "code": "4021", "title": "Associate Degree in Political Science", "mode": "ODL" },
+            { "code": "4022", "title": "Associate Degree in International Relations", "mode": "ODL" },
+            { "code": "4026", "title": "Associate Degree in Psychology", "mode": "ODL" },
+            { "code": "4030", "title": "Associate Degree in E-Commerce", "mode": "ODL" },
+            { "code": "4033", "title": "Associate Degree in Islamic Studies", "mode": "ODL" },
+            { "code": "5615", "title": "Associate Degree in Education (ADE)", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "Associate Degree (Face to Face)",
+          "programmes": [
+            { "code": "4005", "title": "Associate Degree in Mathematics", "mode": "F2F" },
+            { "code": "4006", "title": "Associate Degree in Physics", "mode": "F2F" },
+            { "code": "4007", "title": "Associate Degree in Human Nutrition & Dietetics", "mode": "F2F" },
+            { "code": "4023", "title": "Associate Degree in Chemistry", "mode": "F2F" },
+            { "code": "4024", "title": "Associate Degree in Statistics", "mode": "F2F" },
+            { "code": "4025", "title": "Associate Degree in Data Analytics", "mode": "F2F" },
+            { "code": "4028", "title": "Associate Degree in Botany", "mode": "F2F" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bs-bachelors",
+      "title": "BS & Bachelor (4 / 2.5 / 2 years)",
+      "duration": "2, 2.5 or 4 years depending on entry qualification",
+      "entry": "HSSC-based, BA/BSc-based or AD-based route; each has its own programme code",
+      "page": "bs-bachelors/overview.html",
+      "official": ["https://www.aiou.edu.pk/bachelor-programmes"],
+      "groups": [
+        {
+          "name": "BS 4-year (HSSC based, ODL)",
+          "programmes": [
+            { "code": "5034", "title": "BS Islamic Studies (General)", "mode": "ODL" },
+            { "code": "5035", "title": "BS Islamic Studies (Quran & Tafseer)", "mode": "ODL" },
+            { "code": "5036", "title": "BS Islamic Studies (Hadith & Hadith Sciences)", "mode": "ODL" },
+            { "code": "5037", "title": "BS Islamic Studies (Seerat Studies)", "mode": "ODL" },
+            { "code": "5038", "title": "BS Islamic Studies (Dars-e-Nizami)", "mode": "ODL" },
+            { "code": "5040", "title": "BS Islamic Studies (Interfaith Studies)", "mode": "ODL" },
+            { "code": "5041", "title": "BS Arabic", "mode": "ODL" },
+            { "code": "5042", "title": "BS Islamic Finance", "mode": "ODL" },
+            { "code": "5054", "title": "BS Mass Communication", "mode": "ODL" },
+            { "code": "5056", "title": "BS Urdu", "mode": "ODL" },
+            { "code": "5057", "title": "BS Pakistan Studies", "mode": "ODL" },
+            { "code": "5058", "title": "BS English (Language & Literature)", "mode": "ODL" },
+            { "code": "5059", "title": "BS Library & Information Sciences", "mode": "ODL" },
+            { "code": "5060", "title": "BS Sociology", "mode": "ODL" },
+            { "code": "5061", "title": "BS Economics", "mode": "ODL" },
+            { "code": "5073", "title": "BS Early Childhood Care & Education", "mode": "ODL" },
+            { "code": "5080", "title": "BS Agricultural Extension", "mode": "ODL" },
+            { "code": "5081", "title": "BS Rural Development", "mode": "ODL" },
+            { "code": "5083", "title": "BS Islamic Law & Jurisprudence", "mode": "ODL" },
+            { "code": "5084", "title": "BS Accounting & Finance", "mode": "ODL" },
+            { "code": "5085", "title": "BS History", "mode": "ODL" },
+            { "code": "5086", "title": "BS Gender & Women Studies", "mode": "ODL" },
+            { "code": "5087", "title": "BS International Relations", "mode": "ODL" },
+            { "code": "5098", "title": "BS Environmental Studies", "mode": "ODL" },
+            { "code": "5099", "title": "BS Instructional Design & Technology", "mode": "ODL" },
+            { "code": "5100", "title": "BS Political Science", "mode": "ODL" },
+            { "code": "5115", "title": "BS Psychology", "mode": "ODL" },
+            { "code": "5119", "title": "BS Computer Science", "mode": "ODL" },
+            { "code": "5120", "title": "BS Computer Science (With Deficiency Course)", "mode": "ODL" },
+            { "code": "5637", "title": "BS E-Commerce", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "BS 2.5-year (BA/BSc based, ODL)",
+          "programmes": [
+            { "code": "5561", "title": "BS Islamic Studies (General)", "mode": "ODL" },
+            { "code": "5562", "title": "BS Islamic Studies (Quran & Tafseer)", "mode": "ODL" },
+            { "code": "5563", "title": "BS Islamic Studies (Hadith & Hadith Sciences)", "mode": "ODL" },
+            { "code": "5564", "title": "BS Islamic Studies (Seerat Studies)", "mode": "ODL" },
+            { "code": "5565", "title": "BS Islamic Studies (Dars-e-Nizami)", "mode": "ODL" },
+            { "code": "5566", "title": "BS Islamic Studies (Interfaith Studies)", "mode": "ODL" },
+            { "code": "5567", "title": "BS Arabic", "mode": "ODL" },
+            { "code": "5594", "title": "BS Urdu", "mode": "ODL" },
+            { "code": "5595", "title": "BS Pakistan Studies", "mode": "ODL" },
+            { "code": "5596", "title": "BS English", "mode": "ODL" },
+            { "code": "5597", "title": "BS Library & Information Sciences", "mode": "ODL" },
+            { "code": "5598", "title": "BS Sociology", "mode": "ODL" },
+            { "code": "5599", "title": "BS Economics", "mode": "ODL" },
+            { "code": "5624", "title": "BS Islamic Finance", "mode": "ODL" },
+            { "code": "5626", "title": "BS Islamic Studies (Islamic Law & Jurisprudence)", "mode": "ODL" },
+            { "code": "5631", "title": "BS Accounting & Finance", "mode": "ODL" },
+            { "code": "5633", "title": "BS Gender & Women Studies", "mode": "ODL" },
+            { "code": "5635", "title": "BS History", "mode": "ODL" },
+            { "code": "5638", "title": "BS Instructional Design & Technology", "mode": "ODL" },
+            { "code": "5639", "title": "BS International Relations", "mode": "ODL" },
+            { "code": "5641", "title": "BS Mass Communication", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "BS 2-year (AD based, ODL)",
+          "programmes": [
+            { "code": "5568", "title": "BS Islamic Studies (General)", "mode": "ODL" },
+            { "code": "5569", "title": "BS Islamic Studies (Quran & Tafseer)", "mode": "ODL" },
+            { "code": "5570", "title": "BS Islamic Studies (Hadith & Hadith Sciences)", "mode": "ODL" },
+            { "code": "5571", "title": "BS Islamic Studies (Seerat Studies)", "mode": "ODL" },
+            { "code": "5572", "title": "BS Islamic Studies (Dars-e-Nizami)", "mode": "ODL" },
+            { "code": "5573", "title": "BS Islamic Studies (Interfaith Studies)", "mode": "ODL" },
+            { "code": "5574", "title": "BS Arabic", "mode": "ODL" },
+            { "code": "5602", "title": "BS Urdu", "mode": "ODL" },
+            { "code": "5603", "title": "BS Pakistan Studies", "mode": "ODL" },
+            { "code": "5604", "title": "BS English", "mode": "ODL" },
+            { "code": "5605", "title": "BS Library & Information Sciences", "mode": "ODL" },
+            { "code": "5606", "title": "BS Sociology", "mode": "ODL" },
+            { "code": "5607", "title": "BS Economics", "mode": "ODL" },
+            { "code": "5627", "title": "BS Islamic Finance", "mode": "ODL" },
+            { "code": "5629", "title": "BS Islamic Studies (Islamic Law & Jurisprudence)", "mode": "ODL" },
+            { "code": "5632", "title": "BS Accounting & Finance", "mode": "ODL" },
+            { "code": "5634", "title": "BS Gender & Women Studies", "mode": "ODL" },
+            { "code": "5636", "title": "BS History", "mode": "ODL" },
+            { "code": "5640", "title": "BS International Relations", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "BBA",
+          "programmes": [
+            { "code": "5055", "title": "BBA (Intermediate based)", "mode": "ODL" },
+            { "code": "5593", "title": "BBA (BA/BSc based)", "mode": "ODL" },
+            { "code": "5601", "title": "BBA (AD based)", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "BS (Face to Face, selected campuses)",
+          "programmes": [
+            { "code": "5045", "title": "BS Microbiology", "mode": "F2F" },
+            { "code": "5048", "title": "BS Biochemistry", "mode": "F2F" },
+            { "code": "5116", "title": "BS Botany", "mode": "F2F" },
+            { "code": "5050", "title": "BS Mathematics", "mode": "F2F" },
+            { "code": "5052", "title": "BS Physics", "mode": "F2F" },
+            { "code": "5069", "title": "BS Physics (Minor: Data Science)", "mode": "F2F" },
+            { "code": "5053", "title": "BS Human Nutrition & Dietetics", "mode": "F2F" },
+            { "code": "5117", "title": "BS Computer Science", "mode": "F2F" },
+            { "code": "5118", "title": "BS Computer Science (With Deficiency Course)", "mode": "F2F" },
+            { "code": "5121", "title": "BS Statistics", "mode": "F2F" },
+            { "code": "5067", "title": "BSc (Hons) Agriculture", "mode": "F2F" },
+            { "code": "5111", "title": "BS Data Analytics", "mode": "F2F" },
+            { "code": "5112", "title": "BS Statistics (Data Science)", "mode": "F2F" },
+            { "code": "5110", "title": "BS Chemistry", "mode": "F2F" },
+            { "code": "5063", "title": "BS Health & Physical Education", "mode": "F2F" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "title": "B.Ed (Teacher Education)",
+      "duration": "1.5, 2.5 or 4 years depending on entry qualification",
+      "entry": "HSSC, ADE, BA/BSc/AD or 16-year education depending on the route",
+      "page": "bed/overview.html",
+      "official": ["https://aiou.edu.pk/bed-programme"],
+      "groups": [
+        {
+          "name": "B.Ed 4-year",
+          "programmes": [
+            { "code": "5074", "title": "B.Ed (4 Years) Elementary Teacher Education", "mode": "ODL" },
+            { "code": "5075", "title": "B.Ed (4 Years) Secondary Teacher Education", "mode": "ODL" },
+            { "code": "5076", "title": "B.Ed (4 Years) Science Education", "mode": "ODL" },
+            { "code": "5077", "title": "B.Ed (4 Years) School Leadership & Management", "mode": "ODL" },
+            { "code": "5078", "title": "B.Ed (4 Years) Special Education", "mode": "ODL" },
+            { "code": "5079", "title": "B.Ed (4 Years) Distance & Non-Formal Education", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "B.Ed 2.5-year",
+          "programmes": [
+            { "code": "5616", "title": "B.Ed Elementary Teacher Education (BA/BSc/AD based)", "mode": "ODL" },
+            { "code": "5617", "title": "B.Ed Science Education (BSc/ADS based)", "mode": "ODL" },
+            { "code": "5630", "title": "B.Ed Special Education (BA/BSc/AD based)", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "B.Ed 2-year (ADE based)",
+          "programmes": [
+            { "code": "5619", "title": "B.Ed Elementary Teacher Education (ADE based)", "mode": "ODL" },
+            { "code": "5620", "title": "B.Ed Secondary Teacher Education (ADE based)", "mode": "ODL" },
+            { "code": "5621", "title": "B.Ed Science Education (ADE based)", "mode": "ODL" },
+            { "code": "5622", "title": "B.Ed School Leadership & Management (ADE based)", "mode": "ODL" },
+            { "code": "5623", "title": "B.Ed Distance & Non-Formal Education (ADE based)", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "B.Ed 1.5-year",
+          "programmes": [
+            { "code": "5008", "title": "B.Ed (1.5 Years)", "mode": "ODL" },
+            { "code": "5082", "title": "B.Ed (1.5 Years) Special Education", "mode": "ODL" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "masters",
+      "title": "Master's (MBA / MSc)",
+      "duration": "1.5 to 2 years",
+      "entry": "16 years of education (programme-specific)",
+      "page": "masters/overview.html",
+      "official": ["https://www.aiou.edu.pk/master-programmes"],
+      "groups": [
+        {
+          "name": "Master's programmes listed by AIOU",
+          "programmes": [
+            { "code": "1427", "title": "MBA (1.5 years, for business graduates)", "mode": "F2F" },
+            { "code": "1428", "title": "MBA (2 years, 16-year education)", "mode": "F2F" },
+            { "code": "—", "title": "MSc (continuing students only; no fresh admission)", "mode": "Continuing" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ms-mphil-phd",
+      "title": "MS / MPhil / PhD",
+      "duration": "MPhil/MS 2 years; PhD 3 years (minimum)",
+      "entry": "16 years of education for MPhil/MS with departmental test/interview; MPhil/MS for PhD",
+      "page": "ms-mphil-phd/overview.html",
+      "official": ["https://www.aiou.edu.pk/mphil-ms-programmes", "https://www.aiou.edu.pk/phd-programmes"],
+      "groups": [
+        {
+          "name": "MPhil / MS (programme code shown where AIOU publishes one)",
+          "programmes": [
+            { "code": "6201", "title": "MPhil Islamic Studies (General)", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Islamic Studies (Quran & Tafseer)", "mode": "F2F" },
+            { "code": "—", "title": "MS Shariah", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Islamic Studies (Seerat Studies)", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Interfaith Studies", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Hadith & Hadith Sciences", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Teacher Education", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Science Education", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Educational Planning & Management (EPM)", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Education (Elementary Teacher Education)", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Educational Leadership & Management (ELM)", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Special Education", "mode": "F2F" },
+            { "code": "7032", "title": "MPhil Distance & Non-Formal Education", "mode": "F2F" },
+            { "code": "7001", "title": "MPhil Chemistry", "mode": "F2F" },
+            { "code": "6501", "title": "MPhil Physics", "mode": "F2F" },
+            { "code": "7901", "title": "MPhil Mathematics", "mode": "F2F" },
+            { "code": "7802", "title": "MPhil Statistics (2026 scheme)", "mode": "F2F" },
+            { "code": "7030", "title": "MPhil Microbiology & Molecular Genetics", "mode": "F2F" },
+            { "code": "7031", "title": "MPhil Environmental Science", "mode": "F2F" },
+            { "code": "7024", "title": "MS Computer Science", "mode": "F2F" },
+            { "code": "7105", "title": "MS Community Health & Nutrition", "mode": "F2F" },
+            { "code": "7025", "title": "MPhil Agricultural Technology", "mode": "F2F" },
+            { "code": "2701", "title": "MSc (Hons) Livestock Management", "mode": "F2F" },
+            { "code": "3501", "title": "MSc (Hons) Agricultural Extension", "mode": "F2F" },
+            { "code": "3901", "title": "MSc (Hons) Rural Development", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Arabic", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Urdu", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Pakistani Languages & Literature", "mode": "F2F" },
+            { "code": "—", "title": "MPhil English (Linguistics)", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Economics", "mode": "F2F" },
+            { "code": "—", "title": "MPhil History", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Pakistan Studies", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Iqbal Studies", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Mass Communication", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Sociology", "mode": "F2F" },
+            { "code": "—", "title": "MPhil Library & Information Sciences", "mode": "F2F" },
+            { "code": "—", "title": "MS Commerce", "mode": "F2F" },
+            { "code": "—", "title": "MS Management Sciences (HRM, B&F, Marketing)", "mode": "F2F" },
+            { "code": "—", "title": "MS Environmental Design", "mode": "F2F" }
+          ]
+        },
+        {
+          "name": "PhD (programme code shown where AIOU publishes one)",
+          "programmes": [
+            { "code": "8204", "title": "PhD Islamic Studies (General)", "mode": "F2F" },
+            { "code": "9023", "title": "PhD Islamic Studies (Seerat Studies)", "mode": "F2F" },
+            { "code": "9029", "title": "PhD Islamic Studies (Hadith & Hadith Sciences)", "mode": "F2F" },
+            { "code": "—", "title": "PhD Islamic Studies (Quran & Tafseer)", "mode": "F2F" },
+            { "code": "—", "title": "PhD Shariah", "mode": "F2F" },
+            { "code": "—", "title": "PhD Interfaith Studies", "mode": "F2F" },
+            { "code": "—", "title": "PhD Arabic", "mode": "F2F" },
+            { "code": "9024", "title": "PhD Distance & Non-Formal Education", "mode": "F2F" },
+            { "code": "8409", "title": "PhD Science Education", "mode": "F2F" },
+            { "code": "—", "title": "PhD Educational Planning & Management (EPM)", "mode": "F2F" },
+            { "code": "—", "title": "PhD Teacher Education", "mode": "F2F" },
+            { "code": "—", "title": "PhD Special Education", "mode": "F2F" },
+            { "code": "—", "title": "PhD Education (Elementary Teacher Education)", "mode": "F2F" },
+            { "code": "9201", "title": "PhD Computer Science", "mode": "F2F" },
+            { "code": "8901", "title": "PhD Physics", "mode": "F2F" },
+            { "code": "8501", "title": "PhD Chemistry", "mode": "F2F" },
+            { "code": "9018", "title": "PhD Mathematics", "mode": "F2F" },
+            { "code": "—", "title": "PhD Statistics", "mode": "F2F" },
+            { "code": "9028", "title": "PhD Environmental Science", "mode": "F2F" },
+            { "code": "9101", "title": "PhD Food & Nutrition", "mode": "F2F" },
+            { "code": "9401", "title": "PhD Agricultural Extension", "mode": "F2F" },
+            { "code": "9001", "title": "PhD Mass Communication", "mode": "F2F" },
+            { "code": "9501", "title": "PhD Pakistani Languages & Literature", "mode": "F2F" },
+            { "code": "—", "title": "PhD Urdu", "mode": "F2F" },
+            { "code": "—", "title": "PhD Iqbal Studies", "mode": "F2F" },
+            { "code": "—", "title": "PhD English (Linguistics)", "mode": "F2F" },
+            { "code": "—", "title": "PhD Applied Linguistics", "mode": "F2F" },
+            { "code": "—", "title": "PhD Business Administration", "mode": "F2F" },
+            { "code": "—", "title": "PhD History", "mode": "F2F" },
+            { "code": "—", "title": "PhD Library & Information Sciences", "mode": "F2F" },
+            { "code": "—", "title": "PhD Sociology", "mode": "F2F" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diplomas-certificates",
+      "title": "Diplomas, PGD & Certificates",
+      "duration": "6 months to 1 year (programme-specific)",
+      "entry": "Matric, 12-year or 14-year education depending on the course",
+      "page": "diplomas-certificates/overview.html",
+      "official": ["https://www.aiou.edu.pk/prospectus"],
+      "groups": [
+        {
+          "name": "Postgraduate Diplomas (PGD)",
+          "programmes": [
+            { "code": "1302", "title": "PGD TEFL", "mode": "ODL" },
+            { "code": "0716", "title": "PGD Educational Leadership & Management", "mode": "ODL" },
+            { "code": "1500", "title": "PGD Educational Planning & Management", "mode": "ODL" },
+            { "code": "0713", "title": "PGD Early Childhood Education", "mode": "ODL" },
+            { "code": "6002", "title": "PGD Entrepreneurship in Early Childhood Care & Education", "mode": "ODL" },
+            { "code": "0712", "title": "PGD Human Resource Management", "mode": "ODL" },
+            { "code": "0717", "title": "PGD Supply Chain Management", "mode": "ODL" },
+            { "code": "0718", "title": "PGD Entrepreneurship", "mode": "ODL" },
+            { "code": "0714", "title": "PGD Criminology", "mode": "ODL" },
+            { "code": "0715", "title": "PGD Population & Development", "mode": "ODL" },
+            { "code": "2102", "title": "PGD Gender & Women Studies", "mode": "ODL" },
+            { "code": "1047", "title": "PGD Sustainable Environmental Design", "mode": "ODL" },
+            { "code": "1048", "title": "PGD Public Health & Nutrition", "mode": "ODL" },
+            { "code": "6005", "title": "PGD Environment, Health & Safety", "mode": "ODL" },
+            { "code": "1060", "title": "PGD International Financial Reporting Standards", "mode": "ODL" },
+            { "code": "6003", "title": "PGD Data Science", "mode": "F2F" }
+          ]
+        },
+        {
+          "name": "Diplomas",
+          "programmes": [
+            { "code": "1069", "title": "Diploma in Islamic Law & Jurisprudence", "mode": "ODL" },
+            { "code": "1032", "title": "Diploma in Islamic Finance", "mode": "ODL" },
+            { "code": "1070", "title": "Diploma in Library & Information Sciences", "mode": "ODL" },
+            { "code": "1073", "title": "Diploma in Literacy & Non-Formal Education", "mode": "ODL" }
+          ]
+        },
+        {
+          "name": "Certificates (AIOU lists 0105 for three Arabic certificates)",
+          "programmes": [
+            { "code": "0105", "title": "Certificate Al-Lisanul Arabi", "mode": "ODL" },
+            { "code": "0105", "title": "Certificate Arabi Bole Chall", "mode": "ODL" },
+            { "code": "0105", "title": "Certificate Lughat ul Quran", "mode": "ODL" },
+            { "code": "1058", "title": "Certificate Imam & Khateeb", "mode": "ODL" },
+            { "code": "1057", "title": "Certificate Course IFTAA", "mode": "ODL" },
+            { "code": "1059", "title": "Arabic Teachers Training Course (ATTC)", "mode": "ODL" },
+            { "code": "0121", "title": "Certificate in Literacy & Non-Formal Education", "mode": "ODL" },
+            { "code": "1071", "title": "Certificate in Literacy & Non-Formal Education (new code)", "mode": "ODL" },
+            { "code": "1022", "title": "Certificate of Entrepreneurship in Early Childhood Education", "mode": "ODL" },
+            { "code": "1061", "title": "Certificate in Special Education", "mode": "ODL" },
+            { "code": "1062", "title": "Certificate in Hearing Impairment", "mode": "ODL" },
+            { "code": "1063", "title": "Certificate in Intellectual Disability", "mode": "ODL" },
+            { "code": "1065", "title": "Certificate in Physical & Health Impairment", "mode": "ODL" },
+            { "code": "1066", "title": "Certificate in Visual Impairment", "mode": "ODL" },
+            { "code": "0431", "title": "Certificate in Librarianship", "mode": "ODL" },
+            { "code": "1031", "title": "Organic Kitchen Gardening", "mode": "ODL" },
+            { "code": "1072", "title": "Certificate in Arabic Course", "mode": "ODL" },
+            { "code": "1078", "title": "Certificate in Tajweed ul Quran", "mode": "ODL" },
+            { "code": "1052", "title": "Certificate AutoCAD Civil", "mode": "F2F" }
+          ]
+        }
+      ]
+    }
+  ]
+}
