@@ -107,7 +107,7 @@ test('student dashboard reads the existing AIOU academic schema', async ({ page 
   await expect(page.getByText('AIOU Student ID: AIOU-ROLL-001')).toBeVisible();
   await expect(page.getByText('Educational Psychology').first()).toBeVisible();
   await expect(page.getByText('Prepare assignment 1')).toBeVisible();
-  await expect(page.getByText('Assignment 1')).toBeVisible();
+  await expect(page.getByText('Assignment 1', { exact: true })).toBeVisible();
   await expect(page.getByText('result-card.pdf')).toBeVisible();
   await expect(page.locator('#courseCount')).toHaveText('1');
   await expect(page.locator('#lessonCount')).toHaveText('1');
