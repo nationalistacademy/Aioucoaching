@@ -95,6 +95,27 @@
   if(date>new Date().toISOString().slice(0,10)||date<new Date(Date.now()-7*86400000).toISOString().slice(0,10)){$('tutorAttendanceStatus').textContent='Mark attendance for today or the previous 7 days.';b.disabled=false;return;}try{for(const row of rows){const payload={class_subject_id:courseId,session_date:date,student_person_id:row.dataset.student,status:row.querySelector('.attendance-status').value,remarks:row.querySelector('.attendance-remarks').value.trim()||null,marked_by:accessContext.person_id};const result=await client.from('attendance_class_records').upsert(payload,{onConflict:'class_subject_id,session_date,student_person_id'});if(result.error)throw result.error;}$('tutorAttendanceStatus').textContent='Attendance saved for '+rows.length+' enrolled students.';await loadTutorRoster();}catch(err){$('tutorAttendanceStatus').textContent='Save failed: '+err.message;}b.disabled=false;
  });
 
+
+ function notificationEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+ async function loadNotifications(personId){
+  const list=$('notificationsList'),badge=$('notificationUnreadBadge');
+  if(!personId){if(list)list.innerHTML='<div class="empty">Your account is not linked to a person record.</div>';return;}
+  if(list)list.innerHTML='<div class="empty">Loading notifications…</div>';
+  const {data,error}=await client.from('notifications').select('id,title,message,category,severity,action_page,read_at,created_at,expires_at').eq('recipient_person_id',personId).order('created_at',{ascending:false}).limit(50);
+  if(error){if(list)list.innerHTML='<div class="empty">Notifications could not be loaded: '+notificationEscape(error.message)+'</div>';return;}
+  const rows=(data||[]).filter(n=>!n.expires_at||new Date(n.expires_at)>new Date());
+  const unread=rows.filter(n=>!n.read_at).length;
+  if(badge){badge.textContent=String(unread);badge.classList.toggle('hidden',unread===0);}
+  if(!list)return;
+  if(!rows.length){list.innerHTML='<div class="empty">You are all caught up. No notifications yet.</div>';return;}
+  list.innerHTML=rows.map(n=>'<article class="notification-item '+(n.read_at?'is-read':'is-unread')+'"><div class="notification-content"><div class="notification-meta"><span class="notification-category">'+notificationEscape(n.category)+'</span><span class="notification-priority priority-'+notificationEscape(n.severity)+'">'+notificationEscape(n.severity)+'</span><time>'+notificationEscape(dashboardDate(n.created_at))+'</time></div><h3>'+notificationEscape(n.title)+'</h3><p>'+notificationEscape(n.message)+'</p></div><div class="notification-actions">'+(!n.read_at?'<button class="btn btn-sm btn-outline-primary" data-notification-read="'+n.id+'" type="button">Mark read</button>':'<span class="muted">Read</span>')+(n.action_page?'<button class="btn btn-sm btn-primary" data-notification-open="'+notificationEscape(n.action_page)+'" type="button">Open</button>':'')+'</div></article>').join('');
+  list.querySelectorAll('[data-notification-read]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;const {error:updateError}=await client.from('notifications').update({read_at:new Date().toISOString()}).eq('id',btn.dataset.notificationRead).eq('recipient_person_id',personId).is('read_at',null);if(updateError){btn.disabled=false;alert('Could not mark notification read: '+updateError.message);return;}await loadNotifications(personId);}));
+  list.querySelectorAll('[data-notification-open]').forEach(btn=>btn.addEventListener('click',async()=>{const nav=document.querySelector('[data-page="'+btn.dataset.notificationOpen+'"]');if(nav&&!nav.classList.contains('hidden'))nav.click();}));
+ }
+ $('refreshNotifications')?.addEventListener('click',()=>loadNotifications(accessContext?.person_id));
+ $('markAllNotificationsRead')?.addEventListener('click',async()=>{const personId=accessContext?.person_id;if(!personId)return;const {error}=await client.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_person_id',personId).is('read_at',null);if(error){$('notificationsList').innerHTML='<div class="empty">Could not update notifications: '+notificationEscape(error.message)+'</div>';return;}await loadNotifications(personId);});
+ $('notificationSendForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!(accessContext?.is_super_admin===true||['admin','principal'].some(r=>(accessContext?.roles||[]).includes(r))))return;const btn=$('sendNotificationBtn'),status=$('notificationSendStatus');btn.disabled=true;status.textContent='Sending…';const {data,error}=await client.rpc('send_role_notification',{p_role:$('notificationTargetRole').value,p_title:$('notificationTitle').value.trim(),p_message:$('notificationMessage').value.trim(),p_category:$('notificationCategory').value,p_severity:$('notificationSeverity').value,p_action_page:$('notificationActionPage').value||null});btn.disabled=false;if(error){status.textContent='Could not send: '+error.message;return;}status.textContent='Sent to '+data+' active recipient(s).';$('notificationSendForm').reset();});
+
  async function showApp(session){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   $('userEmail').firstChild.textContent=(session.user.email||'Authorized staff')+' ';
@@ -108,10 +129,10 @@
   const {data:studentPortalContext}=await client.rpc('get_my_student_portal_context');
   if(studentPortalContext?.person_id){
    $('userRole').textContent='STUDENT';
-   document.querySelectorAll('[data-page]').forEach(btn=>{const selected=btn.dataset.page==='studentPortal';btn.classList.toggle('hidden',!selected);btn.classList.toggle('active',selected);if(selected)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
+   document.querySelectorAll('[data-page]').forEach(btn=>{const selected=btn.dataset.page==='studentPortal';btn.classList.toggle('hidden',!selected&&btn.dataset.page!=='notifications');btn.classList.toggle('active',selected);if(selected)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
    $('studentPortalNav').classList.remove('hidden');
    ['overview','people','students','staff','academics','attendance','tutor','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
-   $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);return;
+   $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);await loadNotifications(studentPortalContext.person_id);return;
   }
   const isAdmin=data?.is_super_admin===true;
   if(error){
@@ -140,6 +161,8 @@
   const isAdminDashboard=isAdmin||roleList.includes('admin')||roleList.includes('principal');
   const isReceptionist=roleList.includes('receptionist');
   const isTeacher=roleList.includes('teacher')||roleList.includes('coordinator');
+  $('notificationsNav').classList.remove('hidden');$('notificationComposer').classList.toggle('hidden',!isAdminDashboard);
+  await loadNotifications(data?.person_id);
   if(isAdminDashboard||isReceptionist||isTeacher){
     $('overviewAdminMetrics').classList.toggle('hidden',!isAdminDashboard);
     $('recentPeoplePanel').classList.toggle('hidden',!isAdminDashboard);
@@ -598,7 +621,7 @@
 
  // Authentication handlers are registered immediately after client initialization.
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','people','students','staff','academics','learning','attendance','finance','import','superAdmin','studentPortal','tutor'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','notifications','people','students','staff','academics','learning','attendance','finance','import','superAdmin','studentPortal','tutor'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='notifications')await loadNotifications(accessContext?.person_id);if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
   if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadCourseAssignments();await loadCourseEnrollmentOptions();await loadStudents();}if(btn.dataset.page==='academics'){await loadTimetableOptions();await loadTimetableSlots();}if(btn.dataset.page==='learning'){await loadLearningOptions();}}));
  $('studentForm').addEventListener('submit',async e=>{
