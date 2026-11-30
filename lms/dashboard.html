@@ -75,14 +75,14 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 let currentUser=null;
 function showError(message){const el=document.getElementById('error');el.textContent=message;el.style.display='block'}
 function hideError(){document.getElementById('error').style.display='none'}
-function empty(message){return '<div class="empty">'+esc(message)+'</div>'}
+function empty(message){const ur={'Abhi academic records add nahi huay. Transcript import ya admin sync ke baad yahan nazar aayenge.':'ابھی تعلیمی ریکارڈ شامل نہیں ہوئے۔ ٹرانسکرپٹ امپورٹ یا ایڈمن سنک کے بعد یہاں نظر آئیں گے۔','Aapka study plan abhi khali hai.':'آپ کا اسٹڈی پلان ابھی خالی ہے۔','Abhi koi assignment submission record nahi hai.':'ابھی کوئی اسائنمنٹ جمع کرانے کا ریکارڈ موجود نہیں۔','Abhi study/attendance activity record nahi hui.':'ابھی مطالعے یا حاضری کی سرگرمی ریکارڈ نہیں ہوئی۔','Koi transcript/CMS import history nahi mili.':'ٹرانسکرپٹ یا CMS امپورٹ کی ہسٹری نہیں ملی۔','Published AIOU course catalogue filhal available nahi.':'شائع شدہ AIOU کورس کی فہرست فی الحال دستیاب نہیں۔','CMS profile details are not available.':'CMS پروفائل کی تفصیلات دستیاب نہیں۔','Abhi CMS timetable slots available nahi hain.':'ابھی CMS ٹائم ٹیبل دستیاب نہیں۔','CMS mein abhi transcript ya approved marks ka record available nahi.':'CMS میں ابھی ٹرانسکرپٹ یا منظور شدہ نمبروں کا ریکارڈ دستیاب نہیں۔','CMS enrollment history is not available.':'CMS داخلے کی ہسٹری دستیاب نہیں۔','Aapke liye koi CMS notification nahi hai.':'آپ کے لیے کوئی CMS اطلاع موجود نہیں۔'};return '<div class="empty">'+esc(window.AIOUDashboardPrefs?.language==='ur'?(ur[message]||message):message)+'</div>'}
 function formatDate(value,withTime=false){
  if(!value)return '—';
  const date=new Date(value);
  if(Number.isNaN(date.getTime()))return '—';
- return date.toLocaleString('en-PK',{timeZone:'Asia/Karachi',year:'numeric',month:'short',day:'numeric',...(withTime?{hour:'2-digit',minute:'2-digit'}:{})});
+ return date.toLocaleString(window.AIOUDashboardPrefs?.language==='ur'?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',year:'numeric',month:'short',day:'numeric',...(withTime?{hour:'2-digit',minute:'2-digit'}:{})});
 }
-function formatNumber(value){return value==null?'—':Number(value).toLocaleString('en-PK',{maximumFractionDigits:2})}
+function formatNumber(value){return value==null?'—':Number(value).toLocaleString(window.AIOUDashboardPrefs?.language==='ur'?'ur-PK':'en-PK',{maximumFractionDigits:2})}
 async function loadDashboard(){
  hideError();
  const queries=await Promise.all([
