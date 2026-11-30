@@ -140,10 +140,11 @@
   const isAdminDashboard=isAdmin||roleList.includes('admin')||roleList.includes('principal');
   const isReceptionist=roleList.includes('receptionist');
   const isTeacher=roleList.includes('teacher')||roleList.includes('coordinator');
-  if(!isAdminDashboard&&(isReceptionist||isTeacher)){
-    $('overviewAdminMetrics').classList.add('hidden');
-    $('recentPeoplePanel').classList.add('hidden');
-    await loadRoleDashboard({isReceptionist,isTeacher});
+  if(isAdminDashboard||isReceptionist||isTeacher){
+    $('overviewAdminMetrics').classList.toggle('hidden',!isAdminDashboard);
+    $('recentPeoplePanel').classList.toggle('hidden',!isAdminDashboard);
+    await loadRoleDashboard({isAdmin:isAdminDashboard,isReceptionist,isTeacher});
+    if(isAdminDashboard)await loadOverview();
   }else{
     $('roleDashboard').classList.add('hidden');
     $('overviewAdminMetrics').classList.remove('hidden');
@@ -151,38 +152,96 @@
     await loadOverview();
   }
  }
- async function loadRoleDashboard({isReceptionist,isTeacher}){
+ function dashboardDate(v){return v?new Date(v).toLocaleString():'—';}
+ function dashboardSections(alerts,activity,actions){
+  const alertHtml=alerts.length?alerts.map(a=>'<div class="d-flex justify-content-between align-items-start gap-3 py-2 border-bottom"><div><strong>'+esc(a.title)+'</strong><div class="muted small">'+esc(a.detail)+'</div></div>'+(a.page?'<button class="btn btn-sm btn-outline-primary flex-shrink-0" data-dashboard-page="'+a.page+'">'+esc(a.action||'Open')+'</button>':'')+'</div>').join(''):'<div class="empty">No pending alerts right now.</div>';
+  const activityHtml=activity.length?activity.map(a=>'<div class="py-2 border-bottom"><strong>'+esc(a.title)+'</strong><div class="muted small">'+esc(a.detail)+' · '+esc(dashboardDate(a.date))+'</div></div>').join(''):'<div class="empty">No recent activity is available.</div>';
+  const actionHtml=actions.map(a=>'<button class="btn btn-outline-primary btn-sm" data-dashboard-page="'+a.page+'">'+esc(a.label)+' →</button>').join('');
+  return '<div class="row g-3 mt-1"><div class="col-lg-7"><div class="border rounded-3 p-3 h-100"><h3 class="h6 fw-bold">Pending tasks & alerts</h3>'+alertHtml+'</div></div><div class="col-lg-5"><div class="border rounded-3 p-3 h-100"><h3 class="h6 fw-bold">Recent activity</h3>'+activityHtml+'</div></div></div><div class="d-flex flex-wrap gap-2 mt-3">'+actionHtml+'</div>';
+ }
+ function wireDashboardActions(box){box.querySelectorAll('[data-dashboard-page]').forEach(btn=>btn.addEventListener('click',()=>{const nav=document.querySelector('[data-page="'+btn.dataset.dashboardPage+'"]');if(nav&&!nav.classList.contains('hidden'))nav.click();}));}
+ async function loadRoleDashboard({isAdmin,isReceptionist,isTeacher}){
   const box=$('roleDashboard');box.classList.remove('hidden');
-  const personId=accessContext?.person_id;
-  const today=new Date().toISOString().slice(0,10);
-  const roles=[];
-  if(isReceptionist)roles.push('Receptionist');
-  if(isTeacher)roles.push('Teacher / Coordinator');
-  const metricRows=[];
+  const personId=accessContext?.person_id,today=new Date().toISOString().slice(0,10),now=new Date().toISOString();
+  const roles=[];if(isAdmin)roles.push('Admin');if(isReceptionist)roles.push('Receptionist');if(isTeacher)roles.push('Teacher / Coordinator');
+  const metricRows=[],alerts=[],activity=[],actions=[];
   const safeCount=async(q)=>{const r=await q;return r.error?null:r.count;};
+  if(isAdmin){
+   const [pendingMarks,ungraded,overdue,log]=await Promise.all([
+    client.from('course_assessment_marks').select('id',{count:'exact',head:true}).eq('approval_status','submitted'),
+    client.from('assignment_submissions').select('id',{count:'exact',head:true}).in('status',['submitted','late']),
+    client.from('student_invoices').select('id',{count:'exact',head:true}).in('status',['issued','partially_paid']).lt('due_date',today),
+    client.from('audit_log').select('action,entity_type,reason,created_at').order('created_at',{ascending:false}).limit(8)
+   ]);
+   metricRows.push(['Marks awaiting approval',pendingMarks.error?null:pendingMarks.count],['Submissions awaiting review',ungraded.error?null:ungraded.count],['Overdue invoices',overdue.error?null:overdue.count]);
+   if(!pendingMarks.error&&pendingMarks.count)alerts.push({title:pendingMarks.count+' mark records awaiting approval',detail:'Review submitted assessment marks before publishing results.',page:'learning',action:'Review marks'});
+   if(!ungraded.error&&ungraded.count)alerts.push({title:ungraded.count+' assignment submissions need review',detail:'Teachers have submissions awaiting grading or feedback.',page:'learning',action:'Open assessments'});
+   if(!overdue.error&&overdue.count)alerts.push({title:overdue.count+' overdue invoices',detail:'Follow up on issued invoices past their due date.',page:'finance',action:'Open finance'});
+   if(log.error)activity.push({title:'Audit activity unavailable',detail:log.error.message});
+   else (log.data||[]).forEach(v=>activity.push({title:(v.action||'Record updated')+' · '+(v.entity_type||'record'),detail:v.reason||'Administrative activity',date:v.created_at}));
+   actions.push({page:'superAdmin',label:'Admin console'},{page:'finance',label:'Finance & invoices'},{page:'learning',label:'Assessment approvals'});
+  }
   if(isReceptionist){
-    const [students,enrolments,sessions]=await Promise.all([
-      safeCount(client.from('student_profiles').select('*',{count:'exact',head:true})),
-      safeCount(client.from('enrollments').select('*',{count:'exact',head:true}).eq('status','active')),
-      safeCount(client.from('academic_sessions').select('*',{count:'exact',head:true}).eq('status','active'))
-    ]);
-    metricRows.push(['Student profiles',students],['Active enrolments',enrolments],['Active sessions',sessions]);
+   const [students,enrolments,sessions,overdue,latest]=await Promise.all([
+    safeCount(client.from('student_profiles').select('*',{count:'exact',head:true})),
+    safeCount(client.from('enrollments').select('*',{count:'exact',head:true}).eq('status','active')),
+    safeCount(client.from('academic_sessions').select('*',{count:'exact',head:true}).eq('status','active')),
+    client.from('student_invoices').select('id,invoice_no,due_date,total_amount,status').in('status',['issued','partially_paid']).lt('due_date',today).order('due_date').limit(5),
+    client.from('student_profiles').select('admission_no,status,created_at,people!inner(full_name)').order('created_at',{ascending:false}).limit(6)
+   ]);
+   metricRows.push(['Student profiles',students],['Active enrolments',enrolments],['Active sessions',sessions]);
+   if(!overdue.error&&overdue.data?.length)alerts.push({title:overdue.data.length+' overdue invoices in the latest list',detail:'Review outstanding student balances and contact guardians.',page:'finance',action:'Review invoices'});
+   if(!sessions)alerts.push({title:'No active academic session found',detail:'Confirm the current session before processing admissions.',page:'academics',action:'Academic setup'});
+   if(latest.error)activity.push({title:'Admission activity unavailable',detail:latest.error.message});
+   else (latest.data||[]).forEach(v=>activity.push({title:'Student record: '+(v.people?.full_name||'Student'),detail:'Admission '+(v.admission_no||'—')+' · '+v.status,date:v.created_at}));
+   actions.push({page:'students',label:'Manage admissions'},{page:'people',label:'People directory'},{page:'finance',label:'Invoices & payments'});
   }
   if(isTeacher){
-    const [courses,attendance,assignments,exams]=await Promise.all([
-      safeCount(client.from('class_subjects').select('*',{count:'exact',head:true}).eq('teacher_person_id',personId).eq('is_active',true)),
-      safeCount(client.from('attendance_class_records').select('*',{count:'exact',head:true}).eq('session_date',today)),
-      safeCount(client.from('course_assignments').select('*',{count:'exact',head:true}).eq('status','published')),
-      safeCount(client.from('course_exams').select('*',{count:'exact',head:true}).in('status',['scheduled','completed']))
-    ]);
-    metricRows.push(['My active courses',courses],["Today's attendance entries",attendance],['Published assignments',assignments],['Scheduled / completed exams',exams]);
+   const assigned=await client.from('class_subjects').select('id,subjects(name,code)').eq('teacher_person_id',personId).eq('is_active',true).limit(200);
+   const courseIds=(assigned.data||[]).map(v=>v.id);
+   const [submissions,marks,exams,attendance]=await Promise.all([
+    courseIds.length?client.from('assignment_submissions').select('id,status,submitted_at,course_assignments!inner(title,class_subject_id)').in('course_assignments.class_subject_id',courseIds).in('status',['submitted','late']).order('submitted_at',{ascending:false}).limit(8):Promise.resolve({data:[],error:null}),
+    client.from('course_assessment_marks').select('id',{count:'exact',head:true}).eq('graded_by',personId).eq('approval_status','draft'),
+    courseIds.length?client.from('course_exams').select('id,title,starts_at,class_subject_id').in('class_subject_id',courseIds).eq('status','scheduled').gte('starts_at',now).order('starts_at').limit(5):Promise.resolve({data:[],error:null}),
+    courseIds.length?client.from('attendance_class_records').select('id',{count:'exact',head:true}).in('class_subject_id',courseIds).eq('session_date',today):Promise.resolve({count:0,error:null})
+   ]);
+   metricRows.push(['My active courses',assigned.error?null:courseIds.length],['Submissions to review',submissions.error?null:submissions.data?.length||0],['My draft marks',marks.error?null:marks.count]);
+   if(submissions.data?.length)alerts.push({title:submissions.data.length+' recent submissions need grading',detail:'Review student work and return feedback.',page:'learning',action:'Grade submissions'});
+   if(marks.count)alerts.push({title:marks.count+' draft mark records',detail:'Complete marks and submit them for approval.',page:'learning',action:'Complete marks'});
+   if(!attendance.error&&!attendance.count)alerts.push({title:'No attendance entries recorded today',detail:'Check your course register and mark attendance if a class was held.',page:'tutor',action:'Take attendance'});
+   (exams.data||[]).forEach(v=>alerts.push({title:'Upcoming exam: '+v.title,detail:'Scheduled '+dashboardDate(v.starts_at),page:'learning',action:'View exam'}));
+   (submissions.data||[]).forEach(v=>activity.push({title:'Submission received: '+(v.course_assignments?.title||'Assignment'),detail:'Status: '+v.status,date:v.submitted_at}));
+   actions.push({page:'tutor',label:'Teaching workspace'},{page:'learning',label:'Assignments & marks'},{page:'academics',label:'Course timetable'});
   }
-  const links=[];
-  if(isReceptionist)links.push(['students','Admissions & student records'],['people','People directory'],['academics','Sessions & programme setup']);
-  if(isTeacher)links.push(['tutor','My teaching & attendance'],['learning','Assignments, exams & marks'],['academics','My course timetable']);
-  const description=isReceptionist&&isTeacher?'Your dashboard combines front-desk and teaching responsibilities.':isReceptionist?'Admissions, enrolment and student administration at a glance.':'Your assigned teaching workload, attendance and assessment activity.';
-  box.innerHTML='<div class="section-head"><div><span class="eyebrow">PERSONAL WORKSPACE</span><h2 style="margin:7px 0">'+esc(roles.join(' + '))+' Command Center</h2><p class="muted">'+esc(description)+'</p></div><span class="live-pill"><i></i> ROLE-BASED VIEW</span></div><div class="cards">'+metricRows.map(([label,value])=>metric(label,value)).join('')+'</div><h3 style="font-size:14px;font-weight:750;margin:20px 0 10px">Quick actions</h3><div class="d-flex flex-wrap gap-2">'+links.map(([page,label])=>'<button class="btn btn-outline-primary btn-sm" type="button" data-dashboard-page="'+page+'">'+esc(label)+' →</button>').join('')+'</div><p class="muted" style="font-size:11px;margin:16px 0 0">Numbers reflect records visible to your account under Supabase Row Level Security. A dash means the metric could not be read.</p>';
-  box.querySelectorAll('[data-dashboard-page]').forEach(btn=>btn.addEventListener('click',()=>{const nav=document.querySelector('[data-page="'+btn.dataset.dashboardPage+'"]');if(nav&&!nav.classList.contains('hidden'))nav.click();}));
+  box.innerHTML='<div class="section-head"><div><span class="eyebrow">PERSONAL WORKSPACE</span><h2 style="margin:7px 0">'+esc(roles.join(' + '))+' Command Center</h2><p class="muted">Your tasks, activity and next actions based on your permissions.</p></div><span class="live-pill"><i></i> ROLE-BASED VIEW</span></div><div class="cards">'+metricRows.map(([label,value])=>metric(label,value)).join('')+'</div>'+dashboardSections(alerts,activity,actions);
+  wireDashboardActions(box);
+ }
+ async function loadStudentCommandCenter(ctx){
+  const box=$('portalCommandCenter'),personId=ctx?.person_id;
+  if(!personId){box.innerHTML='<div class="empty">Student account context unavailable.</div>';return;}
+  const now=new Date().toISOString();
+  const {data:enrols,error:enrolError}=await client.from('enrollments').select('id').eq('student_person_id',personId).eq('status','active').limit(100);
+  if(enrolError){box.innerHTML='<div class="empty">Your task list is unavailable: '+esc(enrolError.message)+'</div>';return;}
+  const enrolIds=(enrols||[]).map(v=>v.id);
+  const {data:courseRows,error:courseError}=enrolIds.length?await client.from('course_enrollments').select('class_subject_id').in('enrollment_id',enrolIds).eq('status','active'):({data:[],error:null});
+  if(courseError){box.innerHTML='<div class="empty">Your course tasks are unavailable: '+esc(courseError.message)+'</div>';return;}
+  const courseIds=[...new Set((courseRows||[]).map(v=>v.class_subject_id))];
+  const [assignments,exams,submissions,marks]=await Promise.all([
+   courseIds.length?client.from('course_assignments').select('id,title,due_at,status,class_subject_id').in('class_subject_id',courseIds).eq('status','published').order('due_at').limit(20):Promise.resolve({data:[],error:null}),
+   courseIds.length?client.from('course_exams').select('id,title,starts_at,status,class_subject_id').in('class_subject_id',courseIds).eq('status','scheduled').gte('starts_at',now).order('starts_at').limit(10):Promise.resolve({data:[],error:null}),
+   enrolIds.length?client.from('assignment_submissions').select('assignment_id,status,submitted_at,feedback').in('enrollment_id',enrolIds).order('submitted_at',{ascending:false}).limit(20):Promise.resolve({data:[],error:null}),
+   client.from('student_course_results').select('class_subject_id,result_status').eq('student_person_id',personId)
+  ]);
+  const submitted=new Map((submissions.data||[]).map(v=>[v.assignment_id,v]));
+  const pending=(assignments.data||[]).filter(a=>!submitted.has(a.id));
+  const alerts=[];
+  pending.forEach(a=>alerts.push({title:'Assignment pending: '+a.title,detail:(a.due_at?'Due '+dashboardDate(a.due_at):'No due date set')+(a.due_at&&new Date(a.due_at)<new Date()?' · Past due':''),page:'learning',action:'Open assignment'}));
+  (exams.data||[]).forEach(e=>alerts.push({title:'Upcoming exam: '+e.title,detail:'Starts '+dashboardDate(e.starts_at),page:'learning',action:'View exam'}));
+  const activity=(submissions.data||[]).slice(0,6).map(v=>({title:'Assignment '+v.status,detail:v.feedback?'Tutor feedback: '+v.feedback:'Submission recorded',date:v.submitted_at}));
+  const resultPending=(marks.data||[]).filter(v=>v.result_status==='provisional').length;
+  if(resultPending)alerts.push({title:resultPending+' course result(s) are provisional',detail:'Results will count toward GPA/CGPA after approval.',page:null});
+  box.innerHTML='<div class="section-head"><div><span class="eyebrow">STUDENT ACTION CENTER</span><h2 class="h5 fw-bold">My pending work & alerts</h2><p class="muted">Assignments, exams, submissions and result updates for your enrolled courses.</p></div></div>'+dashboardSections(alerts,activity,[{page:'learning',label:'My learning & assignments'},{page:'studentPortal',label:'My academic results'}]);
+  wireDashboardActions(box);
  }
  function showAccessNotice(message){
   let el=$('accessNotice');
@@ -213,6 +272,7 @@
 
   if(!ctx){const {data,error}=await client.rpc('get_my_student_portal_context');if(error||!data?.person_id){$('portalAcademic').innerHTML='<div class="empty">Student profile is not linked to this login. Contact the academy administrator.</div>';return;}ctx=data;}
   $('portalName').textContent=ctx.full_name||'Student';
+  await loadStudentCommandCenter(ctx);
   const [person,enrol,academic,timetable]=await Promise.all([
    client.from('people').select('full_name,father_name,email,phone,gender,date_of_birth,postal_address,status').eq('id',ctx.person_id).maybeSingle(),
    client.from('enrollments').select('roll_no,status,session_id,classes(name),sections(name)').eq('student_person_id',ctx.person_id).order('enrolled_on',{ascending:false}).limit(1),
