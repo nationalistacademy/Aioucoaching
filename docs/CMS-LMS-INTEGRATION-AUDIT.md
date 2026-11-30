@@ -169,7 +169,7 @@ RLS policies alone do not grant table privileges. The active LMS project has sev
 
 ### Existing test harness alignment
 
-`tests/lms-security.spec.js` currently tests the legacy public `enrollments`, `quiz_attempts` and `quiz_answers` contract. Those tables were not found in the active AIOU public schema, so the existing real-account test harness is not yet a valid proof of the current production schema. Rewrite/retarget it only after the additive learning-delivery schema is designed and deployed to a safe test target.
+The original `tests/lms-security.spec.js` targeted legacy public `enrollments`, `quiz_attempts` and `quiz_answers` tables that are absent from the active AIOU public schema. This branch retargets the real-account checks to current `profiles`, `students`, `academic_records`, `study_plans`, `assignment_submissions`, `attendance_logs`, `cms_import_jobs`, `fees` and `question_bank` access boundaries. Quiz-attempt and score-tampering tests remain deferred until the learning-delivery schema exists. A real-account run still requires dedicated non-production student/admin accounts and GitHub Actions secrets.
 
 ## 9. Phase 1 work added on this branch
 
