@@ -326,7 +326,7 @@ td{color:#34415a}
  async function loadStudents(){
  const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist'))return;
- const {data,error}=await client.from('student_profiles').select('person_id,admission_no,status,blood_group,emergency_contact,admitted_session_id,current_class_id,current_section_id,people!inner(full_name,father_name,email,phone,status,gender,date_of_birth,postal_address),academic_sessions!student_profiles_admitted_session_id_fkey(name),classes!student_profiles_current_class_id_fkey(name),sections!student_profiles_current_section_id_fkey(name),enrollments(roll_no,status,created_at)).order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await client.from('student_profiles').select('person_id,admission_no,status,blood_group,emergency_contact,admitted_session_id,current_class_id,current_section_id,people!inner(full_name,father_name,email,phone,status,gender,date_of_birth,postal_address),academic_sessions!student_profiles_admitted_session_id_fkey(name),classes!student_profiles_current_class_id_fkey(name),sections!student_profiles_current_section_id_fkey(name),enrollments(roll_no,status,created_at)').order('created_at',{ascending:false}).limit(500);
  if(error){$('studentTable').innerHTML='<div class="empty">Student records unavailable: '+esc(error.message)+'</div>';return;}
  const all=data||[],term=($('studentFilter').value||'').trim().toLowerCase();
  const rows=all.filter(x=>[x.people?.full_name,x.admission_no,x.people?.email,x.people?.phone].some(v=>(v||'').toLowerCase().includes(term)));
