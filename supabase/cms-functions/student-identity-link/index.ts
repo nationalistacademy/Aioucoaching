@@ -109,7 +109,7 @@ Deno.serve(async (req: Request) => {
       return json({ code, expires_at: data[0].expires_at }, 200, origin);
     }
 
-    if (action === "redeem" || action === "status") {
+    if (action === "redeem" || action === "status" || action === "dashboard") {
       const lmsAuthClient = createClient(lmsUrl, lmsAnon, { auth: { autoRefreshToken: false, persistSession: false } });
       const lmsAdmin = createClient(lmsUrl, lmsSecret, { auth: { autoRefreshToken: false, persistSession: false } });
       const { data: authData, error: authError } = await lmsAuthClient.auth.getUser(token);
@@ -129,6 +129,120 @@ Deno.serve(async (req: Request) => {
           .select("id").eq("lms_user_id", lmsUser.id).maybeSingle();
         if (error) return json({ error: "Could not verify linked student status." }, 500, origin);
         return json({ linked: Boolean(link?.id) }, 200, origin);
+      }
+
+      if (action === "dashboard") {
+        const { data: link, error: linkError } = await cmsAdmin.schema("private")
+          .from("student_identity_links")
+          .select("cms_person_id,lms_student_id")
+          .eq("lms_user_id", lmsUser.id)
+          .eq("lms_student_id", lmsStudent.id)
+          .maybeSingle();
+        if (linkError) return json({ error: "Could not verify linked student identity." }, 500, origin);
+        if (!link) return json({ linked: false }, 200, origin);
+
+        const personQuery = await cmsAdmin.from("people")
+          .select("id,full_name,father_name,gender,date_of_birth,phone,email,postal_address,photo_path,status")
+          .eq("id", link.cms_person_id)
+          .eq("person_type", "student")
+          .eq("status", "active")
+          .maybeSingle();
+        if (personQuery.error || !personQuery.data) {
+          return json({ error: "The linked CMS student profile is unavailable or inactive." }, 403, origin);
+        }
+
+        const [enrollmentQuery, transcriptQuery, notificationQuery] = await Promise.all([
+          cmsAdmin.from("enrollments")
+            .select("id,roll_no,enrolled_on,status,ended_on,academic_sessions(name,starts_on,ends_on),classes(name,level,programme_code),sections(name),academic_batches(name,starts_on,ends_on,status)")
+            .eq("student_person_id", link.cms_person_id)
+            .order("enrolled_on", { ascending: false })
+            .limit(100),
+          cmsAdmin.from("aiou_academic_records")
+            .select("id,semester,course_code,course_title,credit_hours,marks,grade,grade_points,created_at")
+            .eq("person_id", link.cms_person_id)
+            .order("created_at", { ascending: false })
+            .limit(200),
+          cmsAdmin.from("notifications")
+            .select("id,title,message,category,severity,action_page,entity_type,entity_id,read_at,expires_at,created_at")
+            .eq("recipient_person_id", link.cms_person_id)
+            .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+            .order("created_at", { ascending: false })
+            .limit(100),
+        ]);
+        if (enrollmentQuery.error || transcriptQuery.error || notificationQuery.error) {
+          return json({ error: "CMS student data could not be loaded securely." }, 500, origin);
+        }
+
+        const enrollmentIds = (enrollmentQuery.data ?? []).map((row: any) => row.id);
+        let courseEnrollments: any[] = [];
+        let approvedMarks: any[] = [];
+        if (enrollmentIds.length) {
+          const [courseQuery, marksQuery] = await Promise.all([
+            cmsAdmin.from("course_enrollments")
+              .select("id,enrollment_id,status,class_subjects(id,weekly_periods,credit_hours,subjects(code,name),timetable_slots(id,day_of_week,period_no,starts_at,ends_at,room,is_active))")
+              .in("enrollment_id", enrollmentIds)
+              .order("enrolled_at", { ascending: false })
+              .limit(300),
+            cmsAdmin.from("course_assessment_marks")
+              .select("id,enrollment_id,assignment_id,exam_id,marks_obtained,feedback,graded_at,approval_status,approved_at,course_assignments(title,max_points),course_exams(title,exam_type,max_marks)")
+              .in("enrollment_id", enrollmentIds)
+              .eq("approval_status", "approved")
+              .order("approved_at", { ascending: false })
+              .limit(300),
+          ]);
+          if (courseQuery.error || marksQuery.error) {
+            return json({ error: "CMS timetable or approved academic marks could not be loaded." }, 500, origin);
+          }
+          courseEnrollments = courseQuery.data ?? [];
+          approvedMarks = marksQuery.data ?? [];
+        }
+
+        const timetable = courseEnrollments
+          .filter((row: any) => row.status === "active")
+          .flatMap((row: any) => {
+            const subject = Array.isArray(row.class_subjects) ? row.class_subjects[0] : row.class_subjects;
+            if (!subject) return [];
+            const course = Array.isArray(subject.subjects) ? subject.subjects[0] : subject.subjects;
+            const slots = Array.isArray(subject.timetable_slots) ? subject.timetable_slots : [];
+            return slots.filter((slot: any) => slot.is_active).map((slot: any) => ({
+              course_code: course?.code ?? "",
+              course_title: course?.name ?? "",
+              day_of_week: slot.day_of_week,
+              period_no: slot.period_no,
+              starts_at: slot.starts_at,
+              ends_at: slot.ends_at,
+              room: slot.room,
+              weekly_periods: subject.weekly_periods,
+            }));
+          })
+          .sort((a: any, b: any) => (a.day_of_week - b.day_of_week) || String(a.starts_at).localeCompare(String(b.starts_at)));
+
+        return json({
+          linked: true,
+          source: "AIOU Coaching CMS",
+          profile: personQuery.data,
+          enrollments: enrollmentQuery.data ?? [],
+          timetable,
+          academic_history: [
+            ...(transcriptQuery.data ?? []).map((row: any) => ({ ...row, record_type: "AIOU transcript" })),
+            ...approvedMarks.map((row: any) => ({
+              id: row.id,
+              semester: null,
+              course_code: "",
+              course_title: row.course_assignments?.title ?? row.course_exams?.title ?? "Course assessment",
+              credit_hours: null,
+              marks: row.marks_obtained,
+              total_marks: row.course_assignments?.max_points ?? row.course_exams?.max_marks ?? null,
+              grade: null,
+              grade_points: null,
+              created_at: row.approved_at ?? row.graded_at,
+              feedback: row.feedback,
+              record_type: "Approved CMS assessment",
+            })),
+          ],
+          notifications: notificationQuery.data ?? [],
+          fetched_at: new Date().toISOString(),
+        }, 200, origin);
       }
 
       const code = String(body?.code ?? "").trim().toUpperCase();
