@@ -86,7 +86,7 @@ The API-backed Playwright suite is [tests/lms-security.spec.js](../tests/lms-sec
 
 Use a **non-production test project** where possible.
 
-1. Create dedicated Student A, Student B, and Staff accounts in Supabase Auth. Confirm both student accounts can sign in.
+1. Create dedicated Student A, Student B, and Administrator accounts in Supabase Auth. Confirm all three accounts can sign in.
 2. Link both student test accounts to dedicated student records using the one-time registration-code flow. Confirm both `profiles.student_id` and `students.auth_user_id` are linked.
 3. Assign the administrator test account `profiles.role = 'admin'` through a trusted server-side/Supabase admin process. The current LMS role constraint supports only `student` and `admin`; do not set staff privileges through user-editable metadata.
 4. In GitHub repository **Settings → Secrets and variables → Actions**, add these repository secrets:
@@ -102,7 +102,7 @@ Use a **non-production test project** where possible.
 
 The suite checks cross-student profile/student/academic-record isolation, student access to admin-only fees and the protected question bank, and administrator visibility of both linked student records. It is read-only and does not create persistent test data. Quiz-attempt and score-tampering tests are deferred until the learning-delivery schema exists. Never put passwords or service-role keys in workflow inputs or logs.
 
-**Status:** the test harness is committed, but a real-account run remains pending until the test accounts, fixture IDs, and GitHub Actions secrets are configured. Do not report the E2E suite as passed before a successful run is visible in Actions.
+**Status:** the test harness is committed, but a real-account run remains pending until the test accounts are linked/authorized and the GitHub Actions secrets are configured. Do not report the E2E suite as passed before a successful run is visible in Actions.
 
 ## 8. Production readiness checklist
 
