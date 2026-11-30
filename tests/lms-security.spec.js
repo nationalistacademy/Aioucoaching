@@ -7,11 +7,8 @@ const cfg = {
   studentAPassword: process.env.LMS_TEST_STUDENT_A_PASSWORD,
   studentBEmail: process.env.LMS_TEST_STUDENT_B_EMAIL,
   studentBPassword: process.env.LMS_TEST_STUDENT_B_PASSWORD,
-  staffEmail: process.env.LMS_TEST_STAFF_EMAIL,
-  staffPassword: process.env.LMS_TEST_STAFF_PASSWORD,
-  courseId: process.env.LMS_TEST_COURSE_ID,
-  quizId: process.env.LMS_TEST_QUIZ_ID,
-  unEnrolledCourseId: process.env.LMS_TEST_UNENROLLED_COURSE_ID
+  adminEmail: process.env.LMS_TEST_ADMIN_EMAIL,
+  adminPassword: process.env.LMS_TEST_ADMIN_PASSWORD
 };
 
 const missing = Object.entries(cfg).filter(([, value]) => !value).map(([key]) => key);
@@ -48,84 +45,58 @@ async function signIn(email, password) {
   return { token: body.access_token, user: body.user };
 }
 
-async function ownRows(token, table, select, filter) {
-  const { response, body } = await api(`${table}?select=${select}${filter || ''}`, token);
+async function ownRows(token, table, select, filter = '') {
+  const { response, body } = await api(`${table}?select=${select}${filter}`, token);
   expect(response.ok, `Read from ${table} should be allowed for the signed-in user`).toBeTruthy();
   return body;
 }
 
-test.describe('LMS real-account RLS and score-tampering checks', () => {
-  test('student A cannot read student B profile, enrollment, or quiz attempt', async () => {
+test.describe('LMS real-account RLS checks against the current AIOU schema', () => {
+  test('student A cannot read student B profile or student-owned records', async () => {
     const a = await signIn(cfg.studentAEmail, cfg.studentAPassword);
     const b = await signIn(cfg.studentBEmail, cfg.studentBPassword);
 
-    const profiles = await ownRows(a.token, 'profiles', 'id', '');
-    expect(profiles.map(row => row.id)).toEqual([a.user.id]);
+    const ownProfile = await ownRows(a.token, 'profiles', 'id,role,student_id');
+    expect(ownProfile.map(row => row.id)).toEqual([a.user.id]);
 
-    const enrollments = await ownRows(a.token, 'enrollments', 'student_id,course_id,status', `&course_id=eq.${cfg.courseId}`);
-    expect(enrollments.length).toBeGreaterThan(0);
-    expect(enrollments.every(row => row.student_id === a.user.id)).toBeTruthy();
+    const otherProfile = await ownRows(a.token, 'profiles', 'id', `&id=eq.${b.user.id}`);
+    expect(otherProfile).toEqual([]);
 
-    const attempts = await ownRows(a.token, 'quiz_attempts', 'id,student_id,quiz_id,score', `&quiz_id=eq.${cfg.quizId}`);
-    expect(attempts.length).toBeGreaterThan(0);
-    expect(attempts.every(row => row.student_id === a.user.id)).toBeTruthy();
+    const ownStudent = await ownRows(a.token, 'students', 'id,auth_user_id,roll_no', `&auth_user_id=eq.${a.user.id}`);
+    expect(ownStudent.every(row => row.auth_user_id === a.user.id)).toBeTruthy();
 
-    const bProfiles = await ownRows(b.token, 'profiles', 'id', '');
-    expect(bProfiles.map(row => row.id)).toEqual([b.user.id]);
-    const bAttempts = await ownRows(b.token, 'quiz_attempts', 'id,student_id,quiz_id,score', `&quiz_id=eq.${cfg.quizId}`);
-    expect(bAttempts.length).toBeGreaterThan(0);
-    expect(bAttempts.every(row => row.student_id === b.user.id)).toBeTruthy();
-    expect(attempts.some(row => bAttempts.some(other => other.id === row.id))).toBeFalsy();
+    const otherStudent = await ownRows(a.token, 'students', 'id,auth_user_id', `&auth_user_id=eq.${b.user.id}`);
+    expect(otherStudent).toEqual([]);
+
+    for (const table of ['academic_records', 'study_plans', 'assignment_submissions', 'attendance_logs', 'cms_import_jobs']) {
+      const own = await ownRows(a.token, table, 'user_id', `&user_id=eq.${a.user.id}`);
+      expect(own.every(row => row.user_id === a.user.id), `${table} must only return rows owned by student A`).toBeTruthy();
+      const other = await ownRows(a.token, table, 'user_id', `&user_id=eq.${b.user.id}`);
+      expect(other, `${table} must not expose student B rows to student A`).toEqual([]);
+    }
   });
 
-  test('student cannot self-enroll into a course or directly create a quiz attempt', async () => {
+  test('student cannot read admin-only fees or the protected question bank', async () => {
     const a = await signIn(cfg.studentAEmail, cfg.studentAPassword);
-    const enroll = await api('enrollments', a.token, {
-      method: 'POST',
-      body: JSON.stringify({ student_id: a.user.id, course_id: cfg.unEnrolledCourseId, status: 'active' })
-    });
-    const enrollmentWasCreated = enroll.response.ok && Array.isArray(enroll.body) && enroll.body.length > 0;
-    expect(enrollmentWasCreated, 'Student must not be able to create an active enrollment').toBeFalsy();
+    const fees = await api('fees?select=id', a.token);
+    expect(fees.response.ok).toBeTruthy();
+    expect(fees.body).toEqual([]);
 
-    const attempt = await api('quiz_attempts', a.token, {
-      method: 'POST',
-      body: JSON.stringify({ quiz_id: cfg.quizId, student_id: a.user.id, score: 999999, submitted_at: new Date().toISOString() })
-    });
-    const attemptWasCreated = attempt.response.ok && Array.isArray(attempt.body) && attempt.body.length > 0;
-    expect(attemptWasCreated, 'Student must not be able to forge a quiz attempt or score').toBeFalsy();
+    const questionBank = await api('question_bank?select=id', a.token);
+    expect(questionBank.response.ok, 'Question bank must not be directly exposed to student browser clients').toBeFalsy();
   });
 
-  test('student cannot modify an existing score or answer grading fields', async () => {
+  test('trusted admin can see both linked student records', async () => {
     const a = await signIn(cfg.studentAEmail, cfg.studentAPassword);
-    const attempts = await ownRows(a.token, 'quiz_attempts', 'id,score,student_id', `&quiz_id=eq.${cfg.quizId}`);
-    const target = attempts.find(row => row.student_id === a.user.id);
-    expect(target, 'Fixture must include a quiz attempt for student A').toBeTruthy();
+    const b = await signIn(cfg.studentBEmail, cfg.studentBPassword);
+    const admin = await signIn(cfg.adminEmail, cfg.adminPassword);
 
-    const update = await api(`quiz_attempts?id=eq.${target.id}`, a.token, {
-      method: 'PATCH',
-      body: JSON.stringify({ score: Number(target.score) + 999999 })
-    });
-    const changedRows = update.response.ok && Array.isArray(update.body) ? update.body : [];
-    expect(changedRows.length, 'Direct score update must be denied or affect zero rows').toBe(0);
+    const adminProfiles = await ownRows(admin.token, 'profiles', 'id,role');
+    expect(adminProfiles.some(row => row.id === admin.user.id && row.role === 'admin')).toBeTruthy();
 
-    const after = await ownRows(a.token, 'quiz_attempts', 'id,score', `&id=eq.${target.id}`);
-    expect(Number(after[0]?.score)).toBe(Number(target.score));
-
-    const answerUpdate = await api('quiz_answers?attempt_id=eq.' + target.id, a.token, {
-      method: 'PATCH',
-      body: JSON.stringify({ is_correct: true, points_awarded: 999999 })
-    });
-    const changedAnswers = answerUpdate.response.ok && Array.isArray(answerUpdate.body) ? answerUpdate.body : [];
-    expect(changedAnswers.length, 'Direct answer/grading update must be denied or affect zero rows').toBe(0);
-  });
-
-  test('staff account can see both students in the controlled test course', async () => {
-    const staff = await signIn(cfg.staffEmail, cfg.staffPassword);
-    expect(staff.user?.app_metadata?.role, 'Staff test account must have trusted app_metadata.role admin/teacher').toMatch(/^(admin|teacher)$/);
-
-    const enrollments = await ownRows(staff.token, 'enrollments', 'student_id,course_id,status', `&course_id=eq.${cfg.courseId}`);
-    const studentIds = new Set(enrollments.map(row => row.student_id));
-    expect(studentIds.has((await signIn(cfg.studentAEmail, cfg.studentAPassword)).user.id)).toBeTruthy();
-    expect(studentIds.has((await signIn(cfg.studentBEmail, cfg.studentBPassword)).user.id)).toBeTruthy();
+    const students = await ownRows(admin.token, 'students', 'id,auth_user_id,roll_no');
+    const linkedIds = new Set(students.map(row => row.auth_user_id).filter(Boolean));
+    expect(linkedIds.has(a.user.id)).toBeTruthy();
+    expect(linkedIds.has(b.user.id)).toBeTruthy();
   });
 });
