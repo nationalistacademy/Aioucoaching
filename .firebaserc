@@ -1,0 +1,10 @@
+{
+  "projects": {
+    "default": "aioucoaching-5c106"
+  },
+  "targets": {
+    "aioucoaching-5c106": {
+      "hosting": {}
+    }
+  }
+}
