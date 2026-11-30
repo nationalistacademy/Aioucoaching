@@ -140,7 +140,9 @@
   const textParts=[];
   for(let p=1;p<=doc.numPages;p++){
    const page=await doc.getPage(p),content=await page.getTextContent();
-   textParts.push(content.items.map(x=>x.str).join(' '));
+   const rows=new Map();
+   for(const item of content.items){const y=Math.round(item.transform?.[5]||0);rows.set(y,[...(rows.get(y)||[]),item.str]);}
+   textParts.push([...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([,parts])=>parts.join(' ')).join('\n'));
   }
   let text=textParts.join('\n\n').trim(),method='PDF text extraction';
   if(text.length<80){
