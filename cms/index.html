@@ -182,9 +182,10 @@ td{color:#34415a}
   accessContext=data;
   const {data:studentPortalContext}=await client.rpc('get_my_student_portal_context');
   if(studentPortalContext?.person_id){
-   $('userRole').textContent='STUDENT';$('studentPortalNav').classList.remove('hidden');
+   $('userRole').textContent='STUDENT';
+   document.querySelectorAll('[data-page]').forEach(btn=>{btn.classList.toggle('hidden',btn.dataset.page!=='studentPortal');btn.classList.toggle('active',btn.dataset.page==='studentPortal');});
+   $('studentPortalNav').classList.remove('hidden');
    ['overview','people','students','staff','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
-   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='studentPortal'));
    $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);return;
   }
   const isAdmin=data?.is_super_admin===true;
@@ -473,7 +474,7 @@ td{color:#34415a}
  });
 
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
- $('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){$('loginError').textContent='Enter your registered email first.';$('loginError').classList.remove('hidden');return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$('loginError').textContent=error?error.message:'If this email is registered, a password reset link has been sent.';$('loginError').classList.remove('hidden');});
+ $('forgotPassword').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){$('loginError').textContent='Enter your registered email first.';$('loginError').classList.remove('hidden');return;}const {error}=await client.auth.resetPasswordForEmail(email);$('loginError').textContent=error?error.message:'If this email is registered, a password reset link has been sent.';$('loginError').classList.remove('hidden');});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
  document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','students','staff','academics','attendance','finance','import','superAdmin','studentPortal'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
