@@ -58,3 +58,14 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
 
 /* Grouped workspace navigation */
 .nav{display:flex;flex-direction:column;gap:17px}.nav-group{display:grid;gap:5px}.nav-group-label{padding:0 13px 5px;color:#8fa7c3;font-size:9px;font-weight:850;letter-spacing:.16em}.nav button[aria-current="page"]{background:#ffffff1c;border-color:#ffffff16;color:#fff;box-shadow:inset 3px 0 #63d5cf}.nav button[aria-current="page"]:before{color:#63d5cf}@media(max-width:760px){.nav{flex-direction:row;align-items:flex-start;gap:12px}.nav-group{display:flex;align-items:center;gap:6px;flex:0 0 auto}.nav-group-label{display:none}.nav button{min-height:40px}}
+
+/* Private notification inbox */
+.notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:999px;background:#e65b50;color:#fff;font-size:10px;font-weight:800}
+.notification-item{display:flex;justify-content:space-between;gap:18px;padding:17px 2px;border-bottom:1px solid var(--line,#e6ebf2)}
+.notification-item:last-child{border-bottom:0}.notification-item.is-unread{border-left:3px solid #3986d7;padding-left:13px;background:rgba(57,134,215,.035)}
+.notification-content{min-width:0;flex:1}.notification-content h3{font-size:15px;margin:7px 0 5px}.notification-content p{margin:0;color:var(--muted,#64748b);white-space:pre-wrap;overflow-wrap:anywhere}
+.notification-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:11px;color:var(--muted,#64748b)}
+.notification-category,.notification-priority{padding:3px 8px;border-radius:999px;background:#eef2f7;text-transform:capitalize;font-weight:700}
+.priority-urgent{background:#fee2e2;color:#991b1b}.priority-warning{background:#fef3c7;color:#92400e}.priority-success{background:#dcfce7;color:#166534}
+.notification-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.notification-wide{grid-column:1/-1}
+@media(max-width:600px){.notification-item{display:block}.notification-actions{margin-top:12px}}
