@@ -1,6 +1,6 @@
 # AIOU Coaching — decisions, priorities, and current status
 
-_Last updated: 2026-11-02. Re-check repository and deployment state before relying on status notes._
+_Last updated: 2026-11-30. Re-check repository and deployment state before relying on status notes._
 
 ## Durable decisions
 | Area | Decision |
@@ -15,7 +15,7 @@ _Last updated: 2026-11-02. Re-check repository and deployment state before relyi
 | Cost policy | No paid APIs/hosting or recurring cost without explicit owner approval |
 | Release policy | Branch + reviewable PR; no merge/deploy without authorization |
 | Cloudflare | Paused until owner explicitly resumes |
-| LMS | Deprioritized; do not expand without explicit request |
+| LMS / Digital Academy | Owner reprioritized it on 2026-11-29 as the main integrated AIOU Coaching academy. Complete existing CMS/LMS workflows in this repository; use the existing AIOU Coaching Supabase project as the intended long-term backend. No new standalone KPI product, parallel academy app, or Supabase project. |
 | Production changes | No DNS, Blogger live edits, Worker routes, auth, student data, or production config without explicit approval |
 | Blogger Page sources | Root `p/<slug>.html`; body fragments mapped to `/p/<slug>.html` after manual publication |
 | Blogger Post sources | Root `post/<topic>/post.html`; Blogger controls public post permalinks |
@@ -25,11 +25,11 @@ _Last updated: 2026-11-02. Re-check repository and deployment state before relyi
 
 
 ## Current work priority
-1. Audit and improve existing free tools; fix actual broken student-facing flows.
-2. Improve the AI Content Studio with transparent, safe, review-first workflows.
-3. Ensure mobile usability, Urdu/English/RTL support, accessibility, performance, and privacy.
-4. Improve educational resource quality and trust/SEO.
-5. Revisit LMS and infrastructure only after explicit reprioritization.
+1. Complete the existing CMS/LMS academy workflows and reconcile the two current app/database contracts without losing student or catalogue data.
+2. Map and fix authentication, roles, RLS, RPC, storage, and course/enrollment compatibility before any production cutover.
+3. Complete student learning flows: catalogue, enrollment, lessons, progress, quizzes, assignments, academic records, notifications and staff review.
+4. Preserve free student tools, AI Content Studio, mobile usability, Urdu/English/RTL support, accessibility, performance, and privacy.
+5. Continue Blogger quality/AdSense readiness and student reach without allowing it to create duplicate academy systems.
 
 ## Historical project context (not a verified live status)
 - A student assignment/document editor was discussed, including rich text, tables, Urdu/English, diagrams, watermark, and DOCX/PDF export.
@@ -52,6 +52,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-11-30
+- Reaffirmed the owner-approved integrated CMS/LMS completion priority in the existing repository.
+- Added a read-only inventory of the existing LMS public and college schemas, CMS project workflows, frontend dependencies, and current Supabase advisor findings in `docs/CMS-LMS-INTEGRATION-AUDIT.md`.
+- No production database, authentication, deployment, or student data changes were made.
+
 ### 2026-11-02
 - Added cross-model project memory and agent operating instructions on a dedicated documentation branch.
 - Reaffirmed free student-facing tools as the first priority; Cloudflare paused; LMS not to be expanded without request.
