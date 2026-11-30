@@ -114,7 +114,7 @@ test.describe('LMS student registration-code workflow', () => {
     await expect(page.getByText('Test Student')).toBeVisible();
     await page.getByRole('button', { name: /generate one-time code/i }).click();
     await expect(page.getByLabel(/one-time student registration code/i)).toHaveValue('AIOU-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
-    await expect(page.getByText(/give it directly to the correct student/i)).toHaveCount(0);
+    await expect(page.getByText(/new code revokes any earlier unused code/i)).toBeVisible();
   });
 
   test('non-admin cannot view the unlinked-student list', async ({ page }) => {
