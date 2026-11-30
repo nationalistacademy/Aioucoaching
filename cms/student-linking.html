@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>Link LMS Student Account — AIOU Coaching</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#172033;background:#f5f7fb;--navy:#111c32;--blue:#315efb;--line:#e7ebf2;--muted:#78849a}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:760px;margin:5vh auto}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 12px 35px #172b4d0a}.brand{color:var(--blue);font-size:12px;font-weight:850;letter-spacing:.14em}.muted{color:var(--muted);line-height:1.6}h1{margin:9px 0;font-size:25px;color:var(--navy)}label{display:block;font-size:13px;font-weight:750;margin:18px 0 7px}select,button{font:inherit}select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}button,.back{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:750;text-decoration:none;cursor:pointer;margin-top:16px}button:disabled{opacity:.6;cursor:wait}.back{background:#eef2ff;color:#263b7a;margin-left:8px}.status{margin-top:16px;padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;white-space:pre-wrap}.status.error{background:#fef2f2;color:#991b1b}.code{font:700 14px ui-monospace,monospace;letter-spacing:.04em;overflow-wrap:anywhere;padding:14px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;margin-top:12px}.hidden{display:none!important}
+</style>
+</head>
+<body><main class="wrap"><section class="panel">
+<div class="brand">AIOU COACHING · STAFF TOOLS</div><h1>Link an existing LMS student account</h1>
+<p class="muted">Choose the student's existing CMS record to issue a one-time code. The student redeems it from their signed-in LMS account. The verified email and active roll number must match in both systems.</p>
+<div id="state" class="status">Checking your CMS staff session…</div>
+<div id="controls" class="hidden">
+<label for="student">Existing CMS student</label><select id="student"><option value="">Loading student records…</option></select>
+<button id="issue" type="button">Issue one-time link code</button>
+<div id="issued" class="hidden"><p class="muted">Share this code with the student through your usual verified channel. It is shown once and expires in seven days.</p><div id="code" class="code"></div><button id="copy" type="button">Copy code</button></div>
+</div>
+<a class="back" href="./index.html">Back to CMS</a>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
+<script>
+(() => {
+ const $=id=>document.getElementById(id), state=$('state');
+ const cfg={url:window.AIOU_CMS_SUPABASE_URL,key:window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY};
+ if(!window.supabase||!cfg.url||!cfg.key){state.textContent='CMS configuration is unavailable.';state.classList.add('error');return;}
+ const client=window.supabase.createClient(cfg.url,cfg.key);
+ const fail=message=>{state.textContent=message;state.classList.add('error');};
+ async function init(){
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError||!session){fail('Please sign in through the existing CMS first.');return;}
+  const {data:raw,error}=await client.rpc('get_my_access_context');
+  let ctx=raw;if(Array.isArray(ctx))ctx=ctx[0];if(typeof ctx==='string'){try{ctx=JSON.parse(ctx)}catch(_){ctx=null}}
+  const roles=Array.isArray(ctx?.roles)?ctx.roles:[];
+  if(error||(ctx?.is_super_admin!==true&&!roles.includes('receptionist'))){fail('Only Super Admin or authorized receptionist accounts can issue student link codes.');return;}
+  const {data:people,error:peopleError}=await client.from('people').select('id,full_name,email').eq('person_type','student').eq('status','active').order('full_name').limit(500);
+  if(peopleError){fail('Student list could not be loaded: '+peopleError.message);return;}
+  const select=$('student');select.innerHTML='<option value="">Select a student…</option>';
+  (people||[]).forEach(person=>{const option=document.createElement('option');option.value=person.id;option.textContent=(person.full_name||'Student')+' · '+(person.email||'No email');select.append(option)});
+  $('controls').classList.remove('hidden');state.textContent='Authorized. Select the existing CMS student record.';
+ }
+ $('issue').addEventListener('click',async()=>{
+  const personId=$('student').value;if(!personId){fail('Please select a student record.');return;}
+  const btn=$('issue');btn.disabled=true;btn.textContent='Issuing…';$('issued').classList.add('hidden');
+  try{
+   const {data,error}=await client.functions.invoke('student-identity-link',{body:{action:'issue',person_id:personId}});
+   if(error||!data?.code)throw new Error(data?.error||error?.message||'Could not issue link code.');
+   $('code').textContent=data.code;$('issued').classList.remove('hidden');
+   state.classList.remove('error');state.textContent='One-time code created. Expiry: '+new Date(data.expires_at).toLocaleString();
+  }catch(err){fail(err.message||'Could not issue code.');}
+  finally{btn.disabled=false;btn.textContent='Issue one-time link code';}
+ });
+ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('code').textContent);$('copy').textContent='Copied';}catch(_){$('copy').textContent='Copy not available';}});
+ init().catch(err=>fail(err.message||'Could not initialize student linking.'));
+})();
+</script></body></html>
