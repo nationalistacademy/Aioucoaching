@@ -58,7 +58,7 @@ test('linked LMS student sees CMS profile, timetable, academic history and notif
     });
   });
   await page.goto('/lms/dashboard.html');
-  await expect(page.getByText('CMS Student')).toBeVisible();
+  await expect(page.getByText('Student: CMS Student', { exact: true })).toBeVisible();
   await expect(page.getByText(/8425 · Education/)).toBeVisible();
   await expect(page.getByText('Marks approved')).toBeVisible();
   await expect(page.getByText('18 / 20')).toBeVisible();
