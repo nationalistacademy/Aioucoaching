@@ -45,7 +45,7 @@ td{color:#34415a}
 .welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 28px;background:linear-gradient(120deg,#fff 0%,#f0f5ff 100%)}
 .eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#315efb}
 .live-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #d9eee7;background:#f0fbf6;color:#16856a;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.1em;white-space:nowrap}
-.live-pill i{width:7px;height:7px;border-radius:50%;background:#22b889;box-shadow:0 0 0 4px #22b88920}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:#22b889;box-shadow:0 0 0 4px #22b88920}.role-chip{display:inline-flex;margin-left:8px;padding:4px 7px;border-radius:6px;background:#eaf0ff;color:#315efb;font-size:9px;font-weight:850;letter-spacing:.08em;vertical-align:middle}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 12px}
 .section-head h2{font-size:16px;margin:0}
 .section-head p{font-size:12px;margin:5px 0 0}
@@ -285,7 +285,7 @@ td{color:#34415a}
 
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').classList.add('hidden');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in securely';if(error){$('loginError').textContent=error.message;$('loginError').classList.remove('hidden');return;}showApp(data.session);});
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin){const names=['people','classes','enrollments','attendance_daily'];const vals=await Promise.all(names.map(count));$('adminStats').innerHTML=names.map((n,i)=>metric(['People','Classes','Enrollments','Attendance events'][i],vals[i])).join('');}}));
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','academics','attendance','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin){const names=['people','classes','enrollments','attendance_daily'];const vals=await Promise.all(names.map(count));$('adminStats').innerHTML=names.map((n,i)=>metric(['People','Classes','Enrollments','Attendance events'][i],vals[i])).join('');}}));
  client.auth.getSession().then(({data})=>data.session?showApp(data.session):showLogin());
  client.auth.onAuthStateChange((_event,session)=>session?showApp(session):showLogin());
 })();
