@@ -123,14 +123,15 @@ begin
   end if;
 
   if nullif(btrim(coalesce(p_roll_no, '')), '') is null
-     or not exists (
-       select 1
+     or lower(btrim(coalesce((
+       select e.roll_no
        from public.enrollments e
        where e.student_person_id = v_code.person_id
          and e.status = 'active'
-         and lower(btrim(e.roll_no)) = lower(btrim(p_roll_no))
-     ) then
-    raise exception 'Active CMS enrollment does not match the LMS student record';
+       order by e.enrolled_on desc
+       limit 1
+     ), ''))) <> lower(btrim(p_roll_no)) then
+    raise exception 'Latest active CMS enrollment does not match the LMS student record';
   end if;
 
   if exists (
