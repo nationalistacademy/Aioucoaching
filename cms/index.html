@@ -129,6 +129,24 @@ td{color:#34415a}
     </form>
   </div>
  </div>
+
+ <div class="panel" id="courseAssignmentsPanel">
+  <div class="panel-head"><div><h2>Course assignments</h2><p class="muted">Programme, study group, session and tutor allocations</p></div><button class="btn btn-outline-primary" id="refreshCourseAssignments" type="button">Refresh</button></div>
+  <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Course</th><th>Programme / section</th><th>Session</th><th>Tutor</th><th>Weekly periods</th><th>Status</th><th></th></tr></thead><tbody id="courseAssignmentsBody"><tr><td colspan="7" class="text-muted">Loading assignments…</td></tr></tbody></table></div>
+  <form id="courseAssignmentEdit" class="setup-card mt-3 hidden">
+   <h3>Edit course assignment</h3><input type="hidden" id="editOfferingId">
+   <div class="staff-grid">
+    <div><label class="form-label" for="editOfferingSession">Session</label><select class="form-select" id="editOfferingSession" required></select></div>
+    <div><label class="form-label" for="editOfferingClass">Programme</label><select class="form-select" id="editOfferingClass" required></select></div>
+    <div><label class="form-label" for="editOfferingSection">Section</label><select class="form-select" id="editOfferingSection" required></select></div>
+    <div><label class="form-label" for="editOfferingSubject">Course</label><select class="form-select" id="editOfferingSubject" required></select></div>
+    <div><label class="form-label" for="editOfferingTeacher">Tutor</label><select class="form-select" id="editOfferingTeacher"></select></div>
+    <div><label class="form-label" for="editOfferingPeriods">Weekly periods</label><input class="form-control" id="editOfferingPeriods" type="number" min="0" max="40" required></div>
+    <div><label class="form-label" for="editOfferingActive">Status</label><select class="form-select" id="editOfferingActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+   </div>
+   <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Save changes</button><button class="btn btn-outline-secondary" id="cancelOfferingEdit" type="button">Cancel</button><span id="editOfferingStatus" class="muted" aria-live="polite"></span></div>
+  </form>
+ </div>
  <div class="panel"><h2>New student admission</h2><p class="muted">Creates an academy student profile. Login invitation is a separate onboarding step.</p><form id="studentForm"><div class="staff-grid">
  <div><label for="studentName">Student full name *</label><input id="studentName" required minlength="2" maxlength="120"></div>
  <div><label for="studentFather">Father / guardian name</label><input id="studentFather" maxlength="120"></div>
@@ -603,7 +621,7 @@ td{color:#34415a}
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
  document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b===btn));['overview','people','students','staff','academics','attendance','finance','import','superAdmin','studentPortal'].forEach(p=>$(p+'Page').classList.toggle('hidden',p!==btn.dataset.page));$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent;if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
-  if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadStudents();}}));
+  if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadCourseAssignments();await loadStudents();}}));
  $('studentForm').addEventListener('submit',async e=>{
  e.preventDefault();const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist')){$('studentFormStatus').textContent='Admin or receptionist access required.';return;}
@@ -653,6 +671,48 @@ td{color:#34415a}
    b.disabled=false;if(error){$('offeringSetupStatus').textContent='Could not assign course: '+error.message;return;}
    $('offeringSetupStatus').textContent='Course assigned to programme, study group and session.';await loadAcademicSetupOptions();
   });
+
+  async function loadCourseAssignments(){
+   const body=$('courseAssignmentsBody');body.innerHTML='<tr><td colspan="7" class="text-muted">Loading…</td></tr>';
+   const {data,error}=await client.from('class_subjects').select('id,session_id,class_id,section_id,subject_id,teacher_person_id,weekly_periods,is_active,academic_sessions(name),classes(name),sections(name),subjects(code,name),people!class_subjects_teacher_person_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500);
+   if(error){body.innerHTML='<tr><td colspan="7" class="text-danger">Could not load: '+esc(error.message)+'</td></tr>';return;}
+   if(!data?.length){body.innerHTML='<tr><td colspan="7" class="text-muted">No course assignments yet.</td></tr>';return;}
+   body.innerHTML=data.map(x=>'<tr><td><strong>'+esc(x.subjects?.code||'')+'</strong><br>'+esc(x.subjects?.name||'')+'</td><td>'+esc(x.classes?.name||'')+' / '+esc(x.sections?.name||'')+'</td><td>'+esc(x.academic_sessions?.name||'')+'</td><td>'+esc(x.people?.full_name||'Not assigned')+'</td><td>'+x.weekly_periods+'</td><td><span class="badge '+(x.is_active?'text-bg-success':'text-bg-secondary')+'">'+(x.is_active?'Active':'Inactive')+'</span></td><td><button class="btn btn-sm btn-outline-primary" type="button" data-edit-offering="'+x.id+'">Edit</button></td></tr>').join('');
+   body.querySelectorAll('[data-edit-offering]').forEach(b=>b.addEventListener('click',()=>openCourseAssignmentEditor(data.find(x=>x.id===b.dataset.editOffering))));
+  }
+  async function fillOfferingSelects(){
+   const [ss,cc,se,sub,staff]=await Promise.all([
+    client.from('academic_sessions').select('id,name').order('starts_on',{ascending:false}),
+    client.from('classes').select('id,name').eq('is_active',true).order('sort_order'),
+    client.from('sections').select('id,name,class_id').eq('is_active',true).order('name'),
+    client.from('subjects').select('id,code,name').eq('is_active',true).order('code'),
+    client.from('staff_profiles').select('person_id,people!inner(full_name)').eq('status','active').order('created_at',{ascending:false})
+   ]);
+   const set=(id,rows,label,fn)=>$(id).innerHTML='<option value="">'+label+'</option>'+(rows||[]).map(fn).join('');
+   set('editOfferingSession',ss.data,'Select session',x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>');
+   set('editOfferingClass',cc.data,'Select programme',x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>');
+   set('editOfferingSubject',sub.data,'Select course',x=>'<option value="'+x.id+'">'+esc(x.code)+' · '+esc(x.name)+'</option>');
+   set('editOfferingTeacher',staff.data,'Not assigned',x=>'<option value="'+x.person_id+'">'+esc(x.people?.full_name||'Staff')+'</option>');
+   $('editOfferingClass').dataset.sections=JSON.stringify(se.data||[]);
+  }
+  async function openCourseAssignmentEditor(row){
+   if(!row)return;await fillOfferingSelects();
+   $('editOfferingId').value=row.id;$('editOfferingSession').value=row.session_id;$('editOfferingClass').value=row.class_id;$('editOfferingSubject').value=row.subject_id;$('editOfferingTeacher').value=row.teacher_person_id||'';$('editOfferingPeriods').value=row.weekly_periods;$('editOfferingActive').value=String(row.is_active);
+   const sections=JSON.parse($('editOfferingClass').dataset.sections||'[]').filter(x=>x.class_id===row.class_id);
+   $('editOfferingSection').innerHTML='<option value="">Select section</option>'+sections.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');$('editOfferingSection').value=row.section_id;
+   $('courseAssignmentEdit').classList.remove('hidden');$('editOfferingStatus').textContent='';$('courseAssignmentEdit').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  $('editOfferingClass').addEventListener('change',()=>{const rows=JSON.parse($('editOfferingClass').dataset.sections||'[]').filter(x=>x.class_id===$('editOfferingClass').value);$('editOfferingSection').innerHTML='<option value="">Select section</option>'+rows.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');});
+  $('courseAssignmentEdit').addEventListener('submit',async e=>{
+   e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;$('editOfferingStatus').textContent='Saving…';
+   const payload={session_id:$('editOfferingSession').value,class_id:$('editOfferingClass').value,section_id:$('editOfferingSection').value,subject_id:$('editOfferingSubject').value,teacher_person_id:$('editOfferingTeacher').value||null,weekly_periods:Number($('editOfferingPeriods').value),is_active:$('editOfferingActive').value==='true'};
+   const {error}=await client.from('class_subjects').update(payload).eq('id',$('editOfferingId').value);
+   b.disabled=false;if(error){$('editOfferingStatus').textContent='Save failed: '+error.message;return;}
+   $('editOfferingStatus').textContent='Assignment updated.';await loadCourseAssignments();await loadAcademicSetupOptions();
+  });
+  $('cancelOfferingEdit').addEventListener('click',()=>$('courseAssignmentEdit').classList.add('hidden'));
+  $('refreshCourseAssignments').addEventListener('click',loadCourseAssignments);
+
 
  $('staffJoined').value=new Date().toISOString().slice(0,10);
  $('staffForm').addEventListener('submit',async e=>{
