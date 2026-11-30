@@ -104,7 +104,7 @@ function renderAttendance(items){
  if(!items.length){box.innerHTML=empty('Abhi study/attendance activity record nahi hui.');return}
  box.innerHTML=items.map(row=>{
   const minutes=Math.max(0,Number(row.minutes)||0);
-  return '<div class="announcement"><b>'+esc(row.course_code||'Study activity')+' · '+esc(row.activity_type)+'</b><div class="muted">'+esc(formatDate(row.activity_date))+' · '+minutes+' minutes</div>'+(row.notes?'<p>'+esc(row.notes)+'</p>':'');
+  return '<div class="announcement"><b>'+esc(row.course_code||'Study activity')+' · '+esc(row.activity_type)+'</b><div class="muted">'+esc(formatDate(row.activity_date))+' · '+minutes+' minutes</div>'+(row.notes?'<p>'+esc(row.notes)+'</p>':'')+'</div>';
  }).join('');
 }
 function renderImports(items){
