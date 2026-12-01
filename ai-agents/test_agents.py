@@ -20,7 +20,8 @@ class AgentHelpersTest(unittest.TestCase):
         self.assertEqual(_extract_json('{"questions": []}'), {"questions": []})
 
     def test_extract_fenced_json(self):
-        self.assertEqual(_extract_json('\\x60\\x60\\x60json\\n{"ok": true}\\n\\x60\\x60\\x60'), {"ok": True})
+        fenced = chr(96) * 3 + 'json\\n{"ok": true}\\n' + chr(96) * 3
+        self.assertEqual(_extract_json(fenced), {"ok": True})
 
     def test_rejects_non_json(self):
         with self.assertRaises(ValueError):
