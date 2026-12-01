@@ -21,8 +21,9 @@
 | Ink | #202938 | Main text |
 | Muted | #596579 | Supporting text |
 | Border | #E4E8EE | Dividers and component boundaries |
-| Brand orange | #F67938 | Primary action and brand accent |
-| Strong orange | #B84B16 | Accessible text/link hover |
+| Brand orange | #F67938 | Decorative brand accent |
+| Primary action | #B84B16 | White-text button background (5.18:1) |
+| Link text | #92390F | Accessible text link (7.46:1 on white) |
 | Navy | #17243A | Header/footer and strong structure |
 | Learning teal | #0D9488 | Secondary learning/success state |
 | Radius | 14px | Shared card radius |
