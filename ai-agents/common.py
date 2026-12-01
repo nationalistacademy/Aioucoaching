@@ -42,7 +42,7 @@ def load_prompt(filename: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def call_gemini(prompt: str, model: str, input_file: Path | None = None, timeout: int = 300) -> str:
+def call_gemini(prompt: str, model: str, input_file: Path | None = None, timeout: int = 300, system: str | None = None) -> str:
     """Run official gemini-api CLI. No Python SDK or direct HTTP/API calls."""
     if model not in ALLOWED_MODELS:
         raise ValueError(f"Model not allowed: {model}. Choose one of: {', '.join(sorted(ALLOWED_MODELS))}")
@@ -57,10 +57,9 @@ def call_gemini(prompt: str, model: str, input_file: Path | None = None, timeout
         command.append(prompt)
     else:
         command.append(prompt)
-    command.extend(["--model", model, "--system",
-                    "Follow the task instructions carefully. Respond in the requested format. "
-                    "Use simple Pakistani Urdu and clear English where requested. Do not invent facts.",
-                    "--stream=false"])
+    system_prompt = system or ("Follow the task instructions carefully. Respond in the requested format. "
+                               "Use simple Pakistani Urdu and clear English where requested. Do not invent facts.")
+    command.extend(["--model", model, "--system", system_prompt, "--stream=false"])
     env = os.environ.copy()
     # English: child process receives the key from .env; key is never printed or passed as a CLI argument.
     try:
