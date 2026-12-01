@@ -1254,6 +1254,45 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 @media print{#header,#sidebar,#footer,#socket,.ad-slot,.glass-cookie,#back-to-top{display:none!important}body{background:#fff!important;color:#111!important}#single-content,#page-content{border:0!important;box-shadow:none!important}.entry-text{max-width:none;color:#111}}
 
 
+/* AIOUCOACHING_MOBILE_FOOTER_FIX_V1
+   Mobile footer: readable social controls, balanced widget spacing, no newsletter overlap. */
+#footer #footer-widget{row-gap:2rem;align-items:start}
+#footer #footer-widget>.widget{min-width:0;margin-bottom:0!important}
+#footer .widget-title{color:#f3f6fb;font-weight:750;letter-spacing:-.02em}
+#footer .widget-title:after{background:var(--aio-brand,#f67938)}
+#footer .social-media{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#footer .social-media>a{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:54px;height:54px;min-width:54px;padding:0!important;margin:0!important;
+  border:1px solid rgba(232,237,245,.28)!important;border-radius:50%!important;
+  background:rgba(255,255,255,.09)!important;color:#f1f5fb!important;
+  box-shadow:none!important;opacity:1!important;transition:background-color .18s ease,border-color .18s ease,transform .18s ease
+}
+#footer .social-media>a .jt-icon{width:21px;height:21px;fill:currentColor;opacity:1}
+#footer .social-media>a:hover,#footer .social-media>a:focus-visible{
+  background:var(--aio-brand,#f67938)!important;border-color:var(--aio-brand,#f67938)!important;
+  color:#17243a!important;transform:translateY(-2px)
+}
+#footer .follow-by-email{min-width:0}
+#footer .follow-by-email .input-group{display:flex;flex-wrap:nowrap;width:100%;max-width:100%!important;min-width:0;overflow:hidden}
+#footer .follow-by-email .form-control{flex:1 1 auto;width:1%;min-width:0;height:54px;padding-inline:1rem!important}
+#footer .follow-by-email .input-group>.btn{flex:0 0 58px;min-width:58px;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;color:#f1f5fb!important}
+#footer .follow-by-email .input-group>.btn .jt-icon{width:22px;height:22px}
+#footer .widget-content{min-width:0}
+@media(max-width:575.98px){
+  #footer-main{padding-top:2.25rem!important;padding-bottom:2.25rem!important}
+  #footer #footer-widget{row-gap:2.25rem}
+  #footer #footer-widget>.widget{width:100%;max-width:100%;padding-inline:0}
+  #footer .social-media{gap:10px}
+  #footer .social-media>a{width:50px;height:50px;min-width:50px}
+  #footer .follow-by-email .input-group{max-width:100%!important}
+  #footer .follow-by-email .form-control{height:50px;font-size:16px}
+  #footer .follow-by-email .input-group>.btn{flex-basis:52px;min-width:52px}
+  /* Avoid the floating control covering the newsletter field at the bottom of the page. */
+  #back-to-top{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){#footer .social-media>a{transition:none}}
+
 /*Your custom CSS is here*/
 
 ]]></b:skin>
