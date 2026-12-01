@@ -36,3 +36,7 @@ test-*.html
 # Generated posts from the batch workflow (posts/ itself holds tracked HTML)
 posts/generated/*.json
 !posts/generated/.gitkeep
+
+# Generated AI learning material and feedback (local outputs only)
+/notes/
+/mcqs/
