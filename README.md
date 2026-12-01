@@ -76,3 +76,8 @@ These files preserve product intent and safety boundaries across AI models. Alwa
 The academy operations product is branded **AIOU Coaching Management System**. Its app source is in [`cms/`](cms/), with secure Super Admin bootstrap instructions in [`cms/README.md`](cms/README.md). The internal Vercel project slug remains `aioucoaching` to preserve existing project wiring.
 
 Supporting CoMS blueprint, ER diagram, proposed decisions and feature comparison: [docs/coaching-management/](docs/coaching-management/README.md). The uploaded SQL drafts were reviewed but withheld because their proposed schema/roles are not reconciled with the current CMS database.
+
+
+## Gemini CLI multi-agent toolkit
+
+Five command-line learning assistants (notes, MCQs, assignment feedback, WhatsApp content and admission email drafts) are available in [`ai-agents/`](ai-agents/README.md). They use Google's official `gemini-api` CLI through Python subprocesses; no direct API SDK is used. See the setup guide for installation, the ignored root `.env` key file, free-model allowlist, privacy consent and example commands.
