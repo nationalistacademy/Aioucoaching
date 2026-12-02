@@ -6,7 +6,7 @@
 <meta name="description" content="AIOU Coaching student dashboard">
 <title>AIOU Coaching LMS — Student Dashboard</title>
 <style>
-:root{--bg:#f5f7fb;--card:#fff;--text:#17202a;--muted:#687386;--line:#e7eaf0;--brand:#f67938;--soft:#fff1e9;--green:#16834a}
+:root{--bg:#fff;--card:#fff;--text:#171717;--muted:#5f5f5f;--line:#e5e5e5;--brand:#f67938;--soft:#fff1e8;--green:#16834a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 35px #00000008}
 .brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
@@ -129,10 +129,10 @@ async function initializeDashboard() {
     const courses = take(courseRes, 'Course catalogue');
 
     const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
-    document.getElementById('welcome').textContent = 'Welcome, ' + name;
+    document.getElementById('welcome').textContent = 'Welcome back, ' + name;
     document.getElementById('email').textContent = user.email || '';
     document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
-    document.getElementById('programme').textContent = profile?.programme || 'Programme not added';
+    document.getElementById('programme').textContent = profile?.programme || 'Programme not added yet';
     document.getElementById('courseCount').textContent = records.length;
     document.getElementById('semesterCount').textContent = semesters.length;
     document.getElementById('taskCount').textContent = plans.filter(plan => !plan.completed).length;
