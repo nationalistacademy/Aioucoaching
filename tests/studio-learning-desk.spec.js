@@ -48,8 +48,13 @@ test.describe('AI Learning Desk', () => {
     await page.getByRole('button', { name: /AI Learning Desk/i }).click();
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
-      content: document.documentElement.scrollWidth
+      content: document.documentElement.scrollWidth,
+      offenders: Array.from(document.querySelectorAll('body *')).map(el => {
+        const r = el.getBoundingClientRect();
+        return {tag: el.tagName, id: el.id, cls: String(el.className || '').slice(0, 80), left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width)};
+      }).filter(x => x.right > document.documentElement.clientWidth + 1).sort((a,b) => b.right-a.right).slice(0, 15)
     }));
+    console.log('AI Learning Desk mobile overflow diagnostics:', JSON.stringify(dimensions));
     expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
 });
