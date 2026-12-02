@@ -91,3 +91,6 @@
   #s6 *{min-width:0;max-width:100%}
   #s6 input,#s6 select,#s6 textarea{width:100%;box-sizing:border-box}
 }
+
+/* The Studio toggles panels with this utility class. Keep it defined locally. */
+.hid{display:none!important}
