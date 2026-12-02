@@ -116,6 +116,100 @@
  $('markAllNotificationsRead')?.addEventListener('click',async()=>{const personId=accessContext?.person_id;if(!personId)return;const {error}=await client.from('notifications').update({read_at:new Date().toISOString()}).eq('recipient_person_id',personId).is('read_at',null);if(error){$('notificationsList').innerHTML='<div class="empty">Could not update notifications: '+notificationEscape(error.message)+'</div>';return;}await loadNotifications(personId);});
  $('notificationSendForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!(accessContext?.is_super_admin===true||['admin','principal'].some(r=>(accessContext?.roles||[]).includes(r))))return;const btn=$('sendNotificationBtn'),status=$('notificationSendStatus');btn.disabled=true;status.textContent='Sending…';const {data,error}=await client.rpc('send_role_notification',{p_role:$('notificationTargetRole').value,p_title:$('notificationTitle').value.trim(),p_message:$('notificationMessage').value.trim(),p_category:$('notificationCategory').value,p_severity:$('notificationSeverity').value,p_action_page:$('notificationActionPage').value||null});btn.disabled=false;if(error){status.textContent='Could not send: '+error.message;return;}status.textContent='Sent to '+data+' active recipient(s).';$('notificationSendForm').reset();});
 
+ 
+ let coachingBatchRows=[];
+ let coachingBatchEditingId=null;
+ let coachingBatchOptionsLoaded=false;
+ const canManageCoachingBatches=()=>accessContext?.is_super_admin===true||['admin','principal','coordinator'].some(r=>(accessContext?.roles||[]).includes(r));
+ async function loadBatchManagerSections(selectedId=''){
+  const programmeId=$('batchManageProgramme').value;
+  $('batchManageSection').innerHTML='<option value="">Loading study groups…</option>';
+  if(!programmeId){$('batchManageSection').innerHTML='<option value="">Select programme first</option>';return;}
+  const {data,error}=await client.from('sections').select('id,name').eq('class_id',programmeId).eq('is_active',true).order('name');
+  if(error){$('batchManageSection').innerHTML='<option value="">Study groups unavailable</option>';$('batchManageMessage').textContent=error.message;return;}
+  $('batchManageSection').innerHTML='<option value="">Select study group</option>'+(data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  if(selectedId)$('batchManageSection').value=selectedId;
+ }
+ async function loadCoachingBatchOptions(){
+  if(coachingBatchOptionsLoaded)return true;
+  const [sessions,programmes]=await Promise.all([
+   client.from('academic_sessions').select('id,name').order('starts_on',{ascending:false}),
+   client.from('classes').select('id,name').eq('is_active',true).order('sort_order')
+  ]);
+  if(sessions.error||programmes.error){$('batchManageMessage').textContent='Batch setup options unavailable: '+(sessions.error?.message||programmes.error?.message);return false;}
+  $('batchManageSession').innerHTML='<option value="">Select session</option>'+(sessions.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  $('batchManageProgramme').innerHTML='<option value="">Select programme</option>'+(programmes.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  $('batchManageFilterSession').innerHTML='<option value="">All sessions</option>'+(sessions.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  $('batchManageProgramme').onchange=()=>loadBatchManagerSections();
+  coachingBatchOptionsLoaded=true;
+  return true;
+ }
+ async function loadCoachingBatches(){
+  const list=$('batchManageList');
+  list.innerHTML='<div class="empty">Loading coaching batches…</div>';
+  const canWrite=canManageCoachingBatches();
+  $('batchManageEditor').classList.toggle('hidden',!canWrite);
+  const optionsOk=canWrite?await loadCoachingBatchOptions():true;
+  const {data,error}=await client.from('academic_batches').select('id,name,session_id,class_id,section_id,starts_on,ends_on,status,capacity,sections(name),classes(name),academic_sessions(name)').order('starts_on',{ascending:false}).limit(500);
+  if(error){list.innerHTML='<div class="empty">Batch directory unavailable: '+esc(error.message)+'</div>';return;}
+  coachingBatchRows=data||[];
+  if(canWrite&&!optionsOk)return;
+  const sessionFilter=$('batchManageFilterSession').value,statusFilter=$('batchManageFilterStatus').value;
+  const rows=coachingBatchRows.filter(x=>(!sessionFilter||x.session_id===sessionFilter)&&(!statusFilter||x.status===statusFilter));
+  if(!rows.length){list.innerHTML='<div class="empty">'+(coachingBatchRows.length?'No batches match these filters.':'No coaching batches have been created yet.')+'</div>';return;}
+  list.innerHTML='<table class="table table-sm align-middle"><thead><tr><th>Batch</th><th>Session</th><th>Programme / study group</th><th>Schedule</th><th>Capacity</th><th>Status</th>'+(canWrite?'<th>Action</th>':'')+'</tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+esc(x.name)+'</strong></td><td>'+esc(x.academic_sessions?.name||'—')+'</td><td>'+esc(x.classes?.name||'—')+' / '+esc(x.sections?.name||'—')+'</td><td>'+esc(x.starts_on)+' – '+esc(x.ends_on)+'</td><td>'+esc(x.capacity??'—')+'</td><td><span class="batch-status '+esc(x.status)+'">'+esc(x.status)+'</span></td>'+(canWrite?'<td><button class="btn btn-sm btn-outline-success" type="button" data-batch-edit="'+x.id+'">Edit</button></td>':'')+'</tr>').join('')+'</tbody></table>';
+  list.querySelectorAll('[data-batch-edit]').forEach(button=>button.addEventListener('click',()=>editCoachingBatch(button.dataset.batchEdit)));
+ }
+ async function editCoachingBatch(id){
+  if(!canManageCoachingBatches())return;
+  const row=coachingBatchRows.find(x=>x.id===id);if(!row)return;
+  coachingBatchEditingId=id;
+  $('batchManageHeading').textContent='Update coaching batch';
+  $('batchManageSession').value=row.session_id;
+  $('batchManageProgramme').value=row.class_id;
+  await loadBatchManagerSections(row.section_id);
+  $('batchManageName').value=row.name;
+  $('batchManageStart').value=row.starts_on;
+  $('batchManageEnd').value=row.ends_on;
+  $('batchManageCapacity').value=row.capacity??'';
+  $('batchManageStatus').value=row.status;
+  $('batchManageSubmit').textContent='Save changes';
+  $('batchManageCancel').classList.remove('hidden');
+  $('batchManageMessage').textContent='Editing '+row.name+'. Existing enrolments are not changed by this update.';
+  $('batchManageEditor').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ function resetCoachingBatchForm(){
+  coachingBatchEditingId=null;
+  $('batchManageForm').reset();
+  $('batchManageHeading').textContent='Create a coaching batch';
+  $('batchManageSubmit').textContent='Create batch';
+  $('batchManageCancel').classList.add('hidden');
+  $('batchManageMessage').textContent='';
+  $('batchManageSection').innerHTML='<option value="">Select programme first</option>';
+ }
+ $('batchManageForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!canManageCoachingBatches()){$('batchManageMessage').textContent='Admin, principal or coordinator access required.';return;}
+  const start=$('batchManageStart').value,end=$('batchManageEnd').value;
+  if(start>end){$('batchManageMessage').textContent='End date start date se pehle nahi ho sakti.';return;}
+  const submit=$('batchManageSubmit');submit.disabled=true;
+  const payload={session_id:$('batchManageSession').value,class_id:$('batchManageProgramme').value,section_id:$('batchManageSection').value,name:$('batchManageName').value.trim(),starts_on:start,ends_on:end,capacity:$('batchManageCapacity').value?Number($('batchManageCapacity').value):null,status:$('batchManageStatus').value};
+  let result;
+  if(coachingBatchEditingId){result=await client.from('academic_batches').update(payload).eq('id',coachingBatchEditingId);}
+  else{if(!accessContext?.person_id){submit.disabled=false;$('batchManageMessage').textContent='Staff identity verify nahi ho saki.';return;}result=await client.from('academic_batches').insert({...payload,created_by:accessContext.person_id});}
+  submit.disabled=false;
+  if(result.error){$('batchManageMessage').textContent='Save failed: '+result.error.message;return;}
+  $('batchManageMessage').textContent=coachingBatchEditingId?'Batch updated successfully.':'Coaching batch created successfully.';
+  resetCoachingBatchForm();
+  await loadCoachingBatches();
+ });
+ $('batchManageCancel').addEventListener('click',resetCoachingBatchForm);
+ $('batchManageRefresh').addEventListener('click',loadCoachingBatches);
+ $('batchManageFilterSession').addEventListener('change',()=>loadCoachingBatches());
+ $('batchManageFilterStatus').addEventListener('change',()=>loadCoachingBatches());
+ $('batchManageList').addEventListener('click',event=>{if(event.target.closest('[data-batch-edit]'))return;});
+ $('batchManageEditor').classList.add('hidden');
+
  async function showApp(session){
   $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
   $('userEmail').firstChild.textContent=(session.user.email||'Authorized staff')+' ';
@@ -131,7 +225,7 @@
    $('userRole').textContent='STUDENT';
    document.querySelectorAll('[data-page]').forEach(btn=>{const selected=btn.dataset.page==='studentPortal';btn.classList.toggle('hidden',!selected&&btn.dataset.page!=='notifications');btn.classList.toggle('active',selected);if(selected)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
    $('studentPortalNav').classList.remove('hidden');
-   ['overview','people','students','staff','academics','attendance','tutor','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
+   ['overview','people','students','staff','academics','batches','attendance','tutor','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
    $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);await loadNotifications(studentPortalContext.person_id);return;
   }
   const isAdmin=data?.is_super_admin===true;
@@ -150,6 +244,8 @@
   $('staffNav').classList.toggle('hidden',!isAdmin);
   const roles=Array.isArray(data?.roles)?data.roles:[];
   const canManageStudents=isAdmin||roles.includes('receptionist');
+  const canViewCoachingBatches=isAdmin||['admin','principal','coordinator','receptionist'].some(r=>roles.includes(r));
+  $('batchesNav').classList.toggle('hidden',!canViewCoachingBatches);
   const canTutor=roles.includes('teacher')||roles.includes('coordinator')||roles.includes('principal')||isAdmin;
   $('tutorNav').classList.toggle('hidden',!canTutor);
   if(canTutor){$('tutorAttendanceDate').value=new Date().toISOString().slice(0,10);await loadTutorDashboard();}
@@ -621,9 +717,9 @@
 
  // Authentication handlers are registered immediately after client initialization.
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','notifications','people','students','staff','academics','learning','attendance','finance','import','superAdmin','studentPortal','tutor'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='notifications')await loadNotifications(accessContext?.person_id);if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','notifications','people','students','staff','academics','batches','learning','attendance','finance','import','superAdmin','studentPortal','tutor'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='notifications')await loadNotifications(accessContext?.person_id);if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
-  if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadCourseAssignments();await loadCourseEnrollmentOptions();await loadStudents();}if(btn.dataset.page==='academics'){await loadTimetableOptions();await loadTimetableSlots();}if(btn.dataset.page==='learning'){await loadLearningOptions();}}));
+  if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadCourseAssignments();await loadCourseEnrollmentOptions();await loadStudents();}if(btn.dataset.page==='academics'){await loadTimetableOptions();await loadTimetableSlots();}if(btn.dataset.page==='batches'){await loadCoachingBatches();}if(btn.dataset.page==='learning'){await loadLearningOptions();}}));
  $('studentForm').addEventListener('submit',async e=>{
  e.preventDefault();const roles=Array.isArray(accessContext?.roles)?accessContext.roles:[];
  if(accessContext?.is_super_admin!==true&&!roles.includes('receptionist')){$('studentFormStatus').textContent='Admin or receptionist access required.';return;}

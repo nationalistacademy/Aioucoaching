@@ -69,3 +69,22 @@ body{background:#f4f7fb;color:#24364b;font-size:14px}.shell{grid-template-column
 .priority-urgent{background:#fee2e2;color:#991b1b}.priority-warning{background:#fef3c7;color:#92400e}.priority-success{background:#dcfce7;color:#166534}
 .notification-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.notification-wide{grid-column:1/-1}
 @media(max-width:600px){.notification-item{display:block}.notification-actions{margin-top:12px}}
+
+/* Phase 2: accessible coaching batch management */
+.batch-manager-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}
+.batch-manager-grid>div{display:grid;gap:7px;align-content:start}
+.batch-manager-grid label,.batch-manager-filters label{font-size:12px;font-weight:750;color:#263445}
+.batch-manager-grid .form-control,.batch-manager-grid .form-select,.batch-manager-filters .form-select{min-height:44px;border:1px solid #d5dfd9;border-radius:9px;box-shadow:none}
+.batch-manager-grid .form-control:focus,.batch-manager-grid .form-select:focus,.batch-manager-filters .form-select:focus{border-color:#16a34a;box-shadow:0 0 0 3px #16a34a1c}
+.batch-manager-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.batch-manager-actions .btn{min-height:44px;background:#16a34a;border-color:#16a34a;color:#fff}
+.batch-manager-actions .btn:hover{background:#15803d;border-color:#15803d}
+.batch-manager-filters{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px}
+#batchesPage .section-head{margin-top:0}
+#batchesPage .table-responsive{border:1px solid #e5e7eb;border-radius:10px}
+#batchesPage table{min-width:760px}
+#batchesPage .batch-status{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:750;background:#f3f4f6;color:#374151;text-transform:capitalize}
+#batchesPage .batch-status.active{background:#dcfce7;color:#166534}
+#batchesPage .batch-status.planned{background:#eff6ff;color:#1d4ed8}
+@media(max-width:900px){.batch-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.batch-manager-grid,.batch-manager-filters{grid-template-columns:1fr}.batch-manager-actions{align-items:stretch}.batch-manager-actions .btn{flex:1}}
