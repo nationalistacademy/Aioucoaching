@@ -40,3 +40,10 @@ posts/generated/*.json
 # Generated AI learning material and feedback (local outputs only)
 /notes/
 /mcqs/
+
+# CMS local Supabase development (never commit local credentials or generated page)
+cms/index.local.html
+cms/supabase-config.local.js
+cms/supabase/.temp/
+cms/supabase/.branches/
+cms/supabase/.env
