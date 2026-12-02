@@ -165,6 +165,52 @@
   </div>
 </section>
 
+
+<!-- ======================= 6. AI LEARNING DESK ======================= -->
+<section id="s6" class="hid">
+  <div class="panel">
+    <h2>🤖 AI Learning Desk</h2>
+    <p class="muted">Notes, practice MCQs, draft feedback, daily learning packs aur admission email drafts — ek hi jagah.</p>
+    <label class="lab" for="ldTask">Learning assistant</label>
+    <select id="ldTask">
+      <option value="notes">Bilingual study notes</option>
+      <option value="mcq">50 practice MCQs with explanations</option>
+      <option value="feedback">Mere draft par feedback</option>
+      <option value="whatsapp">Daily WhatsApp learning pack</option>
+      <option value="admission">Admission enquiry email draft</option>
+    </select>
+    <div class="row">
+      <div><label class="lab" for="ldCourse">Course code (optional)</label><input id="ldCourse" maxlength="30" placeholder="e.g. 8601"></div>
+      <div><label class="lab" for="ldLanguage">Output language</label>
+        <select id="ldLanguage"><option value="Urdu + English">Urdu + English</option><option value="Simple English">Simple English</option><option value="Roman Urdu">Roman Urdu</option><option value="Urdu">Urdu</option></select>
+      </div>
+    </div>
+    <label class="lab" for="ldTopic">Topic / chapter / programme</label>
+    <input id="ldTopic" maxlength="200" placeholder="e.g. Communication skills — Chapter 1">
+    <div id="ldDraftWrap" class="hid">
+      <label class="lab" for="ldDraft">Your own draft (minimum 30 words)</label>
+      <textarea id="ldDraft" maxlength="9000" rows="8" placeholder="Apne likhe hue jawab ka draft yahan paste karein. CNIC, phone, address ya student ID hata dein."></textarea>
+    </div>
+    <div class="ib" id="ldTaskHint">Notes ko apne official course material se verify karein. AI output learning draft hai.</div>
+    <label class="consent-row" for="ldConsent">
+      <input id="ldConsent" type="checkbox">
+      <span> I agree to send the topic and any text entered above to my saved AI Worker/provider for this request. I have removed unnecessary personal information.</span>
+    </label>
+    <p class="muted small">Privacy: text sirf aap ke configured Worker URL ko bheja jayega. Provider ki processing/privacy terms alag ho sakti hain. No request is sent until you tick consent and press Generate. No email or WhatsApp message is sent automatically.</p>
+    <button class="btn pk" id="ldGenerate" type="button">✨ Generate learning draft</button>
+    <div class="stt hid" id="ldStatus" role="status" aria-live="polite"></div>
+  </div>
+  <div class="panel">
+    <div class="sec-head"><h2>📝 Review your result</h2><span class="count" id="ldMeta"></span></div>
+    <pre class="out ld-output" id="ldOutput" tabindex="0">Aap ka AI learning material yahan nazar aayega. Generate ke baad facts aur references verify karein.</pre>
+    <div class="grid2">
+      <button class="btn ghost" id="ldCopy" type="button" disabled>📋 Copy result</button>
+      <button class="btn g" id="ldUseDraft" type="button" disabled>⤵ Assignment draft mein copy</button>
+    </div>
+    <div class="ib">Academic integrity: AI feedback aur practice content ko samajhne ke liye use karein. Assessed assignment apne alfaaz mein khud likhein; AI text ko apna original kaam keh kar submit na karein.</div>
+  </div>
+</section>
+
 <footer class="site">
   <p>AIOU Coaching — independent study help. <a href="../index.html">Home</a> ·
      <a href="https://aioucoaching.blogspot.com/p/privacy.html">Privacy</a> · <a href="https://aioucoaching.blogspot.com/p/disclaimer.html">Disclaimer</a></p>
@@ -182,6 +228,7 @@
 <script src="../js/tools.js"></script>
 <script src="../js/hub.js"></script>
 <script src="../js/studio.js"></script>
+<script src="../js/learning-desk.js"></script>
 <script src="../js/pwa.js" defer></script>
 </body>
 </html>
