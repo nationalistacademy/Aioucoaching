@@ -85,3 +85,9 @@
   #s6 .consent-row{min-width:0;overflow-wrap:anywhere}
   #s6 .consent-row span{min-width:0}
 }
+
+@media(max-width:560px){
+  #s6{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+  #s6 *{min-width:0;max-width:100%}
+  #s6 input,#s6 select,#s6 textarea{width:100%;box-sizing:border-box}
+}
