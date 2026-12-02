@@ -90,3 +90,15 @@ end $$;
 - Supabase project: `rumigitmputjpemgwpza`
 
 Production domains and the existing project slug are preserved. Preview deployments may require Vercel SSO.
+
+
+## Phase 2 — coaching batch operations
+
+The dedicated **Coaching Batches** workspace uses the existing `academic_batches` table and its current row-level security policies. Admin, principal and coordinator roles can create and edit batches; receptionist roles can view the directory only. The workspace supports session/status filters, programme/study-group selection, date-range validation, capacity and lifecycle status. It does not delete batches or modify existing student enrolments.
+
+No new production schema migration is required for this phase. The CMS project already contains the required academic sessions, programmes, sections and coaching batch tables. Changes are proposed through a feature branch and must be reviewed before merge.
+
+
+### Preview write safety
+
+The dedicated batch manager is fail-closed by default. `cms/supabase-config.js` sets `AIOU_CMS_BATCH_WRITES_ENABLED = false`, so the preview remains read-only for batch create/edit while it is connected to the existing CMS Supabase project. Enable this flag only after a separate staging database and role-specific CRUD tests have been configured and approved. Existing database RLS remains mandatory.
