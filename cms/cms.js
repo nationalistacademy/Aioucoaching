@@ -120,7 +120,8 @@
  let coachingBatchRows=[];
  let coachingBatchEditingId=null;
  let coachingBatchOptionsLoaded=false;
- const canManageCoachingBatches=()=>accessContext?.is_super_admin===true||['admin','principal','coordinator'].some(r=>(accessContext?.roles||[]).includes(r));
+ const hasCoachingBatchWriteRole=()=>accessContext?.is_super_admin===true||['admin','principal','coordinator'].some(r=>(accessContext?.roles||[]).includes(r));
+ const canManageCoachingBatches=()=>window.AIOU_CMS_BATCH_WRITES_ENABLED===true&&hasCoachingBatchWriteRole();
  async function loadBatchManagerSections(selectedId=''){
   const programmeId=$('batchManageProgramme').value;
   $('batchManageSection').innerHTML='<option value="">Loading study groups…</option>';
@@ -147,8 +148,10 @@
  async function loadCoachingBatches(){
   const list=$('batchManageList');
   list.innerHTML='<div class="empty">Loading coaching batches…</div>';
+  const roleCanWrite=hasCoachingBatchWriteRole();
   const canWrite=canManageCoachingBatches();
   $('batchManageEditor').classList.toggle('hidden',!canWrite);
+  $('batchManageSafetyNote').classList.toggle('hidden',!roleCanWrite||canWrite);
   const optionsOk=canWrite?await loadCoachingBatchOptions():true;
   const {data,error}=await client.from('academic_batches').select('id,name,session_id,class_id,section_id,starts_on,ends_on,status,capacity,sections(name),classes(name),academic_sessions(name)').order('starts_on',{ascending:false}).limit(500);
   if(error){list.innerHTML='<div class="empty">Batch directory unavailable: '+esc(error.message)+'</div>';return;}
