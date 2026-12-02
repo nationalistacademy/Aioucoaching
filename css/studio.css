@@ -78,3 +78,10 @@
   font-family:inherit}
 #s6 .ld-output:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
 @media(max-width:560px){#s6 .row{display:grid;grid-template-columns:1fr}#s6 .grid2{grid-template-columns:1fr}}
+
+@media(max-width:560px){
+  #s6 .row > div{min-width:0;width:100%}
+  #s6 .panel{min-width:0;max-width:100%}
+  #s6 .consent-row{min-width:0;overflow-wrap:anywhere}
+  #s6 .consent-row span{min-width:0}
+}
