@@ -13,7 +13,7 @@
   var S = w.AIOU.store, AI = w.AIOU.ai, UI = w.AIOU.ui;
   var $ = UI.$, el = UI.el, add = UI.add;
 
-  var SECTIONS = ['Multi-ID Response', 'Study Helper', 'Diagram', 'Assignment', 'All Tools'];
+  var SECTIONS = ['Multi-ID Response', 'Study Helper', 'Diagram', 'Assignment', 'All Tools', 'AI Learning Desk'];
   var current = 1;
   var diagramPng = null;
 
@@ -40,6 +40,7 @@
     });
     $('s1').classList.toggle('hid', n !== 1);
     $('s5').classList.toggle('hid', n !== 5);
+    $('s6').classList.toggle('hid', n !== 6);
     $('ws').classList.toggle('hid', n < 2 || n > 4);
     [2, 3, 4].forEach(function (k) {
       var sec = $('s' + k);
