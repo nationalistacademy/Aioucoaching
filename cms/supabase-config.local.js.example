@@ -1,0 +1,6 @@
+// LOCAL DEVELOPMENT ONLY.
+// Paste the anon key printed by `supabase status` after starting the local stack.
+// Never put a hosted service_role or sb_secret key here.
+window.AIOU_CMS_SUPABASE_URL = 'http://127.0.0.1:54321';
+window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY = 'PASTE_LOCAL_ANON_KEY_FROM_SUPABASE_STATUS';
+window.AIOU_CMS_BATCH_WRITES_ENABLED = true;
