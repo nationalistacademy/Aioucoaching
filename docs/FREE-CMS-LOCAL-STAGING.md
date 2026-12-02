@@ -183,3 +183,7 @@ The generated local config and local HTML copy are ignored by Git. Do not commit
 ## Current limitation
 
 This is a local test environment, not a separate hosted Supabase staging project. Supabase hosted preview branches are disabled for this project, and no new paid or hosted resource is being created. The CMS local schema baseline must be exported and reviewed on the developer's machine before role-wise CRUD tests can begin.
+
+## Important — Vercel preview is not local staging
+
+Opening a GitHub pull request automatically creates a Vercel Preview deployment. That preview still loads the normal `cms/supabase-config.js`, which points to the hosted CMS Supabase project. The batch editor remains disabled there, but older CMS modules may still have write actions. **Do not test admissions, tutor assignments, attendance, marks or any other write workflow on the Vercel preview.** Use only `cms/index.local.html` on localhost for data-changing tests.
