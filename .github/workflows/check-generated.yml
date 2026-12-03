@@ -67,6 +67,12 @@ jobs:
           node automation/scripts/build-portal-programmes.js --check
           node automation/scripts/test-blogger-input.js
           node automation/scripts/test-portal-programmes.js
+          if grep -rn 'build-portal'"'-courses' .github/workflows/; then
+            echo "ERROR: deploy workflow references missing courses generator"
+            exit 1
+          else
+            echo "No build-portal-courses references in .github/workflows/."
+          fi
 
       - name: Check programmes publication gate
         run: node automation/scripts/build-portal-programmes.js --check
