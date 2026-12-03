@@ -32,6 +32,8 @@
     var chips = ui.el('div', 'chips');
     var count = ui.el('div', 'count', null, { 'aria-live': 'polite' });
     var grid = ui.el('div', 'tgrid');
+    grid.setAttribute('data-aiou-pagination', 'numbered');
+    grid.setAttribute('data-aiou-page-size', '8');
     var current = 'all';
     var query = '';
 
