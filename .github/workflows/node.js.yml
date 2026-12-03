@@ -12,7 +12,9 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    # Pin to an OS supported by the repository's Playwright version instead of
+    # inheriting an ubuntu-latest image before Playwright adds support for it.
+    runs-on: ubuntu-24.04
 
     strategy:
       matrix:

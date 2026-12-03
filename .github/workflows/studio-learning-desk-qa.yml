@@ -1,0 +1,33 @@
+name: AI Learning Desk QA
+
+on:
+  pull_request:
+    paths:
+      - 'tools/studio.html'
+      - 'js/studio.js'
+      - 'js/learning-desk.js'
+      - 'css/studio.css'
+      - 'tests/studio-learning-desk.spec.js'
+      - '.github/workflows/studio-learning-desk-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  studio-learning-desk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run AI Learning Desk tests only
+        run: npx playwright test tests/studio-learning-desk.spec.js
