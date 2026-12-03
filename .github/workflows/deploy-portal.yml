@@ -1,0 +1,98 @@
+name: Deploy portal to Vercel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/portal/**'
+      - 'tools/**'
+      - 'data/tools.json'
+      - 'data/services.json'
+      - 'data/programmes.json'
+      - 'automation/scripts/build-portal*.js'
+      - 'automation/scripts/validate-data.js'
+      - 'docs/DEPLOYMENT-PLAN.md'
+      - '.github/workflows/deploy-portal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-portal-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # A manual dispatch from any non-main branch is deliberately skipped.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Show resolved repository and ref
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          echo "repository = $REPOSITORY"
+          echo "ref        = $REF"
+
+      - name: Validate data and generated pages
+        run: |
+          set -euo pipefail
+          node automation/scripts/validate-data.js
+          node automation/scripts/build-portal.js --check
+          node automation/scripts/build-portal-landing.js --check
+          node automation/scripts/build-portal-programmes.js --check
+          node automation/scripts/build-portal-tools.js --check
+
+      - name: Prepare standalone tools in portal deploy root
+        run: node automation/scripts/build-portal-tools.js
+
+      - name: Show ref and repository (branch guard visibility)
+        run: |
+          echo "github.ref        = ${{ github.ref }}"
+          echo "github.repository = ${{ github.repository }}"
+          echo "expected (main)   = refs/heads/main"
+
+      - name: Fail if required Vercel secrets are missing
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORG: ${{ secrets.VERCEL_ORG_ID }}
+          PROJECT: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -z "$TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$ORG" ] && missing="$missing VERCEL_ORG_ID"
+          [ -z "$PROJECT" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub Secrets:$missing"
+            echo "See docs/DEPLOYMENT-PLAN.md"
+            exit 1
+          fi
+
+      - name: Deploy to Vercel production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          npm install --global vercel@latest
+          cd site/portal
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" | tee /tmp/deploy-url.txt
+
+      - name: Write deployment URL to summary
+        if: success()
+        run: |
+          {
+            echo "### Vercel production deployment"
+            cat /tmp/deploy-url.txt
+          } >> "$GITHUB_STEP_SUMMARY"

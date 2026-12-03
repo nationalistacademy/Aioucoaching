@@ -1,0 +1,127 @@
+name: Push Blogger draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Which source folder to push as draft'
+        required: true
+        default: 'p/'
+        type: choice
+        options: ['p/', 'post/']
+      filename:
+        description: 'Exact repository filename inside the selected folder'
+        required: true
+        type: string
+      title:
+        description: 'Draft title'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate and read source file
+        env:
+          INPUT_SOURCE: ${{ inputs.source }}
+          INPUT_FILENAME: ${{ inputs.filename }}
+        run: |
+          set -euo pipefail
+          case "$INPUT_SOURCE" in
+            p/|post/) ;;
+            *) echo "::error::Invalid source folder"; exit 1 ;;
+          esac
+          case "$INPUT_FILENAME" in
+            "$INPUT_SOURCE"*) ;;
+            *) echo "::error::Filename must be inside the selected source folder"; exit 1 ;;
+          esac
+          if [ -z "$INPUT_FILENAME" ] || printf '%s' "$INPUT_FILENAME" | grep -qE '(^/|(^|/)\.\.(/|$)|\\)'; then
+            echo "::error::Unsafe filename"; exit 1
+          fi
+          node - "$INPUT_FILENAME" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const candidate = path.resolve(process.argv[2]);
+          const workspace = fs.realpathSync(process.env.GITHUB_WORKSPACE);
+          const real = fs.realpathSync(candidate);
+          const root = workspace + path.sep;
+          if (!real.startsWith(root)) throw new Error('Resolved source escapes the repository workspace');
+          if (!fs.statSync(real).isFile()) throw new Error('Source must be a regular file');
+          const body = fs.readFileSync(real, 'utf8');
+          if (!body.trim()) throw new Error('Source file is empty');
+          fs.writeFileSync('/tmp/blogger-draft-body.html', body, { mode: 0o600 });
+          console.log('Validated source; UTF-8 bytes: ' + Buffer.byteLength(body, 'utf8'));
+          NODE
+
+      - name: Create unpublished Blogger draft
+        env:
+          BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
+          INPUT_TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$BLOGGER_BLOG_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::BLOGGER_BLOG_ID must be the numeric Blogger blog ID"
+            exit 1
+          fi
+          for name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GOOGLE_REFRESH_TOKEN; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing Blogger OAuth secret: $name"
+              exit 1
+            fi
+          done
+          if [ -z "$INPUT_TITLE" ]; then
+            echo "::error::Draft title is required"
+            exit 1
+          fi
+
+          TOKEN_RESPONSE=$(curl --fail --silent --show-error --request POST \
+            'https://oauth2.googleapis.com/token' \
+            --data-urlencode "client_id=$GOOGLE_CLIENT_ID" \
+            --data-urlencode "client_secret=$GOOGLE_CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$GOOGLE_REFRESH_TOKEN" \
+            --data-urlencode 'grant_type=refresh_token')
+          ACCESS_TOKEN=$(printf '%s' "$TOKEN_RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);process.stdout.write(j.access_token||"")}catch(_){process.exit(1)}})')
+          if [ -z "$ACCESS_TOKEN" ]; then
+            echo "::error::Google OAuth did not return an access token"
+            exit 1
+          fi
+
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const body = fs.readFileSync('/tmp/blogger-draft-body.html', 'utf8');
+          const payload = {
+            kind: 'blogger#post',
+            title: process.env.INPUT_TITLE,
+            content: body
+          };
+          fs.writeFileSync('/tmp/blogger-draft-payload.json', JSON.stringify(payload), { mode: 0o600 });
+          NODE
+
+          RESPONSE=$(curl --fail --silent --show-error --request POST \
+            "https://www.googleapis.com/blogger/v3/blogs/$BLOGGER_BLOG_ID/posts/?isDraft=true" \
+            --header "Authorization: Bearer $ACCESS_TOKEN" \
+            --header 'Content-Type: application/json' \
+            --data-binary @/tmp/blogger-draft-payload.json)
+          DRAFT_ID=$(printf '%s' "$RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).id||""))}catch(_){process.exit(1)}})')
+          DRAFT_URL=$(printf '%s' "$RESPONSE" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).url||""))}catch(_){process.exit(1)}})')
+          if [ -z "$DRAFT_ID" ]; then
+            echo "::error::Blogger API response did not contain a draft ID"
+            exit 1
+          fi
+          {
+            echo "### Blogger draft created (not published)"
+            echo "- Draft ID: `$DRAFT_ID`"
+            if [ -n "$DRAFT_URL" ]; then echo "- Edit URL: $DRAFT_URL"; fi
+            echo
+            echo "**This post remains a draft. Review and publish it manually in Blogger.**"
+          } >> "$GITHUB_STEP_SUMMARY"

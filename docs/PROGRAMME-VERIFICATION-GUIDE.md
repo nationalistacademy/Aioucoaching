@@ -14,7 +14,7 @@ A programme may be marked `verified` only when the owner has checked its current
 6. Only enter details explicitly stated by that source. Leave unavailable facts null or empty; do not infer them.
 7. Run the data validator and rebuild the generated page before opening a PR.
 
-The generator enforces HTTPS and requires verified programme source URLs to use `aiou.edu.pk` or an official subdomain. It also requires a valid verification date and checker. The existing data validator remains the authoritative project-wide schema gate.
+The generator enforces the publication gate in code: draft entries never reach the public page, even if another field is accidentally marked verified. For published entries it enforces HTTPS and requires verified programme source URLs to use `aiou.edu.pk` or an official subdomain. It also requires a valid verification date and checker. The existing data validator remains the authoritative project-wide schema gate.
 
 ## Safe workflow
 
@@ -33,9 +33,10 @@ node automation/scripts/build-portal-programmes.js --check
 
 ## Public rendering gate
 
-- `verified`: full detail is shown with a last-verified date and official source link.
-- `unverified` / `in-review`: only the programme name and “Still being verified” status are shown. Level, mode, duration, eligibility, fields and fees are not rendered.
-- Empty programme data produces an honest empty state.
+- `publication: "draft"`: the entry is excluded entirely from the public page, regardless of its verification status.
+- `publication: "published"` and `verification.status: "verified"`: full detail is shown with a last-verified date and official source link.
+- `publication: "published"` and `verification.status: "unverified"` / `"in-review"`: only the programme name and “Still being verified” status are shown. Level, mode, duration, eligibility, fields and fees are not rendered.
+- If no entries are published, the public page shows an empty state and a count of draft entries in review; it does not expose their names or details.
 - AIOU Coaching is independent; official admission decisions and current requirements must be confirmed with AIOU.
 
 ## Corrections and review
