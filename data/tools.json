@@ -261,6 +261,18 @@
       "sendsDataOffDevice": false,
       "source": "PR-1 proposal",
       "notes": "Planned only; no web-wide crawl or official-report claim."
+    },
+    {
+      "id": "calculator",
+      "name": "Neumorphic Calculator",
+      "description": "Safe basic arithmetic calculator with keyboard support and percentage operations.",
+      "category": "files",
+      "path": "/tools/calculator.html",
+      "status": "unverified",
+      "requiresAccount": false,
+      "sendsDataOffDevice": false,
+      "source": "AIOU Coaching tool registry",
+      "notes": "New tool; keep unverified until browser QA confirms its interactions."
     }
   ]
 }
