@@ -1604,6 +1604,10 @@ width: 50%;
       <b:widget-setting name='text-6'>Academic Calandar</b:widget-setting>
       <b:widget-setting name='text-11'>FAQs</b:widget-setting>
       <b:widget-setting name='text-12'>Contact</b:widget-setting>
+      <b:widget-setting name='link-13'>https://nationalistacademy.github.io/Aioucoaching/</b:widget-setting>
+      <b:widget-setting name='text-13'>Student Portal</b:widget-setting>
+      <b:widget-setting name='link-14'>https://aioucoaching-jzakyp935-aioucoaching.vercel.app/</b:widget-setting>
+      <b:widget-setting name='text-14'>CMS Preview</b:widget-setting>
     </b:widget-settings>
     <b:includable id='main'>
       <b:include name='JetMenu'/>
@@ -2485,6 +2489,10 @@ width: 50%;
           <b:widget-setting name='link-1'>/p/how-it-works.html</b:widget-setting>
           <b:widget-setting name='link-2'>/p/faqs.html</b:widget-setting>
           <b:widget-setting name='link-0'>/p/programmes.html</b:widget-setting>
+          <b:widget-setting name='link-8'>https://nationalistacademy.github.io/Aioucoaching/</b:widget-setting>
+          <b:widget-setting name='text-8'>Student Portal</b:widget-setting>
+          <b:widget-setting name='link-9'>https://aioucoaching-jzakyp935-aioucoaching.vercel.app/</b:widget-setting>
+          <b:widget-setting name='text-9'>Coaching CMS Preview</b:widget-setting>
         </b:widget-settings>
         <b:includable id='main'>
           <b:class name='ps-lg-5'/>
