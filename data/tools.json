@@ -253,14 +253,14 @@
     {
       "id": "integrity-precheck",
       "name": "Integrity Pre-check",
-      "description": "Local-first similarity and citation pre-check; not an official similarity report.",
+      "description": "Local, browser-only check for exact 5-word phrase matches between your draft and reference text you provide. Not an official similarity report.",
       "category": "integrity",
-      "path": null,
-      "status": "planned",
+      "path": "/tools/integrity-precheck.html",
+      "status": "live",
       "requiresAccount": false,
       "sendsDataOffDevice": false,
-      "source": "PR-1 proposal",
-      "notes": "Planned only; no web-wide crawl or official-report claim."
+      "source": "PR-5 deliverable; standalone tool at tools/integrity-precheck.html",
+      "notes": "Local FileReader for .txt only (5 MB limit); no network calls, uploads, cookies or automatic storage. Compares only user-provided reference text. No web-wide search or official-report claim. See docs/INTEGRITY-PRECHECK.md."
     }
   ]
 }
