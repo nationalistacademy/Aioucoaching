@@ -4149,6 +4149,21 @@ function jtCallback(){
 })();
 
 /*]]>*/</script>
+
+<b:if cond='data:view.isHomepage'>
+<section aria-label='AIOU Coaching smooth fan out cards' class='aio-fanout'>
+ <div class='fanout-heading'><strong>AIOU Coaching — Explore Academy</strong><span>Move over the cards or tap to fan them out</span></div>
+ <div class='cards'>
+  <article class='card' tabindex='0'><span class='number'>01</span><div class='content'><h3>Learn</h3><p>Study guides, course notes and learning resources for AIOU students.</p></div></article>
+  <article class='card' tabindex='0'><span class='number'>02</span><div class='content'><h3>Plan</h3><p>Workshop schedules, study plans and timely class reminders.</p></div></article>
+  <article class='card' tabindex='0'><span class='number'>03</span><div class='content'><h3>Practice</h3><p>MCQs, quizzes and focused exam preparation tools.</p></div></article>
+  <article class='card' tabindex='0'><span class='number'>04</span><div class='content'><h3>Create</h3><p>Academic writing helpers, APA references and report tools.</p></div></article>
+  <article class='card' tabindex='0'><span class='number'>05</span><div class='content'><h3>Progress</h3><p>Track your learning journey and keep your goals in sight.</p></div></article>
+ </div>
+ <p class='fanout-hint'>AIOU Coaching is an independent student-support platform and is not affiliated with AIOU.</p>
+</section>
+</b:if>
+
 <!-- End AIOUCOACHING_SUPABASE_BRIDGE -->
 
 <b:if cond='!data:view.isPreview'>&lt;textarea disabled readonly id=&quot;element-b&quot; style=&quot;display:none&quot;&gt;&lt;style&gt;/*</b:if></body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>
