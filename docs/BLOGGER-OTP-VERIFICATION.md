@@ -23,3 +23,11 @@ The standalone repository preview is \`/otp-preview.html\`. It can be used to re
 
 ## Login animation demo
 The Blogger theme also includes a scoped `.aio-login-demo` component. To preview it, copy the `<div class="aio-login-demo">...</div>` markup from `otp-preview.html` into a Blogger Page in HTML view. Its CSS and JavaScript are already in the theme branch. The submit action only shows a demo success screen; it does not authenticate, send, or store credentials. Forgot Password and Create Account links are demo reset controls, not real account flows.
+
+
+## Smooth fan-out cards component
+- The Blogger theme includes a self-contained `aio-fanout` card stack in the AIOU Coaching orange, charcoal and white palette.
+- Five cards introduce Learn, Plan, Practice, Create and Progress; cards fan out on hover/focus and can be toggled by touch on mobile.
+- All styles are scoped under `.aio-fanout`; no global body, heading, link or form styles are changed.
+- Reduced-motion preferences disable floating and transition effects.
+- Preview it in `otp-preview.html` under “AIOU Coaching — Explore Academy”. Blogger XML import and draft rendering still need a manual check.
