@@ -12,6 +12,7 @@ on:
       - 'data/programmes.json'
       - 'automation/scripts/build-portal-programmes.js'
       - 'site/portal/programmes.html'
+      - 'site/portal/integrity.html'
       - 'docs/PROGRAMME-VERIFICATION-GUIDE.md'
       - '.github/workflows/check-generated.yml'
   push:
