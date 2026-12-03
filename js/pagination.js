@@ -5,12 +5,13 @@
 (function (w, d) {
   'use strict';
   var STYLE_ID = 'aiou-pagination-style';
+  var SCRIPT_SRC = d.currentScript && d.currentScript.src;
   function addStyle() {
     if (d.getElementById(STYLE_ID)) return;
     var link = d.createElement('link');
     link.id = STYLE_ID;
     link.rel = 'stylesheet';
-    link.href = (d.currentScript && d.currentScript.dataset.css) || 'css/pagination.css';
+    link.href = (SCRIPT_SRC ? SCRIPT_SRC.replace(/js\/pagination\.js(?:\?.*)?$/, 'css/pagination.css') : 'css/pagination.css');
     d.head.appendChild(link);
   }
   function range(current, total) {
@@ -36,6 +37,7 @@
       nav = d.createElement('nav');
       nav.className = 'aiou-pagination';
       nav.setAttribute('aria-label', 'Results pagination');
+      nav.setAttribute('data-mode', mode);
       container.insertAdjacentElement('afterend', nav);
       container._aiouPaginationNav = nav;
     }
@@ -57,6 +59,7 @@
       return b;
     }
     function renderNav(totalPages, totalItems, showing) {
+      nav.setAttribute('data-mode', mode);
       nav.innerHTML = '';
       if (totalPages <= 1 && mode !== 'progress') { nav.hidden = true; return; }
       nav.hidden = false;
