@@ -1,37 +1,46 @@
 name: Generated portal pages are in sync
+
 on:
   pull_request:
     paths:
       - 'data/tools.json'
-      - 'automation/scripts/build-portal.js'
-      - 'site/portal/tools.html'
       - 'data/services.json'
-      - 'automation/scripts/build-portal-landing.js'
-      - 'site/portal/index.html'
-      - 'docs/COACHING-REQUEST-POLICY.md'
       - 'data/programmes.json'
+      - 'automation/scripts/build-portal.js'
+      - 'automation/scripts/build-portal-landing.js'
       - 'automation/scripts/build-portal-programmes.js'
+      - 'automation/scripts/build-portal-tools.js'
+      - 'site/portal/tools.html'
+      - 'site/portal/index.html'
       - 'site/portal/programmes.html'
+      - 'site/portal/tools/**'
+      - 'tools/**'
       - 'docs/PROGRAMME-VERIFICATION-GUIDE.md'
+      - 'docs/DEPLOYMENT-PLAN.md'
       - '.github/workflows/check-generated.yml'
   push:
     branches: [main]
     paths:
       - 'data/tools.json'
-      - 'automation/scripts/build-portal.js'
-      - 'site/portal/tools.html'
       - 'data/services.json'
-      - 'automation/scripts/build-portal-landing.js'
-      - 'site/portal/index.html'
-      - 'docs/COACHING-REQUEST-POLICY.md'
       - 'data/programmes.json'
+      - 'automation/scripts/build-portal.js'
+      - 'automation/scripts/build-portal-landing.js'
       - 'automation/scripts/build-portal-programmes.js'
+      - 'automation/scripts/build-portal-tools.js'
+      - 'site/portal/tools.html'
+      - 'site/portal/index.html'
       - 'site/portal/programmes.html'
+      - 'site/portal/tools/**'
+      - 'tools/**'
       - 'docs/PROGRAMME-VERIFICATION-GUIDE.md'
+      - 'docs/DEPLOYMENT-PLAN.md'
       - '.github/workflows/check-generated.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -40,11 +49,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check tools page
+      - name: Validate project data
+        run: node automation/scripts/validate-data.js
+      - name: Check tools directory page
         run: node automation/scripts/build-portal.js --check
       - name: Check landing page
         run: node automation/scripts/build-portal-landing.js --check
-      - name: Check programmes page
+      - name: Check programmes publication gate
         run: node automation/scripts/build-portal-programmes.js --check
-      - name: Validate project data
-        run: node automation/scripts/validate-data.js
+      - name: Check standalone tool deployment copies
+        run: node automation/scripts/build-portal-tools.js --check
