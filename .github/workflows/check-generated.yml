@@ -53,6 +53,21 @@ jobs:
         run: node automation/scripts/validate-data.js
       - name: Check tools directory page
         run: node automation/scripts/build-portal.js --check
+      - name: Run targeted P0 regression checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node automation/scripts/build-portal-programmes.js
+          grep -c 'class="progress"' site/portal/programmes.html || test "$?" -eq 1
+          grep -c 'of 0 verified' site/portal/programmes.html || test "$?" -eq 1
+          grep -c '0 of 0' site/portal/programmes.html || test "$?" -eq 1
+          grep -c 'Matric' site/portal/programmes.html || test "$?" -eq 1
+          grep -c 'Still being verified' site/portal/programmes.html || test "$?" -eq 1
+          grep -c 'Programme directory is being verified' site/portal/programmes.html
+          node automation/scripts/build-portal-programmes.js --check
+          node automation/scripts/test-blogger-input.js
+          node automation/scripts/test-portal-programmes.js
+
       - name: Check programmes publication gate
         run: node automation/scripts/build-portal-programmes.js --check
       - name: Check standalone tool deployment copies
