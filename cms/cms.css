@@ -104,3 +104,86 @@ input:focus,.form-control:focus,.form-select:focus{outline:0;border-color:#16A34
 .live-pill{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
 .role-chip{background:#dcfce7;color:#166534}
 .card,.panel{box-shadow:0 2px 10px #11182708}
+
+
+/* AIOU Coaching orange / charcoal refresh — adapted from the supplied EduManage CSS */
+:root{
+  color-scheme:light;
+  --navy:#111827;
+  --blue:#F67938;
+  --teal:#F67938;
+  --line:#e5e7eb;
+  --muted:#5f636b;
+  --paper:#ffffff;
+  --brand-orange:#F67938;
+  --brand-orange-hover:#F46013;
+}
+html{scroll-behavior:smooth}
+body{background:#f8f8f8;color:#111827}
+.login-wrap{background:#f8f8f8}
+.login{border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 8px 28px #1118270d}
+.brand,.eyebrow{color:#F67938}
+.sidebar{background:#111827;box-shadow:none}
+.side-brand small{color:#F67938}
+.nav button{color:#f3f4f6;border-radius:9px;transition:background .2s ease,color .2s ease}
+.nav button:before{color:#f67938}
+.nav button.active,.nav button:hover,.nav button[aria-current="page"]{
+  background:#292f3a;border-color:#3b414c;color:#fff;box-shadow:inset 3px 0 #F67938
+}
+.nav button.active:before,.nav button:hover:before,.nav button[aria-current="page"]:before{color:#F67938}
+.main{background:#f8f8f8}
+.top{background:#f8f8f8f2;border-bottom-color:#e5e7eb}
+.top h1{color:#111827}
+.logout{background:#fff;border:1px solid #d1d5db;color:#111827}
+.logout:hover{border-color:#F67938;color:#b84b16}
+.primary,.btn-primary,.batch-manager-actions .btn{
+  background:#F67938;border-color:#F67938;color:#fff;box-shadow:none
+}
+.primary:hover,.btn-primary:hover,.batch-manager-actions .btn:hover{
+  background:#F46013;border-color:#F46013;color:#fff
+}
+.primary:focus-visible,.btn:focus-visible,.logout:focus-visible,.nav button:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #F6793866;outline-offset:2px
+}
+input,.form-control,.form-select{border-color:#d1d5db;border-radius:9px}
+input:focus,.form-control:focus,.form-select:focus{
+  border-color:#F67938;box-shadow:0 0 0 3px #F6793822
+}
+.card,.panel{background:#fff;border:1px solid #e5e7eb;border-radius:15px;box-shadow:0 3px 14px #11182708}
+.card strong{color:#111827}
+.welcome{background:#fff;border-left:4px solid #F67938}
+.live-pill{background:#fff7f2;border-color:#fed7c2;color:#9a431b}
+.live-pill i{background:#F67938;box-shadow:0 0 0 4px #F6793822}
+.role-chip{background:#fff0e7;color:#9a431b}
+.tag{background:#fff0e7;color:#9a431b}
+.status{background:#fff0e7;color:#9a431b}
+.note{background:#fff8f3;border:1px solid #f6d9c8;color:#6b4937}
+th{background:#f8f8f8;color:#5f636b}
+td{color:#30343b}
+.section-head h2,.panel h2{color:#111827}
+.batch-manager-grid .form-control:focus,.batch-manager-grid .form-select:focus,
+.batch-manager-filters .form-select:focus{border-color:#F67938;box-shadow:0 0 0 3px #F6793822}
+#batchesPage .batch-status.active{background:#fff0e7;color:#9a431b}
+#batchesPage .batch-status.planned{background:#f3f4f6;color:#374151}
+.notification-item.is-unread{border-left-color:#F67938;background:#fff8f3}
+.notification-badge{background:#F46013}
+.skip-link{background:#111827}
+.skip-link:focus{outline-color:#F67938}
+button:disabled{cursor:not-allowed;opacity:.65}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* EduManage-style collapsible mobile navigation, adapted to the existing CMS sidebar */
+#mobileNavToggle{display:none;min-width:44px;min-height:44px;padding:9px 12px;border:1px solid #d1d5db;border-radius:9px;background:#fff;color:#111827;font-size:20px;line-height:1}
+@media(max-width:760px){
+  .top{display:flex;align-items:center;gap:12px}
+  #mobileNavToggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px}
+  .top>div{flex:1;min-width:0}
+  .sidebar .nav{display:none;flex-direction:column;align-items:stretch;overflow:visible;padding:10px 0 2px}
+  .sidebar.is-open .nav{display:flex}
+  .sidebar.is-open .nav-group{display:grid;grid-template-columns:1fr;gap:5px}
+  .sidebar.is-open .nav-group-label{display:block}
+  .sidebar.is-open .nav button{width:100%;white-space:normal;min-width:0;text-align:left}
+  .sidebar{border-bottom:3px solid #F67938}
+}
