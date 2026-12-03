@@ -193,4 +193,103 @@ html,body{margin:0;min-height:100%;background:#f5f5f5}body{padding:24px 0}
   else boot();
 })();
 
-</script></body></html>
+</script>
+<section style='max-width:900px;margin:50px auto 0;padding:0 14px'><h2 style='color:#222;text-align:center;font-family:system-ui'>Login Animation Component</h2>
+
+<div class="aio-login-demo" aria-label="AIOU Coaching login animation demo">
+ <div class="liquid-bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+ <div class="login-box">
+  <div class="form-content" id="formContent">
+   <div class="logo" aria-hidden="true">A</div>
+   <h2>Welcome Back</h2><p class="subtitle">Login to continue your journey</p>
+   <form id="loginForm">
+    <div class="input-box"><input type="email" id="email" autocomplete="email" required><label for="email">Email Address</label></div>
+    <div class="input-box"><input type="password" id="password" autocomplete="current-password" required><label for="password">Password</label></div>
+    <div class="options"><label><input type="checkbox"> Remember me</label><a href="#forgot-password" data-login-demo-reset>Forgot Password?</a></div>
+    <button class="login-btn" type="submit"><span>LOGIN</span></button>
+   </form>
+   <div class="signup">Don't have an account? <a href="#create-account" data-login-demo-reset>Create Account</a></div>
+  </div>
+  <div class="success-screen" id="successScreen" aria-live="polite">
+   <div class="success-icon"><div class="check"></div></div><h2>Demo Complete!</h2>
+   <p>This is only a visual login animation. No account was authenticated.</p>
+   <div class="loading"><span></span><span></span><span></span></div>
+   <button type="button" class="login-btn" data-login-demo-reset style="margin-top:26px">BACK TO DEMO</button>
+  </div>
+ </div>
+ <p class="demo-notice">Demo only: credentials are not sent, stored, or checked. This screen does not sign anyone in.</p>
+</div>
+
+</section>
+<style>
+
+/* AIOU_LOGIN_DEMO_COMPONENT — all selectors scoped; no global theme overrides */
+.aio-login-demo{--ald-orange:#f67938;--ald-ink:#17131a;--ald-muted:#aaa4af;position:relative;isolation:isolate;display:grid;place-items:center;min-height:680px;padding:48px 16px;overflow:hidden;border-radius:28px;background:#0c0a0e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.aio-login-demo *,.aio-login-demo *:before,.aio-login-demo *:after{box-sizing:border-box}
+.aio-login-demo .liquid-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;filter:blur(2px);pointer-events:none}
+.aio-login-demo .blob{position:absolute;width:clamp(190px,35vw,360px);aspect-ratio:1;border-radius:42% 58% 63% 37%/42% 40% 60% 58%;background:linear-gradient(135deg,#f67938 0%,#e94b30 48%,#7137a8 100%);opacity:.65;filter:blur(2px);animation:aldFloat 12s ease-in-out infinite alternate}
+.aio-login-demo .blob:nth-child(1){top:-90px;left:-70px}
+.aio-login-demo .blob:nth-child(2){right:-95px;top:18%;width:clamp(220px,40vw,410px);animation-delay:-4s;background:linear-gradient(135deg,#8d3bc0,#f67938)}
+.aio-login-demo .blob:nth-child(3){bottom:-145px;left:25%;width:clamp(210px,38vw,390px);animation-delay:-8s;background:linear-gradient(135deg,#f67938,#c52f68)}
+@keyframes aldFloat{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}100%{transform:translate3d(35px,-28px,0) rotate(28deg) scale(1.12)}}
+.aio-login-demo .login-box{position:relative;width:min(100%,440px);min-height:560px;padding:42px 38px;border:1px solid rgba(255,255,255,.18);border-radius:28px;background:rgba(20,17,24,.72);box-shadow:0 25px 80px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow:hidden}
+.aio-login-demo .form-content{text-align:center;transition:opacity .45s,transform .45s}
+.aio-login-demo .form-content.hide{opacity:0;transform:translateY(-18px);pointer-events:none}
+.aio-login-demo .logo{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 20px;border-radius:19px;background:linear-gradient(145deg,#ff985e,var(--ald-orange));box-shadow:0 10px 30px rgba(246,121,56,.32);font-size:30px;font-weight:850;color:#171015}
+.aio-login-demo .form-content h2,.aio-login-demo .success-screen h2{margin:0 0 10px;color:#fff;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.6px}
+.aio-login-demo .subtitle,.aio-login-demo .success-screen p{margin:0 0 30px;color:#c0bac4;font-size:14px;line-height:1.6}
+.aio-login-demo .input-box{position:relative;margin:0 0 22px;text-align:left}
+.aio-login-demo .input-box input{display:block;width:100%;height:58px;padding:18px 15px 8px;border:1px solid rgba(255,255,255,.2)!important;border-radius:13px;background:rgba(255,255,255,.055)!important;color:#fff!important;box-shadow:none!important;outline:none!important;font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.aio-login-demo .input-box input:focus{border-color:var(--ald-orange)!important;box-shadow:0 0 0 3px rgba(246,121,56,.17)!important}
+.aio-login-demo .input-box label{position:absolute;top:18px;left:15px;color:#a9a2ad;font-size:14px;pointer-events:none;transition:all .18s}
+.aio-login-demo .input-box input:focus+label,.aio-login-demo .input-box input:valid+label{top:6px;font-size:10px;color:#ffad7d}
+.aio-login-demo .options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 24px;color:#c3bdc7;font-size:12px}
+.aio-login-demo .options label{display:flex;align-items:center;gap:7px}
+.aio-login-demo .options input{accent-color:var(--ald-orange)}
+.aio-login-demo a{color:#ffad7d;text-decoration:none}
+.aio-login-demo a:hover{text-decoration:underline}
+.aio-login-demo .login-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:13px;background:linear-gradient(100deg,#f67938,#ff965b);color:#1a1110;font-size:14px;font-weight:850;letter-spacing:1.5px;cursor:pointer;box-shadow:0 12px 28px rgba(246,121,56,.22);transition:transform .2s,filter .2s}
+.aio-login-demo .login-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.aio-login-demo .signup{margin-top:25px;color:#c3bdc7;font-size:13px}
+.aio-login-demo .signup a{margin-left:4px;font-weight:700}
+.aio-login-demo .success-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:35px;text-align:center;opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .45s,transform .45s,visibility .45s}
+.aio-login-demo .success-screen.show{opacity:1;visibility:visible;transform:scale(1)}
+.aio-login-demo .success-icon{display:grid;place-items:center;width:84px;height:84px;margin-bottom:24px;border-radius:50%;background:#25d366;box-shadow:0 12px 35px rgba(37,211,102,.22)}
+.aio-login-demo .check{width:25px;height:13px;border-left:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(-45deg) translate(2px,-2px)}
+.aio-login-demo .success-screen p{margin:0;max-width:290px}
+.aio-login-demo .loading{display:flex;gap:7px;margin-top:30px}
+.aio-login-demo .loading span{width:7px;height:7px;border-radius:50%;background:var(--ald-orange);animation:aldPulse .8s ease-in-out infinite alternate}
+.aio-login-demo .loading span:nth-child(2){animation-delay:.2s}.aio-login-demo .loading span:nth-child(3){animation-delay:.4s}
+@keyframes aldPulse{to{opacity:.25;transform:translateY(-5px)}}
+.aio-login-demo .demo-notice{max-width:440px;margin:16px auto 0;color:#e4dce7;text-align:center;font-size:12px;line-height:1.55}
+@media(max-width:520px){.aio-login-demo{min-height:620px;padding:25px 12px;border-radius:18px}.aio-login-demo .login-box{min-height:540px;padding:34px 22px;border-radius:22px}.aio-login-demo .form-content h2,.aio-login-demo .success-screen h2{font-size:26px}.aio-login-demo .options{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.aio-login-demo .blob,.aio-login-demo .loading span{animation:none!important}.aio-login-demo *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+</style>
+<script>
+
+/* AIOU_LOGIN_DEMO_COMPONENT — visual state only; never authenticates */
+(function(){
+ 'use strict';
+ function init(root){
+  if(root.getAttribute('data-aio-login-ready')==='true')return;
+  var form=root.querySelector('#loginForm'),content=root.querySelector('#formContent'),success=root.querySelector('#successScreen');
+  if(!form||!content||!success)return;
+  root.setAttribute('data-aio-login-ready','true');
+  form.addEventListener('submit',function(event){
+   event.preventDefault();
+   if(!form.reportValidity())return;
+   content.classList.add('hide');
+   window.setTimeout(function(){content.style.display='none';success.classList.add('show');},550);
+  });
+  var reset=root.querySelector('[data-login-demo-reset]');
+  if(reset)reset.addEventListener('click',function(event){
+   event.preventDefault();success.classList.remove('show');content.style.display='';content.classList.remove('hide');form.reset();
+  });
+ }
+ function boot(){document.querySelectorAll('.aio-login-demo').forEach(init);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+</body></html>
