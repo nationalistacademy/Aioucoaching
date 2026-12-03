@@ -9,6 +9,8 @@ on:
       - 'tools/**'
       - '*.html'
       - 'automation/scripts/check-public-content.js'
+      - 'automation/scripts/audit-content.js'
+      - 'automation/scripts/check-staleness.js'
       - '.github/workflows/public-content-check.yml'
   workflow_dispatch:
 
@@ -24,6 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate script syntax
+        run: |
+          node --check automation/scripts/audit-content.js
+          node --check automation/scripts/check-staleness.js
+          node --check automation/scripts/check-public-content.js
       - name: Collect changed public HTML files
         id: changed
         if: github.event_name == 'pull_request'
