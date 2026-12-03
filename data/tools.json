@@ -260,7 +260,8 @@
       "requiresAccount": false,
       "sendsDataOffDevice": false,
       "source": "PR-1 proposal",
-      "notes": "Planned only; no web-wide crawl or official-report claim."
+      "notes": "Beta preview is available; keep status planned until browser, PDF and privacy QA is complete.",
+      "previewPath": "/portal/integrity.html"
     }
   ]
 }
