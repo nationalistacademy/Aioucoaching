@@ -1,10 +1,26 @@
-name: Generated portal is in sync
+name: Generated portal pages are in sync
 on:
   pull_request:
-    paths: ['data/tools.json', 'automation/scripts/build-portal.js', 'site/portal/tools.html']
+    paths:
+      - 'data/tools.json'
+      - 'automation/scripts/build-portal.js'
+      - 'site/portal/tools.html'
+      - 'data/services.json'
+      - 'automation/scripts/build-portal-landing.js'
+      - 'site/portal/index.html'
+      - 'docs/COACHING-REQUEST-POLICY.md'
+      - '.github/workflows/check-generated.yml'
   push:
     branches: [main]
-    paths: ['data/tools.json', 'automation/scripts/build-portal.js', 'site/portal/tools.html']
+    paths:
+      - 'data/tools.json'
+      - 'automation/scripts/build-portal.js'
+      - 'site/portal/tools.html'
+      - 'data/services.json'
+      - 'automation/scripts/build-portal-landing.js'
+      - 'site/portal/index.html'
+      - 'docs/COACHING-REQUEST-POLICY.md'
+      - '.github/workflows/check-generated.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,4 +32,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node automation/scripts/build-portal.js --check
+      - name: Check existing tools page
+        run: node automation/scripts/build-portal.js --check
+      - name: Check landing page
+        run: node automation/scripts/build-portal-landing.js --check
+      - name: Validate project data
+        run: node automation/scripts/validate-data.js
