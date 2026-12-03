@@ -579,6 +579,14 @@ margin: 0 !important;
 }
 
 
+/* AIOU Coaching — Blogger native pagination styling (theme-scoped) */
+#pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px auto;padding:8px 0}
+#pagination li{margin:0!important;list-style:none}
+#pagination li a,#pagination li span,.blog-pager a,.blog-pager span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--jt-border-light);border-radius:12px;background:var(--jt-card-bg,var(--bs-body-bg));color:var(--jt-heading-color);font-weight:700;text-decoration:none;transition:background .18s,border-color .18s,color .18s}
+#pagination li a:hover,.blog-pager a:hover{border-color:var(--jt-primary);background:rgba(246,121,56,.08);color:var(--jt-primary)}
+#pagination li .current,#pagination li span,.blog-pager .current{background:var(--jt-primary);border-color:var(--jt-primary);color:#fff}
+@media(max-width:575px){#pagination li a,#pagination li span,.blog-pager a,.blog-pager span{min-width:38px;min-height:40px;padding:0 9px}}
+
 /* TYPOGRAPY */
 
 .h1,h1{font-size:calc(1.375rem + 1.5vw)}
