@@ -42,9 +42,7 @@
       container._aiouPaginationNav = nav;
     }
     function items() {
-      return Array.prototype.filter.call(container.children, function (el) {
-        return el.hasAttribute('data-page-item');
-      });
+      return Array.prototype.slice.call(container.querySelectorAll(':scope > [data-page-item], :scope > tbody > [data-page-item]'));
     }
     function eligible() {
       return items().filter(function (el) { return el.getAttribute('data-filtered-out') !== 'true'; });
