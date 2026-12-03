@@ -19,3 +19,7 @@ This is a visual interaction demo only. Any four digits trigger the success anim
 
 ## Preview
 The standalone repository preview is \`/otp-preview.html\`. It can be used to review the animation independently of Blogger's rendering engine. Blogger XML parsing and live Blogger page rendering still require a Blogger draft preview.
+
+
+## Login animation demo
+The Blogger theme also includes a scoped `.aio-login-demo` component. To preview it, copy the `<div class="aio-login-demo">...</div>` markup from `otp-preview.html` into a Blogger Page in HTML view. Its CSS and JavaScript are already in the theme branch. The submit action only shows a demo success screen; it does not authenticate, send, or store credentials. Forgot Password and Create Account links are demo reset controls, not real account flows.
