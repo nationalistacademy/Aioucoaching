@@ -125,25 +125,27 @@ body{margin:0;background:#f5f5f5;color:#171717;font:16px/1.6 system-ui,-apple-sy
   {title:'Your next steps',kicker:'10 · KEEP MOVING',body:'<p>Choose one useful action to complete today.</p><ol><li>Confirm your course list and semester dates.</li><li>Organise your books and LMS material by course code.</li><li>Add the next workshop and assignment deadlines to your planner.</li><li>Schedule your next focused study session.</li></ol><div class="shb-callout"><strong>One step at a time.</strong> Consistent study, honest work and checking official instructions will keep your semester organised.</div><p>Return to the <a href="index.html">Academic Tutor Library</a> for programme-wise guides and book navigation.</p>'}
  ];
  var stack=document.getElementById('shb-stack'),counter=document.getElementById('shb-counter'),prev=document.getElementById('shb-prev'),next=document.getElementById('shb-next'),start=document.getElementById('shb-start'),fill=document.getElementById('shb-progress-fill'),progress=document.getElementById('shb-progress');
- var flipped=0,total=pages.length;
- pages.forEach(function(page,i){
-  var leaf=document.createElement('div');leaf.className='shb-leaf';leaf.style.zIndex=String(total-i);
-  var front=document.createElement('article');front.className='shb-face front';front.setAttribute('aria-label','Page '+(i+1)+': '+page.title);
-  front.innerHTML='<div class="shb-page-kicker">'+page.kicker+'</div><h3>'+page.title+'</h3>'+page.body+'<div class="shb-page-foot"><span>AIOU COACHING</span><span>'+String(i+1).padStart(2,'0')+'</span></div>';
-  var back=document.createElement('article');back.className='shb-face back';back.setAttribute('aria-label','Page '+(i+2)+': '+(pages[i+1]?pages[i+1].title:'End of handbook'));
-  if(pages[i+1]){var p=pages[i+1];back.innerHTML='<div class="shb-page-kicker">'+p.kicker+'</div><h3>'+p.title+'</h3>'+p.body+'<div class="shb-page-foot"><span>AIOU COACHING</span><span>'+String(i+2).padStart(2,'0')+'</span></div>'}
-  else{back.innerHTML='<div class="shb-page-kicker">HANDBOOK COMPLETE</div><h3>You have reached the end.</h3><p>Use the official links below this book to confirm current information, and return to the Academic Library whenever you need a programme guide.</p><div class="shb-callout">Plan your next study session and keep moving forward.</div><div class="shb-page-foot"><span>AIOU COACHING</span><span>END</span></div>'}
+ var flipped=0,total=pages.length,leafCount=Math.ceil(total/2);
+ for(var i=0;i<leafCount;i++){
+  var leaf=document.createElement('div');leaf.className='shb-leaf';leaf.style.zIndex=String(leafCount-i);
+  var frontPage=pages[i*2],backPage=pages[i*2+1];
+  var front=document.createElement('article');front.className='shb-face front';front.setAttribute('aria-label','Page '+(i*2+1)+': '+frontPage.title);
+  front.innerHTML='<div class="shb-page-kicker">'+frontPage.kicker+'</div><h3>'+frontPage.title+'</h3>'+frontPage.body+'<div class="shb-page-foot"><span>AIOU COACHING</span><span>'+String(i*2+1).padStart(2,'0')+'</span></div>';
+  var back=document.createElement('article');back.className='shb-face back';
+  if(backPage){back.setAttribute('aria-label','Page '+(i*2+2)+': '+backPage.title);back.innerHTML='<div class="shb-page-kicker">'+backPage.kicker+'</div><h3>'+backPage.title+'</h3>'+backPage.body+'<div class="shb-page-foot"><span>AIOU COACHING</span><span>'+String(i*2+2).padStart(2,'0')+'</span></div>'}
+  else{back.setAttribute('aria-label','End of handbook');back.innerHTML='<div class="shb-page-kicker">HANDBOOK COMPLETE</div><h3>You have reached the end.</h3><p>Use the official links below this book to confirm current information, and return to the Academic Library whenever you need a programme guide.</p><div class="shb-callout">Plan your next study session and keep moving forward.</div><div class="shb-page-foot"><span>AIOU COACHING</span><span>END</span></div>'}
   leaf.appendChild(front);leaf.appendChild(back);stack.appendChild(leaf);
- });
+ }
  var leaves=Array.prototype.slice.call(stack.children);
  function render(){
-  leaves.forEach(function(leaf,i){var isFlipped=i<flipped;leaf.classList.toggle('is-flipped',isFlipped);leaf.style.zIndex=String(isFlipped?i+1:total-i);leaf.setAttribute('aria-hidden',i>flipped?'true':'false')});
-  var current=Math.min(total,flipped+1);counter.textContent='Page '+current+' of '+total;
-  prev.disabled=flipped===0;next.disabled=flipped===total;
-  next.textContent=flipped===total?'Finished':'Next page →';
-  fill.style.width=(current/total*100)+'%';progress.setAttribute('aria-valuenow',String(current));
+  leaves.forEach(function(leaf,i){var isFlipped=i<flipped;leaf.classList.toggle('is-flipped',isFlipped);leaf.style.zIndex=String(isFlipped?i+1:leafCount-i)});
+  var pageStart=Math.min(total,flipped*2+1),pageEnd=Math.min(total,flipped*2+2);
+  counter.textContent=pageStart===pageEnd?'Page '+pageStart+' of '+total:'Pages '+pageStart+'–'+pageEnd+' of '+total;
+  prev.disabled=flipped===0;next.disabled=flipped===leafCount;
+  next.textContent=flipped===leafCount?'Finished':'Next spread →';
+  fill.style.width=(pageEnd/total*100)+'%';progress.setAttribute('aria-valuenow',String(pageEnd));
  }
- function goNext(){if(flipped<total){flipped++;render()}}
+ function goNext(){if(flipped<leafCount){flipped++;render()}}
  function goPrev(){if(flipped>0){flipped--;render()}}
  next.addEventListener('click',goNext);prev.addEventListener('click',goPrev);
  start.addEventListener('click',function(){flipped=0;render();next.focus()});
