@@ -9,6 +9,10 @@ on:
       - 'automation/scripts/build-portal-landing.js'
       - 'site/portal/index.html'
       - 'docs/COACHING-REQUEST-POLICY.md'
+      - 'data/programmes.json'
+      - 'automation/scripts/build-portal-programmes.js'
+      - 'site/portal/programmes.html'
+      - 'docs/PROGRAMME-VERIFICATION-GUIDE.md'
       - '.github/workflows/check-generated.yml'
   push:
     branches: [main]
@@ -20,6 +24,10 @@ on:
       - 'automation/scripts/build-portal-landing.js'
       - 'site/portal/index.html'
       - 'docs/COACHING-REQUEST-POLICY.md'
+      - 'data/programmes.json'
+      - 'automation/scripts/build-portal-programmes.js'
+      - 'site/portal/programmes.html'
+      - 'docs/PROGRAMME-VERIFICATION-GUIDE.md'
       - '.github/workflows/check-generated.yml'
   workflow_dispatch:
 permissions:
@@ -32,9 +40,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check existing tools page
+      - name: Check tools page
         run: node automation/scripts/build-portal.js --check
       - name: Check landing page
         run: node automation/scripts/build-portal-landing.js --check
+      - name: Check programmes page
+        run: node automation/scripts/build-portal-programmes.js --check
       - name: Validate project data
         run: node automation/scripts/validate-data.js
