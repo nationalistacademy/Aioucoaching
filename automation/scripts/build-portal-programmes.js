@@ -39,7 +39,7 @@ function render(data,site){
   const id=l.toLowerCase().replace(/[^a-z0-9]+/g,'-');
   return '<section class="group" aria-labelledby="g-'+id+'"><h2 id="g-'+id+'">'+esc(l)+'</h2><div class="cards" data-aiou-pagination="numbered" data-aiou-page-size="6">'+cards+'</div></section>';
  }).join('');
- const pendingHtml=pending.length?'<section class="group" aria-labelledby="pending"><h2 id="pending">Still being verified</h2><p class="muted">These programme entries have not yet been confirmed against a current official AIOU source. No programme details are published until verification is complete.</p><div class="cards">'+pending.map(p=>'<article class="card pending"><h3>'+esc(p.name)+'</h3><span class="pill wait">Still being verified</span></article>').join('')+'</div></section>':'';
+ const pendingHtml=pending.length?'<section class="group" aria-labelledby="pending"><h2 id="pending">Still being verified</h2><p class="muted">These programme entries have not yet been confirmed against a current official AIOU source. No programme details are published until verification is complete.</p><div class="cards">'+pending.map(p=>'<article class="card pending" data-page-item><h3>'+esc(p.name)+'</h3><span class="pill wait">Still being verified</span></article>').join('')+'</div></section>':'';
  const empty=data.programmes.length?'':'<section class="empty"><h2>Programme list is being prepared</h2><p>We are checking official sources before publishing programme information.</p></section>';
  const updated=data._meta&&data._meta.lastUpdated?data._meta.lastUpdated:'';
  const official=url(site.officialAiouUrl,'officialAiouUrl',true);
