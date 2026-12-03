@@ -265,7 +265,7 @@ $('bWord').onclick=function(){
   var c=$('paper').cloneNode(true),ur=lang==='ur';
   c.querySelectorAll('.ctl,#ag-wm').forEach(function(e){e.parentNode.removeChild(e)});
   var qf=ur?"'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',Arial,serif":"'Times New Roman',serif";
-  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>AIOU Paper</title><style>'
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><link rel="stylesheet" href="https://nationalistacademy.github.io/Aioucoaching/css/neumorphic-tools.css"><meta charset="utf-8"><title>AIOU Paper</title><style>'
   +'body{font-family:Times New Roman,serif;direction:'+(ur?'rtl':'ltr')+';text-align:'+(ur?'right':'left')+'}'
   +'.ag-hd{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid black;padding:8px}th{background:#f2f2f2}'
   +'.cn,.cm{text-align:center}.ag-note{text-align:center;font-weight:bold}.qx{font-family:'+qf+';font-size:15pt}</style><meta name="theme-color" content="#f67938">
