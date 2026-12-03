@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f67938"><title>AIOU Coaching — OTP Animation Preview</title><style>
+
+/* AIOU_OTP_THEME_COMPONENT: scoped OTP UI; no global theme selectors */
+.aio-otp{--aio-otp-orange:#f67938;--aio-otp-black:#121015;--aio-otp-panel:#151318;--aio-otp-white:#fff;--aio-otp-muted:#aaa6ac;box-sizing:border-box;width:100%;max-width:620px;margin:2rem auto;padding:0 12px;color:var(--aio-otp-white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.aio-otp *,.aio-otp *:before,.aio-otp *:after{box-sizing:border-box}
+.aio-otp .phone{width:100%;max-width:575px;min-height:620px;margin:0 auto;padding:82px clamp(22px,7vw,55px) 55px;position:relative;overflow:hidden;border-radius:38px;background:var(--aio-otp-black);border:1px solid #29262d;box-shadow:0 18px 55px rgba(0,0,0,.18);color:var(--aio-otp-white)}
+.aio-otp .notch{position:absolute;top:21px;left:50%;transform:translateX(-50%);width:66px;height:6px;border-radius:10px;background:#555158;z-index:10}
+.aio-otp .content{text-align:center;position:relative;z-index:2}
+.aio-otp .content h1{margin:4px 0 18px;padding:0;color:#fff;font-family:inherit;font-size:clamp(25px,5vw,35px);line-height:1.15;letter-spacing:-1px;font-weight:750;transition:opacity .3s}
+.aio-otp .sub{margin:0 auto;max-width:430px;color:#aaa6ac;font-size:clamp(15px,3vw,18px);line-height:1.5;font-weight:500;transition:opacity .3s}
+.aio-otp .sub span{display:block}
+.aio-otp .otp-stage{width:100%;height:235px;margin-top:58px;position:relative}
+.aio-otp .otp-row{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px}
+.aio-otp .box{position:absolute;top:50%;transform:translateY(-50%);width:clamp(60px,15vw,88px);height:clamp(60px,15vw,88px);border-radius:21px;background:var(--aio-otp-panel);box-shadow:inset 0 0 0 3px #37343a;display:grid;place-items:center;z-index:3;overflow:hidden;transition:left .8s cubic-bezier(.68,-.15,.2,1.25),top .8s cubic-bezier(.68,-.15,.2,1.25),transform .8s cubic-bezier(.68,-.15,.2,1.25),border-radius .4s,width .4s,height .4s,background .4s,box-shadow .4s,opacity .4s}
+.aio-otp .box .val{width:100%;height:100%;padding:0 0 0 3px;background:transparent;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;text-align:center;font-size:clamp(30px,7vw,42px);font-weight:600;font-family:inherit;position:relative;z-index:3;caret-color:var(--aio-otp-orange);transition:all .5s cubic-bezier(.68,-.15,.2,1.25)}
+.aio-otp .box:before{content:"";position:absolute;top:50%;left:50%;width:200%;height:200%;background:conic-gradient(transparent 70%,#0ff,var(--aio-otp-orange));animation:aioOtpSpin 1s linear infinite;z-index:1;opacity:0;transition:opacity .2s}
+.aio-otp .box:after{content:"";position:absolute;inset:3px;border-radius:18px;background:var(--aio-otp-panel);z-index:2;opacity:0}
+.aio-otp .box.electric{box-shadow:none}
+.aio-otp .box.electric:before,.aio-otp .box.electric:after{opacity:1}
+@keyframes aioOtpSpin{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+.aio-otp .box .check{position:absolute;color:#fff;font-size:55px;z-index:4;opacity:0;transform:scale(0);transition:all .5s cubic-bezier(.68,-.15,.2,1.25);pointer-events:none}
+.aio-otp .stage-typing .b1{left:calc(50% - 200px)}.aio-otp .stage-typing .b2{left:calc(50% - 100px)}.aio-otp .stage-typing .b3{left:50%}.aio-otp .stage-typing .b4{left:calc(50% + 100px)}
+.aio-otp .connections{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s .3s}
+.aio-otp .line{position:absolute;background:#37343a;border-radius:4px}
+.aio-otp .line.t{height:4px;width:130px;left:calc(50% - 65px);top:calc(50% - 65px);transform:translateY(-50%)}
+.aio-otp .line.b{height:4px;width:130px;left:calc(50% - 65px);top:calc(50% + 65px);transform:translateY(-50%)}
+.aio-otp .line.l{width:4px;height:130px;left:calc(50% - 65px);top:calc(50% - 65px);transform:translateX(-50%)}
+.aio-otp .line.r{width:4px;height:130px;left:calc(50% + 65px);top:calc(50% - 65px);transform:translateX(-50%)}
+.aio-otp .stage-square .b1{left:calc(50% - 65px);top:calc(50% - 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .b2{left:calc(50% + 65px);top:calc(50% - 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .b3{left:calc(50% - 65px);top:calc(50% + 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .b4{left:calc(50% + 65px);top:calc(50% + 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .connections{opacity:1}
+.aio-otp .stage-merged .box{left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;box-shadow:inset 0 0 0 3px #37343a}
+.aio-otp .stage-merged .b1{opacity:1;z-index:10}
+.aio-otp .stage-merged.success .b1{width:110px;height:110px;border-radius:50%;background:#25d366;box-shadow:inset 0 0 0 4px #25d366,0 10px 30px rgba(37,211,102,.3)}
+.aio-otp .stage-merged.success .b1 .val{opacity:0;transform:scale(0)}
+.aio-otp .stage-merged.success .b1 .check{opacity:1;transform:scale(1)}
+.aio-otp .resend{margin-top:12px;color:#aaa6ac;font-size:15px;font-weight:500;transition:opacity .3s}
+.aio-otp .resend button{margin-left:7px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font:700 14px inherit;text-decoration:underline;cursor:pointer}
+.aio-otp .status{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#77717b;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.aio-otp .replay{position:absolute;right:18px;bottom:15px;width:42px;height:42px;min-width:42px;min-height:42px;border:1px solid #49434d;border-radius:50%;background:#201c23;color:#fff;cursor:pointer;font-size:20px;transition:transform .2s,border-color .2s;z-index:50}
+.aio-otp .replay:hover{border-color:var(--aio-otp-orange);transform:rotate(-25deg)}
+.aio-otp .confetti{position:absolute;top:-20px;width:8px;height:16px;border-radius:4px;z-index:5;pointer-events:none;animation:aioOtpFall linear forwards}
+@keyframes aioOtpFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(800px) rotate(720deg);opacity:0}}
+.aio-otp .otp-note{margin:12px auto 0;max-width:575px;color:#77717b;text-align:center;font-size:12px;line-height:1.5}
+@media(max-width:600px){.aio-otp .phone{min-height:570px;padding:75px 18px 45px;border-radius:30px}.aio-otp .notch{top:18px;width:58px}.aio-otp .otp-stage{margin-top:48px;height:205px}.aio-otp .stage-typing .b1{left:calc(50% - 146px)}.aio-otp .stage-typing .b2{left:calc(50% - 73px)}.aio-otp .stage-typing .b3{left:50%}.aio-otp .stage-typing .b4{left:calc(50% + 73px)}.aio-otp .stage-square .b1{left:calc(50% - 50px);top:calc(50% - 50px)}.aio-otp .stage-square .b2{left:calc(50% + 50px);top:calc(50% - 50px)}.aio-otp .stage-square .b3{left:calc(50% - 50px);top:calc(50% + 50px)}.aio-otp .stage-square .b4{left:calc(50% + 50px);top:calc(50% + 50px)}.aio-otp .line.t,.aio-otp .line.b{width:100px;left:calc(50% - 50px)}.aio-otp .line.l,.aio-otp .line.r{height:100px;top:calc(50% - 50px)}.aio-otp .line.t{top:calc(50% - 50px)}.aio-otp .line.b{top:calc(50% + 50px)}.aio-otp .line.l{left:calc(50% - 50px)}.aio-otp .line.r{left:calc(50% + 50px)}.aio-otp .stage-merged.success .b1{width:90px;height:90px}.aio-otp .stage-merged.success .b1 .check{font-size:45px}}
+@media(prefers-reduced-motion:reduce){.aio-otp .box,.aio-otp .connections,.aio-otp .box .val,.aio-otp .box .check{transition:none!important}.aio-otp .box:before{animation:none!important}.aio-otp .confetti{display:none!important}}
+
+html,body{margin:0;min-height:100%;background:#f5f5f5}body{padding:24px 0}
+</style></head><body>
+
+<div class="aio-otp" aria-label="AIOU Coaching OTP animation demo">
+  <div class="phone">
+    <div class="notch" aria-hidden="true"></div>
+    <div class="content">
+      <h1 class="otp-title">Let's verify your number</h1>
+      <p class="sub otp-subtitle"><span>Enter the 4-digit demo code.</span><span>It will animate when all four digits are entered.</span></p>
+      <div class="otp-stage stage-typing">
+        <div class="connections" aria-hidden="true"><span class="line t"></span><span class="line b"></span><span class="line l"></span><span class="line r"></span></div>
+        <div class="box b1"><input class="val" type="text" aria-label="OTP digit 1" autocomplete="one-time-code"><span class="check" aria-hidden="true">✓</span></div>
+        <div class="box b2"><input class="val" type="text" aria-label="OTP digit 2"><span class="check" aria-hidden="true">✓</span></div>
+        <div class="box b3"><input class="val" type="text" aria-label="OTP digit 3"><span class="check" aria-hidden="true">✓</span></div>
+        <div class="box b4"><input class="val" type="text" aria-label="OTP digit 4"><span class="check" aria-hidden="true">✓</span></div>
+      </div>
+      <div class="resend otp-resend">Demo only — enter any four digits <button type="button" class="otp-resend">Reset</button></div>
+    </div>
+    <div class="status otp-status" aria-live="polite">ENTER THE 4-DIGIT DEMO CODE</div>
+    <button type="button" class="replay otp-replay" aria-label="Replay OTP animation">↻</button>
+  </div>
+  <p class="otp-note">Visual demo only. This does not send or verify a real SMS code or authenticate an account.</p>
+</div>
+
+<script>
+
+/* AIOU_OTP_THEME_COMPONENT: initializes only explicit .aio-otp page markup */
+(function () {
+  'use strict';
+  function init(root) {
+    if (root.getAttribute('data-aio-otp-ready') === 'true') return;
+    var stage = root.querySelector('.otp-stage');
+    var inputs = Array.prototype.slice.call(root.querySelectorAll('.val'));
+    var title = root.querySelector('.otp-title');
+    var subtitle = root.querySelector('.otp-subtitle');
+    var resend = root.querySelector('.otp-resend');
+    var replay = root.querySelector('.otp-replay');
+    var phone = root.querySelector('.phone');
+    var status = root.querySelector('.otp-status');
+    if (!stage || inputs.length !== 4 || !title || !subtitle || !phone) return;
+    root.setAttribute('data-aio-otp-ready', 'true');
+    var animating = false;
+    var token = 0;
+    function wait(ms) { return new Promise(function (resolve) { window.setTimeout(resolve, ms); }); }
+    function confetti() {
+      var colors = ['#f67938', '#0ff', '#25d366', '#ffeb3b', '#fff'];
+      for (var i = 0; i < 48; i++) {
+        var piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.style.left = (Math.random() * 100) + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * .4) + 's';
+        phone.appendChild(piece);
+        window.setTimeout(function (node) { if (node.parentNode) node.parentNode.removeChild(node); }, 4500, piece);
+      }
+    }
+    function distribute(value, start) {
+      var digits = String(value || '').replace(/\D/g, '').slice(0, 4);
+      if (!digits || animating) return;
+      for (var i = 0; i < digits.length && start + i < 4; i++) inputs[start + i].value = digits.charAt(i);
+      var empty = inputs.findIndex(function (input) { return !input.value; });
+      if (empty !== -1) inputs[empty].focus();
+      else { inputs[3].blur(); complete(); }
+    }
+    function complete() {
+      var code = inputs.map(function (input) { return input.value; }).join('');
+      if (code.length === 4 && /^\d{4}$/.test(code)) animate();
+    }
+    async function animate() {
+      if (animating) return;
+      animating = true;
+      var current = ++token;
+      function currentRun() { return current === token; }
+      inputs.forEach(function (input) { input.blur(); input.disabled = true; });
+      if (status) status.textContent = 'VERIFYING CODE';
+      await wait(200); if (!currentRun()) return;
+      stage.className = 'otp-stage stage-square';
+      await wait(1200); if (!currentRun()) return;
+      stage.className = 'otp-stage stage-merged';
+      await wait(800); if (!currentRun()) return;
+      stage.classList.add('success');
+      title.style.opacity = '0'; subtitle.style.opacity = '0';
+      if (resend) resend.style.opacity = '0';
+      await wait(350); if (!currentRun()) return;
+      title.textContent = 'Successfully Verified!';
+      subtitle.innerHTML = '<span>Your identity has been confirmed.</span>';
+      title.style.opacity = '1'; subtitle.style.opacity = '1';
+      if (status) status.textContent = 'DEMO ANIMATION COMPLETE';
+      confetti();
+      animating = false;
+    }
+    function reset() {
+      token++;
+      animating = false;
+      stage.className = 'otp-stage stage-typing';
+      title.style.opacity = '0'; subtitle.style.opacity = '0';
+      if (resend) resend.style.opacity = '1';
+      phone.querySelectorAll('.confetti').forEach(function (node) { node.remove(); });
+      inputs.forEach(function (input) {
+        input.value = ''; input.disabled = false;
+        input.parentElement.classList.remove('electric');
+      });
+      if (status) status.textContent = 'ENTER THE 4-DIGIT DEMO CODE';
+      window.setTimeout(function () {
+        title.textContent = "Let's verify your number";
+        subtitle.innerHTML = '<span>Enter the 4-digit demo code.</span><span>It will animate when all four digits are entered.</span>';
+        title.style.opacity = '1'; subtitle.style.opacity = '1';
+        inputs[0].focus();
+      }, 250);
+    }
+    inputs.forEach(function (input, index) {
+      input.setAttribute('inputmode', 'numeric');
+      input.setAttribute('maxlength', '1');
+      input.addEventListener('focus', function () { if (!animating) input.parentElement.classList.add('electric'); });
+      input.addEventListener('blur', function () { input.parentElement.classList.remove('electric'); });
+      input.addEventListener('input', function () {
+        if (animating) return;
+        var value = input.value; input.value = '';
+        distribute(value, index);
+      });
+      input.addEventListener('keydown', function (event) {
+        if (animating) return;
+        if (event.key === 'Backspace' && !input.value && index > 0) {
+          inputs[index - 1].value = ''; inputs[index - 1].focus();
+        } else if (event.key === 'ArrowLeft' && index > 0) inputs[index - 1].focus();
+        else if (event.key === 'ArrowRight' && index < 3) inputs[index + 1].focus();
+      });
+      input.addEventListener('paste', function (event) {
+        if (animating) return;
+        event.preventDefault();
+        distribute(event.clipboardData.getData('text'), index);
+      });
+    });
+    if (replay) replay.addEventListener('click', reset);
+    if (resend) resend.addEventListener('click', reset);
+    inputs[0].focus();
+  }
+  function boot() {
+    document.querySelectorAll('.aio-otp').forEach(init);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script></body></html>
