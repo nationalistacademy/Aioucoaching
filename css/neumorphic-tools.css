@@ -1,0 +1,30 @@
+/* AIOU Coaching — shared Neumorphic UI layer
+   Loaded only by dedicated tool pages and scoped Blogger tool fragments.
+   Orange / ink / paper palette; no global resets. */
+:root{--aio-neu-accent:#f67938;--aio-neu-bg:#edf0f5;--aio-neu-ink:#252a32;--aio-neu-muted:#667080;--aio-neu-light:#fff;--aio-neu-shadow:8px 8px 18px rgba(163,177,198,.48),-8px -8px 18px rgba(255,255,255,.9);--aio-neu-inset:inset 5px 5px 10px rgba(163,177,198,.35),inset -5px -5px 10px rgba(255,255,255,.85)}
+.dark-mode,:root[data-theme=dark]{--aio-neu-bg:#20242b;--aio-neu-ink:#f3f4f6;--aio-neu-muted:#b7bfca;--aio-neu-light:#292f38;--aio-neu-shadow:7px 7px 16px rgba(0,0,0,.35),-6px -6px 16px rgba(255,255,255,.035);--aio-neu-inset:inset 5px 5px 10px rgba(0,0,0,.28),inset -5px -5px 10px rgba(255,255,255,.025)}
+/* Standalone tools: existing wrappers only */
+body:has(.wrap),body:has(.sab-ui),body:has(.acp-ui),body:has(.aiou-ui),body:has(.apg-ui),body:has(.ag-wrap),body:has(.adv),body:has(.mtm),body:has(.aio-tool-page){background:var(--aio-neu-bg);color:var(--aio-neu-ink)}
+.wrap .card,.wrap .panel,.wrap .hero,.wrap .step,.wrap .chapter,.wrap .template,.wrap .drop,.wrap .out,.wrap .output-box,.wrap .output-card,.wrap .section-card,.wrap .tool-card,.wrap .c,.wrap .panel-card,.wrap .box,
+.sab-ui .sab-card,.acp-ui .acp-card,.aiou-ui .aiou-card,.apg-ui .apg-card,.ag-wrap .ag-box,.adv .adv-panel,.mtm .mtm-card,.aio-tool-page .aio-tool-card{
+ background:var(--aio-neu-bg)!important;color:var(--aio-neu-ink);border:0!important;border-radius:20px!important;box-shadow:var(--aio-neu-shadow)!important
+}
+.wrap input:not([type=checkbox]):not([type=radio]):not([type=file]),.wrap select,.wrap textarea,
+.sab-ui input[type=text],.sab-ui input[type=number],.sab-ui select,.sab-ui textarea,
+.acp-ui input,.acp-ui select,.acp-ui textarea,.aiou-ui input,.aiou-ui select,.aiou-ui textarea,
+.apg-ui input,.apg-ui select,.apg-ui textarea,.ag-wrap input,.ag-wrap select,.ag-wrap textarea,
+.adv input,.adv select,.adv textarea,.mtm input,.mtm select,.aio-tool-page input,.aio-tool-page select,.aio-tool-page textarea{
+ background:var(--aio-neu-bg)!important;color:var(--aio-neu-ink)!important;border:0!important;border-radius:12px!important;box-shadow:var(--aio-neu-inset)!important;min-height:44px
+}
+.wrap button,.wrap .btn,.sab-ui button,.acp-ui button,.aiou-ui button,.apg-ui button,.ag-wrap button,.adv button,.mtm button,.aio-tool-page .aio-button{
+ min-height:44px;border:0!important;border-radius:14px!important;background:var(--aio-neu-bg);color:var(--aio-neu-ink);box-shadow:var(--aio-neu-shadow);font-weight:700;transition:transform .18s,box-shadow .18s,background .18s
+}
+.wrap button:hover,.wrap .btn:hover,.sab-ui button:hover,.acp-ui button:hover,.aiou-ui button:hover,.apg-ui button:hover,.ag-wrap button:hover,.adv button:hover,.mtm button:hover,.aio-tool-page .aio-button:hover{transform:translateY(-1px);color:var(--aio-neu-accent)}
+.wrap button.primary,.wrap .btn-primary,.sab-ui .primary,.acp-ui .primary,.aiou-ui .primary,.apg-ui .primary,.ag-wrap .primary,.adv .primary,.mtm .mtm-action,.aio-tool-page .aio-button{background:var(--aio-neu-accent)!important;color:#fff!important;box-shadow:5px 5px 12px rgba(177,83,32,.25),-4px -4px 10px rgba(255,255,255,.65)!important}
+.wrap button:active,.wrap .btn:active,.sab-ui button:active,.acp-ui button:active,.aiou-ui button:active,.apg-ui button:active,.ag-wrap button:active,.adv button:active,.mtm button:active{box-shadow:var(--aio-neu-inset)!important;transform:translateY(0)}
+.wrap :focus-visible,.sab-ui :focus-visible,.acp-ui :focus-visible,.aiou-ui :focus-visible,.apg-ui :focus-visible,.ag-wrap :focus-visible,.adv :focus-visible,.mtm :focus-visible,.aio-tool-page :focus-visible{outline:3px solid rgba(246,121,56,.55);outline-offset:3px}
+.tp-wrap .tp-card{background:var(--aio-neu-bg)!important;border:0!important;box-shadow:var(--aio-neu-shadow)!important}
+.tp-wrap .tp-chip,.tp-wrap .tp-tag,.tp-wrap .tp-steps li{background:var(--aio-neu-bg)!important;border:0!important;box-shadow:var(--aio-neu-shadow)!important}
+.tp-wrap .tp-go{background:var(--aio-neu-accent)!important;color:#fff!important}
+@media(max-width:640px){.wrap{padding:14px!important}.wrap .card,.wrap .panel,.wrap .hero{border-radius:16px!important}}
+@media(prefers-reduced-motion:reduce){.wrap *,.sab-ui *,.acp-ui *,.aiou-ui *,.apg-ui *,.ag-wrap *,.adv *,.mtm *{transition:none!important;animation:none!important}}
