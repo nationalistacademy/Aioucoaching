@@ -18,8 +18,8 @@ if (!fs.existsSync(file)) {
 }
 const html = fs.readFileSync(file, 'utf8');
 const errors = [];
-if (/<script\\b[^>]*\\bsrc\\s*=/i.test(html)) errors.push('External script tags are not allowed.');
-const scripts = Array.from(html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)).map(x => x[1]);
+if (/<script\b[^>]*\bsrc\s*=/i.test(html)) errors.push('External script tags are not allowed.');
+const scripts = Array.from(html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)).map(x => x[1]);
 if (!scripts.length) errors.push('No inline application script found.');
 try {
   scripts.forEach((source, index) => new vm.Script(source, { filename: 'integrity-precheck-inline-' + index + '.js' }));
@@ -27,12 +27,12 @@ try {
   errors.push('Inline JavaScript syntax error: ' + error.message);
 }
 const guards = [
-  [/\\bfetch\\s*\\(/, 'fetch()'],
-  [/\\bXMLHttpRequest\\b/, 'XMLHttpRequest'],
-  [/\\bWebSocket\\b/, 'WebSocket'],
-  [/\\bEventSource\\b/, 'EventSource'],
-  [/\\bnavigator\\.sendBeacon\\b/, 'navigator.sendBeacon'],
-  [/\\blocalStorage\\b|\\bsessionStorage\\b|\\bindexedDB\\b/, 'browser persistence API']
+  [/\bfetch\s*\(/, 'fetch()'],
+  [/\bXMLHttpRequest\b/, 'XMLHttpRequest'],
+  [/\bWebSocket\b/, 'WebSocket'],
+  [/\bEventSource\b/, 'EventSource'],
+  [/\bnavigator\.sendBeacon\b/, 'navigator.sendBeacon'],
+  [/\blocalStorage\b|\bsessionStorage\b|\bindexedDB\b/, 'browser persistence API']
 ];
 for (const [pattern, label] of guards) {
   if (pattern.test(html)) errors.push('Local-only guard failed: ' + label + ' found.');
