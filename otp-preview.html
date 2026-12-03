@@ -16,7 +16,7 @@
 .aio-otp .box .val{width:100%;height:100%;padding:0 0 0 3px;background:transparent;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;text-align:center;font-size:clamp(30px,7vw,42px);font-weight:600;font-family:inherit;position:relative;z-index:3;caret-color:var(--aio-otp-orange);transition:all .5s cubic-bezier(.68,-.15,.2,1.25)}
 .aio-otp .box:before{content:"";position:absolute;top:50%;left:50%;width:200%;height:200%;background:conic-gradient(transparent 70%,#0ff,var(--aio-otp-orange));animation:aioOtpSpin 1s linear infinite;z-index:1;opacity:0;transition:opacity .2s}
 .aio-otp .box:after{content:"";position:absolute;inset:3px;border-radius:18px;background:var(--aio-otp-panel);z-index:2;opacity:0}
-.aio-otp .box.electric{box-shadow:none}
+.aio-otp .box.electric{box-shadow:none}.aio-otp .box:focus-within{outline:2px solid var(--aio-otp-orange);outline-offset:4px}
 .aio-otp .box.electric:before,.aio-otp .box.electric:after{opacity:1}
 @keyframes aioOtpSpin{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
 .aio-otp .box .check{position:absolute;color:#fff;font-size:55px;z-index:4;opacity:0;transform:scale(0);transition:all .5s cubic-bezier(.68,-.15,.2,1.25);pointer-events:none}
@@ -38,7 +38,7 @@
 .aio-otp .stage-merged.success .b1 .val{opacity:0;transform:scale(0)}
 .aio-otp .stage-merged.success .b1 .check{opacity:1;transform:scale(1)}
 .aio-otp .resend{margin-top:12px;color:#aaa6ac;font-size:15px;font-weight:500;transition:opacity .3s}
-.aio-otp .resend button{margin-left:7px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font:700 14px inherit;text-decoration:underline;cursor:pointer}
+.aio-otp .resend button{margin-left:7px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
 .aio-otp .status{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#77717b;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
 .aio-otp .replay{position:absolute;right:18px;bottom:15px;width:42px;height:42px;min-width:42px;min-height:42px;border:1px solid #49434d;border-radius:50%;background:#201c23;color:#fff;cursor:pointer;font-size:20px;transition:transform .2s,border-color .2s;z-index:50}
 .aio-otp .replay:hover{border-color:var(--aio-otp-orange);transform:rotate(-25deg)}
