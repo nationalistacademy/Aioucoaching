@@ -15,7 +15,7 @@ function build(data) {
   const cards = visible.map(t => {
     const category = labels[t.category] ? t.category : 'other';
     const live = t.status === 'live';
-    return '<article class="tool" data-category="' + category + '" data-search="' + esc((t.name + ' ' + t.description + ' ' + labels[category]).toLowerCase()) + '"><small>' + esc(labels[category]) + (live ? '' : ' · Coming soon') + '</small><h2>' + esc(t.name) + '</h2><p>' + esc(t.description) + '</p>' + (live ? '<a href="' + esc(t.path) + '">Open tool →</a>' : '<span>Coming soon</span>') + '</article>';
+    return '<article class="tool" data-category="' + category + '" data-search="' + esc((t.name + ' ' + t.description + ' ' + labels[category]).toLowerCase()) + '"><small>' + esc(labels[category]) + (live ? '' : (t.previewPath ? ' · Beta preview' : ' · Coming soon')) + '</small><h2>' + esc(t.name) + '</h2><p>' + esc(t.description) + '</p>' + (live ? '<a href="' + esc(t.path) + '">Open tool →</a>' : (t.previewPath ? '<a href="' + esc(t.previewPath) + '">Try beta preview →</a>' : '<span>Coming soon</span>')) + '</article>';
   }).join('\n');
   const empty = visible.length ? '' : '<section class="empty"><h2>Tools are being reviewed</h2><p>Each tool is checked before it appears here.</p><a href="https://aioucoaching.blogspot.com/p/tools.html">Existing tools directory →</a></section>';
   const note = review.length ? '<p class="note">' + review.length + ' more tools are being verified and will appear here once checked.</p>' : '';
