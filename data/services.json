@@ -1,0 +1,82 @@
+{
+  "_meta": {
+    "schemaVersion": 1,
+    "lastUpdated": "2026-12-03",
+    "notes": [
+      "Support areas describe the scope of independent study guidance; they are not claims of guaranteed or currently staffed services.",
+      "Contact the site to confirm availability, scope and any applicable fee before sharing personal information."
+    ]
+  },
+  "site": {
+    "brand": "AIOU Coaching",
+    "tagline": "Independent study support for AIOU learners",
+    "description": "Understand your coursework, practise with purpose, and improve work you have written yourself.",
+    "contactUrl": "https://aioucoaching.blogspot.com/p/contact.html",
+    "toolsUrl": "https://aioucoaching.blogspot.com/p/tools.html",
+    "bloggerUrl": "https://aioucoaching.blogspot.com/",
+    "officialAiouUrl": "https://aiou.edu.pk/"
+  },
+  "supportAreas": [
+    {
+      "id": "study-guidance",
+      "title": "Study guidance",
+      "description": "Break down course topics, understand instructions and make a realistic study plan."
+    },
+    {
+      "id": "assignment-feedback",
+      "title": "Assignment feedback",
+      "description": "Get explanations and improvement feedback on a draft you have written yourself."
+    },
+    {
+      "id": "project-report-structure",
+      "title": "Project and report structure",
+      "description": "Understand common report sections, organise ideas and improve presentation."
+    },
+    {
+      "id": "research-guidance",
+      "title": "Research and synopsis guidance",
+      "description": "Learn how to frame a topic, plan ethical research and evaluate sources."
+    },
+    {
+      "id": "exam-practice",
+      "title": "Exam preparation",
+      "description": "Practise concepts, review weak areas and organise revision."
+    },
+    {
+      "id": "admission-guidance",
+      "title": "Admission information guidance",
+      "description": "Find and understand public admission information; confirm all requirements with AIOU."
+    },
+    {
+      "id": "free-study-tools",
+      "title": "Free study tools",
+      "description": "Explore browser-based study utilities and learning resources on the AIOU Coaching site."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Your work stays yours",
+      "description": "Students remain the authors of assessed submissions and are responsible for the final work."
+    },
+    {
+      "title": "Learning, not contract cheating",
+      "description": "We can explain, outline, practise and give feedback; we do not complete assessed work for submission as someone else."
+    },
+    {
+      "title": "No fabricated research",
+      "description": "We do not invent citations, survey results, fieldwork, data, tutor details or official notices."
+    },
+    {
+      "title": "No guaranteed outcomes",
+      "description": "Admission, marks, exam success, degree completion and institutional decisions cannot be guaranteed."
+    },
+    {
+      "title": "Independent identity",
+      "description": "AIOU Coaching is independent and is not affiliated with or endorsed by Allama Iqbal Open University."
+    },
+    {
+      "title": "Privacy first",
+      "description": "Do not send passwords, OTPs, CNIC images, bank details or unrelated sensitive information through a general enquiry."
+    }
+  ]
+}
