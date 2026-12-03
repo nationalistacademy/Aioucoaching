@@ -3731,6 +3731,20 @@ function jtCallback(){
 #navbar .dropdown-menu{padding-left:.6rem}
 }
 @media (prefers-reduced-motion:reduce){.jh-bd{animation:none}}
+/* AIOU Coaching Neumorphic theme layer — restrained, theme-wide component polish */
+:root{--aio-neu-shadow:7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82);--aio-neu-inset:inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7)}
+.dark-mode{--aio-neu-shadow:7px 7px 16px rgba(0,0,0,.28),-6px -6px 16px rgba(255,255,255,.025);--aio-neu-inset:inset 4px 4px 9px rgba(0,0,0,.24),inset -4px -4px 9px rgba(255,255,255,.02)}
+/* Theme controls retain their original dimensions and semantic colours */
+.btn,.jt-btn-primary,.jt-btn-light,.jt-btn-outline-primary{border-radius:12px;box-shadow:var(--aio-neu-shadow);transition:box-shadow .18s,transform .18s}
+.btn:active,.jt-btn-primary:active,.jt-btn-light:active{box-shadow:var(--aio-neu-inset);transform:translateY(1px)}
+.form-control,.form-select{border-radius:12px;box-shadow:var(--aio-neu-inset)}
+.form-control:focus,.form-select:focus{box-shadow:var(--aio-neu-inset),0 0 0 3px rgba(246,121,56,.16)}
+.dropdown-menu,.accordion-item{box-shadow:var(--aio-neu-shadow);border-radius:14px}
+/* Blogger tool fragments only — never reset global body, headings or widgets */
+.aio-tool-page .aio-tool-card,.tp-wrap .tp-card,.tp-wrap .tp-steps li{background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(0,0,0,.08));box-shadow:var(--aio-neu-shadow)}
+.aio-tool-page input,.aio-tool-page select,.aio-tool-page textarea{box-shadow:var(--aio-neu-inset);border-radius:12px}
+.aio-tool-page .aio-button,.tp-wrap .tp-go{box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.45)}
+@media(prefers-reduced-motion:reduce){.btn,.jt-btn-primary,.jt-btn-light{transition:none}}
 /*]]>*/</style>
  
 <script>/*<![CDATA[*/
