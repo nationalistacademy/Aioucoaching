@@ -53,6 +53,12 @@ jobs:
       - name: Prepare standalone tools in portal deploy root
         run: node automation/scripts/build-portal-tools.js
 
+      - name: Show ref and repository (branch guard visibility)
+        run: |
+          echo "github.ref        = ${{ github.ref }}"
+          echo "github.repository = ${{ github.repository }}"
+          echo "expected (main)   = refs/heads/main"
+
       - name: Fail if required Vercel secrets are missing
         env:
           TOKEN: ${{ secrets.VERCEL_TOKEN }}
