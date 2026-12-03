@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DATA_FILE = path.join(ROOT, 'data', 'tools.json');
 const SOURCE_ROOT = path.join(ROOT, 'tools');
 const DEST_ROOT = path.join(ROOT, 'site', 'portal', 'tools');
-const MANIFEST = path.join(DEST_ROOT, '.generated-tools-manifest.json');
+const MANIFEST = path.join(ROOT, 'automation', '.generated-tools-manifest.json');
 const CHECK = process.argv.includes('--check');
 
 function inside(base, candidate) {
@@ -88,17 +88,24 @@ function main() {
   }
 
   fs.mkdirSync(DEST_ROOT, { recursive: true });
+  const realRepo = fs.realpathSync(ROOT);
+  const realDestRoot = fs.realpathSync(DEST_ROOT);
+  if (!inside(realRepo, realDestRoot)) throw new Error('Portal tools destination escapes the repository');
   for (const rel of previous) {
     if (seen.has(rel)) continue;
     const stale = path.resolve(DEST_ROOT, ...rel.split('/'));
     if (!inside(DEST_ROOT, stale)) throw new Error('Refusing to remove path outside generated tools directory');
     if (fs.existsSync(stale)) {
+      const realParent = fs.realpathSync(path.dirname(stale));
+      if (realParent !== realDestRoot && !inside(realDestRoot, realParent)) throw new Error('Stale path parent escapes generated tools directory: ' + rel);
       if (fs.lstatSync(stale).isSymbolicLink() || !fs.statSync(stale).isFile()) throw new Error('Refusing to remove non-regular stale path: ' + rel);
       fs.unlinkSync(stale);
     }
   }
   for (const item of plan) {
     fs.mkdirSync(path.dirname(item.dest), { recursive: true });
+    const realParent = fs.realpathSync(path.dirname(item.dest));
+    if (realParent !== realDestRoot && !inside(realDestRoot, realParent)) throw new Error('Tool destination parent escapes generated tools directory: ' + item.rel);
     if (fs.existsSync(item.dest) && fs.lstatSync(item.dest).isSymbolicLink()) throw new Error('Refusing to overwrite symlink: ' + item.rel);
     fs.copyFileSync(item.src, item.dest);
     console.log('copied tools/' + item.rel + ' -> site/portal/tools/' + item.rel + ' (' + item.id + ')');

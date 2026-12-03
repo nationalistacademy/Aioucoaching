@@ -30,7 +30,7 @@ node automation/scripts/build-portal-programmes.js --check
 node automation/scripts/build-portal-tools.js --check
 ```
 
-Commit the generated outputs, including `site/portal/tools/`. The tools builder copies only entries marked `status: "live"` in `data/tools.json` from repository-root `tools/` into the Vercel root at `site/portal/tools/`. It records its generated files in `.generated-tools-manifest.json` and removes only previously generated files when they are no longer live.
+Commit the generated outputs, including `site/portal/tools/`. The tools builder copies only entries marked `status: "live"` in `data/tools.json` from repository-root `tools/` into the Vercel root at `site/portal/tools/`. It records its generated files in `automation/.generated-tools-manifest.json (kept outside the public deploy root)` and removes only previously generated files when they are no longer live.
 
 The generated-pages CI workflow checks that the committed copies are current. The deploy workflow checks the same files before building.
 

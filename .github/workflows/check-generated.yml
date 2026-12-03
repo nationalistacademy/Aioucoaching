@@ -53,9 +53,9 @@ jobs:
         run: node automation/scripts/validate-data.js
       - name: Check tools directory page
         run: node automation/scripts/build-portal.js --check
-      - name: Check landing page
-        run: node automation/scripts/build-portal-landing.js --check
       - name: Check programmes publication gate
         run: node automation/scripts/build-portal-programmes.js --check
       - name: Check standalone tool deployment copies
         run: node automation/scripts/build-portal-tools.js --check
+      - name: Check landing page
+        run: node automation/scripts/build-portal-landing.js --check
