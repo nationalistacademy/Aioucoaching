@@ -1,0 +1,31 @@
+name: Integrity pre-check local-only guard
+
+on:
+  pull_request:
+    paths:
+      - 'site/portal/integrity.html'
+      - 'automation/scripts/check-integrity-precheck.js'
+      - 'docs/INTEGRITY-PRECHECK.md'
+      - '.github/workflows/integrity-precheck.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'site/portal/integrity.html'
+      - 'automation/scripts/check-integrity-precheck.js'
+      - 'docs/INTEGRITY-PRECHECK.md'
+      - '.github/workflows/integrity-precheck.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-only-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check inline JavaScript and local-only boundaries
+        run: node automation/scripts/check-integrity-precheck.js
