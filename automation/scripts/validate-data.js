@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+'use strict';
+
+/** Dependency-free data contract validator. Run: node automation/scripts/validate-data.js */
+const fs = require('fs');
+const path = require('path');
+const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const DATA_DIR = path.join(REPO_ROOT, 'data');
+const PROGRAMME_LEVELS = new Set(['Matric','Intermediate','Associate Degree','Bachelor','B.Ed','Master','MPhil','PhD','Certificate / Diploma','Short Course']);
+const TOOL_CATEGORIES = new Set(['writing','papers','reports','files','integrity','guidance','other']);
+const TOOL_STATUSES = new Set(['live','unverified','planned','retired']);
+const VERIFICATION_STATUSES = new Set(['unverified','in-review','verified']);
+const PUBLICATION_STATES = new Set(['draft','published']);
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const KEBAB_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const errors = [], warnings = [], info = [];
+function err(file,id,msg){errors.push(`${file}${id?` [${id}]`:''}: ${msg}`);}
+function warn(file,id,msg){warnings.push(`${file}${id?` [${id}]`:''}: ${msg}`);}
+function readJson(name){
+  const file=path.join(DATA_DIR,name);
+  if(!fs.existsSync(file)){err(name,null,'file missing');return null;}
+  try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){err(name,null,`invalid JSON: ${e.message}`);return null;}
+}
+function nonEmpty(v){return typeof v==='string'&&v.trim().length>0;}
+function validDate(v){
+  if(typeof v!=='string'||!ISO_DATE.test(v))return false;
+  const d=new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;
+}
+function repoFileFor(sitePath){
+  if(!nonEmpty(sitePath)||sitePath[0]!=='/'||sitePath.includes('..')||sitePath.includes('\\'))return null;
+  const abs=path.resolve(REPO_ROOT,sitePath.replace(/^\/+/, ''));
+  return abs.startsWith(REPO_ROOT+path.sep)?abs:null;
+}
+function checkMeta(file,doc){
+  if(!doc||typeof doc!=='object'||Array.isArray(doc)){err(file,null,'root must be an object');return;}
+  if(!doc._meta){warn(file,null,'missing _meta block');return;}
+  if(doc._meta.schemaVersion!==1)err(file,null,'_meta.schemaVersion must be 1');
+  if(!validDate(doc._meta.lastUpdated))err(file,null,'_meta.lastUpdated must be a valid YYYY-MM-DD date');
+}
+function validId(file,label,id,seen){
+  if(!nonEmpty(id)||!KEBAB_ID.test(id))err(file,label,'id must be kebab-case (a-z, 0-9, hyphens)');
+  else if(seen.has(id))err(file,label,'duplicate id');else seen.add(id);
+}
+function validateProgrammes(){
+  const file='programmes.json',doc=readJson(file);if(!doc)return;checkMeta(file,doc);
+  if(!Array.isArray(doc.programmes)){err(file,null,'"programmes" must be an array');return;}
+  const seen=new Set();let placeholders=0;
+  doc.programmes.forEach((p,i)=>{
+    const label=nonEmpty(p&&p.id)?p.id:`#${i}`;
+    if(!p||typeof p!=='object'||Array.isArray(p)){err(file,label,'entry must be an object');return;}
+    validId(file,label,p.id,seen);
+    if(!nonEmpty(p.name))err(file,label,'name is required');
+    if(!PROGRAMME_LEVELS.has(p.level))err(file,label,'invalid programme level');
+    if(!PUBLICATION_STATES.has(p.publication))err(file,label,'publication must be draft or published');
+    if(p.isPlaceholder===true)placeholders++;
+    const v=p.verification;
+    if(!v||typeof v!=='object'||Array.isArray(v)){err(file,label,'verification block is required');return;}
+    if(!VERIFICATION_STATUSES.has(v.status)){err(file,label,'invalid verification.status');return;}
+    if(v.status==='verified'){
+      if(!validDate(v.lastVerified))err(file,label,'verified entry requires valid lastVerified');
+      if(!nonEmpty(v.officialUrl))err(file,label,'verified entry requires officialUrl');
+      else {
+        try {
+          const u=new URL(v.officialUrl);
+          if(u.protocol!=='https:')err(file,label,'officialUrl must use HTTPS');
+          if(!(u.hostname==='aiou.edu.pk'||u.hostname.endsWith('.aiou.edu.pk')))warn(file,label,`officialUrl host is not aiou.edu.pk: ${v.officialUrl}`);
+        } catch { err(file,label,'officialUrl must be a valid absolute URL'); }
+      }
+      if(!nonEmpty(v.checkedBy))err(file,label,'verified entry requires checkedBy');
+    } else if(v.lastVerified!==null&&v.lastVerified!==undefined)err(file,label,'lastVerified must be null unless verified');
+    if(p.publication==='published'&&v.status!=='verified')err(file,label,'published requires verification.status verified');
+  });
+  info.push(`programmes.json: ${doc.programmes.length} entries, ${placeholders} placeholder(s)`);
+}
+function validateTools(){
+  const file='tools.json',doc=readJson(file);if(!doc)return;checkMeta(file,doc);
+  if(!Array.isArray(doc.tools)){err(file,null,'"tools" must be an array');return;}
+  const seen=new Set(),missing=[];
+  doc.tools.forEach((t,i)=>{
+    const label=nonEmpty(t&&t.id)?t.id:`#${i}`;
+    if(!t||typeof t!=='object'||Array.isArray(t)){err(file,label,'entry must be an object');return;}
+    validId(file,label,t.id,seen);
+    if(!nonEmpty(t.name))err(file,label,'name is required');
+    if(!nonEmpty(t.description))err(file,label,'description is required');
+    if(!TOOL_CATEGORIES.has(t.category))err(file,label,'invalid category');
+    if(!TOOL_STATUSES.has(t.status)){err(file,label,'invalid status');return;}
+    if(typeof t.requiresAccount!=='boolean')err(file,label,'requiresAccount must be boolean');
+    if(typeof t.sendsDataOffDevice!=='boolean')err(file,label,'sendsDataOffDevice must be boolean');
+    if(t.status==='planned'){
+      if(t.path!==null&&t.path!==undefined)warn(file,label,'planned tool usually has path: null');
+      return;
+    }
+    const abs=repoFileFor(t.path);
+    if(!abs){err(file,label,'path must be a safe site-absolute repository path');return;}
+    const exists=fs.existsSync(abs);
+    if(t.status==='live'&&!exists)err(file,label,`live file does not exist: ${t.path}`);
+    if(t.status==='unverified'){
+      if(exists)info.push(`tools.json: ${t.id} file exists (${t.path}); functionality/privacy still need review before live`);
+      else missing.push(t.path);
+    }
+  });
+  if(missing.length){info.push(`tools.json: ${missing.length} unverified path(s) not found in repository:`);missing.forEach(p=>info.push(`  - ${p}`));}
+}
+validateProgrammes();validateTools();
+if(info.length){console.log('\nINFO');info.forEach(x=>console.log(`  ${x}`));}
+if(warnings.length){console.log('\nWARNINGS');warnings.forEach(x=>console.log(`  ! ${x}`));}
+if(errors.length){console.log('\nERRORS');errors.forEach(x=>console.log(`  x ${x}`));console.log(`\nFailed with ${errors.length} error(s).`);process.exit(1);}
+console.log('\nData validation passed.');
