@@ -2562,7 +2562,8 @@ width: 50%;
 
 <div class='position-fixed d-none' id='back-to-top' style='right:20px;bottom:20px'><a aria-label='Back to Top' class='btn btn-sm jt-btn-light rounded-circle jt-icon-center' href='#back-to-top' onclick='window.scroll({top:0,left: 0,behavior:&apos;smooth&apos;});'><svg aria-hidden='true' class='jt-icon' height='1em' width='1em'><use xlink:href='#i-arrow-t'/></svg></a></div>
 
-<!-- NEW: Cookie / ad-personalisation notice (logic in the script near </body>) -->
+<!-- NEW: Cookie / ad-personalisation notice (logic in the script near <script src='https://nationalistacademy.github.io/Aioucoaching/js/pagination.js'></script>
+</body>) -->
 <div aria-label='Cookie notice' aria-live='polite' class='glass-cookie' hidden='hidden' id='cookie-consent' role='dialog'>
 <p>We use cookies for analytics and for showing ads (Google AdSense). By continuing you agree to our <a href='/p/privacy.html'>Privacy Policy</a>.</p>
 <div><button class='btn btn-sm jt-btn-primary rounded-pill px-4 me-2' id='cookie-accept' type='button'>Accept</button><button class='btn btn-sm jt-btn-light rounded-pill px-4' id='cookie-decline' type='button'>Decline</button></div>
