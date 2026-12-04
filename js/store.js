@@ -94,22 +94,27 @@
     var list = read(KEYS.ids, null);
     if (!Array.isArray(list)) list = migrate();
     list = (list || []).map(normalizeId);
-    write(KEYS.ids, list); // strips legacy token fields during migration
+    // GLM is one authenticated shared Worker; never fan out duplicate calls.
+    var selected = list.find(function (item) { return item.enabled; }) || list[0];
+    list = selected ? [selected] : [];
+    write(KEYS.ids, list);
     return list;
   }
 
   function setIds(list) {
     var clean = (list || []).map(normalizeId);
+    var selected = clean.find(function (item) { return item.enabled; }) || clean[0];
+    clean = selected ? [selected] : [];
     write(KEYS.ids, clean);
     return clean;
   }
 
   function addId(partial) {
     var list = getIds();
+    if (list.length) return list[0];
     var item = normalizeId(partial || {});
-    item.name = item.name === 'ID' ? 'Worker ' + (list.length + 1) : item.name;
-    list.push(item);
-    setIds(list);
+    item.name = item.name === 'ID' ? 'AIOU GLM AI' : item.name;
+    setIds([item]);
     return item;
   }
 
