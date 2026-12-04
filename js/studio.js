@@ -88,7 +88,7 @@
       S.removeId(item.id);
       row.remove();
       summary();
-      UI.toast('ID hata diya');
+      UI.toast('AI profile hata diya');
     });
 
     url.title = S.validUrl(item.url) ? '✅ ' + S.host(item.url) : '⚠️ Poora https:// URL likhein';
@@ -125,11 +125,11 @@
     $('btnAddId').addEventListener('click', function () {
       S.addId({});
       renderIds();
-      UI.toast('Naya ID add ho gaya — URL paste karein');
+      UI.toast('Official GLM AI profile ready');
     });
 
     $('btnClearIds').addEventListener('click', function () {
-      if (!confirm('Saare IDs localStorage se hata dein?')) return;
+      if (!confirm('Saved AI profile localStorage se hata dein?')) return;
       S.setIds([]);
       renderIds();
       UI.toast('List saaf ho gayi');
@@ -138,7 +138,7 @@
     $('btnExportIds').addEventListener('click', function () {
       var blob = new w.Blob([S.exportIds()], { type: 'application/json' });
       UI.downloadBlob(blob, 'aiou-ids.json');
-      UI.toast('IDs file download ho gayi');
+      UI.toast('AI profile file download ho gayi');
     });
 
     $('btnImportIds').addEventListener('click', function () { $('importFile').click(); });
@@ -151,7 +151,7 @@
         try {
           S.importIds(String(reader.result));
           renderIds();
-          UI.toast('IDs import ho gayi');
+          UI.toast('AI profile import ho gayi');
         } catch (e) { UI.toast('Import nahi ho saka: ' + e.message, 'err'); }
       };
       reader.readAsText(file);
@@ -168,7 +168,7 @@
       if (!x.enabled) return;
       if (S.validUrl(x.url)) ids.push(x); else bad.push(x.name);
     });
-    if (!ids.length) return UI.toast('Pehle kam az kam ek sahi Worker URL save karein', 'err');
+    if (!ids.length) return UI.toast('AI Worker profile configure karein', 'err');
     if (bad.length) UI.toast('URL adhoora: ' + bad.join(', '), 'err');
 
     var btn = $('btnPingAll');
