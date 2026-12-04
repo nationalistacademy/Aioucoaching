@@ -3,8 +3,8 @@
 <head><link rel="stylesheet" href="../css/neumorphic-tools.css">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIOU Coaching — Multi-ID AI Studio</title>
-<meta name="description" content="Ek sawal kai DeepSeek Worker IDs ko bhejein, sab ke jawab sath dekhein, best jawab chunein aur Word file download karein.">
+<title>AIOU Coaching — AI Study Studio</title>
+<meta name="description" content="Supabase-authenticated GLM AI study workspace for AIOU students.">
 <link rel="stylesheet" href="../css/theme.css">
 <link rel="stylesheet" href="../css/studio.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -20,8 +20,8 @@
 <div class="blob b1"></div><div class="blob b2"></div>
 <div class="wrap">
 <header class="site">
-  <h1>AIOU <span>Coaching</span> · Multi-ID Studio</h1>
-  <div class="sub">Ek prompt · Kai Worker IDs · Sab jawab sath · Best jawab chunein · Word file banayein</div>
+  <h1>AIOU <span>Coaching</span> · AI Study Studio</h1>
+  <div class="sub">Supabase login · GLM-4.7-Flash · Study tools · Word export</div>
   <div class="note">Independent study help. Not affiliated with AIOU.</div>
 </header>
 
@@ -31,7 +31,7 @@
 <section id="s1">
   <div class="panel">
     <div class="sec-head">
-      <h2>🔀 Worker IDs (multiple IDs)</h2>
+      <h2>🔀 AI Worker Profiles</h2>
       <span class="pill" id="idSummary">Koi ID nahi</span>
     </div>
     <p class="muted">Har ID = ek Cloudflare Worker URL + uska Auth token + model. Aap kai IDs rakh sakte hain:
@@ -48,7 +48,7 @@
     </div>
     <input type="file" id="importFile" accept=".json,application/json" class="hid">
     <div class="ib">🔐 Token sirf aap ke browser (localStorage) me rehta hai aur seedha aap ke Worker ko jata hai.
-      DeepSeek API key kabhi page par nahi aati — wo Cloudflare Worker ke secret me hoti hai.</div>
+      Aapka Supabase session hi secure login provide karta hai; koi shared Worker token save nahi hota.</div>
   </div>
 
   <div class="panel">
@@ -176,6 +176,9 @@
   // small bridge so inline buttons can jump between sections
   function AIOU_STUDIO_GO(n) { document.querySelector('#nav .step[data-n="' + n + '"]').click(); }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../lms/supabase-config.js"></script>
+<script src="../js/ai-client.js"></script>
 <script src="../js/store.js"></script>
 <script src="../js/ai.js"></script>
 <script src="../js/ui.js"></script>
