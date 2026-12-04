@@ -1,7 +1,6 @@
 /* ==========================================================================
    AIOU Coaching — ai.js
-   Talks to your Cloudflare Worker (worker/worker.js), which proxies the
-   DeepSeek API. Supports many "IDs" at once:
+   Uses the authenticated AIOU Coaching GLM Worker. Supports saved profiles:
 
      AI.askAll(ids, opts)   -> same prompt to every ID, in parallel
      AI.askFirst(ids, opts) -> first ID that answers wins (fallback)
@@ -22,10 +21,7 @@
   }
 
   function endpoint(id) {
-    return {
-      url: String((id && id.url) || '').trim(),
-      token: String((id && id.token) || '').trim()
-    };
+    return { url: String((id && id.url) || (w.AIOUAI && w.AIOUAI.workerUrl) || '').trim() };
   }
 
   function opts2body(id, o) {
@@ -37,10 +33,10 @@
     messages.push({ role: 'user', content: String(o.user || '') });
 
     return {
-      model: o.model || (id && id.model) || 'deepseek-chat',
+      model: '@cf/zai-org/glm-4.7-flash',
       messages: messages,
       temperature: typeof o.temperature === 'number' ? o.temperature : (s.temperature || 0.7),
-      max_tokens: o.maxTokens || s.maxTokens || 4000,
+      max_tokens: o.maxTokens || s.maxTokens || 1200,
       json: o.json === undefined ? !!s.json : !!o.json
     };
   }
@@ -50,12 +46,12 @@
     var started = Date.now();
     var e = endpoint(id);
     var out = {
-      id: id && id.id, name: (id && id.name) || 'ID', model: (id && id.model) || 'deepseek-chat',
+      id: id && id.id, name: (id && id.name) || 'ID', model: '@cf/zai-org/glm-4.7-flash',
       ok: false, text: '', reasoning: '', error: '', ms: 0, chars: 0
     };
 
-    if (!store || !store.validUrl(e.url)) {
-      out.error = 'Worker URL set nahi hai';
+    if (!w.AIOUAI || !e.url || !store || !store.validUrl(e.url)) {
+      out.error = 'Official AI Worker configuration missing. Page refresh karein.';
       return Promise.resolve(out);
     }
 
@@ -63,9 +59,9 @@
     var ctrl = w.AbortController ? new w.AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs);
 
-    return w.fetch(e.url, {
+    return w.AIOUAI.fetch(e.url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Auth-Token': e.token },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(opts2body(id, o)),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
