@@ -276,6 +276,10 @@ function validateMessages(messages) {
 
 function extractResponseText(output) {
   if (typeof output === 'string') return output.trim();
+  if (output && Array.isArray(output.choices)) {
+    const message = output.choices[0] && output.choices[0].message;
+    if (message && typeof message.content === 'string') return message.content.trim();
+  }
   if (output && typeof output.response === 'string') return output.response.trim();
   if (output && typeof output.result?.response === 'string') return output.result.response.trim();
   if (output && typeof output.output_text === 'string') return output.output_text.trim();
