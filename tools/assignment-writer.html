@@ -111,9 +111,8 @@ textarea { min-height: 150px; resize: vertical; }
 // 🔑 WORKER CONFIGURATION
 // ==========================================
 // Apna Cloudflare Worker URL yahan dalein
-const WORKER_URL = "https://aiou-tools.httpsnationalistacademygithubioassignmentwaly-toolsgener.workers.dev/";
-// Agar aapne AUTH_TOKEN lagaya hai to yahan dalein, warna khali chhor den
-const AUTH_TOKEN = "";
+const WORKER_URL = "https://aioucoaching.learnmaloomat.workers.dev/";
+// Authentication is supplied by the current Supabase session.
 
 async function aiouFetch(url, init) {
   if (!window.AIOUAI || typeof window.AIOUAI.fetch !== 'function') {
