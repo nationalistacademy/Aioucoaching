@@ -60,8 +60,8 @@
     var row = el('div', 'idrow', null, { dataset: { id: item.id } });
 
     var name = el('input', '', null, { value: item.name, placeholder: 'Naam', title: 'Pehchaan ke liye naam' });
-    var url = el('input', '', null, { value: item.url, placeholder: 'https://aiou-tools.xxxx.workers.dev/' });
-    var token = el('input', '', null, { value: item.token, placeholder: 'Auth token (optional)', type: 'password' });
+    var url = el('input', '', null, { value: item.url, placeholder: 'https://aioucoaching.learnmaloomat.workers.dev/' });
+    var auth = el('div', 'muted', 'Supabase login session se secure authentication');
 
     var sel = el('select', '', null, { title: 'Model' });
     S.MODELS.forEach(function (m) { add(sel, el('option', '', m.label, { value: m.value })); });
@@ -82,7 +82,6 @@
 
     name.addEventListener('input', function () { persist({ name: name.value }); });
     url.addEventListener('input', function () { persist({ url: url.value }); });
-    token.addEventListener('input', function () { persist({ token: token.value }); });
     sel.addEventListener('change', function () { persist({ model: sel.value }); });
     on.addEventListener('change', function () { persist({ enabled: on.checked }); });
     del.addEventListener('click', function () {
@@ -94,7 +93,7 @@
 
     url.title = S.validUrl(item.url) ? '✅ ' + S.host(item.url) : '⚠️ Poora https:// URL likhein';
 
-    [name, url, token, sel, on, del].forEach(function (n) { add(row, n); });
+    [name, url, auth, sel, on, del].forEach(function (n) { add(row, n); });
     return row;
   }
 
@@ -103,7 +102,7 @@
     var mount = $('idList');
     UI.empty(mount);
     if (!list.length) {
-      add(mount, el('div', 'empty', 'Abhi koi ID save nahi hai. "+ Naya ID add karein" dabayein, Worker URL paste karein aur ek naam de dein.'));
+      add(mount, el('div', 'empty', 'Abhi koi profile save nahi. "+ Naya profile" dabayein; official Worker URL default hai.'));
     } else {
       list.forEach(function (item) { add(mount, idRow(item)); });
     }
