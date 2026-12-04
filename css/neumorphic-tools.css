@@ -28,3 +28,23 @@ body:has(.wrap),body:has(.sab-ui),body:has(.acp-ui),body:has(.aiou-ui),body:has(
 .tp-wrap .tp-go{background:var(--aio-neu-accent)!important;color:#fff!important}
 @media(max-width:640px){.wrap{padding:14px!important}.wrap .card,.wrap .panel,.wrap .hero{border-radius:16px!important}}
 @media(prefers-reduced-motion:reduce){.wrap *,.sab-ui *,.acp-ui *,.aiou-ui *,.apg-ui *,.ag-wrap *,.adv *,.mtm *{transition:none!important;animation:none!important}}
+
+/* Blogger page fragments supplied for the coaching portal */
+.wp .wp-panel,.wp .wp-msg,.wp .wp-note{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;border-radius:18px!important;box-shadow:var(--aio-neu-shadow)!important}
+.wp .wp-tabs{background:var(--aio-neu-bg,#edf0f5)!important;box-shadow:var(--aio-neu-inset)!important}
+.wp .wp-tab,.wp .wp-chip{border:0!important;background:var(--aio-neu-bg,#edf0f5)!important;color:var(--aio-neu-ink,#252a32)!important;box-shadow:var(--aio-neu-shadow)!important}
+.wp .wp-tab.on,.wp .wp-chip.on,.wp .wp-btn{background:var(--aio-neu-accent,#f67938)!important;color:#fff!important;box-shadow:5px 5px 12px rgba(177,83,32,.22),-4px -4px 10px rgba(255,255,255,.55)!important}
+.wp select,.wp input[type=text],.wp input[type=number],.wp input[type=date],.wp input[type=time],.wp textarea{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;box-shadow:var(--aio-neu-inset)!important;border-radius:12px!important}
+#ap .card,#ap .panel,#ap .stat,#ap .record,#ap .course,#ap .plan,#ap .empty,#ap .kv{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;border-radius:16px!important;box-shadow:var(--aio-neu-shadow)!important}
+#ap input:not([type=checkbox]):not([type=radio]),#ap select,#ap textarea{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;box-shadow:var(--aio-neu-inset)!important;border-radius:12px!important}
+#ap .btn{background:var(--aio-neu-accent,#f67938)!important;color:#fff!important;border:0!important;border-radius:13px!important;box-shadow:5px 5px 12px rgba(177,83,32,.22),-4px -4px 10px rgba(255,255,255,.5)!important}
+#ap .top,#ap .side{box-shadow:var(--aio-neu-shadow)}
+/* 3D handbook: keep page-turn mechanics, give reader and controls tactile surfaces */
+.shb-root .shb-reader,.shb-root .shb-left,.shb-root .shb-stack,.shb-root .shb-callout{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;box-shadow:var(--aio-neu-shadow)!important;border-radius:20px!important}
+.shb-root .shb-btn,.shb-root .shb-back{background:var(--aio-neu-bg,#edf0f5)!important;color:var(--aio-neu-ink,#252a32)!important;border:0!important;box-shadow:var(--aio-neu-shadow)!important}
+.shb-root .shb-btn.primary{background:var(--aio-neu-accent,#f67938)!important;color:#fff!important}
+.shb-root .shb-counter,.shb-root .shb-progress{box-shadow:var(--aio-neu-inset)!important;border:0!important}
+.lms-dashboard .top,.lms-dashboard .stat,.lms-dashboard .panel,.lms-dashboard .record,.lms-dashboard .course,.lms-dashboard .plan{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;box-shadow:var(--aio-neu-shadow)!important}
+.lms-dashboard input,.lms-dashboard select,.lms-dashboard textarea{background:var(--aio-neu-bg,#edf0f5)!important;border:0!important;box-shadow:var(--aio-neu-inset)!important;border-radius:12px!important}
+.lms-dashboard button,.lms-dashboard .logout{border:0!important;box-shadow:var(--aio-neu-shadow)!important;border-radius:13px!important}
+@media(prefers-reduced-motion:reduce){.wp *,.shb-root *,.lms-dashboard *{transition:none!important;animation:none!important}}
