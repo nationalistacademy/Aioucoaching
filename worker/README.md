@@ -90,3 +90,15 @@ is listed in Cloudflare's Workers AI model catalog.
 - [ ] Origin outside the allowlist receives 403.
 - [ ] A valid request returns OpenAI-compatible `choices[0].message.content`.
 - [ ] Existing clients are updated before Worker deployment.
+
+## Pre-deployment QA checklist
+
+Run these checks on the exact PR head before deployment:
+- Open each migrated tool on its actual hosting origin and confirm the Supabase SDK, project config, and shared client load.
+- Signed out: submit an AI request and confirm the UI displays the sign-in guidance without making an unauthenticated inference request.
+- Signed in: submit a short prompt and confirm the request reaches the Worker with a Supabase Bearer access token and returns the OpenAI-compatible `choices[0].message.content` shape.
+- Confirm the browser request is sent only to `aioucoaching.learnmaloomat.workers.dev` and that no `X-Auth-Token` or static token is stored or transmitted.
+- Verify allowed Blogger/Vercel origins pass CORS and an unlisted origin is rejected.
+- Verify no subscription row, an expired subscription, and an active Premium subscription resolve to the intended Free/Premium limits.
+- Check each tool's primary action, error state, and mobile layout; inspect the browser console and network panel.
+- Do not consider CI or static syntax checks a substitute for authenticated end-to-end Worker testing.
