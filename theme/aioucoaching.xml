@@ -3745,6 +3745,18 @@ function jtCallback(){
 .aio-tool-page input,.aio-tool-page select,.aio-tool-page textarea{box-shadow:var(--aio-neu-inset);border-radius:12px}
 .aio-tool-page .aio-button,.tp-wrap .tp-go{box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.45)}
 @media(prefers-reduced-motion:reduce){.btn,.jt-btn-primary,.jt-btn-light{transition:none}}
+
+/* AIOU Coaching Neumorphic styling for the user's Blogger page snippets */
+.wp .wp-panel,.wp .wp-msg,.wp .wp-note{background:var(--glass-bg-soft,rgba(255,255,255,.4))!important;border:0!important;border-radius:18px!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important}
+.wp .wp-tabs{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important}
+.wp .wp-tab,.wp .wp-chip{border:0!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important}
+.wp .wp-tab.on,.wp .wp-chip.on,.wp .wp-btn{background:var(--jt-primary,#f67938)!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important}
+.wp select,.wp input[type=text],.wp input[type=number],.wp input[type=date],.wp input[type=time],.wp textarea{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important;border:0!important;border-radius:12px!important}
+#ap .card,#ap .panel,#ap .stat,#ap .record,#ap .course,#ap .plan,#ap .empty,#ap .kv{background:var(--glass-bg-soft,rgba(255,255,255,.4))!important;border:0!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important;border-radius:16px!important}
+#ap input:not([type=checkbox]):not([type=radio]),#ap select,#ap textarea{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important;border:0!important;border-radius:12px!important}
+#ap .btn{background:var(--jt-primary,#f67938)!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important;border-radius:13px!important}
+#ap .top,#ap .side{box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))}
+
 /*]]>*/</style>
  
 <script>/*<![CDATA[*/
