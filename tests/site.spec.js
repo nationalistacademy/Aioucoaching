@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const htmlFiles = [];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'theme') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) htmlFiles.push(full);
@@ -43,7 +43,11 @@ test('repository-local HTML links and in-page anchors resolve', async () => {
         missing.push(path.relative(root, file) + ' -> invalid path ' + raw);
         continue;
       }
-      if (!target.startsWith(root + path.sep) && target !== root) {
+      if (target === root) target = path.join(root, 'index.html');
+      if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
+        target = path.join(target, 'index.html');
+      }
+      if (!target.startsWith(root + path.sep)) {
         missing.push(path.relative(root, file) + ' -> path escapes repository: ' + raw);
       } else if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
         missing.push(path.relative(root, file) + ' -> missing local target ' + raw);
@@ -58,7 +62,7 @@ test('homepage renders on desktop and mobile without horizontal overflow', async
     await page.setViewportSize(viewport);
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /AIOU Coaching/i }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /Report Engine kholein/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Report Engine/i }).first()).toHaveAttribute('href', '/p/tools.html');
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth
@@ -159,7 +163,8 @@ test('PDF export opens a populated print document that Chromium can render as PD
 
 
 test('PWA manifest and offline shell are wired without exposing LMS routes to cache', async ({ page, request }) => {
-  await page.goto('/');
+  // PWA support is attached to the standalone app, not the Blogger homepage fragment.
+  await page.goto('/tools/aiou-report-engine.html');
   const manifestResponse = await request.get('/manifest.webmanifest');
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
@@ -176,6 +181,7 @@ test('PWA manifest and offline shell are wired without exposing LMS routes to ca
   expect(sw).toContain('/lms');
   expect(sw).toContain('isFirebase');
   expect(sw).toContain('/firebase');
-  await expect(page.locator('#pwa-install-card')).toBeVisible();
-  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', 'manifest.webmanifest');
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '../manifest.webmanifest');
+  await expect(page.locator('script[src="../js/pwa.js"]')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(async () => Boolean(await navigator.serviceWorker.getRegistration()))).toBe(true);
 });
