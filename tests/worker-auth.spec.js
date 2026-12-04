@@ -1,0 +1,184 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const { webcrypto } = require('node:crypto');
+
+const workerSource = fs.readFileSync(path.resolve(__dirname, '../worker/worker.js'), 'utf8')
+  .replace(/^\s*export\s+default\s+/m, 'const worker = ');
+
+function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], userId = 'student-test-1' } = {}) {
+  const calls = [];
+  const aiCalls = [];
+  const context = {
+    Response,
+    Headers,
+    URL,
+    URLSearchParams,
+    Request,
+    Date,
+    Map,
+    Math,
+    JSON,
+    Number,
+    String,
+    Array,
+    Object,
+    RegExp,
+    Error,
+    crypto: webcrypto,
+    fetch: async (url, init = {}) => {
+      calls.push({ url: String(url), init });
+      if (String(url).includes('/auth/v1/user')) {
+        return Response.json(
+          authStatus === 200 ? { id: userId } : { message: 'Invalid token' },
+          { status: authStatus }
+        );
+      }
+      if (String(url).includes('/rest/v1/student_subscriptions')) {
+        return Response.json(
+          subscriptionStatus === 200 ? rows : { message: 'table not found', code: 'PGRST205' },
+          { status: subscriptionStatus }
+        );
+      }
+      throw new Error('Unexpected outbound request: ' + url);
+    }
+  };
+  vm.runInNewContext(workerSource + '\n;globalThis.__worker = worker;', context, {
+    filename: 'worker.js',
+    timeout: 1000
+  });
+  const worker = context.__worker;
+  const env = {
+    AI: {
+      run: async (model, input) => {
+        aiCalls.push({ model, input });
+        return { response: 'Test AI response' };
+      }
+    },
+    SUPABASE_URL: 'https://project.test.supabase.co',
+    SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test_only',
+    ALLOWED_ORIGINS: 'https://aioucoaching.blogspot.com'
+  };
+  return { worker, env, calls, aiCalls };
+}
+
+function postRequest({ token, origin = 'https://aioucoaching.blogspot.com', body = { messages: [{ role: 'user', content: 'Hello' }] } } = {}) {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  if (token) headers.set('Authorization', 'Bearer ' + token);
+  if (origin) headers.set('Origin', origin);
+  return new Request('https://aioucoaching.learnmaloomat.workers.dev/', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body)
+  });
+}
+
+test.describe('Cloudflare AI Worker authentication and entitlements', () => {
+  test('rejects requests without a Supabase bearer token before contacting Supabase or AI', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(postRequest(), h.env);
+    expect(response.status).toBe(401);
+    expect((await response.json()).error).toContain('token missing');
+    expect(h.calls).toHaveLength(0);
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('rejects an invalid or expired Supabase token', async () => {
+    const h = createHarness({ authStatus: 401 });
+    const response = await h.worker.fetch(postRequest({ token: 'invalid-test-token' }), h.env);
+    expect(response.status).toBe(401);
+    expect((await response.json()).error).toContain('Invalid or expired');
+    expect(h.calls).toHaveLength(1);
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('defaults to Free when the subscription migration/table is not available', async () => {
+    const h = createHarness({ subscriptionStatus: 404 });
+    const response = await h.worker.fetch(postRequest({ token: 'valid-test-token' }), h.env);
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.plan).toBe('free');
+    expect(body.limits.maxTokens).toBe(1200);
+    expect(h.aiCalls).toHaveLength(1);
+    expect(h.calls[1].init.headers.Authorization).toBe('Bearer valid-test-token');
+    expect(h.calls[1].url).toContain('user_id=eq.student-test-1');
+  });
+
+  test('grants Premium limits only for a currently active Premium subscription', async () => {
+    const h = createHarness({
+      rows: [{
+        plan: 'premium',
+        status: 'active',
+        starts_at: '2026-01-01T00:00:00.000Z',
+        expires_at: '2099-01-01T00:00:00.000Z'
+      }]
+    });
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-premium-test-token',
+      body: { messages: [{ role: 'user', content: 'Premium test' }], max_tokens: 4096 }
+    }), h.env);
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.plan).toBe('premium');
+    expect(body.limits.maxTokens).toBe(4096);
+    expect(h.aiCalls[0].input.max_tokens).toBe(4096);
+  });
+
+  test('downgrades an expired Premium subscription to Free', async () => {
+    const h = createHarness({
+      rows: [{
+        plan: 'premium',
+        status: 'active',
+        starts_at: '2026-01-01T00:00:00.000Z',
+        expires_at: '2026-01-02T00:00:00.000Z'
+      }]
+    });
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-expired-test-token',
+      body: { messages: [{ role: 'user', content: 'Expired plan test' }], max_tokens: 4096 }
+    }), h.env);
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.plan).toBe('free');
+    expect(body.limits.maxTokens).toBe(1200);
+    expect(h.aiCalls[0].input.max_tokens).toBe(1200);
+  });
+
+  test('rejects an origin outside the explicit allowlist', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-test-token',
+      origin: 'https://untrusted.example'
+    }), h.env);
+    expect(response.status).toBe(403);
+    expect(h.calls).toHaveLength(0);
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('answers allowed CORS preflight and rejects untrusted preflight', async () => {
+    const h = createHarness();
+    const allowed = await h.worker.fetch(new Request('https://worker.test/', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://aioucoaching.blogspot.com' }
+    }), h.env);
+    expect(allowed.status).toBe(204);
+    expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe('https://aioucoaching.blogspot.com');
+
+    const denied = await h.worker.fetch(new Request('https://worker.test/', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://untrusted.example' }
+    }), h.env);
+    expect(denied.status).toBe(403);
+  });
+
+  test('rejects malformed chat payloads after authenticating the caller', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-test-token',
+      body: { messages: [{ role: 'system', content: '' }] }
+    }), h.env);
+    expect(response.status).toBe(400);
+    expect(h.aiCalls).toHaveLength(0);
+  });
+});
