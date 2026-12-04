@@ -64,7 +64,8 @@
 
   function normalizeId(o) {
     o = o || {};
-    var url = String(o.url || 'https://aioucoaching.learnmaloomat.workers.dev/').trim();
+    var candidateUrl = String(o.url || '').trim();
+    var url = validUrl(candidateUrl) ? candidateUrl : 'https://aioucoaching.learnmaloomat.workers.dev/';
     var name = String(o.name || '').trim();
     if (!name) name = validUrl(url) ? host(url).split('.')[0] : 'AIOU AI';
     return {
