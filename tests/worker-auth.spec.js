@@ -214,7 +214,7 @@ test.describe('Cloudflare AI Worker authentication and entitlements', () => {
     expect(h.aiCalls[0].input.max_tokens).toBe(1200);
   });
 
-  test('caps a Free user's requested token limit at the Free maximum', async () => {
+  test("caps a Free user requested token limit at the Free maximum", async () => {
     const h = createHarness();
     const response = await h.worker.fetch(postRequest({
       token: 'valid-free-test-token',
