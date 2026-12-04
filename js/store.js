@@ -1,11 +1,4 @@
-/* ==========================================================================
-   AIOU Coaching — store.js
-   Keeps the list of AI "IDs" (Worker URL + Auth token + model) plus studio
-   settings in localStorage. Nothing is ever sent anywhere except your own
-   Cloudflare Worker.
-
-   Exposes: window.AIOU.store
-   ========================================================================== */
+/* AIOU Coaching — AI profile and settings store. Auth tokens are never stored here. */
 (function (w) {
   'use strict';
 
@@ -17,8 +10,7 @@
   };
 
   var MODELS = [
-    { value: 'deepseek-chat', label: 'deepseek-chat (V3 — tez, sasta)' },
-    { value: 'deepseek-reasoner', label: 'deepseek-reasoner (R1 — soch kar jawab)' }
+    { value: '@cf/zai-org/glm-4.7-flash', label: 'GLM-4.7-Flash (Cloudflare Workers AI)' }
   ];
 
   var DEFAULT_SYSTEM =
@@ -57,7 +49,7 @@
     if (!u) return false;
     try {
       var p = new w.URL(String(u).trim());
-      return (p.protocol === 'http:' || p.protocol === 'https:') && !!p.host;
+      return p.protocol === 'https:' && p.hostname === 'aioucoaching.learnmaloomat.workers.dev';
     } catch (e) { return false; }
   }
 
@@ -72,15 +64,14 @@
 
   function normalizeId(o) {
     o = o || {};
-    var url = String(o.url || '').trim();
+    var url = String(o.url || 'https://aioucoaching.learnmaloomat.workers.dev/').trim();
     var name = String(o.name || '').trim();
-    if (!name) name = validUrl(url) ? host(url).split('.')[0] : 'ID';
+    if (!name) name = validUrl(url) ? host(url).split('.')[0] : 'AIOU AI';
     return {
       id: String(o.id || uid()),
       name: name.slice(0, 40),
       url: url,
-      token: String(o.token || '').trim(),
-      model: isModel(o.model) ? o.model : 'deepseek-chat',
+      model: '@cf/zai-org/glm-4.7-flash',
       enabled: o.enabled !== false
     };
   }
@@ -88,13 +79,12 @@
   /* --- ids --------------------------------------------------------------- */
   function migrate() {
     var url = '';
-    var token = '';
     try {
       url = (w.localStorage.getItem(KEYS.legacyUrl) || '').trim();
-      token = (w.localStorage.getItem(KEYS.legacyToken) || '').trim();
+      w.localStorage.removeItem(KEYS.legacyToken);
     } catch (e) { /* ignore */ }
     if (!validUrl(url)) return [];
-    var list = [normalizeId({ name: 'Worker 1', url: url, token: token })];
+    var list = [normalizeId({ name: 'AIOU GLM Worker', url: url })];
     write(KEYS.ids, list);
     return list;
   }
@@ -103,6 +93,7 @@
     var list = read(KEYS.ids, null);
     if (!Array.isArray(list)) list = migrate();
     list = (list || []).map(normalizeId);
+    write(KEYS.ids, list); // strips legacy token fields during migration
     return list;
   }
 
