@@ -102,3 +102,36 @@ Run these checks on the exact PR head before deployment:
 - Verify no subscription row, an expired subscription, and an active Premium subscription resolve to the intended Free/Premium limits.
 - Check each tool's primary action, error state, and mobile layout; inspect the browser console and network panel.
 - Do not consider CI or static syntax checks a substitute for authenticated end-to-end Worker testing.
+
+## Free-tier local/mock staging workflow
+
+Supabase development branches are unavailable on the current Free organization plan, and the organization has reached its two-project Free limit. A separate hosted staging Supabase project therefore has not been created. No production database, Cloudflare Worker, or Blogger deployment is changed by this workflow.
+
+### Run isolated Worker staging tests locally
+
+```bash
+npm install
+npm run test:staging-mock
+```
+
+This runs the Worker in an isolated Node VM with mocked Supabase Auth, mocked subscription REST responses, and mocked Workers AI. It covers missing/invalid sessions, Free/Premium/expired/future entitlements, fail-closed subscription outages, CORS, malformed input, token caps, response shape, and user-scoped subscription requests. It does not contact real Supabase or Cloudflare and does not prove live credentials, RLS, or model availability.
+
+You can also run the suite directly with `npm run test:worker-auth`.
+
+### Separate Cloudflare staging configuration template
+
+`wrangler.staging.example.toml` is a non-deployable template for a future isolated staging Worker. When a separate staging Supabase project becomes available:
+
+1. Copy `worker/wrangler.staging.example.toml` to `worker/wrangler.staging.toml`.
+2. Replace the staging project URL and publishable key with values from the dedicated staging project only.
+3. Set explicit staging app origins in `ALLOWED_ORIGINS`.
+4. Confirm the template placeholders are gone and that no production project ref or production key is present.
+5. Only then, after separate approval, deploy with `npx wrangler deploy --config worker/wrangler.staging.toml`.
+
+The local `wrangler.staging.toml` and `worker/.dev.vars` are ignored by Git. Do not commit credentials. The checked-in example intentionally contains placeholders and must never be deployed as-is.
+
+### Current boundary
+
+- No hosted staging Supabase project exists yet; Free plan limits prevented its creation.
+- No real Supabase login/RLS or live GLM inference test has been performed.
+- No Cloudflare staging deployment, production deployment, migration application, PR merge, or Blogger publication has been performed.
