@@ -1,0 +1,105 @@
+.social-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: center;
+    padding: 3rem 1rem;
+  }
+
+  .social-btn {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    background: var(--btn-bg);
+    box-shadow:
+      0 6px 0 var(--btn-shadow),
+      0 8px 16px rgba(0,0,0,0.18);
+    transform: translateY(0);
+    transition: transform 0.12s cubic-bezier(.4,0,.2,1),
+                box-shadow 0.12s cubic-bezier(.4,0,.2,1);
+  }
+
+  .social-btn:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 9px 0 var(--btn-shadow),
+      0 12px 20px rgba(0,0,0,0.22);
+  }
+
+  .social-btn:active {
+    transform: translateY(5px);
+    box-shadow:
+      0 1px 0 var(--btn-shadow),
+      0 2px 6px rgba(0,0,0,0.18);
+    transition: transform 0.07s, box-shadow 0.07s;
+  }
+
+  .social-btn svg {
+    width: 30px;
+    height: 30px;
+    fill: #fff;
+    pointer-events: none;
+    transition: transform 0.12s;
+  }
+
+  .social-btn:hover svg {
+    transform: scale(1.12);
+  }
+
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: #111;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 7px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s, transform 0.18s;
+    letter-spacing: 0.3px;
+    z-index: 10;
+  }
+
+  .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #111;
+  }
+
+  .social-btn:hover .tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .social-btn:active .tooltip {
+    opacity: 0;
+  }
+
+  .btn-x       { --btn-bg:#000;    --btn-shadow:#333; }
+  .btn-ig      { --btn-bg:#C13584; --btn-shadow:#8a2560; }
+  .btn-fb      { --btn-bg:#1877F2; --btn-shadow:#0e52a8; }
+  .btn-yt      { --btn-bg:#FF0000; --btn-shadow:#aa0000; }
+  .btn-li      { --btn-bg:#0A66C2; --btn-shadow:#064785; }
+  .btn-gh      { --btn-bg:#24292E; --btn-shadow:#0d0f11; }
+  .btn-wa      { --btn-bg:#25D366; --btn-shadow:#178a42; }
+  .btn-tt      { --btn-bg:#010101; --btn-shadow:#333;    }
+  .btn-sn      { --btn-bg:#FFFC00; --btn-shadow:#b0ad00; }
+  .btn-pi      { --btn-bg:#E60023; --btn-shadow:#9e0018; }
+
+  .btn-sn svg { fill: #000; }
