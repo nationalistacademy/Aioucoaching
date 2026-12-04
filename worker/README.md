@@ -56,10 +56,7 @@ receive Free entitlements. Do not apply that migration without owner approval.
 
 ## Existing client compatibility
 
-Existing repository clients still use `X-Auth-Token` and/or DeepSeek model
-names. They must be migrated to obtain a Supabase session access token and send
-`Authorization: Bearer ...` before this Worker is deployed. Do not deploy this
-Worker as a drop-in replacement for those clients.
+Repository AI clients now share `js/ai-client.js`, which reads the current Supabase session and sends `Authorization: Bearer ...`. The AI Studio, Humanizer, Diagram Generator, Assignment Writer, and SEO Generator have been migrated on this branch. The client only sends the token to the official Worker hostname. Deploy only after the PR is reviewed and the Worker URL, CORS origins, and LMS sign-in flow are verified end to end.
 
 A legacy static token value was also found in `tools/generator.html`. Because
 that file is in a public repository, treat the value as compromised if it was
@@ -68,9 +65,7 @@ does not modify or deploy the old Worker, and does not rotate Cloudflare secrets
 
 ## CORS and rate limiting
 
-The default allowed browser origin is `https://aioucoaching.blogspot.com`.
-Additional exact origins can be added to `ALLOWED_ORIGINS` as a comma-separated
-Cloudflare Worker variable. No wildcard origin is used.
+The default allowed browser origin is `https://aioucoaching.blogspot.com`. The checked-in variable also includes the two known AIOU Coaching Vercel deployment origins. Add any stable custom domain explicitly to `ALLOWED_ORIGINS`; no wildcard origin is used.
 
 Current rate limits are 10 requests/minute for Free and 30 requests/minute for
 Premium. The in-memory limiter is best-effort and resets when Worker isolates
