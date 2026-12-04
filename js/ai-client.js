@@ -11,35 +11,21 @@
 
   function getClient() {
     if (w.aiouSupabase && w.aiouSupabase.auth) return Promise.resolve(w.aiouSupabase);
-    if (clientPromise) return clientPromise;
-
-    clientPromise = new Promise(function (resolve, reject) {
-      function initialise() {
-        if (w.aiouSupabase && w.aiouSupabase.auth) return resolve(w.aiouSupabase);
-        if (!w.supabase || typeof w.supabase.createClient !== 'function' ||
-            !w.AIOU_SUPABASE_URL || !w.AIOU_SUPABASE_PUBLISHABLE_KEY) {
-          return reject(new Error('Supabase login service load nahi hui. Page refresh karein.'));
-        }
-        try {
-          w.aiouSupabase = w.supabase.createClient(
-            w.AIOU_SUPABASE_URL,
-            w.AIOU_SUPABASE_PUBLISHABLE_KEY,
-            { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
-          );
-          resolve(w.aiouSupabase);
-        } catch (error) { reject(error); }
+    if (!w.supabase || typeof w.supabase.createClient !== 'function' ||
+        !w.AIOU_SUPABASE_URL || !w.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+      return Promise.reject(new Error('Supabase login service load nahi hui. Page refresh karein.'));
+    }
+    if (!clientPromise) {
+      try {
+        clientPromise = Promise.resolve(w.supabase.createClient(
+          w.AIOU_SUPABASE_URL,
+          w.AIOU_SUPABASE_PUBLISHABLE_KEY,
+          { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
+        ));
+      } catch (error) {
+        clientPromise = Promise.reject(error);
       }
-      if (w.supabase && typeof w.supabase.createClient === 'function') initialise();
-      else {
-        var sdk = document.querySelector('script[src*="supabase-js@2"]');
-        if (sdk) {
-          sdk.addEventListener('load', initialise, { once: true });
-          sdk.addEventListener('error', function () {
-            reject(new Error('Supabase SDK load nahi hui. Internet check karein.'));
-          }, { once: true });
-        } else reject(new Error('Supabase SDK page par load nahi hui.'));
-      }
-    });
+    }
     return clientPromise;
   }
 
