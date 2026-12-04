@@ -107,6 +107,27 @@ body:has(#ap) #page-content{max-width:none!important}
  #ap .side.on{transform:none}
  #ap .main{min-height:50vh!important;padding:14px!important}
 }
+
+/* Authentication screen refresh — scoped to the Blogger portal only */
+#ap .lg{position:relative!important;isolation:isolate;min-height:65vh!important;padding:36px 16px!important;overflow:hidden!important;border-radius:22px;background:radial-gradient(circle at 12% 14%,rgba(246,121,56,.22),transparent 28%),radial-gradient(circle at 90% 86%,rgba(246,121,56,.17),transparent 25%),linear-gradient(135deg,#09090b,#202023)!important}
+#ap .lg:before,#ap .lg:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(246,121,56,.27);border-radius:50%;pointer-events:none}
+#ap .lg:before{width:205px;height:205px;left:5%;top:7%;box-shadow:0 0 65px rgba(246,121,56,.15),inset 0 0 38px rgba(246,121,56,.08)}
+#ap .lg:after{width:135px;height:135px;right:6%;bottom:7%;box-shadow:0 0 55px rgba(246,121,56,.17)}
+#ap .lg .card{position:relative;width:min(440px,100%);padding:34px!important;margin:auto;border:1px solid rgba(255,255,255,.85)!important;border-radius:27px!important;background:#fff!important;color:#171717!important;box-shadow:0 25px 75px rgba(0,0,0,.42)!important}
+#ap .lg .card:before{content:"A";width:58px;height:58px;margin:0 auto 18px;border-radius:18px;background:#f67938;color:#171717;display:grid;place-items:center;font-size:25px;font-weight:950;box-shadow:0 10px 25px rgba(246,121,56,.25)}
+#ap .lg .card h1{font-size:26px!important;font-weight:850!important;text-align:center!important;color:#171717!important;letter-spacing:-.03em}
+#ap .lg .card p{text-align:center!important;color:#6b7280!important;margin:5px 0 23px!important}
+#ap .lg .fld{position:relative;margin-bottom:16px!important}
+#ap .lg .fld label{display:block;margin:0 0 7px!important;color:#292929!important;font-size:13px!important;font-weight:800!important}
+#ap .lg .fld input{position:static!important;width:100%!important;height:52px!important;padding:12px 14px!important;border:1px solid #dedede!important;border-radius:14px!important;background:#fff!important;color:#171717!important;box-shadow:none!important;outline:none!important;font:inherit!important;transition:border-color .2s,box-shadow .2s}
+#ap .lg .fld input:focus{border-color:#f67938!important;box-shadow:0 0 0 4px rgba(246,121,56,.15)!important}
+#ap .lg .btn{display:flex!important;justify-content:center!important;width:100%!important;min-height:52px!important;margin-top:4px!important;border:0!important;border-radius:15px!important;background:linear-gradient(110deg,#f67938,#ff9a60)!important;color:#171717!important;font-weight:900!important;box-shadow:0 9px 24px rgba(246,121,56,.25)!important}
+#ap .lg .btn:hover{background:#e96825!important}
+#ap .lg .btn:focus-visible{outline:3px solid rgba(246,121,56,.45)!important;outline-offset:3px}
+#ap .lg .msg{margin-top:14px!important;padding:12px 13px!important;border:1px solid #fecaca!important;border-radius:12px!important;background:#fef2f2!important;color:#991b1b!important;line-height:1.5}
+@media(max-width:480px){#ap .lg{padding:22px 12px!important;border-radius:16px}#ap .lg .card{padding:26px 21px!important;border-radius:22px!important}}
+@media(prefers-reduced-motion:reduce){#ap .lg *{transition:none!important;animation:none!important}}
+
 </style>
 
 <div id="ap" data-t="orange">

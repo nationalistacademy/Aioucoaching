@@ -187,3 +187,24 @@ button:disabled{cursor:not-allowed;opacity:.65}
   .sidebar.is-open .nav button{width:100%;white-space:normal;min-width:0;text-align:left}
   .sidebar{border-bottom:3px solid #F67938}
 }
+
+
+/* Authentication screen — AIOU Coaching orange / black / white refresh */
+#loginView.login-wrap{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;padding:24px;background:radial-gradient(circle at 12% 12%,rgba(246,121,56,.22),transparent 27%),radial-gradient(circle at 90% 88%,rgba(246,121,56,.16),transparent 25%),linear-gradient(135deg,#09090b,#202023)}
+#loginView.login-wrap:before,#loginView.login-wrap:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(246,121,56,.28);border-radius:50%;pointer-events:none}
+#loginView.login-wrap:before{width:220px;height:220px;left:5%;top:8%;box-shadow:0 0 65px rgba(246,121,56,.16),inset 0 0 40px rgba(246,121,56,.08)}
+#loginView.login-wrap:after{width:145px;height:145px;right:7%;bottom:8%;box-shadow:0 0 55px rgba(246,121,56,.18)}
+#loginView .login{position:relative;width:min(460px,100%);padding:clamp(26px,5vw,40px);border:1px solid rgba(255,255,255,.82);border-radius:27px;background:#fff;box-shadow:0 25px 75px rgba(0,0,0,.4)}
+#loginView .login .brand{display:flex;align-items:center;gap:11px;color:#171717;font-size:11px;letter-spacing:.09em}
+#loginView .login .brand:before{content:"A";width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#f67938;color:#171717;font-size:19px;font-weight:950;letter-spacing:0;box-shadow:0 8px 20px rgba(246,121,56,.24)}
+#loginView .login h1{margin:18px 0 7px;color:#171717;font-size:29px;letter-spacing:-.03em}
+#loginView .login .muted{color:#6b7280;line-height:1.65}
+#loginView .login label{margin:16px 0 7px;color:#292929;font-size:13px;font-weight:800}
+#loginView .login input{width:100%;padding:14px;border:1px solid #dedede;border-radius:14px;background:#fff;color:#171717;outline:none;transition:border-color .2s,box-shadow .2s}
+#loginView .login input:focus{border-color:#f67938;box-shadow:0 0 0 4px rgba(246,121,56,.15)}
+#loginView .login .primary{min-height:52px;margin-top:20px;border:0;border-radius:15px;background:linear-gradient(110deg,#f67938,#ff9a60);color:#171717;font-weight:900;box-shadow:0 9px 24px rgba(246,121,56,.25)}
+#loginView .login .primary:hover{background:#e96825}
+#loginView .login .logout{min-height:46px;border:1px solid #f2d4c2;border-radius:13px;background:#fff3eb;color:#a84310;font-weight:800}
+#loginView .login .error{border:1px solid #fecaca;border-radius:12px;background:#fef2f2;color:#991b1b;line-height:1.5}
+@media(max-width:520px){#loginView.login-wrap{padding:14px}#loginView .login{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){#loginView *{transition:none!important;animation:none!important}}
