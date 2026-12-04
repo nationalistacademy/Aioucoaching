@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f67938"><title>AIOU Coaching — Neumorphic Calculator</title><meta name="description" content="Free, responsive basic calculator for AIOU students. Safe arithmetic without eval()."><link rel="stylesheet" href="../css/theme.css"><link rel="stylesheet" href="../css/brand.css"><link rel="stylesheet" href="../css/neumorphic-tools.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 14px;display:grid;place-items:center;background:var(--aio-neu-bg,#edf0f5);color:#252a32;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.calc-shell{width:min(100%,420px);padding:22px;border-radius:28px;background:#edf0f5;box-shadow:12px 12px 24px #c8ced8,-12px -12px 24px #fff}
+.calc-head{text-align:center;margin-bottom:18px}.calc-head h1{font-size:clamp(23px,5vw,30px);margin:0 0 6px;color:#222}.calc-head p{margin:0;color:#667080;font-size:13px}
+.calc-display{width:100%;min-height:82px;padding:16px;border:0;border-radius:17px;background:#edf0f5;box-shadow:inset 6px 6px 12px #c8ced8,inset -6px -6px 12px #fff;text-align:right;font:600 30px/1.2 ui-monospace,monospace;color:#20242b;outline:none}
+.calc-hint{min-height:20px;margin:7px 4px 14px;text-align:right;font-size:12px;color:#667080}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.calc-key{min-height:58px;border:0;border-radius:16px;background:#edf0f5;box-shadow:6px 6px 12px #c8ced8,-6px -6px 12px #fff;color:#252a32;font:700 19px system-ui;cursor:pointer;touch-action:manipulation}
+.calc-key:active{box-shadow:inset 5px 5px 9px #c8ced8,inset -5px -5px 9px #fff}
+.calc-key.op{color:#d65d20}.calc-key.utility{color:#687383}.calc-key.equals{background:#f67938;color:#fff;box-shadow:5px 5px 12px rgba(177,83,32,.25),-4px -4px 10px rgba(255,255,255,.7)}.calc-key.zero{grid-column:span 2}
+.calc-foot{text-align:center;margin:16px 0 0;color:#737d89;font-size:11px}
+@media(max-width:360px){.calc-shell{padding:16px}.calc-keys{gap:9px}.calc-key{min-height:54px}}
+@media(prefers-reduced-motion:reduce){.calc-key{transition:none}}
+</style></head><body>
+<main class="calc-shell" aria-label="AIOU Coaching calculator">
+<header class="calc-head"><h1>AIOU Coaching Calculator</h1><p>Neumorphic · Mobile friendly · Keyboard supported</p></header>
+<label for="display" class="sr-only">Calculator display</label><input id="display" class="calc-display" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Calculator display" value="0" readonly>
+<div id="hint" class="calc-hint" aria-live="polite">Ready</div>
+<div class="calc-keys" id="keys">
+<button class="calc-key utility" data-action="clear" type="button">AC</button><button class="calc-key utility" data-action="delete" type="button">DEL</button><button class="calc-key utility" data-value="%" type="button">%</button><button class="calc-key op" data-value="/" type="button">÷</button>
+<button class="calc-key" data-value="7" type="button">7</button><button class="calc-key" data-value="8" type="button">8</button><button class="calc-key" data-value="9" type="button">9</button><button class="calc-key op" data-value="*" type="button">×</button>
+<button class="calc-key" data-value="4" type="button">4</button><button class="calc-key" data-value="5" type="button">5</button><button class="calc-key" data-value="6" type="button">6</button><button class="calc-key op" data-value="-" type="button">−</button>
+<button class="calc-key" data-value="1" type="button">1</button><button class="calc-key" data-value="2" type="button">2</button><button class="calc-key" data-value="3" type="button">3</button><button class="calc-key op" data-value="+" type="button">+</button>
+<button class="calc-key zero" data-value="0" type="button">0</button><button class="calc-key" data-value="." type="button">.</button><button class="calc-key equals" data-action="equals" type="button">=</button>
+</div><p class="calc-foot">AIOU Coaching is an independent student-support project.</p>
+</main>
+<script>
+(function(){
+'use strict';
+var display=document.getElementById('display'),hint=document.getElementById('hint'),keys=document.getElementById('keys'),expr='',done=false;
+function paint(){display.value=expr||'0'}
+function tokenize(s){var t=[],i=0;while(i<s.length){var c=s[i];if(/[0-9.]/.test(c)){var n='',dots=0;while(i<s.length&&/[0-9.]/.test(s[i])){if(s[i]==='.')dots++;if(dots>1)throw Error('Invalid number');n+=s[i++]}if(n==='.')throw Error('Invalid number');t.push({v:Number(n),type:'num'});continue}
+if('+-*/%'.includes(c)){t.push({v:c,type:c==='%'?'pct':'op'});i++;continue}throw Error('Invalid character')}return t}
+function calculate(s){var raw=tokenize(s),out=[],ops=[],expect=true,prec={'+':1,'-':1,'*':2,'/':2,'u+':3,'u-':3,'%':4};
+raw.forEach(function(tok){if(tok.type==='num'){if(!expect)throw Error('Missing operator');out.push(tok.v);expect=false;return}
+if(tok.type==='pct'){if(expect)throw Error('Percent needs a number');out.push('%');expect=false;return}
+var op=tok.v;if(expect){if(op!=='+'&&op!=='-')throw Error('Incomplete expression');op=op==='+'?'u+':'u-'}else expect=true;
+while(ops.length&&((op==='u+'||op==='u-')?prec[ops[ops.length-1]]>prec[op]:prec[ops[ops.length-1]]>=prec[op]))out.push(ops.pop());ops.push(op)});
+if(expect)throw Error('Complete the expression');while(ops.length)out.push(ops.pop());var st=[];
+out.forEach(function(x){if(typeof x==='number'){st.push(x);return}if(x==='%'){if(!st.length)throw Error('Invalid percent');st.push(st.pop()/100);return}
+if(x==='u+'||x==='u-'){if(!st.length)throw Error('Invalid sign');var a=st.pop();st.push(x==='u-'?-a:a);return}
+if(st.length<2)throw Error('Invalid expression');var b=st.pop(),a=st.pop(),v=x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:a/b;if(x==='/'&&b===0)throw Error('Cannot divide by zero');st.push(v)});
+if(st.length!==1||!Number.isFinite(st[0]))throw Error('Invalid result');return Number(st[0].toPrecision(12))}
+function append(v){hint.textContent='Ready';if(done&&/[0-9.]/.test(v))expr='';done=false;if('+-*/'.includes(v)){if(!expr){if(v==='-')expr='-';else return}else if(/[+\-*/]$/.test(expr))expr=expr.slice(0,-1)+v;else expr+=v}else if(v==='.'){var last=expr.split(/[+\-*/]/).pop();if(last.includes('.'))return;expr+=expr?'.':'0.'}else if(v==='%'){if(!/\d$/.test(expr))return;expr+='%'}else expr+=v;paint()}
+function run(){if(!expr)return;try{var result=calculate(expr);expr=String(result);hint.textContent='Calculated';done=true;paint()}catch(e){hint.textContent=e.message}}
+keys.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.dataset.action,v=b.dataset.value;if(a==='clear'){expr='';done=false;hint.textContent='Cleared';paint()}else if(a==='delete'){expr=expr.slice(0,-1);done=false;paint()}else if(a==='equals')run();else if(v!==undefined)append(v)});
+document.addEventListener('keydown',function(e){if(/^[0-9.]$/.test(e.key)){append(e.key);e.preventDefault()}else if('+-*/%'.includes(e.key)){append(e.key);e.preventDefault()}else if(e.key==='Enter'||e.key==='='){run();e.preventDefault()}else if(e.key==='Backspace'){expr=expr.slice(0,-1);done=false;paint();e.preventDefault()}else if(e.key==='Escape'){expr='';done=false;hint.textContent='Cleared';paint()}});
+})();
+</script></body></html>

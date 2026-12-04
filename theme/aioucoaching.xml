@@ -579,6 +579,14 @@ margin: 0 !important;
 }
 
 
+/* AIOU Coaching — Blogger native pagination styling (theme-scoped) */
+#pagination{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:24px auto;padding:8px 0}
+#pagination li{margin:0!important;list-style:none}
+#pagination li a,#pagination li span,.blog-pager a,.blog-pager span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--jt-border-light);border-radius:12px;background:var(--jt-card-bg,var(--bs-body-bg));color:var(--jt-heading-color);font-weight:700;text-decoration:none;transition:background .18s,border-color .18s,color .18s}
+#pagination li a:hover,.blog-pager a:hover{border-color:var(--jt-primary);background:rgba(246,121,56,.08);color:var(--jt-primary)}
+#pagination li .current,#pagination li span,.blog-pager .current{background:var(--jt-primary);border-color:var(--jt-primary);color:#fff}
+@media(max-width:575px){#pagination li a,#pagination li span,.blog-pager a,.blog-pager span{min-width:38px;min-height:40px;padding:0 9px}}
+
 /* TYPOGRAPY */
 
 .h1,h1{font-size:calc(1.375rem + 1.5vw)}
@@ -2554,7 +2562,8 @@ width: 50%;
 
 <div class='position-fixed d-none' id='back-to-top' style='right:20px;bottom:20px'><a aria-label='Back to Top' class='btn btn-sm jt-btn-light rounded-circle jt-icon-center' href='#back-to-top' onclick='window.scroll({top:0,left: 0,behavior:&apos;smooth&apos;});'><svg aria-hidden='true' class='jt-icon' height='1em' width='1em'><use xlink:href='#i-arrow-t'/></svg></a></div>
 
-<!-- NEW: Cookie / ad-personalisation notice (logic in the script near </body>) -->
+<!-- NEW: Cookie / ad-personalisation notice (logic in the script near <script src='https://nationalistacademy.github.io/Aioucoaching/js/pagination.js'></script>
+</body>) -->
 <div aria-label='Cookie notice' aria-live='polite' class='glass-cookie' hidden='hidden' id='cookie-consent' role='dialog'>
 <p>We use cookies for analytics and for showing ads (Google AdSense). By continuing you agree to our <a href='/p/privacy.html'>Privacy Policy</a>.</p>
 <div><button class='btn btn-sm jt-btn-primary rounded-pill px-4 me-2' id='cookie-accept' type='button'>Accept</button><button class='btn btn-sm jt-btn-light rounded-pill px-4' id='cookie-decline' type='button'>Decline</button></div>
@@ -3722,6 +3731,32 @@ function jtCallback(){
 #navbar .dropdown-menu{padding-left:.6rem}
 }
 @media (prefers-reduced-motion:reduce){.jh-bd{animation:none}}
+/* AIOU Coaching Neumorphic theme layer — restrained, theme-wide component polish */
+:root{--aio-neu-shadow:7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82);--aio-neu-inset:inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7)}
+.dark-mode{--aio-neu-shadow:7px 7px 16px rgba(0,0,0,.28),-6px -6px 16px rgba(255,255,255,.025);--aio-neu-inset:inset 4px 4px 9px rgba(0,0,0,.24),inset -4px -4px 9px rgba(255,255,255,.02)}
+/* Theme controls retain their original dimensions and semantic colours */
+.btn,.jt-btn-primary,.jt-btn-light,.jt-btn-outline-primary{border-radius:12px;box-shadow:var(--aio-neu-shadow);transition:box-shadow .18s,transform .18s}
+.btn:active,.jt-btn-primary:active,.jt-btn-light:active{box-shadow:var(--aio-neu-inset);transform:translateY(1px)}
+.form-control,.form-select{border-radius:12px;box-shadow:var(--aio-neu-inset)}
+.form-control:focus,.form-select:focus{box-shadow:var(--aio-neu-inset),0 0 0 3px rgba(246,121,56,.16)}
+.dropdown-menu,.accordion-item{box-shadow:var(--aio-neu-shadow);border-radius:14px}
+/* Blogger tool fragments only — never reset global body, headings or widgets */
+.aio-tool-page .aio-tool-card,.tp-wrap .tp-card,.tp-wrap .tp-steps li{background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(0,0,0,.08));box-shadow:var(--aio-neu-shadow)}
+.aio-tool-page input,.aio-tool-page select,.aio-tool-page textarea{box-shadow:var(--aio-neu-inset);border-radius:12px}
+.aio-tool-page .aio-button,.tp-wrap .tp-go{box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.45)}
+@media(prefers-reduced-motion:reduce){.btn,.jt-btn-primary,.jt-btn-light{transition:none}}
+
+/* AIOU Coaching Neumorphic styling for the user's Blogger page snippets */
+.wp .wp-panel,.wp .wp-msg,.wp .wp-note{background:var(--glass-bg-soft,rgba(255,255,255,.4))!important;border:0!important;border-radius:18px!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important}
+.wp .wp-tabs{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important}
+.wp .wp-tab,.wp .wp-chip{border:0!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important}
+.wp .wp-tab.on,.wp .wp-chip.on,.wp .wp-btn{background:var(--jt-primary,#f67938)!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important}
+.wp select,.wp input[type=text],.wp input[type=number],.wp input[type=date],.wp input[type=time],.wp textarea{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important;border:0!important;border-radius:12px!important}
+#ap .card,#ap .panel,#ap .stat,#ap .record,#ap .course,#ap .plan,#ap .empty,#ap .kv{background:var(--glass-bg-soft,rgba(255,255,255,.4))!important;border:0!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important;border-radius:16px!important}
+#ap input:not([type=checkbox]):not([type=radio]),#ap select,#ap textarea{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important;border:0!important;border-radius:12px!important}
+#ap .btn{background:var(--jt-primary,#f67938)!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important;border-radius:13px!important}
+#ap .top,#ap .side{box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))}
+
 /*]]>*/</style>
  
 <script>/*<![CDATA[*/
