@@ -61,6 +61,11 @@ names. They must be migrated to obtain a Supabase session access token and send
 `Authorization: Bearer ...` before this Worker is deployed. Do not deploy this
 Worker as a drop-in replacement for those clients.
 
+A legacy static token value was also found in `tools/generator.html`. Because
+that file is in a public repository, treat the value as compromised if it was
+ever active: rotate/revoke the corresponding legacy Cloudflare token. This PR
+does not modify or deploy the old Worker, and does not rotate Cloudflare secrets.
+
 ## CORS and rate limiting
 
 The default allowed browser origin is `https://aioucoaching.blogspot.com`.
