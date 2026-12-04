@@ -37,7 +37,11 @@ function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], 
       }
       if (String(url).includes('/rest/v1/student_subscriptions')) {
         return Response.json(
-          subscriptionStatus === 200 ? rows : { message: 'table not found', code: 'PGRST205' },
+          subscriptionStatus === 200
+            ? rows
+            : subscriptionStatus === 404
+              ? { message: 'table not found', code: 'PGRST205' }
+              : { message: 'Supabase unavailable' },
           { status: subscriptionStatus }
         );
       }
@@ -181,4 +185,68 @@ test.describe('Cloudflare AI Worker authentication and entitlements', () => {
     expect(response.status).toBe(400);
     expect(h.aiCalls).toHaveLength(0);
   });
+
+  test('fails closed when the subscription service is unavailable', async () => {
+    const h = createHarness({ subscriptionStatus: 503 });
+    const response = await h.worker.fetch(postRequest({ token: 'valid-test-token' }), h.env);
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toContain('Subscription service temporarily unavailable');
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('does not grant Premium before the subscription start time', async () => {
+    const h = createHarness({
+      rows: [{
+        plan: 'premium',
+        status: 'active',
+        starts_at: '2099-01-01T00:00:00.000Z',
+        expires_at: '2099-02-01T00:00:00.000Z'
+      }]
+    });
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-future-premium-test-token',
+      body: { messages: [{ role: 'user', content: 'Future plan test' }], max_tokens: 4096 }
+    }), h.env);
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.plan).toBe('free');
+    expect(body.limits.maxTokens).toBe(1200);
+    expect(h.aiCalls[0].input.max_tokens).toBe(1200);
+  });
+
+  test('caps a Free user's requested token limit at the Free maximum', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-free-test-token',
+      body: { messages: [{ role: 'user', content: 'Free token cap test' }], max_tokens: 4096 }
+    }), h.env);
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.plan).toBe('free');
+    expect(body.limits.maxTokens).toBe(1200);
+    expect(h.aiCalls[0].input.max_tokens).toBe(1200);
+  });
+
+  test('returns the expected OpenAI-compatible response and never echoes the bearer token', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(postRequest({ token: 'secret-test-bearer-value' }), h.env);
+    const raw = await response.text();
+    const body = JSON.parse(raw);
+    expect(response.status).toBe(200);
+    expect(body.choices[0].message).toEqual({ role: 'assistant', content: 'Test AI response' });
+    expect(raw).not.toContain('secret-test-bearer-value');
+    expect(h.calls[0].init.headers.Authorization).toBe('Bearer secret-test-bearer-value');
+    expect(h.calls[1].init.headers.Authorization).toBe('Bearer secret-test-bearer-value');
+  });
+
+  test('uses a user-scoped subscription query and never requests a service-role credential', async () => {
+    const h = createHarness({ userId: 'student-isolation-42' });
+    await h.worker.fetch(postRequest({ token: 'user-scoped-test-token' }), h.env);
+    const subscriptionCall = h.calls[1];
+    expect(subscriptionCall.url).toContain('user_id=eq.student-isolation-42');
+    expect(subscriptionCall.init.headers.Authorization).toBe('Bearer user-scoped-test-token');
+    expect(subscriptionCall.init.headers.apikey).toBe('sb_publishable_test_only');
+    expect(subscriptionCall.init.headers.Authorization).not.toContain('service_role');
+  });
+
 });
