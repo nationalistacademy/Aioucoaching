@@ -4,7 +4,9 @@
   "scripts": {
     "build:vendor": "node scripts/copy-vendor.js",
     "test": "npm run build:vendor && playwright test",
-    "test:lms-security": "playwright test tests/lms-security.spec.js"
+    "test:lms-security": "playwright test tests/lms-security.spec.js",
+    "test:worker-auth": "playwright test tests/worker-auth.spec.js",
+    "test:staging-mock": "playwright test tests/worker-auth.spec.js"
   },
   "dependencies": {
     "@vercel/speed-insights": "^2.1.1",
