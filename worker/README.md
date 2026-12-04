@@ -1,0 +1,92 @@
+# AIOU Coaching GLM Worker
+
+This Worker uses Cloudflare Workers AI with `@cf/zai-org/glm-4.7-flash`.
+It no longer accepts the legacy shared `X-Auth-Token`.
+
+## Required bindings and variables
+
+The checked-in `wrangler.toml` configures the Workers AI binding and the public
+Supabase project URL/publishable key. The publishable key is intentionally
+public; it is not an authorization credential.
+
+Before deploying, confirm the Cloudflare Worker has the Workers AI binding
+enabled and that the configured Supabase project is the intended project.
+
+## Client request
+
+The caller must obtain the current Supabase Auth access token from the signed-in
+user's session and send it as a Bearer token:
+
+```http
+POST /
+Authorization: Bearer <SUPABASE_ACCESS_TOKEN>
+Content-Type: application/json
+Origin: https://aioucoaching.blogspot.com
+```
+
+```json
+{
+  "messages": [
+    { "role": "system", "content": "You are AIOU Coaching AI." },
+    { "role": "user", "content": "Assalam o Alaikum." }
+  ],
+  "max_tokens": 1200,
+  "temperature": 0.7
+}
+```
+
+Never put a Supabase secret/service-role key or a reusable Worker token in
+Blogger HTML, JavaScript, localStorage, or a public repository.
+
+## Free and Premium entitlement
+
+1. The Worker validates the Bearer token against Supabase Auth's
+   `/auth/v1/user` endpoint.
+2. It reads `student_subscriptions` with the same user token, so the table's
+   own-row RLS policy applies.
+3. Missing subscription row, inactive plan, or expired plan means Free.
+4. Premium is granted only for an active Premium row whose start time has
+   arrived and whose expiry time has not passed.
+5. If the entitlement service is unavailable, the Worker fails closed with
+   HTTP 503 rather than granting Premium.
+
+The `student_subscriptions` migration is source-controlled but has NOT been
+applied to the production Supabase database. Until the table exists, users
+receive Free entitlements. Do not apply that migration without owner approval.
+
+## Existing client compatibility
+
+Existing repository clients still use `X-Auth-Token` and/or DeepSeek model
+names. They must be migrated to obtain a Supabase session access token and send
+`Authorization: Bearer ...` before this Worker is deployed. Do not deploy this
+Worker as a drop-in replacement for those clients.
+
+## CORS and rate limiting
+
+The default allowed browser origin is `https://aioucoaching.blogspot.com`.
+Additional exact origins can be added to `ALLOWED_ORIGINS` as a comma-separated
+Cloudflare Worker variable. No wildcard origin is used.
+
+Current rate limits are 10 requests/minute for Free and 30 requests/minute for
+Premium. The in-memory limiter is best-effort and resets when Worker isolates
+restart; it is not a durable quota or billing control. Add Durable Objects or
+another persistent limiter before relying on strict quotas.
+
+## Deployment and cost
+
+No Cloudflare deployment is performed by this repository change. Workers AI
+usage is subject to the account's current included allocation and pricing;
+check Cloudflare billing/usage before enabling public traffic. GLM-4.7-Flash
+is listed in Cloudflare's Workers AI model catalog.
+
+## Manual verification checklist
+
+- [ ] GET health endpoint returns the GLM model and `authRequired: true`.
+- [ ] POST without Authorization returns 401.
+- [ ] Invalid/expired Supabase token returns 401.
+- [ ] Valid signed-in user with no subscription row gets Free.
+- [ ] Expired Premium row gets Free.
+- [ ] Active, unexpired Premium row gets Premium only for that user.
+- [ ] Origin outside the allowlist receives 403.
+- [ ] A valid request returns OpenAI-compatible `choices[0].message.content`.
+- [ ] Existing clients are updated before Worker deployment.
