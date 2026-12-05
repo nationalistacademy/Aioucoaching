@@ -137,5 +137,5 @@
   $('publicAnnouncementCancel').addEventListener('click', resetForm);
   $('publicAnnouncementRefresh').addEventListener('click', load);
   client.auth.getSession().then(({data}) => initialize(data?.session || null));
-  client.auth.onAuthStateChange((_event, session) => initialize(session));
+  client.auth.onAuthStateChange((_event, session) => { Promise.resolve().then(() => initialize(session)); });
 })();
