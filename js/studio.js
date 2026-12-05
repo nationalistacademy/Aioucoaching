@@ -299,7 +299,7 @@
       UI.status($('runStatus'),
         ok.length + ' / ' + res.length + ' jawab aa gaya' + (fast ? ' · sabse tez: ' + fast.name + ' (' + UI.fmtMs(fast.ms) + ')' : ''),
         ok.length ? 'ok' : 'err');
-      $('resultCount').textContent = ok.length + ' jawab · ' + res.length + ' ID';
+      $('resultCount').textContent = ok.length + ' jawab · ' + res.length + ' request';
     })['catch'](function (e) {
       UI.status($('runStatus'), '❌ ' + e.message, 'err');
     }).then(function () {
