@@ -8,6 +8,7 @@
     "test:lms-security": "playwright test tests/lms-security.spec.js"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.1.1",
     "docx": "9.1.0",
     "file-saver": "2.0.5"
   },

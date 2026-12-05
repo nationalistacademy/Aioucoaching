@@ -76,3 +76,27 @@ To hand this project to another AI assistant or developer, start with [AGENTS.md
 - [Repository structure map](docs/REPO-STRUCTURE.md)
 
 These files preserve product intent and safety boundaries across AI models. Always verify live code, branches, deployments, and provider configuration because memory notes can become stale.
+
+
+## Separate Vercel applications
+
+- LMS app: [lms/](lms/README.md) — Supabase project AIOU Coaching.
+- Coaching Management System app: [cms/](cms/README.md) — separate AIOU Coaching Management System and dedicated Supabase project.
+- Deployment mapping and security boundaries: [docs/VERCEL-PROJECT-MAPPING.md](docs/VERCEL-PROJECT-MAPPING.md).
+
+
+## Coaching Management System
+
+The academy operations product is branded **AIOU Coaching Management System**. Its app source is in [`cms/`](cms/), with secure Super Admin bootstrap instructions in [`cms/README.md`](cms/README.md). The internal Vercel project slug remains `aioucoaching` to preserve existing project wiring.
+
+Supporting CoMS blueprint, ER diagram, proposed decisions and feature comparison: [docs/coaching-management/](docs/coaching-management/README.md). The uploaded SQL drafts were reviewed but withheld because their proposed schema/roles are not reconciled with the current CMS database.
+
+
+## Gemini CLI multi-agent toolkit
+
+Five command-line learning assistants (notes, MCQs, assignment feedback, WhatsApp content and admission email drafts) are available in [`ai-agents/`](ai-agents/README.md). They use Google's official `gemini-api` CLI through Python subprocesses; no direct API SDK is used. See the setup guide for installation, the ignored root `.env` key file, free-model allowlist, privacy consent and example commands.
+
+
+## Free-only implementation
+
+See [the free-only implementation plan](docs/FREE-ONLY-IMPLEMENTATION.md) for the phased architecture, cost boundaries, and security rules. The Laravel companion can be run locally using [the XAMPP setup guide](https://github.com/nationalistacademy/Unifiedtransform/blob/master/docs/setup-xampp.md).

@@ -32,6 +32,8 @@
     var chips = ui.el('div', 'chips');
     var count = ui.el('div', 'count', null, { 'aria-live': 'polite' });
     var grid = ui.el('div', 'tgrid');
+    grid.setAttribute('data-aiou-pagination', 'numbered');
+    grid.setAttribute('data-aiou-page-size', '8');
     var current = 'all';
     var query = '';
 
@@ -44,6 +46,7 @@
 
     function card(item) {
       var c = ui.el('article', 'tcard');
+      c.setAttribute('data-page-item', '');
       var sheen = ui.el('span', 'sheen', null, { 'aria-hidden': 'true' }); // crystal highlight on hover
       ui.add(c, sheen);
       ui.add(c, ui.el('div', 'tic', item.icon));
@@ -65,6 +68,10 @@
         shown.forEach(function (item) { ui.add(grid, card(item)); });
       }
       count.textContent = shown.length + ' / ' + T.list.length + ' tools dikh rahe hain';
+      if (w.AIOU && w.AIOU.pagination) {
+        var pager = grid._aiouPagination || w.AIOU.pagination.mount(grid, { pageSize: 8, mode: 'numbered' });
+        if (pager) pager.refresh(true);
+      }
       Array.prototype.forEach.call(chips.children, function (ch) {
         var on = ch.dataset.group === current;
         ch.className = 'chip' + (on ? ' on' : '');

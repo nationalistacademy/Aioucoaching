@@ -1,0 +1,23 @@
+/* AIOU Coaching pagination — scoped; no global element selectors */
+.aiou-pagination{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:20px auto 8px;padding:8px 0;color:var(--ink,#171717);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+.aiou-pagination[hidden]{display:none!important}
+.aiou-pagination .aiou-page-btn{appearance:none;min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--line,#e5e5e5);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.aiou-pagination .aiou-page-btn:hover:not(:disabled){border-color:#f67938;color:#c9531a;background:#fff7f2}
+.aiou-pagination .aiou-page-btn:active:not(:disabled){transform:scale(.96)}
+.aiou-pagination .aiou-page-btn.is-active{background:#f67938;border-color:#f67938;color:#fff;box-shadow:0 5px 14px rgba(246,121,56,.2)}
+.aiou-pagination .aiou-page-btn:disabled{opacity:.38;cursor:not-allowed}
+.aiou-pagination .aiou-page-ellipsis,.aiou-pagination .aiou-page-note{padding:0 7px;color:var(--muted,#666);font-size:13px}
+.aiou-pagination .aiou-page-meter{display:block;flex:1 1 180px;max-width:280px;height:5px;overflow:hidden;border-radius:99px;background:#f0e8e3}
+.aiou-pagination .aiou-page-meter span{display:block;height:100%;border-radius:inherit;background:#f67938;transition:width .2s}
+.aiou-pagination .aiou-page-jump{display:flex;align-items:center;gap:7px;color:var(--muted,#666);font-weight:500}
+.aiou-pagination .aiou-page-jump input{width:58px;min-height:40px;padding:6px;border:1px solid var(--line,#e5e5e5);border-radius:10px;text-align:center;font:inherit;color:var(--ink,#171717);background:var(--card,#fff)}
+.aiou-pagination[data-mode="pill"] .aiou-page-btn{border:0;border-radius:999px;background:#f4f1ef}
+.aiou-pagination[data-mode="pill"] .aiou-page-btn.is-active{background:#f67938;color:#fff}
+.aiou-pagination[data-mode="squares"] .aiou-page-btn{border-radius:4px;margin-right:-7px}
+.aiou-pagination[data-mode="tabs"] .aiou-page-btn{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent}
+.aiou-pagination[data-mode="tabs"] .aiou-page-btn.is-active{border-bottom-color:#f67938;background:transparent;color:#c9531a;box-shadow:none}
+.aiou-pagination[data-mode="dots"] .aiou-page-btn{min-width:10px;width:10px;height:10px;min-height:10px;padding:0;border:0;border-radius:99px;background:#c9c2bd;font-size:0}
+.aiou-pagination[data-mode="dots"] .aiou-page-btn.is-active{width:24px;background:#f67938}
+.aiou-pagination[data-mode="minimal"],.aiou-pagination[data-mode="progress"]{justify-content:space-between}
+@media(max-width:560px){.aiou-pagination{gap:5px}.aiou-pagination .aiou-page-btn{min-width:38px;min-height:40px;padding:0 10px}.aiou-pagination[data-mode="minimal"] .aiou-page-btn{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){.aiou-pagination *{transition:none!important}}

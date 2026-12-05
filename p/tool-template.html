@@ -25,6 +25,8 @@ Do not paste a full html/head/body document.
     .aio-tool-page *,
     .aio-tool-page *::before,
     .aio-tool-page *::after { box-sizing: border-box; }
+    .aio-tool-page { --aio-neu-bg:#edf0f5; --aio-neu-shadow:8px 8px 18px rgba(163,177,198,.42),-8px -8px 18px rgba(255,255,255,.88); --aio-neu-inset:inset 5px 5px 10px rgba(163,177,198,.32),inset -5px -5px 10px rgba(255,255,255,.8); }
+    .dark-mode .aio-tool-page { --aio-neu-bg:#242932; --aio-neu-shadow:7px 7px 16px rgba(0,0,0,.32),-6px -6px 16px rgba(255,255,255,.025); --aio-neu-inset:inset 5px 5px 10px rgba(0,0,0,.25),inset -5px -5px 10px rgba(255,255,255,.02); }
     .aio-tool-page .aio-tool-card {
       padding: clamp(16px, 3vw, 24px);
       border: 1px solid var(--aio-border);
@@ -47,7 +49,7 @@ Do not paste a full html/head/body document.
       padding: 11px 13px;
       border: 1px solid var(--aio-border);
       border-radius: 10px;
-      background: var(--bs-body-bg, #fff);
+      background: var(--aio-neu-bg);\n      box-shadow: var(--aio-neu-inset);
       color: inherit;
       font: inherit;
     }

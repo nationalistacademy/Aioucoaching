@@ -1,0 +1,4 @@
+# Generated outputs may contain student material or AI drafts.
+output/
+__pycache__/
+*.py[cod]

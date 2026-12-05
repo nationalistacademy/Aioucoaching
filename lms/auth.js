@@ -1,0 +1,213 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const notice = $('notice');
+  const loginForm = $('loginForm');
+  const signupForm = $('signupForm');
+  let supabaseClient;
+  let redirecting = false;
+
+  function showMessage(text, success = false) {
+    notice.textContent = text;
+    notice.classList.toggle('ok', success);
+    notice.style.display = 'block';
+    notice.setAttribute('role', success ? 'status' : 'alert');
+  }
+
+  function friendlyError(error) {
+    const code = String(error?.code || error?.error_code || '').toLowerCase();
+    const detail = String(error?.message || '').trim();
+    const lower = detail.toLowerCase();
+
+    if (code === 'invalid_credentials' || lower.includes('invalid login credentials')) {
+      return 'Email ya password match nahi kar raha. Email dobara check karein ya “Forgot password?” se password reset karein.';
+    }
+    if (code === 'email_not_confirmed' || lower.includes('email not confirmed')) {
+      return 'Aapka email abhi verify nahi hua. Inbox ya Spam folder mein confirmation email check karein.';
+    }
+    if (code.includes('redirect') || lower.includes('redirect url') || lower.includes('redirect_to_not_allowed')) {
+      return 'Email confirmation redirect allow nahi hai. Supabase Auth > URL Configuration mein is Vercel website ka URL add karna hoga.';
+    }
+    if (code.includes('user_already') || lower.includes('already registered') || lower.includes('user already registered')) {
+      return 'Is email se account pehle se bana hua hai. Sign In karein ya password reset karein.';
+    }
+    if (code.includes('weak_password') || lower.includes('password should be')) {
+      return 'Password kamzor hai. Kam az kam 6 characters ka strong password use karein.';
+    }
+    if (code.includes('over_email_send_rate_limit') || lower.includes('rate limit')) {
+      return 'Bohat zyada requests ho gayi hain. Kuch dair baad dobara koshish karein.';
+    }
+    if (lower.includes('failed to fetch') || lower.includes('network')) {
+      return 'Internet connection ya Supabase service se rabta nahi ho raha. Connection check karke dobara try karein.';
+    }
+    return detail || 'Request complete nahi ho saki. Dobara koshish karein.';
+  }
+
+  function setBusy(button, busy, normalText) {
+    button.disabled = busy;
+    button.textContent = busy ? 'Please wait…' : normalText;
+    button.setAttribute('aria-busy', String(busy));
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((tab) => {
+      const active = tab.dataset.tab === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === name);
+    });
+    notice.style.display = 'none';
+  }
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.type = 'button';
+    tab.setAttribute('role', 'tab');
+    tab.onclick = () => switchTab(tab.dataset.tab);
+  });
+
+  document.querySelectorAll('[data-toggle]').forEach((button) => {
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Show or hide password');
+    button.onclick = () => {
+      const field = $(button.dataset.toggle);
+      const visible = field.type === 'password';
+      field.type = visible ? 'text' : 'password';
+      button.textContent = visible ? 'Hide' : 'Show';
+    };
+  });
+
+  if (!window.supabase?.createClient ||
+      !window.AIOU_SUPABASE_URL ||
+      !window.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+    showMessage('Login service load nahi ho saki. Page refresh karein; agar masla rahe to site administrator ko batayein.');
+    loginForm.querySelector('button[type="submit"]').disabled = true;
+    signupForm.querySelector('button[type="submit"]').disabled = true;
+    return;
+  }
+
+  try {
+    supabaseClient = window.supabase.createClient(
+      window.AIOU_SUPABASE_URL,
+      window.AIOU_SUPABASE_PUBLISHABLE_KEY,
+      { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
+    );
+  } catch (error) {
+    showMessage(friendlyError(error));
+    return;
+  }
+
+  function goToDashboard() {
+    if (redirecting) return;
+    redirecting = true;
+    window.location.replace(new URL('./dashboard.html', window.location.href).href);
+  }
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+      goToDashboard();
+    }
+  });
+
+  supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) showMessage(friendlyError(error));
+    else if (data?.session) goToDashboard();
+  }).catch((error) => showMessage(friendlyError(error)));
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = $('loginBtn');
+    const email = $('loginEmail').value.trim().toLowerCase();
+    const password = $('loginPass').value;
+    if (!email || !password) {
+      showMessage('Email aur password dono enter karein.');
+      return;
+    }
+    setBusy(button, true, 'Sign In');
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (data?.session) {
+        showMessage('Sign in successful. Dashboard khul raha hai…', true);
+        goToDashboard();
+      } else {
+        showMessage('Sign in response mil gaya lekin session create nahi hui. Dobara koshish karein.');
+      }
+    } catch (error) {
+      showMessage(friendlyError(error));
+    } finally {
+      if (!redirecting) setBusy(button, false, 'Sign In');
+    }
+  });
+
+  signupForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = $('signupBtn');
+    const fullName = $('fullName').value.trim();
+    const email = $('signupEmail').value.trim().toLowerCase();
+    const password = $('signupPass').value;
+    const confirm = $('confirmPass').value;
+
+    if (!fullName || !email || !password || !confirm) {
+      showMessage('Tamam required fields fill karein.');
+      return;
+    }
+    if (password !== confirm) {
+      showMessage('Dono passwords match nahi kar rahe.');
+      $('confirmPass').focus();
+      return;
+    }
+    if (!$('terms').checked) {
+      showMessage('Account banane se pehle terms accept karein.');
+      return;
+    }
+
+    setBusy(button, true, 'Create Account');
+    try {
+      const emailRedirectTo = new URL('./dashboard.html', window.location.href).href;
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo
+        }
+      });
+      if (error) throw error;
+      if (data?.session) {
+        showMessage('Account create ho gaya. Dashboard khul raha hai…', true);
+        goToDashboard();
+      } else {
+        showMessage('Account request submit ho gayi. Apne email inbox/Spam folder se confirmation link open karein, phir sign in karein.', true);
+      }
+    } catch (error) {
+      showMessage(friendlyError(error));
+    } finally {
+      if (!redirecting) setBusy(button, false, 'Create Account');
+    }
+  });
+
+  $('forgot').addEventListener('click', async (event) => {
+    event.preventDefault();
+    const email = $('loginEmail').value.trim().toLowerCase();
+    if (!email) {
+      showMessage('Password reset ke liye pehle Sign In tab mein apna email enter karein.');
+      $('loginEmail').focus();
+      return;
+    }
+    const link = $('forgot');
+    link.style.pointerEvents = 'none';
+    link.textContent = 'Sending…';
+    try {
+      const redirectTo = new URL('./reset-password.html', window.location.href).href;
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      showMessage('Password reset link aapke email par bhej diya gaya hai. Inbox aur Spam folder check karein.', true);
+    } catch (error) {
+      showMessage(friendlyError(error));
+    } finally {
+      link.style.pointerEvents = '';
+      link.textContent = 'Forgot password?';
+    }
+  });
+})();

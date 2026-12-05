@@ -37,5 +37,16 @@ test-*.html
 posts/generated/*.json
 !posts/generated/.gitkeep
 
+# Generated AI learning material and feedback (local outputs only)
+/notes/
+/mcqs/
+
+# CMS local Supabase development (never commit local credentials or generated page)
+cms/index.local.html
+cms/supabase-config.local.js
+cms/supabase/.temp/
+cms/supabase/.branches/
+cms/supabase/.env
+
 # Supabase CLI machine state (link and version cache); never committed
 supabase/.temp/

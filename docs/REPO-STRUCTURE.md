@@ -22,13 +22,13 @@ A map of what lives where, what is canonical, and what must not be mixed. Verify
 |---|---|
 | `tools/` | 20 standalone browser tools (report engines, guess papers, cover pages, image/PDF utilities). Full documents, not Blogger fragments. |
 | `academic-library/` | Programme-wise study library from Matric to PhD, plus book-finding guidance. |
-| `academic-library/programmes/programmes.json` | Verified AIOU programme codes/titles/modes (Matric → MPhil/PhD) from the public prospectus. Source of truth for the level pages. |
+| `academic-library/programmes/programmes.json` | Legacy programme registry for the level pages. The current portal registry is `data/programmes.json`, consumed by `automation/scripts/build-portal-programmes.js`. |
 | `academic-library/programmes/index.html` | Programme directory hub with a compact code/name lookup; the full 255-row searchable directory lives only in `p/programmes.html`. Generated with the eight level pages by `scripts/build-programmes.js`. |
 | `app/` | App shell and link registry for the above. Add new links in `app/data.js`. |
 | `ui/` | Shared UI demo/navigation surface used by tests. |
 | `css/`, `js/` | Shared brand layer (`brand.css`, `theme.css`) and browser modules (`tools.js`, `hub.js`, `pwa.js`). |
-| `lms/` | Supabase-backed LMS pages. Shared responsive UI lives in `lms/lms.css` and `lms/lms-shell.js`. Do not expand or change auth/enrollment/quiz behaviour without an explicit request. |
-| `cms/` | Separate college-management product. Schema and migrations live only under `cms/supabase/`; the Next.js app lives under `cms/web/` (portal shell in `cms/web/src/components/PortalShell.tsx`). Never add CMS tables to the LMS project. |
+| `lms/` | Supabase-backed LMS pages. Shared auth lives in `lms/auth.js`; dashboard visuals live in `lms/glass-ui.css`, `lms/dashboard-ui.css` and `lms/announcements-ui.css`. Do not expand or change auth/enrollment/quiz behaviour without an explicit request. |
+| `cms/` | Separate college-management product. The public/staging CMS app lives under `cms/`; the Next.js staff portal lives under `cms/web/` (shell in `cms/web/src/components/PortalShell.tsx`). Schema and migrations live only under `cms/supabase/`. Never add CMS tables to the LMS project. |
 
 ## Content and SEO
 
@@ -61,8 +61,8 @@ A map of what lives where, what is canonical, and what must not be mixed. Verify
 5. **New app links go in `app/data.js`.** Do not duplicate cards in `app/index.html`.
 6. **Archive clutter is not removed without authorization.** `aiou-coaching (1).zip` and `favicon.zip` are still committed and intentionally untouched.
 7. **No secrets in the repository.** Firebase web config is injected at deploy time from repository variables; service-account JSON and admin keys never enter client code.
-8. **CMS and LMS share a visual language, not a runtime.** Edit `cms/web/src/app/globals.css` for CMS and `lms/lms.css` for LMS; keep auth, tables and Supabase projects separate.
-9. **Page and programme lists are generated, not hand-copied.** Edit `programmes.json` and run `node scripts/build-programmes.js`; it writes the eight level pages, the searchable hub and the Blogger body source `p/programmes.html`. Edit pages and run `node scripts/build-site-directory.js` to refresh `site-directory.html` and the standard footer. Neither script writes to Blogger or publishes anything.
+8. **CMS and LMS share a visual language, not a runtime.** Edit `cms/web/src/app/globals.css` for the CMS portal and the LMS-specific CSS files for the LMS; keep auth, tables and Supabase projects separate.
+9. **Page and programme lists are generated, not hand-copied.** The current portal registry is `data/programmes.json`; regenerate portal pages with `node automation/scripts/build-portal-programmes.js`. The legacy level pages use `academic-library/programmes/programmes.json` and `scripts/build-programmes.js`. Run `node scripts/build-site-directory.js` to refresh `site-directory.html` and the standard footer. None of these scripts writes to Blogger or publishes anything.
 
 ## Link graph
 

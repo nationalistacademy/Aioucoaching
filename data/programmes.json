@@ -1,0 +1,194 @@
+{
+  "_meta": {
+    "schemaVersion": 1,
+    "lastUpdated": "2026-12-03",
+    "owner": "Nationalist Academy (public brand: AIOU Coaching)",
+    "notes": [
+      "Draft skeleton only: all entries are placeholders and unverified.",
+      "No programme duration, eligibility, fee or mode is asserted; populate only from exact official AIOU sources.",
+      "Replace officialUrl with the exact source page when an owner verifies an entry."
+    ]
+  },
+  "programmes": [
+    {
+      "id": "matric-ssc",
+      "name": "Matric (Secondary School Certificate)",
+      "level": "Matric",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Owner ko current AIOU prospectus se exact title, duration aur available subjects confirm karne hain."
+    },
+    {
+      "id": "intermediate-hssc",
+      "name": "Intermediate (HSSC)",
+      "level": "Intermediate",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "FA / I.Com ya doosre nomenclatures current official source se confirm karein."
+    },
+    {
+      "id": "associate-degree",
+      "name": "Associate Degree",
+      "level": "Associate Degree",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Current programme titles aur variants official source se confirm karein."
+    },
+    {
+      "id": "bachelor-bs",
+      "name": "Bachelor / BS programmes",
+      "level": "Bachelor",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Har individual BS programme ki separate entry banegi."
+    },
+    {
+      "id": "bed-teacher-education",
+      "name": "B.Ed (teacher education)",
+      "level": "B.Ed",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "B.Ed variants aur durations official source se confirm karein."
+    },
+    {
+      "id": "master-ma-msc",
+      "name": "Master programmes",
+      "level": "Master",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Har currently offered subject/programme ki separate entry banegi."
+    },
+    {
+      "id": "mphil",
+      "name": "MPhil",
+      "level": "MPhil",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Current eligibility, test requirements aur offering official advertisement se confirm karein."
+    },
+    {
+      "id": "phd",
+      "name": "PhD",
+      "level": "PhD",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Admission cycle, eligibility aur availability current official notice se confirm karein."
+    },
+    {
+      "id": "certificate-diploma",
+      "name": "Certificate and Diploma programmes",
+      "level": "Certificate / Diploma",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Har certificate/diploma ki separate entry banegi; official title use karein."
+    },
+    {
+      "id": "short-courses",
+      "name": "Short courses",
+      "level": "Short Course",
+      "isPlaceholder": true,
+      "publication": "draft",
+      "mode": null,
+      "duration": null,
+      "eligibility": null,
+      "fields": [],
+      "verification": {
+        "status": "unverified",
+        "lastVerified": null,
+        "officialUrl": null,
+        "checkedBy": null
+      },
+      "notes": "Sirf tab publish karein jab current official source par course listed ho."
+    }
+  ]
+}

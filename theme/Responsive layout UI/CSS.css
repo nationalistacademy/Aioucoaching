@@ -1,0 +1,111 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #1a1a1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Container holding the columns */
+.gallery-container {
+    display: flex;
+    flex-wrap: wrap; 
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Individual Column Base Styles */
+.column {
+    background-color: var(--bg-color);
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 30px;
+    cursor: pointer;
+    /* Transition flex-grow for layout, and filter for brightness */
+    transition: flex-grow 0.5s cubic-bezier(0.25, 1, 0.5, 1), 
+                flex-basis 0.5s cubic-bezier(0.25, 1, 0.5, 1), 
+                height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                filter 0.3s ease;
+}
+
+.content {
+    color: #ffffff;
+}
+
+.content h2 { font-size: 3rem; opacity: 0.3; margin-bottom: 5px; }
+.content h3 { font-size: 1.5rem; margin-bottom: 5px; }
+.content p { font-size: 0.9rem; opacity: 0.8; line-height: 1.4; }
+
+
+/* ==========================================================================
+   1. DESKTOP RESOLUTION (4 Columns Side-by-Side)
+   ========================================================================= */
+@media (min-width: 1025px) {
+
+    .column {
+        flex-grow: 1;
+        flex-basis: 0;
+        height: 100%;
+    }
+
+    .gallery-container:hover .column:hover {
+        flex-grow: 2;
+    }
+
+    .gallery-container:hover .column:not(:hover) {
+        flex-grow: 0.6;
+        filter: brightness(0.6);
+    }
+
+}
+
+/* ==========================================================================
+   2. TABLET RESOLUTION (2x2 Grid Layout) - THE FIX
+   ========================================================================= */
+@media (max-width: 1024px) and (min-width: 481px) {
+    .column {
+        /* Force exactly 2 columns per row using flex-basis */
+        flex-basis: 50%; 
+        flex-grow: 1;
+        height: 50%; /* Two rows = 50% height each */
+    }
+
+    /* When hovering a column in the 2x2 grid */
+    .gallery-container:hover .column:hover {
+        flex-basis: 65%; /* Grows horizontally within its row */
+    }
+
+    .gallery-container:hover .column:not(:hover) {
+        flex-basis: 35%; /* Shrinks its partner in the same row */
+        filter: brightness(0.6);
+    }
+}
+
+/* ==========================================================================
+   3. MOBILE RESOLUTION (1 Column Stacked)
+   ========================================================================= */
+@media (max-width: 480px) {
+    .column {
+        flex-basis: 100%; /* Takes up full width */
+        height: 25%;      /* 4 stacked columns = 25% height each */
+    }
+
+    /* For mobile, we animate height instead of width */
+    .gallery-container:hover .column:hover {
+        height: 40%;
+    }
+
+    .gallery-container:hover .column:not(:hover) {
+        height: 20%;
+        filter: brightness(0.6);
+    }
+}
