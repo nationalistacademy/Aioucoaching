@@ -23,6 +23,8 @@
     return /^\/(?!\/)[a-zA-Z0-9/_#?=&.%+-]*$/.test(trimmed) ? trimmed : null;
   }
 
+  function toLocalDateTime(value) { const date = new Date(value); if (Number.isNaN(date.getTime())) return ''; return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16); }
+
   function resetForm() {
     form.reset();
     $('publicAnnouncementId').value = '';
@@ -50,7 +52,7 @@
       $('publicAnnouncementCategory').value = row.category;
       $('publicAnnouncementSeverity').value = row.severity;
       $('publicAnnouncementActionUrl').value = row.action_url || '';
-      $('publicAnnouncementExpiry').value = row.expires_at ? new Date(row.expires_at).toISOString().slice(0,16) : '';
+      $('publicAnnouncementExpiry').value = row.expires_at ? toLocalDateTime(row.expires_at) : '';
       $('publicAnnouncementStatusSelect').value = row.is_published ? 'published' : 'draft';
       $('publicAnnouncementFormTitle').textContent = 'Edit announcement';
       $('publicAnnouncementCancel').classList.remove('hidden');
