@@ -1,15 +1,14 @@
-// AIOU Coaching AI Worker — DeepSeek API proxy
-// Deploy from the worker/ folder on Cloudflare Workers.
+// AIOU Coaching AI Worker — Cloudflare Workers AI (GLM-4.7-Flash)
+// Deploy from the worker/ folder. Configure the AI binding and AUTH_TOKEN secret.
 //
-// Secrets (Cloudflare dashboard or `wrangler secret put`):
-//   DEEPSEEK_API_KEY   required — your DeepSeek key, stays server side
-//   AUTH_TOKEN         required — one token, or many separated by commas
+// Required:
+//   Workers AI binding: AI
+//   Secret: AUTH_TOKEN (one token, or comma-separated tokens)
 //
-// The browser never sees the DeepSeek key. Tools send an X-Auth-Token header
-// that must match one of the tokens above; kai "IDs" = kai tokens.
+// No third-party model API key is required. The browser sends X-Auth-Token;
+// the token is checked here and never used as a provider credential.
 
-const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
-const MODELS = ['deepseek-chat', 'deepseek-reasoner'];
+const MODEL_ID = '@cf/zai-org/glm-4.7-flash';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -24,39 +23,44 @@ export default {
       return new Response(null, { headers: cors });
     }
 
-    // Health check: useful when the studio tests several Worker URLs at once.
     if (request.method === 'GET') {
       return json({
         ok: true,
-        service: 'aiou-coaching-tools',
-        models: MODELS,
+        service: 'aioucoaching',
+        provider: 'Cloudflare Workers AI',
+        model: MODEL_ID,
         authRequired: true,
-        tokens: countTokens(env)
-      }, 200);
+        tokens: countTokens(env),
+        aiBinding: !!env.AI
+      });
     }
 
     if (request.method !== 'POST') {
       return json({ error: 'Method not allowed. Use POST.' }, 405);
     }
 
-    if (!env.DEEPSEEK_API_KEY) {
-      return json({ error: 'Server setup incomplete: DEEPSEEK_API_KEY secret missing' }, 500);
+    if (!env.AI || typeof env.AI.run !== 'function') {
+      return json({ error: 'Workers AI binding missing. Configure the AI binding named AI.' }, 503);
     }
 
-    if (!String(env.AUTH_TOKEN || '').split(',').some((t) => t.trim())) {
-      return json({ error: 'Server setup incomplete: AUTH_TOKEN secret missing. Configure it before enabling AI requests.' }, 503);
+    if (!hasAuthTokens(env)) {
+      return json({ error: 'AUTH_TOKEN secret missing. Set it in Cloudflare Worker secrets.' }, 503);
     }
 
     if (!authorized(request, env)) {
       return json({ error: 'Unauthorized — X-Auth-Token galat hai ya missing' }, 401);
     }
 
-    // Best-effort abuse guard: per isolate (no KV needed), 40 calls / minute / IP.
     const limit = rateLimited(request);
     if (limit.blocked) {
       return new Response(JSON.stringify({ error: 'Bohat zyada requests — ek minute baad try karein' }), {
         status: 429,
-        headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': String(limit.retryAfter) }
+        headers: {
+          ...cors,
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          'Retry-After': String(limit.retryAfter)
+        }
       });
     }
 
@@ -71,104 +75,110 @@ export default {
       return json({ error: 'messages[] array is required' }, 400);
     }
 
-    const model = MODELS.includes(body.model) ? body.model : MODELS[0];
     const payload = {
-      model,
       messages: body.messages,
-      max_tokens: clamp(num(body.max_tokens, 4000), 16, 8192),
+      max_completion_tokens: clamp(
+        num(body.max_completion_tokens, num(body.max_tokens, 4000)),
+        16,
+        8192
+      ),
+      temperature: clamp(num(body.temperature, 0.7), 0, 2),
       stream: false
     };
 
-    // deepseek-reasoner rejects temperature (and JSON response_format) with
-    // "unsupported parameter", so send them only for deepseek-chat.
-    if (model !== 'deepseek-reasoner') {
-      payload.temperature = clamp(num(body.temperature, 0.7), 0, 2);
-      if (body.json === true) payload.response_format = { type: 'json_object' };
+    if (body.json === true) {
+      payload.response_format = { type: 'json_object' };
     }
+    if (Array.isArray(body.tools)) payload.tools = body.tools;
+    if (body.tool_choice !== undefined) payload.tool_choice = body.tool_choice;
 
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), Number(env.AI_TIMEOUT_MS) || 120000);
-
-      const r = await fetch(DEEPSEEK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${env.DEEPSEEK_API_KEY}`
-        },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      }).finally(() => clearTimeout(timeout));
-
-      const raw = await r.text();
-      let data;
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        return json({ error: 'DeepSeek ne JSON ke ilawa jawab diya', detail: raw.slice(0, 300) }, 502);
+      const result = await env.AI.run(MODEL_ID, payload);
+      if (result && Array.isArray(result.choices) && result.choices.length) {
+        return json({ ...result, model: MODEL_ID });
       }
 
-      if (!r.ok) {
-        return json({
-          error: data.error?.message || 'DeepSeek API error',
-          model,
-          status: r.status
-        }, r.status);
+      const text = extractText(result);
+      if (!text) {
+        return json({ error: 'GLM ne khali ya unsupported response diya', model: MODEL_ID }, 502);
       }
 
-      return json(data, 200);
-    } catch (e) {
-      const msg = e && e.name === 'AbortError' ? 'DeepSeek timeout' : 'Upstream error: ' + (e && e.message);
-      return json({ error: msg }, 504);
+      // Keep the OpenAI chat-completions shape expected by the existing tools.
+      return json({
+        id: 'glm-' + Date.now().toString(36),
+        object: 'chat.completion',
+        created: Math.floor(Date.now() / 1000),
+        model: MODEL_ID,
+        choices: [{
+          index: 0,
+          message: { role: 'assistant', content: text },
+          finish_reason: 'stop'
+        }],
+        usage: result && result.usage ? result.usage : {}
+      });
+    } catch (error) {
+      const message = error && error.message ? error.message : 'Unknown Workers AI error';
+      return json({ error: 'Cloudflare Workers AI error: ' + message, model: MODEL_ID }, 502);
     }
   }
 };
 
-// ---- light rate limit (per isolate; resets with the worker instance) --------
+function extractText(result) {
+  if (!result || typeof result !== 'object') return '';
+  if (typeof result.response === 'string') return result.response.trim();
+  if (typeof result.result === 'string') return result.result.trim();
+  if (typeof result.text === 'string') return result.text.trim();
+  return '';
+}
+
 const HITS = new Map();
 const WINDOW_MS = 60000;
 const MAX_PER_WINDOW = 40;
 
 function rateLimited(request) {
-  const ip =
-    request.headers.get('CF-Connecting-IP') ||
-    request.headers.get('X-Forwarded-For') ||
-    'unknown';
+  const ip = request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For') || 'unknown';
   const now = Date.now();
   const entry = HITS.get(ip);
 
   if (!entry || now - entry.start > WINDOW_MS) {
     HITS.set(ip, { start: now, count: 1 });
-    if (HITS.size > 5000) HITS.clear(); // keep memory bounded
+    if (HITS.size > 5000) HITS.clear();
     return { blocked: false };
   }
 
   entry.count += 1;
   if (entry.count > MAX_PER_WINDOW) {
-    return { blocked: true, retryAfter: Math.ceil((WINDOW_MS - (now - entry.start)) / 1000) };
+    return {
+      blocked: true,
+      retryAfter: Math.ceil((WINDOW_MS - (now - entry.start)) / 1000)
+    };
   }
   return { blocked: false };
 }
 
-function authorized(request, env) {
-  const configured = String(env.AUTH_TOKEN || '')
+function configuredTokens(env) {
+  return String(env.AUTH_TOKEN || '')
     .split(',')
-    .map((t) => t.trim())
+    .map((token) => token.trim())
     .filter(Boolean);
-  if (configured.length === 0) return false; // fail closed: never expose an unauthenticated API proxy
+}
+
+function hasAuthTokens(env) {
+  return configuredTokens(env).length > 0;
+}
+
+function authorized(request, env) {
   const sent = String(request.headers.get('X-Auth-Token') || '').trim();
-  return !!sent && configured.includes(sent);
+  return !!sent && configuredTokens(env).includes(sent);
 }
 
 function countTokens(env) {
-  return String(env.AUTH_TOKEN || '')
-    .split(',')
-    .map((t) => t.trim())
-    .filter(Boolean).length;
+  return configuredTokens(env).length;
 }
 
 function num(value, fallback) {
-  return typeof value === 'number' && isFinite(value) ? value : fallback;
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
 function clamp(value, min, max) {
@@ -178,6 +188,10 @@ function clamp(value, min, max) {
 function json(obj, status) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
-    headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: {
+      ...cors,
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store'
+    }
   });
 }
