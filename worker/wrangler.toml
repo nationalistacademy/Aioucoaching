@@ -8,8 +8,17 @@ binding = "AI"
 [vars]
 SUPABASE_URL = "https://tjfqkawhojobdartjoki.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_s2aZXakyUj-S-5hVZA4djQ_IZpFClWZ"
-ALLOWED_ORIGINS = "https://aioucoaching.blogspot.com,https://aioun-coaching.vercel.app,https://aioucoaching-3rqw3xtec-aioucoaching.vercel.app,https://aiou-coaching-ql3gz58q2-aioucoaching.vercel.app"
+ALLOWED_ORIGINS = "https://aioucoaching.blogspot.com,https://aioucoaching-lms.vercel.app,https://aioun-coaching.vercel.app,https://aioucoaching-3rqw3xtec-aioucoaching.vercel.app,https://aiou-coaching-ql3gz58q2-aioucoaching.vercel.app"
 
 # Deploy with: npx wrangler deploy
 # No Supabase secret/service-role key or shared Worker token is required.
 # Keep any future server-only credentials in Cloudflare Worker Secrets.
+
+[durable_objects]
+bindings = [
+  { name = "RATE_LIMITER", class_name = "RateLimiter" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
