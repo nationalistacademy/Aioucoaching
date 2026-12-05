@@ -4,13 +4,14 @@
   const $ = id => document.getElementById(id);
   const root = $('publicAnnouncementsManager');
   if (!root || !window.supabase || !window.AIOU_CMS_SUPABASE_URL || !window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY) return;
-  const client = window.supabase.createClient(window.AIOU_CMS_SUPABASE_URL, window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY);
+  const client = window.AIOU_CMS_CLIENT || window.supabase.createClient(window.AIOU_CMS_SUPABASE_URL, window.AIOU_CMS_SUPABASE_PUBLISHABLE_KEY);
   const form = $('publicAnnouncementForm');
   const list = $('publicAnnouncementsAdminList');
   const status = $('publicAnnouncementStatus');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   let canManage = false;
   let currentPersonId = null;
+  let activeUserId = null;
   let rows = [];
 
   function safeActionUrl(value) {
@@ -86,7 +87,9 @@
 
   async function initialize(session) {
     root.classList.add('hidden');
-    if (!session) return;
+    if (!session) { activeUserId = null; currentPersonId = null; canManage = false; return; }
+    if (activeUserId === session.user.id && canManage) { root.classList.remove('hidden'); return; }
+    activeUserId = session.user.id;
     const {data,error} = await client.rpc('get_my_access_context');
     let context = Array.isArray(data) ? data[0] : data;
     if (typeof context === 'string') { try { context = JSON.parse(context); } catch (_) { context = null; } }
