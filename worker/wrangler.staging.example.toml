@@ -1,0 +1,17 @@
+# Example-only configuration for an isolated Cloudflare staging Worker.
+# Copy this file to wrangler.staging.toml (ignored by Git), then replace BOTH
+# placeholders with credentials from a dedicated Supabase staging project.
+# Never point this config at the production Supabase project.
+# Do not deploy while placeholder values remain.
+
+name = "aiou-coaching-tools-staging"
+main = "worker.js"
+compatibility_date = "2026-12-05"
+
+[ai]
+binding = "AI"
+
+[vars]
+SUPABASE_URL = "https://YOUR-STAGING-PROJECT-REF.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "REPLACE_WITH_STAGING_PUBLISHABLE_KEY"
+ALLOWED_ORIGINS = "http://127.0.0.1:4173,https://YOUR-STAGING-APP.example"

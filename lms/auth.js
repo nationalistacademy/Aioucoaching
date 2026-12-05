@@ -92,6 +92,8 @@
       window.AIOU_SUPABASE_PUBLISHABLE_KEY,
       { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
     );
+    // Share the same client instance with any authenticated modules on this page.
+    window.aiouSupabase = supabaseClient;
   } catch (error) {
     showMessage(friendlyError(error));
     return;

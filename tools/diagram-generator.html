@@ -153,6 +153,9 @@ select option { background: #1e293b; color: #fff; }
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+<script src="../lms/supabase-config.js"></script>
+<script src="../js/ai-client.js"></script>
 <script>
 // Initialize Mermaid
 mermaid.initialize({ 
@@ -164,33 +167,14 @@ mermaid.initialize({
 // ==========================================
 // 🔑 WORKER CONFIGURATION
 // ==========================================
-const WORKER_URL = "https://aiou-tools.httpsnationalistacademygithubioassignmentwaly-toolsgener.workers.dev/";
-const AUTH_TOKEN = "";
+const WORKER_URL = 'https://aioucoaching.learnmaloomat.workers.dev/';
 
-/* ---- AIOU multi-ID: pehle studio ki shared ID list, warna built-in URL ---- */
-function aiouIDs() {
-  try {
-    var raw = JSON.parse(localStorage.getItem('aiou_ids_v2') || '[]');
-    var list = (Array.isArray(raw) ? raw : (raw && raw.ids) || []).filter(function (x) {
-      return x && x.enabled !== false && /^https?:\/\//.test(String(x.url || ''));
-    }).map(function (x) { return { name: x.name || 'ID', url: x.url, token: x.token || '' }; });
-    if (list.length) return list;
-  } catch (e) { /* localStorage band ho to built-in */ }
-  return [{ name: 'built-in', url: WORKER_URL, token: AUTH_TOKEN }];
-}
 async function aiouFetch(url, init) {
-  var ids = aiouIDs(), errs = [];
-  for (var i = 0; i < ids.length; i++) {
-    var id = ids[i];
-    var headers = Object.assign({}, (init && init.headers) || {}, { 'X-Auth-Token': id.token });
-    try {
-      var r = await fetch(id.url || url, Object.assign({}, init, { headers: headers }));
-      if (r.ok) return r;
-      errs.push(id.name + ': Worker ' + r.status);
-    } catch (e) { errs.push(id.name + ': ' + e.message); }
+  if (!window.AIOUAI || typeof window.AIOUAI.fetch !== 'function') {
+    throw new Error('Supabase AI client load nahi hua. Page refresh karein.');
   }
-  throw new Error('Koi ID kaam nahi kiya (' + errs.join(' | ') + '). Studio me Worker URL save karein.');
-} 
+  return window.AIOUAI.fetch(WORKER_URL, init);
+}
 
 // ==========================================
 // AI SYSTEM PROMPT (Mermaid Coder)
@@ -245,10 +229,9 @@ async function generateDiagram() {
             method: 'POST',
             headers: { 
                 'Content-Type': 'application/json',
-                'X-Auth-Token': AUTH_TOKEN 
-            },
+                },
             body: JSON.stringify({
-                model: 'deepseek-chat',
+                model: '@cf/zai-org/glm-4.7-flash',
                 messages: [
                     { role: 'system', content: SYSTEM_PROMPT },
                     { role: 'user', content: userPrompt }

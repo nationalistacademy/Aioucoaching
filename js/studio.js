@@ -1,10 +1,10 @@
 /* ==========================================================================
    AIOU Coaching — studio.js
-   The Multi-ID AI Studio app. Uses:
-     AIOU.store (IDs + settings)   AIOU.ai (DeepSeek via your Worker)
+   The authenticated AI Studio app. Uses:
+     AIOU.store (Worker profile + settings)   AIOU.ai (GLM via official Worker)
      AIOU.ui    (helpers)          AIOU.hub (tool grid)
 
-   Sections: 1 Multi-ID Response · 2 Study Helper · 3 Diagram
+   Sections: 1 AI Response · 2 Study Helper · 3 Diagram
              4 Assignment Builder · 5 All Tools
    ========================================================================== */
 (function (w, d) {
@@ -13,7 +13,7 @@
   var S = w.AIOU.store, AI = w.AIOU.ai, UI = w.AIOU.ui;
   var $ = UI.$, el = UI.el, add = UI.add;
 
-  var SECTIONS = ['Multi-ID Response', 'Study Helper', 'Diagram', 'Assignment', 'All Tools'];
+  var SECTIONS = ['AI Response', 'Study Helper', 'Diagram', 'Assignment', 'All Tools'];
   var current = 1;
   var diagramPng = null;
 
@@ -60,14 +60,14 @@
     var row = el('div', 'idrow', null, { dataset: { id: item.id } });
 
     var name = el('input', '', null, { value: item.name, placeholder: 'Naam', title: 'Pehchaan ke liye naam' });
-    var url = el('input', '', null, { value: item.url, placeholder: 'https://aiou-tools.xxxx.workers.dev/' });
-    var token = el('input', '', null, { value: item.token, placeholder: 'Auth token (optional)', type: 'password' });
+    var url = el('input', '', null, { value: item.url, placeholder: 'https://aioucoaching.learnmaloomat.workers.dev/' });
+    var auth = el('div', 'muted', 'Supabase login session se secure authentication');
 
     var sel = el('select', '', null, { title: 'Model' });
     S.MODELS.forEach(function (m) { add(sel, el('option', '', m.label, { value: m.value })); });
     sel.value = item.model;
 
-    var on = el('input', '', null, { type: 'checkbox', title: 'Is ID ko istemal karein' });
+    var on = el('input', '', null, { type: 'checkbox', title: 'Official AI connection enabled' });
     on.checked = item.enabled !== false;
 
     var del = el('button', 'del', '🗑', { type: 'button', title: 'ID hataayein' });
@@ -82,19 +82,18 @@
 
     name.addEventListener('input', function () { persist({ name: name.value }); });
     url.addEventListener('input', function () { persist({ url: url.value }); });
-    token.addEventListener('input', function () { persist({ token: token.value }); });
     sel.addEventListener('change', function () { persist({ model: sel.value }); });
     on.addEventListener('change', function () { persist({ enabled: on.checked }); });
     del.addEventListener('click', function () {
       S.removeId(item.id);
       row.remove();
       summary();
-      UI.toast('ID hata diya');
+      UI.toast('AI profile hata diya');
     });
 
     url.title = S.validUrl(item.url) ? '✅ ' + S.host(item.url) : '⚠️ Poora https:// URL likhein';
 
-    [name, url, token, sel, on, del].forEach(function (n) { add(row, n); });
+    [name, url, auth, sel, on, del].forEach(function (n) { add(row, n); });
     return row;
   }
 
@@ -103,7 +102,7 @@
     var mount = $('idList');
     UI.empty(mount);
     if (!list.length) {
-      add(mount, el('div', 'empty', 'Abhi koi ID save nahi hai. "+ Naya ID add karein" dabayein, Worker URL paste karein aur ek naam de dein.'));
+      add(mount, el('div', 'empty', 'Official GLM Worker connection ready nahi. Connection profile add karein.'));
     } else {
       list.forEach(function (item) { add(mount, idRow(item)); });
     }
@@ -115,8 +114,8 @@
     var ready = S.enabledIds();
     var bad = all.filter(function (x) { return x.enabled && !S.validUrl(x.url); }).length;
     var txt = all.length
-      ? ready.length + ' / ' + all.length + ' ID ready' + (bad ? ' · ' + bad + ' URL adhoora hai' : '')
-      : 'Koi ID nahi';
+      ? ready.length + ' / ' + all.length + ' connection ready' + (bad ? ' · ' + bad + ' URL adhoora hai' : '')
+      : 'Connection not configured';
     var pill = $('idSummary');
     pill.textContent = txt;
     pill.className = 'pill' + (ready.length ? '' : ' w');
@@ -126,11 +125,11 @@
     $('btnAddId').addEventListener('click', function () {
       S.addId({});
       renderIds();
-      UI.toast('Naya ID add ho gaya — URL paste karein');
+      UI.toast('Official GLM AI connection ready');
     });
 
     $('btnClearIds').addEventListener('click', function () {
-      if (!confirm('Saare IDs localStorage se hata dein?')) return;
+      if (!confirm('Saved AI profile localStorage se hata dein?')) return;
       S.setIds([]);
       renderIds();
       UI.toast('List saaf ho gayi');
@@ -139,7 +138,7 @@
     $('btnExportIds').addEventListener('click', function () {
       var blob = new w.Blob([S.exportIds()], { type: 'application/json' });
       UI.downloadBlob(blob, 'aiou-ids.json');
-      UI.toast('IDs file download ho gayi');
+      UI.toast('Connection settings export ho gayi');
     });
 
     $('btnImportIds').addEventListener('click', function () { $('importFile').click(); });
@@ -152,7 +151,7 @@
         try {
           S.importIds(String(reader.result));
           renderIds();
-          UI.toast('IDs import ho gayi');
+          UI.toast('Connection settings import ho gayi');
         } catch (e) { UI.toast('Import nahi ho saka: ' + e.message, 'err'); }
       };
       reader.readAsText(file);
@@ -169,21 +168,21 @@
       if (!x.enabled) return;
       if (S.validUrl(x.url)) ids.push(x); else bad.push(x.name);
     });
-    if (!ids.length) return UI.toast('Pehle kam az kam ek sahi Worker URL save karein', 'err');
+    if (!ids.length) return UI.toast('Official AI Worker connection configure karein', 'err');
     if (bad.length) UI.toast('URL adhoora: ' + bad.join(', '), 'err');
 
     var btn = $('btnPingAll');
     var old = btn.textContent;
     btn.disabled = true;
     btn.textContent = '⏳ Testing...';
-    UI.status($('runStatus'), ids.length + ' IDs ko chhota test bheja ja raha hai...', 'ld');
+    UI.status($('runStatus'), ids.length + ' official Worker ko chhota test bheja ja raha hai...', 'ld');
     renderResults(ids);
     AI.askAll(ids, { user: 'Reply with exactly this word and nothing else: OK', temperature: 0, maxTokens: 16 }, function (r) {
       if (cards[r.id]) cards[r.id].update(r);
     }).then(function (res) {
       var ok = res.filter(function (r) { return r.ok; }).length;
-      UI.status($('runStatus'), ok + ' / ' + res.length + ' IDs kaam kar rahe hain', ok ? 'ok' : 'err');
-      UI.toast(ok + '/' + res.length + ' IDs ready', ok ? 'ok' : 'err');
+      UI.status($('runStatus'), ok + ' / ' + res.length + ' connection test successful', ok ? 'ok' : 'err');
+      UI.toast(ok + '/' + res.length + ' connection test passed', ok ? 'ok' : 'err');
     })['catch'](function (e) {
       UI.status($('runStatus'), '❌ ' + e.message, 'err');
     }).then(function () {
@@ -192,7 +191,7 @@
     });
   }
 
-  /* ================= multi-ID run ====================================== */
+  /* ================= AI response ======================================= */
   var cards = {};
 
   function cardFor(id) {
@@ -283,13 +282,13 @@
 
   function runAll() {
     var ids = S.enabledIds();
-    if (!ids.length) return UI.toast('Pehle ek sahi Worker ID save karein', 'err');
+    if (!ids.length) return UI.toast('Official Worker connection check karein', 'err');
     var prompt = promptText();
     if (!prompt) return;
 
     var btn = $('btnRunAll');
     btn.disabled = true;
-    UI.status($('runStatus'), ids.length + ' IDs ko ek sath bheja ja raha hai...', 'ld');
+    UI.status($('runStatus'), 'Official GLM Worker ko prompt bheja ja raha hai...', 'ld');
     renderResults(ids);
 
     AI.askAll(ids, { user: prompt }, function (r) {
@@ -298,9 +297,9 @@
       var ok = res.filter(function (r) { return r.ok; });
       var fast = ok.slice().sort(function (a, b) { return a.ms - b.ms; })[0];
       UI.status($('runStatus'),
-        ok.length + ' / ' + res.length + ' jawab aa gaye' + (fast ? ' · sabse tez: ' + fast.name + ' (' + UI.fmtMs(fast.ms) + ')' : ''),
+        ok.length + ' / ' + res.length + ' jawab aa gaya' + (fast ? ' · sabse tez: ' + fast.name + ' (' + UI.fmtMs(fast.ms) + ')' : ''),
         ok.length ? 'ok' : 'err');
-      $('resultCount').textContent = ok.length + ' jawab · ' + res.length + ' ID';
+      $('resultCount').textContent = ok.length + ' jawab · ' + res.length + ' request';
     })['catch'](function (e) {
       UI.status($('runStatus'), '❌ ' + e.message, 'err');
     }).then(function () {
@@ -392,7 +391,7 @@
     b.disabled = true;
     b.textContent = '⏳ ...';
     tab(0);
-    UI.status($('st2'), 'AI soch raha hai (IDs par fallback chal raha hai)...', 'ld');
+    UI.status($('st2'), 'Official GLM AI jawab tayar kar raha hai...', 'ld');
     $('guide').textContent = 'Loading...';
 
     AI.ask({ system: TUTOR, user: a.p() }).then(function (r) {

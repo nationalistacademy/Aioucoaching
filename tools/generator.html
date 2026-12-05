@@ -39,10 +39,10 @@ iframe{width:100%;height:520px;border:1px solid var(--bd);border-radius:8px;back
 </head>
 <body><div class="w">
 <h1>🎓 AIOU Coaching — AI SEO Post Studio</h1>
-<p class="s">DeepSeek Worker · OSINT Research · SEO Score · JSON-LD @graph · Live Preview · <b>aioucoaching.blogspot.com</b></p>
+<p class="s">GLM AI Worker · SEO Research · SEO Score · JSON-LD @graph · Live Preview · <b>aioucoaching.blogspot.com</b></p>
 
 <div class="c ai" style="margin-bottom:16px"><h2>🔑 AI Configuration</h2>
-<div class="cf"><div><label>Worker URL</label><input id="workerUrl"></div><div><label>Auth Token</label><input id="authToken" type="password"></div><button class="b" onclick="saveCfg()">💾 Save</button></div>
+<div class="ib">🔐 Secure login: sign in to AIOU Coaching LMS in this browser. AI requests use your Supabase session; no shared token is stored.</div>
 <span class="pill w" id="cfg"></span></div>
 
 <div class="g3">
@@ -89,10 +89,13 @@ iframe{width:100%;height:520px;border:1px solid var(--bd);border-radius:8px;back
 <iframe id="pv" sandbox="allow-scripts allow-popups" style="display:none"></iframe>
 </div></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
+<script src="../lms/supabase-config.js"></script>
+<script src="../js/ai-client.js"></script>
 <script>
 const $=id=>document.getElementById(id),v=id=>$(id).value.trim();
 const SITE='https://aioucoaching.blogspot.com',BRAND='AIOU Coaching';
-const DEF={w:'https://aiou-tools.httpsnationalistacademygithubioassignmentwaly-toolsgener.workers.dev/',t:'aw-2026-secret-xyz789'};
+const DEF={w:'https://aioucoaching.learnmaloomat.workers.dev/'};
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const today=()=>new Date().toISOString().slice(0,10);
 const FL=[['basic','title','Page Title (H1) — 30-60 chars'],['basic','primaryKw','Primary Keyword'],['basic','secondaryKw','Secondary Keywords'],['basic','session','Session'],['basic','program','Program'],['basic','type','Type'],['basic','metaDesc','Meta Description (120-155)','t'],['basic','slug','URL Slug'],['basic','pubDate','Publish Date','date'],
@@ -112,7 +115,7 @@ document.addEventListener('input',autosave);
 $('title').addEventListener('blur',()=>{if(!v('slug'))$('slug').value=v('title').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')});
 
 /* CONFIG */
-function saveCfg(){localStorage.setItem('aw_worker',v('workerUrl'));localStorage.setItem('aw_token',v('authToken'));cfg()}
+function saveCfg(){localStorage.setItem('aw_worker',DEF.w);localStorage.removeItem('aw_token');cfg()}
 function cfg(){const w=localStorage.getItem('aw_worker')||DEF.w,s=$('cfg');try{s.textContent='✅ '+new URL(w).host;s.className='pill'}catch{s.textContent='⚠️ Invalid URL';s.className='pill w'}}
 const log=m=>{$('log').classList.add('on');$('log').textContent+=(m+'\n')};
 const st=(m,e)=>{$('st').textContent=m;$('st').className=e?'e':''};
@@ -125,15 +128,14 @@ const OSYS=`You are an OSINT & SEO research analyst for ${BRAND} (Pakistan, AIOU
 {"primaryKw":"","secondaryKw":["..."],"longTail":["..."],"intent":"search intent summary","titles":["3 options max 60 chars"],"metas":["2 options max 155 chars"],"faqs":[{"q":"","a":""}],"gaps":["angles competitors usually miss"],"entities":["AIOU terms, programs, course codes"],"risks":["accuracy/policy risks"],"verify":["items to check manually on aiou.edu.pk"]}`;
 let OS=null;
 function parseJ(s){s=s.trim().replace(/^```(?:json)?\s*/i,'').replace(/```$/,'').trim();const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a)s=s.slice(a,b+1);try{return JSON.parse(s)}catch{return JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}}
-async function ai(sys,user){const w=localStorage.getItem('aw_worker')||DEF.w,t=localStorage.getItem('aw_token')||DEF.t;
-const r=await fetch(w,{method:'POST',headers:{'Content-Type':'application/json','X-Auth-Token':t},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:sys},{role:'user',content:user}],json:true,temperature:.7,max_tokens:8000})});
+async function ai(sys,user){const r=await window.AIOUAI.fetch(DEF.w,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'@cf/zai-org/glm-4.7-flash',messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:.7,max_tokens:1200})});
 if(!r.ok)throw new Error('Worker '+r.status+': '+(await r.text()).slice(0,200));const d=await r.json();if(d.error)throw new Error(d.error);
 const c=d.choices?.[0]?.message?.content;if(!c)throw new Error('Empty AI response');return parseJ(c)}
 async function run(id,fn){const b=$(id),o=b.textContent;b.disabled=true;b.textContent='⏳ Thinking...';$('log').textContent='';try{await fn()}catch(e){console.error(e);log('❌ '+e.message);st('❌ '+e.message,1)}finally{b.disabled=false;b.textContent=o}}
 async function agent(mode){let u;
 if(mode==='topic'){const t=v('aiTopic');if(!t)throw new Error('Topic likhein');u=`Generate JSON for:\n${t}\n\nNotes:\n${v('aiNotes')}\n\n${OS?'OSINT research (keywords, questions, gaps use karo):\n'+JSON.stringify(OS)+'\n\n':''}Pure JSON only.`}
 else{const c=v('aiContent');if(!c)throw new Error('Content paste karein');u=`Reformat into JSON:\n"""\n${c.slice(0,8000)}\n"""\nPure JSON only.`}
-log('📡 DeepSeek call...');const o=await ai(SYS,u);log('✅ Parsed, form fill ho raha hai');fill(o);st('✅ AI fill complete')}
+log('📡 GLM AI call...');const o=await ai(SYS,u);log('✅ Parsed, form fill ho raha hai');fill(o);st('✅ AI fill complete')}
 function fill(o){load({...o,courses:(o.courses||[]).map(c=>[c.code,c.book,c.a1||'',c.a2||'']),deadlines:(o.deadlines||[]).map(d=>[d.label,d.date]),faqs:(o.faqs||[]).map(f=>[f.q,f.a]),links:(o.links||[]).map(l=>[l.label,l.url]),images:[['','']],homeUrl:SITE+'/',pubDate:v('pubDate')||today()});autosave()}
 async function osint(){const t=v('osTopic')||v('primaryKw');if(!t)throw new Error('OSINT topic likhein');log('🕵️ OSINT analysis...');
 OS=await ai(OSYS,`Research for: ${t}\nAudience: AIOU students in Pakistan. Pure JSON only.`);
@@ -216,7 +218,7 @@ function importJ(i){const f=i.files[0];if(!f)return;f.text().then(t=>{try{load(J
 function clr(){if(!confirm('Sab fields clear karein?'))return;load({});F.forEach(f=>$(f).value='');$('out').value='';HEAD=BODY='';localStorage.removeItem('ac_draft');$('homeUrl').value=SITE+'/';autosave()}
 
 /* INIT */
-$('workerUrl').value=localStorage.getItem('aw_worker')||DEF.w;$('authToken').value=localStorage.getItem('aw_token')||DEF.t;cfg();
+localStorage.removeItem('aw_token');localStorage.setItem('aw_worker',DEF.w);cfg();
 try{load(JSON.parse(localStorage.getItem('ac_draft')||'{}'))}catch{load({})}
 if(!v('homeUrl'))$('homeUrl').value=SITE+'/';if(!v('pubDate'))$('pubDate').value=today();
 score();links();
