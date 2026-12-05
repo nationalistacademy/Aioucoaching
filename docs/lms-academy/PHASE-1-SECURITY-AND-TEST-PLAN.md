@@ -1,73 +1,103 @@
 # Phase 1 — Security and Test Plan
 
-**Status:** test design only. No tests have been run against a staging database yet.
+**Status:** isolated local CI harness added; hosted staging and real-account tests remain pending.
 
-## 1. Security finding from read-only LMS inspection
+## 1. Research findings from the connected LMS project
 
-The live LMS grants inspection showed `anon` and `authenticated` with broad table privileges on the existing `public.courses` and `public.tutor_directory`, including `TRUNCATE`, `TRIGGER` and `REFERENCES`. Existing RLS policies limit ordinary row operations, but PostgreSQL RLS does not govern `TRUNCATE`. The standard PostgREST browser API does not expose arbitrary SQL/DDL, so this inspection alone does not prove a remotely exploitable truncate path; the grants are nevertheless unnecessary for public-read/admin-write catalogue tables and should be removed as a least-privilege correction before relying on the LMS catalogue.
+Read-only inspection of the connected LMS Supabase project found these pre-existing items:
 
-Proposed correction is included at the top of `PHASE-1-SCHEMA-DRAFT.sql`. It is not applied.
+1. Existing `public.courses` and `public.tutor_directory` have broader-than-needed grants for `anon` and `authenticated`, including `TRUNCATE`, `TRIGGER` and `REFERENCES`. RLS does not govern `TRUNCATE`. The ordinary PostgREST browser API does not expose arbitrary SQL/DDL, so this metadata finding does not establish a direct remote truncate exploit. Do not change these grants as part of the academy schema migration. First inventory existing admin/CMS writes and policies, then prepare a separate least-privilege migration with regression tests.
 
-## 2. Required database tests
+2. Supabase Security Advisor reports:
+   - A signed-in-callable `SECURITY DEFINER` function: `public.admin_update_student_details(p_student_id uuid, p_updates jsonb)`.
+   - Three functions in the `college` schema with mutable search paths: `deny_audit_mutation`, `lock_published_marks`, and `touch_updated_at`.
+   - Leaked-password protection disabled.
+   
+   These are pre-existing project findings, not introduced by this academy work. Review each function's intended caller and exact EXECUTE grants before changing anything. References:
+   - https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
+   - https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable
+   - https://supabase.com/docs/guides/auth/password-security
 
-Run on isolated staging only, using Supabase pgTAP (`supabase test db`) and separate identities. The tests must assert both allowed and denied outcomes.
+3. The connected LMS project currently has only its default branch listed, with branch status `MIGRATIONS_FAILED`. Creating a hosted development branch requires explicit cost confirmation. No branch was created and no branch cost was incurred.
 
-| Test identity | Operation | Expected result |
+## 2. Isolated local database CI
+
+The new GitHub Actions workflow `.github/workflows/lms-academy-db-tests.yml`:
+- Creates a temporary Supabase project under the GitHub runner's temporary directory.
+- Uses `supabase migration new` to generate a disposable migration filename.
+- Copies only the academy schema proposal into that temporary migration.
+- Starts a local Supabase stack and runs pgTAP tests.
+- Stops the temporary stack after the job.
+- Does not link to or connect to the hosted LMS or CMS projects.
+
+This is a local ephemeral database test, not a hosted staging test. The workflow's first run must pass before claiming the SQL has been validated.
+
+## 3. Database allow/deny coverage
+
+The pgTAP suite checks:
+
+| Identity | Operation | Expected |
 |---|---|---|
-| `anon` | Read published offering | Allowed |
-| `anon` | Read draft/archived offering | No rows |
-| `anon` | Insert/update/delete offering | Denied by grants |
-| Student A | Read published offerings | Allowed |
+| Anonymous | Read published offering | Allowed |
+| Anonymous | Read draft/archived offering | No rows |
+| Anonymous | Insert offering | Denied by grants |
+| Student A | Read published offering | Allowed |
 | Student A | Read draft offering | No rows |
-| Student A | Create own pending request for open offering | Allowed |
-| Student A | Create request using Student B's user ID | Denied |
-| Student A | Create request with status `accepted` | Denied |
-| Student A | Create request for draft/closed offering | Denied |
-| Student A | Read Student B's request | No rows |
-| Student A | Update reviewer/status fields | Denied by grants/RLS |
+| Student A | Submit own pending request for open offering | Allowed |
+| Student A | Submit request using Student B's ID | Denied |
+| Student A | Submit request with accepted status | Denied |
 | Student A | Duplicate request for same offering | Unique constraint rejects |
-| Admin | Create/edit/publish offering | Allowed |
-| Admin | Read all requests and review one | Allowed |
-| Student A | Read admin-only review data for another student | No rows |
+| Student A | Read Student B's request | No rows |
+| Student A | Approve own request | No rows |
+| Student B | Read Student A's request | No rows |
+| Admin | Create draft/published offering | Allowed |
+| Admin | Read all offerings and requests | Allowed |
+| Admin | Accept a request | Allowed |
+| Student | Delete request | Denied |
 
-Also assert that `anon` and `authenticated` do not retain `TRUNCATE`, `TRIGGER`, `REFERENCES` or `DELETE` on the public catalogue tables after the least-privilege correction.
+The suite also checks table existence, RLS activation and minimum grants.
 
-## 3. Browser tests
+## 4. Browser tests still required
 
 - Catalogue loads published offerings only.
 - Search/filter by category, institution, programme and delivery mode.
 - Draft and archived records never appear to signed-out or student accounts.
-- Student sign-in is required before request submission.
-- Double-click/retry does not create duplicate requests; unique constraint error is handled clearly.
+- Sign-in is required before request submission.
+- Duplicate request retries are handled clearly.
 - Student sees only their own request history.
-- Admin-only page rejects a normal student even if the page URL is typed directly.
+- Admin-only controls reject a normal student even if the URL is entered directly.
 - Form validates title/message lengths and schedule display; no untrusted HTML is injected.
-- Empty, loading, network error, successful submission and duplicate-request states are tested.
+- Empty, loading, error, success and duplicate-request states are tested.
 - Mobile 390px and desktop 1365px; keyboard-only flow; visible focus; reduced motion.
 - Urdu/English mixed text, RTL/LTR layout and Asia/Karachi time display are tested.
 
-## 4. Real-account E2E
+## 5. Hosted staging and real-account E2E
 
-Use a non-production staging project and three dedicated accounts: Student A, Student B and Admin. Do not use real student accounts or production credentials. Confirm the admin role is assigned through trusted `app_metadata`, not user-editable `user_metadata`.
+After a staging target is explicitly provisioned:
+- Use three non-production accounts: Student A, Student B and Admin.
+- Assign admin only through trusted `app_metadata`, never user-editable `user_metadata`.
+- Verify the project's Data API exposure settings separately from grants/RLS.
+- Run the schema migration, pgTAP, security/performance advisors and client-level E2E.
+- Never use production student accounts for test fixtures.
 
-## 5. Supabase release checks
+## 6. Supabase release checks
 
-- Verify the project exposes the new public tables through the Data API; do not assume new tables are auto-exposed.
+- Verify Data API exposure settings; do not assume new public tables are auto-exposed.
 - Verify grants and RLS separately.
 - Run `supabase test db`.
 - Run Supabase security and performance advisors.
 - Review indexes for all columns used in RLS predicates and list filters.
 - Confirm no service-role key or secret is shipped to browser code.
 
-## 6. Rollback
+## 7. Rollback
 
 Before production approval, prepare a separate down/rollback script. Do not drop student requests or course records as a rollback shortcut. Prefer disabling publication and reverting UI first. Any production schema rollback requires explicit owner approval and a backup/restore plan.
 
-## 7. Not performed
+## 8. Not performed
 
-- No migration generated or applied.
-- No production database writes.
+- No hosted staging branch created; cost confirmation was not obtained.
+- No migration applied to LMS or CMS hosted databases.
 - No new Data API exposure setting.
-- No UI or payment integration deployed.
+- No payment or course-content entitlement integration.
 - No live student/tutor account tested.
-- No payment provider account or merchant credentials configured.
+- No production privilege, Auth, Worker, Blogger or Vercel changes.
