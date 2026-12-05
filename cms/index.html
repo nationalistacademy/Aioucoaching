@@ -56,7 +56,7 @@
     <div><label for="publicAnnouncementStatusSelect">Publication status</label><select id="publicAnnouncementStatusSelect" class="form-select"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></div>
     <div class="wide"><label for="publicAnnouncementSummary">Short summary (optional)</label><input id="publicAnnouncementSummary" class="form-control" maxlength="320"></div>
     <div class="wide"><label for="publicAnnouncementBody">Full announcement</label><textarea id="publicAnnouncementBody" class="form-control" rows="4" maxlength="10000" required></textarea></div>
-    <div><label for="publicAnnouncementActionUrl">Related link (optional, HTTPS or relative path)</label><input id="publicAnnouncementActionUrl" class="form-control" type="url" placeholder="https://example.com/resource"></div>
+    <div><label for="publicAnnouncementActionUrl">Related link (optional, HTTPS or relative path)</label><input id="publicAnnouncementActionUrl" class="form-control" type="text" placeholder="https://example.com/resource"></div>
     <div><label for="publicAnnouncementExpiry">Expiry date (optional)</label><input id="publicAnnouncementExpiry" class="form-control" type="datetime-local"></div>
     <div class="wide public-announcement-actions"><button id="publicAnnouncementSave" class="btn btn-primary" type="submit">Save announcement</button><button id="publicAnnouncementCancel" class="btn btn-outline-secondary hidden" type="button">Cancel edit</button><span id="publicAnnouncementStatus" class="muted" aria-live="polite"></span></div>
   </form>
