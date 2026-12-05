@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Admin management for AIOU Coaching Academy offerings and enrollment requests.">
+<title>AIOU Coaching — Academy Admin</title>
+<link rel="stylesheet" href="./glass-ui.css">
+<style>
+:root{--ad-ink:#f7f7fa;--ad-muted:#c3c4cc;--ad-line:rgba(255,255,255,.16);--ad-glass:rgba(255,255,255,.09);--ad-orange:#f67938}
+*{box-sizing:border-box}body{margin:0;color:var(--ad-ink);font:15px/1.6 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 10% 0%,rgba(246,121,56,.24),transparent 34%),#121318}
+.ad-shell{width:min(1240px,100%);margin:auto;padding:clamp(12px,3vw,30px)}
+.ad-top,.ad-panel{border:1px solid var(--ad-line);background:var(--ad-glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 55px rgba(0,0,0,.18);border-radius:20px}
+.ad-top{padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.ad-brand{font-size:12px;letter-spacing:.14em;font-weight:900;color:#ffb48b}.ad-top h1{font-size:clamp(25px,4vw,36px);margin:5px 0}.ad-muted{color:var(--ad-muted)}.ad-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ad-btn{min-height:44px;padding:10px 15px;border:1px solid transparent;border-radius:11px;background:var(--ad-orange);color:#fff;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.ad-btn.secondary{background:rgba(255,255,255,.08);border-color:var(--ad-line);color:#fff}.ad-btn:disabled{opacity:.55;cursor:wait}
+.ad-alert{margin:14px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(246,121,56,.28);background:rgba(246,121,56,.14);color:#ffe0ce}.ad-alert.error{background:rgba(190,35,35,.16);border-color:rgba(255,100,100,.3);color:#ffd4d4}.ad-alert.success{background:rgba(25,160,95,.16);border-color:rgba(25,160,95,.3);color:#baf3d2}.ad-alert[hidden]{display:none}
+.ad-grid{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,1.5fr);gap:14px;margin-top:14px;align-items:start}.ad-panel{padding:20px}.ad-panel h2{font-size:19px;margin:0 0 14px}
+.ad-form{display:grid;grid-template-columns:1fr 1fr;gap:11px}.ad-field{min-width:0}.ad-field.full{grid-column:1/-1}.ad-field label{display:block;margin:0 0 6px;font-size:12px;font-weight:850;color:#e5e5eb}.ad-field input,.ad-field select,.ad-field textarea{width:100%;min-height:43px;padding:10px 11px;border:1px solid var(--ad-line);border-radius:10px;background:rgba(12,13,18,.65);color:#fff;font:inherit}.ad-field textarea{min-height:90px;resize:vertical}
+.ad-list{display:grid;gap:9px}.ad-item{border:1px solid var(--ad-line);border-radius:14px;padding:13px;background:rgba(255,255,255,.035)}.ad-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.ad-item h3{margin:0;font-size:15px}.ad-item p{margin:5px 0;color:var(--ad-muted);font-size:12px}.ad-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.ad-tag{border:1px solid var(--ad-line);border-radius:99px;padding:3px 8px;font-size:10px;color:#ffe0ce}.ad-status{font-size:11px;font-weight:900;text-transform:capitalize;color:#ffd1b8}.ad-status.accepted{color:#a6f0c8}.ad-status.declined{color:#ffc0c0}.ad-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.ad-row .ad-btn{min-height:38px;padding:7px 11px;font-size:12px}.ad-row .danger{background:rgba(185,55,55,.2);border-color:rgba(255,120,120,.24)}
+.ad-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.ad-tabs button{min-height:40px;border:1px solid var(--ad-line);border-radius:10px;background:transparent;color:#fff;padding:8px 13px;cursor:pointer;font-weight:800}.ad-tabs button[aria-pressed=true]{background:rgba(246,121,56,.22);border-color:rgba(246,121,56,.45)}
+.ad-empty{padding:18px;border:1px dashed var(--ad-line);border-radius:13px;color:var(--ad-muted);font-size:13px}.ad-terms{font-size:12px;color:var(--ad-muted);line-height:1.65;margin-top:12px}
+@media(max-width:900px){.ad-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.ad-shell{padding:10px}.ad-top,.ad-panel{padding:15px}.ad-form{grid-template-columns:1fr}.ad-field.full{grid-column:auto}.ad-item-head{display:block}}
+</style>
+</head>
+<body>
+<main class="ad-shell">
+<header class="ad-top"><div><div class="ad-brand">AIOU COACHING · ADMIN WORKSPACE</div><h1>Academy management</h1><div class="ad-muted" id="identity">Checking trusted admin access…</div></div><div class="ad-actions"><a class="ad-btn secondary" href="./academy.html">Student catalogue</a><button class="ad-btn secondary" id="logout" type="button">Logout</button></div></header>
+<div id="notice" class="ad-alert" role="status" aria-live="polite" hidden></div>
+<div id="workspace" class="ad-grid" hidden>
+<section class="ad-panel"><h2>Create academy offering</h2>
+<form id="offeringForm" class="ad-form">
+<div class="ad-field full"><label for="title">Offering title</label><input id="title" maxlength="160" required minlength="3" placeholder="e.g. Research Skills Workshop"></div>
+<div class="ad-field full"><label for="slug">Unique URL slug</label><input id="slug" maxlength="100" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="research-skills-workshop"></div>
+<div class="ad-field full"><label for="summary">Short summary</label><input id="summary" maxlength="320" minlength="10" required placeholder="What will learners achieve?"></div>
+<div class="ad-field full"><label for="description">Description</label><textarea id="description" maxlength="5000" placeholder="Learning outcomes, prerequisites and delivery details."></textarea></div>
+<div class="ad-field"><label for="institution">University / institution</label><input id="institution" maxlength="160" placeholder="Optional"></div>
+<div class="ad-field"><label for="programme">Programme</label><input id="programme" maxlength="160" placeholder="Optional"></div>
+<div class="ad-field"><label for="courseCode">Course code</label><input id="courseCode" maxlength="40" placeholder="Optional"></div>
+<div class="ad-field"><label for="category">Category</label><select id="category" required><option value="subject_tutoring">Subject tutoring</option><option value="exam_preparation">Exam preparation</option><option value="academic_skills">Academic skills</option><option value="research_skills">Research skills</option><option value="digital_skills">Digital skills</option></select></div>
+<div class="ad-field"><label for="delivery">Delivery mode</label><select id="delivery" required><option value="live_group">Live group</option><option value="one_to_one">One-to-one</option><option value="self_paced">Self-paced</option><option value="hybrid">Hybrid</option></select></div>
+<div class="ad-field"><label for="language">Language</label><select id="language"><option value="Bilingual">Bilingual</option><option>Urdu</option><option>English</option><option>Other</option></select></div>
+<div class="ad-field"><label for="fee">Fee (PKR)</label><input id="fee" type="number" min="0" max="99999999" step="1" value="0" required></div>
+<div class="ad-field"><label for="starts">Start date</label><input id="starts" type="datetime-local"></div>
+<div class="ad-field"><label for="ends">End date</label><input id="ends" type="datetime-local"></div>
+<div class="ad-field full"><label for="schedule">Schedule / timing (Pakistan time)</label><input id="schedule" maxlength="240" placeholder="e.g. Sat & Sun, 7:00–8:30 PM PKT"></div>
+<div class="ad-field"><label for="opens">Enrollment opens</label><input id="opens" type="datetime-local"></div>
+<div class="ad-field"><label for="closes">Enrollment closes</label><input id="closes" type="datetime-local"></div>
+<div class="ad-field full"><button class="ad-btn" id="create" type="submit">Save as draft</button></div>
+</form>
+<p class="ad-terms">New offerings are saved as drafts. Review tutor availability, schedule, fee and refund terms before publishing. Do not describe this independent academy as an official university service.</p>
+</section>
+<section class="ad-panel"><h2>Offerings & enrollment requests</h2>
+<div class="ad-tabs" role="group" aria-label="Admin list view"><button type="button" data-view="requests" aria-pressed="true">Enrollment requests</button><button type="button" data-view="offerings" aria-pressed="false">Offerings</button></div>
+<div id="list" class="ad-list"><div class="ad-empty">Loading admin data…</div></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let db=null,admin=null,offerings=[],requests=[],view='requests';
+ const names={subject_tutoring:'Subject tutoring',exam_preparation:'Exam preparation',academic_skills:'Academic skills',research_skills:'Research skills',digital_skills:'Digital skills',live_group:'Live group',one_to_one:'One-to-one',self_paced:'Self-paced',hybrid:'Hybrid'};
+ function notice(message,type){const el=$('notice');el.textContent=message;el.className='ad-alert'+(type?' '+type:'');el.hidden=false}
+ function iso(id){const v=$(id).value;return v?new Date(v).toISOString():null}
+ function draw(){
+  const box=$('list');
+  if(view==='requests'){
+   if(!requests.length){box.innerHTML='<div class="ad-empty">No enrollment requests found.</div>';return}
+   box.innerHTML=requests.map(r=>'<article class="ad-item"><div class="ad-item-head"><div><h3>'+esc(r.offering_title||'Academy offering')+'</h3><p>Student: '+esc(r.student_email||r.student_id)+' · '+esc(new Date(r.created_at).toLocaleString())+'</p></div><span class="ad-status '+esc(r.status)+'">'+esc(r.status)+'</span></div><p>'+esc(r.student_message||'No message provided.')+'</p>'+(r.status==='pending'?'<div class="ad-row"><button class="ad-btn" type="button" data-review="accepted" data-id="'+esc(r.id)+'">Accept request</button><button class="ad-btn danger" type="button" data-review="declined" data-id="'+esc(r.id)+'">Decline</button></div>':'<p>Reviewed: '+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'—')+'</p>')+'</article>').join('');
+   box.querySelectorAll('[data-review]').forEach(btn=>btn.addEventListener('click',()=>review(btn.dataset.id,btn.dataset.review,btn)));
+  }else{
+   if(!offerings.length){box.innerHTML='<div class="ad-empty">No academy offerings created yet.</div>';return}
+   box.innerHTML=offerings.map(o=>'<article class="ad-item"><div class="ad-item-head"><div><h3>'+esc(o.title)+'</h3><p>'+esc(o.slug)+' · PKR '+esc(Number(o.fee_amount||0).toLocaleString('en-PK'))+'</p></div><span class="ad-status">'+esc(o.status)+'</span></div><p>'+esc(o.summary)+'</p><div class="ad-meta"><span class="ad-tag">'+esc(names[o.category]||o.category)+'</span><span class="ad-tag">'+esc(names[o.delivery_mode]||o.delivery_mode)+'</span></div><div class="ad-row">'+(o.status==='draft'?'<button class="ad-btn" type="button" data-publish="'+esc(o.id)+'">Publish</button>':'')+(o.status==='published'?'<button class="ad-btn secondary" type="button" data-archive="'+esc(o.id)+'">Archive</button>':'')+'</div></article>').join('');
+   box.querySelectorAll('[data-publish]').forEach(btn=>btn.addEventListener('click',()=>setOfferingStatus(btn.dataset.publish,'published',btn)));
+   box.querySelectorAll('[data-archive]').forEach(btn=>btn.addEventListener('click',()=>setOfferingStatus(btn.dataset.archive,'archived',btn)));
+  }
+ }
+ async function load(){
+  const [o,r]=await Promise.all([
+   db.from('academy_offerings').select('id,slug,title,summary,category,delivery_mode,fee_amount,currency,status,created_at').order('created_at',{ascending:false}),
+   db.from('academy_enrollment_requests').select('id,offering_id,student_id,student_message,status,reviewed_at,created_at,academy_offerings(title)').order('created_at',{ascending:false})
+  ]);
+  if(o.error)throw o.error;if(r.error)throw r.error;
+  offerings=o.data||[];
+  requests=(r.data||[]).map(x=>({id:x.id,offering_id:x.offering_id,student_id:x.student_id,student_message:x.student_message,status:x.status,reviewed_at:x.reviewed_at,created_at:x.created_at,offering_title:x.academy_offerings&&x.academy_offerings.title}));
+  draw();
+ }
+ async function review(id,status,button){
+  button.disabled=true;
+  try{
+   const result=await db.from('academy_enrollment_requests').update({status:status,reviewed_by:admin.id,reviewed_at:new Date().toISOString()}).eq('id',id).eq('status','pending').select('id').maybeSingle();
+   if(result.error)throw result.error;
+   if(!result.data)throw new Error('Request status changed or permission denied. Refresh and try again.');
+   notice('Request '+status+'. Reviewer and timestamp recorded. No payment or paid-content access was activated.','success');
+   await load();
+  }catch(e){notice(e.message||'Could not review request.','error')}finally{button.disabled=false}
+ }
+ async function setOfferingStatus(id,status,button){
+  button.disabled=true;
+  try{
+   const result=await db.from('academy_offerings').update({status:status}).eq('id',id).select('id').maybeSingle();
+   if(result.error)throw result.error;if(!result.data)throw new Error('Offering update was not applied.');
+   notice('Offering status updated: '+status+'.','success');await load();
+  }catch(e){notice(e.message||'Offering update failed.','error')}finally{button.disabled=false}
+ }
+ $('offeringForm').addEventListener('submit',async e=>{
+  e.preventDefault();const button=$('create');button.disabled=true;button.textContent='Saving…';
+  try{
+   const title=$('title').value.trim(),slug=$('slug').value.trim();
+   if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))throw new Error('Slug must use lowercase letters, numbers and hyphens.');
+   if($('ends').value&&$('starts').value&&new Date($('ends').value)<=new Date($('starts').value))throw new Error('End date must be later than start date.');
+   if($('closes').value&&$('opens').value&&new Date($('closes').value)<new Date($('opens').value))throw new Error('Enrollment close must not be earlier than open.');
+   const payload={title:title,slug:slug,summary:$('summary').value.trim(),description:$('description').value.trim(),institution_name:$('institution').value.trim()||null,programme_name:$('programme').value.trim()||null,course_code:$('courseCode').value.trim()||null,category:$('category').value,delivery_mode:$('delivery').value,language:$('language').value.trim(),fee_amount:Number($('fee').value),currency:'PKR',starts_at:iso('starts'),ends_at:iso('ends'),schedule_summary:$('schedule').value.trim()||null,enrollment_opens_at:iso('opens'),enrollment_closes_at:iso('closes'),timezone:'Asia/Karachi',status:'draft'};
+   const result=await db.from('academy_offerings').insert(payload).select('id').single();if(result.error)throw result.error;
+   $('offeringForm').reset();$('fee').value='0';$('language').value='Bilingual';notice('Offering saved as draft. It is not visible in the student catalogue until published.','success');await load();view='offerings';selectView();
+  }catch(error){notice(error.message||'Could not save offering.','error')}
+  finally{button.disabled=false;button.textContent='Save as draft'}
+ });
+ function selectView(){document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));draw()}
+ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;selectView()}));
+ $('logout').addEventListener('click',async()=>{await db.auth.signOut({scope:'local'});location.replace('./signin-signup.html')});
+ async function init(){
+  if(!window.supabase||!window.AIOU_SUPABASE_URL||!window.AIOU_SUPABASE_PUBLISHABLE_KEY)throw new Error('LMS configuration is missing.');
+  db=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
+  const auth=await db.auth.getUser();admin=auth.data&&auth.data.user||null;
+  if(!admin){location.replace('./signin-signup.html');return}
+  if(admin.app_metadata&&admin.app_metadata.role!=='admin')throw new Error('Access denied. A trusted app_metadata.role = admin claim is required.');
+  $('identity').textContent=admin.email+' · Trusted administrator';
+  await load();$('workspace').hidden=false;
+ }
+ init().catch(e=>{notice(e.message||'Admin workspace could not load.','error');$('identity').textContent='Access not available';});
+})();
+</script>
+</body>
+</html>
