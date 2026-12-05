@@ -1,0 +1,63 @@
+name: LMS Academy Database Draft Tests
+
+on:
+  pull_request:
+    paths:
+      - "docs/lms-academy/PHASE-1-SCHEMA-DRAFT.sql"
+      - "tests/supabase/academy_phase1_test.sql"
+      - ".github/workflows/lms-academy-db-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lms-academy-db-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  academy-db-tests:
+    name: Isolated Supabase schema and RLS tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+
+      - name: Generate temporary migration with Supabase CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          TEST_DIR="${RUNNER_TEMP}/academy-supabase"
+          mkdir -p "$TEST_DIR"
+          cd "$TEST_DIR"
+          supabase init
+          supabase migration new academy_phase1_foundation
+          MIGRATION="$(find supabase/migrations -maxdepth 1 -type f -name '*_academy_phase1_foundation.sql' -print -quit)"
+          test -n "$MIGRATION"
+          cp "$GITHUB_WORKSPACE/docs/lms-academy/PHASE-1-SCHEMA-DRAFT.sql" "$MIGRATION"
+          mkdir -p supabase/tests
+          cp "$GITHUB_WORKSPACE/tests/supabase/academy_phase1_test.sql" supabase/tests/academy_phase1_test.sql
+          echo "ACADEMY_SUPABASE_DIR=$TEST_DIR" >> "$GITHUB_ENV"
+
+      - name: Start isolated local Supabase stack
+        working-directory: ${{ runner.temp }}/academy-supabase
+        run: supabase start
+
+      - name: Apply temporary migration locally
+        working-directory: ${{ runner.temp }}/academy-supabase
+        run: supabase db reset
+
+      - name: Run pgTAP database and RLS tests
+        working-directory: ${{ runner.temp }}/academy-supabase
+        run: supabase test db
+
+      - name: Stop local Supabase stack
+        if: always()
+        working-directory: ${{ runner.temp }}/academy-supabase
+        run: supabase stop --no-backup
