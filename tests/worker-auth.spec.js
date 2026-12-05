@@ -79,6 +79,31 @@ function postRequest({ token, origin = 'https://aioucoaching.blogspot.com', body
 }
 
 test.describe('Cloudflare AI Worker authentication and entitlements', () => {
+  test('returns a minimal public health response without exposing configuration', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(new Request('https://worker.test/', { method: 'GET' }), h.env);
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body).toMatchObject({
+      ok: true,
+      service: 'aioucoaching',
+      provider: 'Cloudflare Workers AI',
+      model: '@cf/zai-org/glm-4.7-flash',
+      authRequired: true
+    });
+    expect(JSON.stringify(body)).not.toContain('SUPABASE');
+    expect(h.calls).toHaveLength(0);
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('rejects unsupported HTTP methods without contacting Supabase or AI', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(new Request('https://worker.test/', { method: 'PUT' }), h.env);
+    expect(response.status).toBe(405);
+    expect((await response.json()).error).toContain('Use POST');
+    expect(h.calls).toHaveLength(0);
+    expect(h.aiCalls).toHaveLength(0);
+  });
   test('rejects requests without a Supabase bearer token before contacting Supabase or AI', async () => {
     const h = createHarness();
     const response = await h.worker.fetch(postRequest(), h.env);
