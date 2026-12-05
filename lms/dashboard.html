@@ -169,17 +169,29 @@ if (supabase) {
     if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
   });
 }
-document.getElementById('logout').addEventListener('click', async event => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  button.textContent = 'Signing out…';
-  const result = await supabase.auth.signOut();
-  if (result.error) {
-    button.disabled = false;
-    button.textContent = 'Logout';
-    showError(result.error.message);
-  } else {
-    window.location.replace('./signin-signup.html');
+const logoutButton = document.getElementById('logout');
+logoutButton.addEventListener('click', async () => {
+  if (logoutButton.disabled) return;
+
+  logoutButton.disabled = true;
+  logoutButton.setAttribute('aria-busy', 'true');
+  logoutButton.textContent = 'Signing out…';
+  errorBox.hidden = true;
+
+  try {
+    if (!supabase) throw new Error('Login service load nahi hui. Page refresh karke dobara try karein.');
+
+    // Local scope clears this browser's LMS session without requiring a
+    // network-wide sign-out of the student's other active sessions.
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) throw error;
+
+    window.location.replace('./signin-signup.html?logged_out=1');
+  } catch (error) {
+    logoutButton.disabled = false;
+    logoutButton.removeAttribute('aria-busy');
+    logoutButton.textContent = 'Logout';
+    showError(error?.message || 'Logout nahi ho saka. Dobara try karein.');
   }
 });
 initializeDashboard();
