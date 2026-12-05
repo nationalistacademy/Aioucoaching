@@ -51,11 +51,12 @@ function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], 
       throw new Error('Unexpected outbound request: ' + url);
     }
   };
-  vm.runInNewContext(workerSource + '\n;globalThis.__worker = worker;', context, {
+  vm.runInNewContext(workerSource + '\n;globalThis.__worker = worker; globalThis.__RateLimiter = RateLimiter;', context, {
     filename: 'worker.js',
     timeout: 1000
   });
   const worker = context.__worker;
+  const RateLimiter = context.__RateLimiter;
   const env = {
     AI: {
       run: async (model, input) => {
@@ -75,7 +76,7 @@ function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], 
       })
     }
   };
-  return { worker, env, calls, aiCalls };
+  return { worker, env, calls, aiCalls, RateLimiter };
 }
 
 function postRequest({ token, origin = 'https://aioucoaching.blogspot.com', body = { messages: [{ role: 'user', content: 'Hello' }] } } = {}) {
@@ -221,6 +222,32 @@ test.describe('Cloudflare AI Worker authentication and entitlements', () => {
     expect(response.status).toBe(413);
     expect((await response.json()).error).toContain('too large');
     expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('Durable Object persists and enforces a fixed-window quota', async () => {
+    const h = createHarness();
+    const values = new Map();
+    const state = {
+      storage: {
+        transaction: async (callback) => callback({
+          get: async (key) => values.get(key),
+          put: async (key, value) => values.set(key, value)
+        })
+      }
+    };
+    const limiter = new h.RateLimiter(state);
+    const check = () => limiter.fetch(new Request('https://rate-limiter.internal/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ limit: 2 })
+    }));
+    expect((await (await check()).json()).allowed).toBe(true);
+    expect((await (await check()).json()).allowed).toBe(true);
+    const blocked = await check();
+    const result = await blocked.json();
+    expect(result.allowed).toBe(false);
+    expect(result.retryAfter).toBeGreaterThan(0);
+    expect(values.get('window').count).toBe(2);
   });
 
   test('enforces the shared Durable Object request limit', async () => {
