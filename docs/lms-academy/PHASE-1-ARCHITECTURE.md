@@ -85,7 +85,7 @@ One public-facing course/coaching cohort or service listing. Main fields:
 - Schedule: optional `starts_at`, `ends_at`, `schedule_summary`, `timezone` (default `Asia/Karachi`).
 - Enrollment window: optional `enrollment_opens_at`, `enrollment_closes_at`.
 - Price: `fee_amount`, `currency` (pilot currency `PKR`). Price is data, not a promise of an active payment method.
-- Governance: `status` (`draft`, `published`, `archived`, `cancelled`, `completed`), `created_by`, `created_at`, `updated_at`.
+- Governance: `status` (`draft`, `published`, `archived`, `cancelled`, `completed`), `created_by`, `created_at`, `updated_at` (maintained by a private, non-definer trigger).
 
 Descriptions are plain text in Phase 1. Do not render untrusted HTML. `course_code` is descriptive and is not a foreign key to the AIOU reference catalogue.
 
@@ -93,7 +93,7 @@ Descriptions are plain text in Phase 1. Do not render untrusted HTML. `course_co
 
 Student request to join one offering. Main fields:
 - `id`, `offering_id`, `student_id`, optional `student_message`.
-- `status`: `pending`, `accepted`, `declined`, `withdrawn`.
+- `status`: `pending`, `accepted`, `declined`. Student self-cancellation is deferred; no student update/delete grant is provided.
 - `reviewed_by`, `reviewed_at`, `created_at`, `updated_at`.
 - Unique constraint on `(offering_id, student_id)` prevents duplicate requests.
 
