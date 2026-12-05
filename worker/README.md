@@ -56,7 +56,7 @@ receive Free entitlements. Do not apply that migration without owner approval.
 
 ## Existing client compatibility
 
-Repository AI clients now share `js/ai-client.js`, which reads the current Supabase session and sends `Authorization: Bearer ...`. The AI Studio, Humanizer, Diagram Generator, Assignment Writer, and SEO Generator have been migrated on this branch. The client only sends the token to the official Worker hostname. Deploy only after the PR is reviewed and the Worker URL, CORS origins, and LMS sign-in flow are verified end to end.
+Repository AI clients now share `js/ai-client.js`, which reads the current Supabase session and sends `Authorization: Bearer ...`. The AI Studio, Humanizer, Diagram Generator, Assignment Writer, and SEO Generator have been migrated on this branch. LMS pages pin the same Supabase JS SDK version, and the LMS auth page exposes its client instance for shared authenticated modules. The client only sends the token to the official Worker hostname. Deploy only after the PR is reviewed and the Worker URL, CORS origins, and LMS sign-in flow are verified end to end.
 
 A legacy static token value was also found in `tools/generator.html`. Because
 that file is in a public repository, treat the value as compromised if it was
@@ -94,7 +94,9 @@ is listed in Cloudflare's Workers AI model catalog.
 ## Pre-deployment QA checklist
 
 Run these checks on the exact PR head before deployment:
-- Open each migrated tool on its actual hosting origin and confirm the Supabase SDK, project config, and shared client load.
+- Open each migrated tool on its actual hosting origin and confirm the pinned Supabase SDK, project config, and shared client load.
+- Sign in through the LMS and verify the session is available to the AI tool on the same origin; separate origins do not share browser sessions.
+- Confirm AI Studio labels describe one official GLM connection and do not imply that shared tokens or multi-provider fan-out are supported.
 - Signed out: submit an AI request and confirm the UI displays the sign-in guidance without making an unauthenticated inference request.
 - Signed in: submit a short prompt and confirm the request reaches the Worker with a Supabase Bearer access token and returns the OpenAI-compatible `choices[0].message.content` shape.
 - Confirm the browser request is sent only to `aioucoaching.learnmaloomat.workers.dev` and that no `X-Auth-Token` or static token is stored or transmitted.
@@ -102,6 +104,7 @@ Run these checks on the exact PR head before deployment:
 - Verify no subscription row, an expired subscription, and an active Premium subscription resolve to the intended Free/Premium limits.
 - Check each tool's primary action, error state, and mobile layout; inspect the browser console and network panel.
 - Do not consider CI or static syntax checks a substitute for authenticated end-to-end Worker testing.
+- The public GET health response intentionally exposes only service/provider/model/auth-required metadata; it must not include Supabase URLs, keys, user data, or secrets.
 
 ## Free-tier local/mock staging workflow
 
