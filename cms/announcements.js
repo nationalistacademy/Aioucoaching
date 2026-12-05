@@ -10,6 +10,7 @@
   const status = $('publicAnnouncementStatus');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   let canManage = false;
+  let currentPersonId = null;
   let rows = [];
 
   function safeActionUrl(value) {
@@ -87,7 +88,9 @@
     root.classList.add('hidden');
     if (!session) return;
     const {data,error} = await client.rpc('get_my_access_context');
-    const context = Array.isArray(data) ? data[0] : data;
+    let context = Array.isArray(data) ? data[0] : data;
+    if (typeof context === 'string') { try { context = JSON.parse(context); } catch (_) { context = null; } }
+    currentPersonId = context?.person_id || null;
     const roles = Array.isArray(context?.roles) ? context.roles : [];
     canManage = !error && !!context && (context.is_super_admin === true || roles.includes('admin') || roles.includes('principal'));
     if (!canManage) return;
@@ -120,7 +123,7 @@
     };
     let result;
     if (existing) result = await client.from('public_announcements').update(payload).eq('id', existing.id);
-    else result = await client.from('public_announcements').insert({...payload,created_by:(await client.rpc('get_my_access_context')).data?.person_id});
+    else result = await client.from('public_announcements').insert({...payload,created_by:currentPersonId});
     button.disabled = false;
     if (result.error) { status.textContent = 'Save failed: ' + result.error.message; return; }
     status.textContent = publish ? 'Announcement published. It is now available in the LMS.' : 'Draft saved.';
