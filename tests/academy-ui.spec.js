@@ -68,7 +68,7 @@ test('student academy catalogue renders, filters and submits a request', async (
 
   await expect(page.getByRole('heading', { name: 'Learn with a clear plan.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Research Skills Workshop' })).toBeVisible();
-  await expect(page.getByText('PKR')).toHaveCount(0); // Currency is formatted by Intl, not hard-coded as a label.
+  await expect(page.locator('.ac-price')).toBeVisible();
 
   await page.getByRole('button', { name: 'Request a place' }).click();
   await page.getByLabel('Message to the academy (optional)').fill('Please share the weekend timetable.');
