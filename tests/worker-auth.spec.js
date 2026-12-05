@@ -14,6 +14,8 @@ function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], 
   const context = {
     Response,
     Headers,
+    TextDecoder,
+    Uint8Array,
     URL,
     URLSearchParams,
     Request,
