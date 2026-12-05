@@ -39,7 +39,7 @@
 <div class="ad-field"><label for="courseCode">Course code</label><input id="courseCode" maxlength="40" placeholder="Optional"></div>
 <div class="ad-field"><label for="category">Category</label><select id="category" required><option value="subject_tutoring">Subject tutoring</option><option value="exam_preparation">Exam preparation</option><option value="academic_skills">Academic skills</option><option value="research_skills">Research skills</option><option value="digital_skills">Digital skills</option></select></div>
 <div class="ad-field"><label for="delivery">Delivery mode</label><select id="delivery" required><option value="live_group">Live group</option><option value="one_to_one">One-to-one</option><option value="self_paced">Self-paced</option><option value="hybrid">Hybrid</option></select></div>
-<div class="ad-field"><label for="language">Language</label><select id="language"><option> Bilingual</option><option>Urdu</option><option>English</option><option>Other</option></select></div>
+<div class="ad-field"><label for="language">Language</label><select id="language"><option value="Bilingual">Bilingual</option><option>Urdu</option><option>English</option><option>Other</option></select></div>
 <div class="ad-field"><label for="fee">Fee (PKR)</label><input id="fee" type="number" min="0" max="99999999" step="1" value="0" required></div>
 <div class="ad-field"><label for="starts">Start date</label><input id="starts" type="datetime-local"></div>
 <div class="ad-field"><label for="ends">End date</label><input id="ends" type="datetime-local"></div>
@@ -116,7 +116,7 @@
    if($('closes').value&&$('opens').value&&new Date($('closes').value)<new Date($('opens').value))throw new Error('Enrollment close must not be earlier than open.');
    const payload={title:title,slug:slug,summary:$('summary').value.trim(),description:$('description').value.trim(),institution_name:$('institution').value.trim()||null,programme_name:$('programme').value.trim()||null,course_code:$('courseCode').value.trim()||null,category:$('category').value,delivery_mode:$('delivery').value,language:$('language').value.trim(),fee_amount:Number($('fee').value),currency:'PKR',starts_at:iso('starts'),ends_at:iso('ends'),schedule_summary:$('schedule').value.trim()||null,enrollment_opens_at:iso('opens'),enrollment_closes_at:iso('closes'),timezone:'Asia/Karachi',status:'draft'};
    const result=await db.from('academy_offerings').insert(payload).select('id').single();if(result.error)throw result.error;
-   $('offeringForm').reset();$('fee').value='0';$('language').value=' Bilingual';notice('Offering saved as draft. It is not visible in the student catalogue until published.','success');await load();view='offerings';selectView();
+   $('offeringForm').reset();$('fee').value='0';$('language').value='Bilingual';notice('Offering saved as draft. It is not visible in the student catalogue until published.','success');await load();view='offerings';selectView();
   }catch(error){notice(error.message||'Could not save offering.','error')}
   finally{button.disabled=false;button.textContent='Save as draft'}
  });
