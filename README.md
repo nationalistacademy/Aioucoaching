@@ -20,6 +20,7 @@ Independent study-support tools, Blogger resources, and a separate Supabase-back
 - Blogger theme compatibility: [docs/BLOGGER-THEME-COMPATIBILITY.md](docs/BLOGGER-THEME-COMPATIBILITY.md)
 - Blogger HTML coding and QA rules: [docs/BLOGGER-HTML-CODING-RULES.md](docs/BLOGGER-HTML-CODING-RULES.md)
 - LMS security guide: [lms/README.md](lms/README.md)
+- Application architecture (CMS, LMS and static surfaces): [docs/APP-ARCHITECTURE.md](docs/APP-ARCHITECTURE.md)
 - College management (ERP) blueprint and ER diagram — planning only: [docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md](docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md)
 - College management schema specification draft (types, constraints, indexes, FKs, RLS) — planning only: [docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md](docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md)
 
