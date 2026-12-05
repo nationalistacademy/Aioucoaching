@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f67938"><title>AIOU Coaching — OTP Animation Preview</title><style>
+
+/* AIOU_OTP_THEME_COMPONENT: scoped OTP UI; no global theme selectors */
+.aio-otp{--aio-otp-orange:#f67938;--aio-otp-black:#121015;--aio-otp-panel:#151318;--aio-otp-white:#fff;--aio-otp-muted:#aaa6ac;box-sizing:border-box;width:100%;max-width:620px;margin:2rem auto;padding:0 12px;color:var(--aio-otp-white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.aio-otp *,.aio-otp *:before,.aio-otp *:after{box-sizing:border-box}
+.aio-otp .phone{width:100%;max-width:575px;min-height:620px;margin:0 auto;padding:82px clamp(22px,7vw,55px) 55px;position:relative;overflow:hidden;border-radius:38px;background:var(--aio-otp-black);border:1px solid #29262d;box-shadow:0 18px 55px rgba(0,0,0,.18);color:var(--aio-otp-white)}
+.aio-otp .notch{position:absolute;top:21px;left:50%;transform:translateX(-50%);width:66px;height:6px;border-radius:10px;background:#555158;z-index:10}
+.aio-otp .content{text-align:center;position:relative;z-index:2}
+.aio-otp .content h1{margin:4px 0 18px;padding:0;color:#fff;font-family:inherit;font-size:clamp(25px,5vw,35px);line-height:1.15;letter-spacing:-1px;font-weight:750;transition:opacity .3s}
+.aio-otp .sub{margin:0 auto;max-width:430px;color:#aaa6ac;font-size:clamp(15px,3vw,18px);line-height:1.5;font-weight:500;transition:opacity .3s}
+.aio-otp .sub span{display:block}
+.aio-otp .otp-stage{width:100%;height:235px;margin-top:58px;position:relative}
+.aio-otp .otp-row{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px}
+.aio-otp .box{position:absolute;top:50%;transform:translateY(-50%);width:clamp(60px,15vw,88px);height:clamp(60px,15vw,88px);border-radius:21px;background:var(--aio-otp-panel);box-shadow:inset 0 0 0 3px #37343a;display:grid;place-items:center;z-index:3;overflow:hidden;transition:left .8s cubic-bezier(.68,-.15,.2,1.25),top .8s cubic-bezier(.68,-.15,.2,1.25),transform .8s cubic-bezier(.68,-.15,.2,1.25),border-radius .4s,width .4s,height .4s,background .4s,box-shadow .4s,opacity .4s}
+.aio-otp .box .val{width:100%;height:100%;padding:0 0 0 3px;background:transparent;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;text-align:center;font-size:clamp(30px,7vw,42px);font-weight:600;font-family:inherit;position:relative;z-index:3;caret-color:var(--aio-otp-orange);transition:all .5s cubic-bezier(.68,-.15,.2,1.25)}
+.aio-otp .box:before{content:"";position:absolute;top:50%;left:50%;width:200%;height:200%;background:conic-gradient(transparent 70%,#0ff,var(--aio-otp-orange));animation:aioOtpSpin 1s linear infinite;z-index:1;opacity:0;transition:opacity .2s}
+.aio-otp .box:after{content:"";position:absolute;inset:3px;border-radius:18px;background:var(--aio-otp-panel);z-index:2;opacity:0}
+.aio-otp .box.electric{box-shadow:none}.aio-otp .box:focus-within{outline:2px solid var(--aio-otp-orange);outline-offset:4px}
+.aio-otp .box.electric:before,.aio-otp .box.electric:after{opacity:1}
+@keyframes aioOtpSpin{0%{transform:translate(-50%,-50%) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+.aio-otp .box .check{position:absolute;color:#fff;font-size:55px;z-index:4;opacity:0;transform:scale(0);transition:all .5s cubic-bezier(.68,-.15,.2,1.25);pointer-events:none}
+.aio-otp .stage-typing .b1{left:calc(50% - 200px)}.aio-otp .stage-typing .b2{left:calc(50% - 100px)}.aio-otp .stage-typing .b3{left:50%}.aio-otp .stage-typing .b4{left:calc(50% + 100px)}
+.aio-otp .connections{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s .3s}
+.aio-otp .line{position:absolute;background:#37343a;border-radius:4px}
+.aio-otp .line.t{height:4px;width:130px;left:calc(50% - 65px);top:calc(50% - 65px);transform:translateY(-50%)}
+.aio-otp .line.b{height:4px;width:130px;left:calc(50% - 65px);top:calc(50% + 65px);transform:translateY(-50%)}
+.aio-otp .line.l{width:4px;height:130px;left:calc(50% - 65px);top:calc(50% - 65px);transform:translateX(-50%)}
+.aio-otp .line.r{width:4px;height:130px;left:calc(50% + 65px);top:calc(50% - 65px);transform:translateX(-50%)}
+.aio-otp .stage-square .b1{left:calc(50% - 65px);top:calc(50% - 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .b2{left:calc(50% + 65px);top:calc(50% - 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .b3{left:calc(50% - 65px);top:calc(50% + 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .b4{left:calc(50% + 65px);top:calc(50% + 65px);transform:translate(-50%,-50%)}
+.aio-otp .stage-square .connections{opacity:1}
+.aio-otp .stage-merged .box{left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;box-shadow:inset 0 0 0 3px #37343a}
+.aio-otp .stage-merged .b1{opacity:1;z-index:10}
+.aio-otp .stage-merged.success .b1{width:110px;height:110px;border-radius:50%;background:#25d366;box-shadow:inset 0 0 0 4px #25d366,0 10px 30px rgba(37,211,102,.3)}
+.aio-otp .stage-merged.success .b1 .val{opacity:0;transform:scale(0)}
+.aio-otp .stage-merged.success .b1 .check{opacity:1;transform:scale(1)}
+.aio-otp .resend{margin-top:12px;color:#aaa6ac;font-size:15px;font-weight:500;transition:opacity .3s}
+.aio-otp .resend button{margin-left:7px;padding:7px 12px;border:0;border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
+.aio-otp .status{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#77717b;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.aio-otp .replay{position:absolute;right:18px;bottom:15px;width:42px;height:42px;min-width:42px;min-height:42px;border:1px solid #49434d;border-radius:50%;background:#201c23;color:#fff;cursor:pointer;font-size:20px;transition:transform .2s,border-color .2s;z-index:50}
+.aio-otp .replay:hover{border-color:var(--aio-otp-orange);transform:rotate(-25deg)}
+.aio-otp .confetti{position:absolute;top:-20px;width:8px;height:16px;border-radius:4px;z-index:5;pointer-events:none;animation:aioOtpFall linear forwards}
+@keyframes aioOtpFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(800px) rotate(720deg);opacity:0}}
+.aio-otp .otp-note{margin:12px auto 0;max-width:575px;color:#77717b;text-align:center;font-size:12px;line-height:1.5}
+@media(max-width:600px){.aio-otp .phone{min-height:570px;padding:75px 18px 45px;border-radius:30px}.aio-otp .notch{top:18px;width:58px}.aio-otp .otp-stage{margin-top:48px;height:205px}.aio-otp .stage-typing .b1{left:calc(50% - 146px)}.aio-otp .stage-typing .b2{left:calc(50% - 73px)}.aio-otp .stage-typing .b3{left:50%}.aio-otp .stage-typing .b4{left:calc(50% + 73px)}.aio-otp .stage-square .b1{left:calc(50% - 50px);top:calc(50% - 50px)}.aio-otp .stage-square .b2{left:calc(50% + 50px);top:calc(50% - 50px)}.aio-otp .stage-square .b3{left:calc(50% - 50px);top:calc(50% + 50px)}.aio-otp .stage-square .b4{left:calc(50% + 50px);top:calc(50% + 50px)}.aio-otp .line.t,.aio-otp .line.b{width:100px;left:calc(50% - 50px)}.aio-otp .line.l,.aio-otp .line.r{height:100px;top:calc(50% - 50px)}.aio-otp .line.t{top:calc(50% - 50px)}.aio-otp .line.b{top:calc(50% + 50px)}.aio-otp .line.l{left:calc(50% - 50px)}.aio-otp .line.r{left:calc(50% + 50px)}.aio-otp .stage-merged.success .b1{width:90px;height:90px}.aio-otp .stage-merged.success .b1 .check{font-size:45px}}
+@media(prefers-reduced-motion:reduce){.aio-otp .box,.aio-otp .connections,.aio-otp .box .val,.aio-otp .box .check{transition:none!important}.aio-otp .box:before{animation:none!important}.aio-otp .confetti{display:none!important}}
+
+html,body{margin:0;min-height:100%;background:#f5f5f5}body{padding:24px 0}
+</style></head><body>
+
+<div class="aio-otp" aria-label="AIOU Coaching OTP animation demo">
+  <div class="phone">
+    <div class="notch" aria-hidden="true"></div>
+    <div class="content">
+      <h1 class="otp-title">Let's verify your number</h1>
+      <p class="sub otp-subtitle"><span>Enter the 4-digit demo code.</span><span>It will animate when all four digits are entered.</span></p>
+      <div class="otp-stage stage-typing">
+        <div class="connections" aria-hidden="true"><span class="line t"></span><span class="line b"></span><span class="line l"></span><span class="line r"></span></div>
+        <div class="box b1"><input class="val" type="text" aria-label="OTP digit 1" autocomplete="one-time-code"><span class="check" aria-hidden="true">✓</span></div>
+        <div class="box b2"><input class="val" type="text" aria-label="OTP digit 2"><span class="check" aria-hidden="true">✓</span></div>
+        <div class="box b3"><input class="val" type="text" aria-label="OTP digit 3"><span class="check" aria-hidden="true">✓</span></div>
+        <div class="box b4"><input class="val" type="text" aria-label="OTP digit 4"><span class="check" aria-hidden="true">✓</span></div>
+      </div>
+      <div class="resend otp-resend">Demo only — enter any four digits <button type="button" class="otp-resend">Reset</button></div>
+    </div>
+    <div class="status otp-status" aria-live="polite">ENTER THE 4-DIGIT DEMO CODE</div>
+    <button type="button" class="replay otp-replay" aria-label="Replay OTP animation">↻</button>
+  </div>
+  <p class="otp-note">Visual demo only. This does not send or verify a real SMS code or authenticate an account.</p>
+</div>
+
+<script>
+
+/* AIOU_OTP_THEME_COMPONENT: initializes only explicit .aio-otp page markup */
+(function () {
+  'use strict';
+  function init(root) {
+    if (root.getAttribute('data-aio-otp-ready') === 'true') return;
+    var stage = root.querySelector('.otp-stage');
+    var inputs = Array.prototype.slice.call(root.querySelectorAll('.val'));
+    var title = root.querySelector('.otp-title');
+    var subtitle = root.querySelector('.otp-subtitle');
+    var resend = root.querySelector('.otp-resend');
+    var replay = root.querySelector('.otp-replay');
+    var phone = root.querySelector('.phone');
+    var status = root.querySelector('.otp-status');
+    if (!stage || inputs.length !== 4 || !title || !subtitle || !phone) return;
+    root.setAttribute('data-aio-otp-ready', 'true');
+    var animating = false;
+    var token = 0;
+    function wait(ms) { return new Promise(function (resolve) { window.setTimeout(resolve, ms); }); }
+    function confetti() {
+      var colors = ['#f67938', '#0ff', '#25d366', '#ffeb3b', '#fff'];
+      for (var i = 0; i < 48; i++) {
+        var piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.style.left = (Math.random() * 100) + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+        piece.style.animationDelay = (Math.random() * .4) + 's';
+        phone.appendChild(piece);
+        window.setTimeout(function (node) { if (node.parentNode) node.parentNode.removeChild(node); }, 4500, piece);
+      }
+    }
+    function distribute(value, start) {
+      var digits = String(value || '').replace(/\D/g, '').slice(0, 4);
+      if (!digits || animating) return;
+      for (var i = 0; i < digits.length && start + i < 4; i++) inputs[start + i].value = digits.charAt(i);
+      var empty = inputs.findIndex(function (input) { return !input.value; });
+      if (empty !== -1) inputs[empty].focus();
+      else { inputs[3].blur(); complete(); }
+    }
+    function complete() {
+      var code = inputs.map(function (input) { return input.value; }).join('');
+      if (code.length === 4 && /^\d{4}$/.test(code)) animate();
+    }
+    async function animate() {
+      if (animating) return;
+      animating = true;
+      var current = ++token;
+      function currentRun() { return current === token; }
+      inputs.forEach(function (input) { input.blur(); input.disabled = true; });
+      if (status) status.textContent = 'VERIFYING CODE';
+      await wait(200); if (!currentRun()) return;
+      stage.className = 'otp-stage stage-square';
+      await wait(1200); if (!currentRun()) return;
+      stage.className = 'otp-stage stage-merged';
+      await wait(800); if (!currentRun()) return;
+      stage.classList.add('success');
+      title.style.opacity = '0'; subtitle.style.opacity = '0';
+      if (resend) resend.style.opacity = '0';
+      await wait(350); if (!currentRun()) return;
+      title.textContent = 'Successfully Verified!';
+      subtitle.innerHTML = '<span>Your identity has been confirmed.</span>';
+      title.style.opacity = '1'; subtitle.style.opacity = '1';
+      if (status) status.textContent = 'DEMO ANIMATION COMPLETE';
+      confetti();
+      animating = false;
+    }
+    function reset() {
+      token++;
+      animating = false;
+      stage.className = 'otp-stage stage-typing';
+      title.style.opacity = '0'; subtitle.style.opacity = '0';
+      if (resend) resend.style.opacity = '1';
+      phone.querySelectorAll('.confetti').forEach(function (node) { node.remove(); });
+      inputs.forEach(function (input) {
+        input.value = ''; input.disabled = false;
+        input.parentElement.classList.remove('electric');
+      });
+      if (status) status.textContent = 'ENTER THE 4-DIGIT DEMO CODE';
+      window.setTimeout(function () {
+        title.textContent = "Let's verify your number";
+        subtitle.innerHTML = '<span>Enter the 4-digit demo code.</span><span>It will animate when all four digits are entered.</span>';
+        title.style.opacity = '1'; subtitle.style.opacity = '1';
+        inputs[0].focus();
+      }, 250);
+    }
+    inputs.forEach(function (input, index) {
+      input.setAttribute('inputmode', 'numeric');
+      input.setAttribute('maxlength', '1');
+      input.addEventListener('focus', function () { if (!animating) input.parentElement.classList.add('electric'); });
+      input.addEventListener('blur', function () { input.parentElement.classList.remove('electric'); });
+      input.addEventListener('input', function () {
+        if (animating) return;
+        var value = input.value; input.value = '';
+        distribute(value, index);
+      });
+      input.addEventListener('keydown', function (event) {
+        if (animating) return;
+        if (event.key === 'Backspace' && !input.value && index > 0) {
+          inputs[index - 1].value = ''; inputs[index - 1].focus();
+        } else if (event.key === 'ArrowLeft' && index > 0) inputs[index - 1].focus();
+        else if (event.key === 'ArrowRight' && index < 3) inputs[index + 1].focus();
+      });
+      input.addEventListener('paste', function (event) {
+        if (animating) return;
+        event.preventDefault();
+        distribute(event.clipboardData.getData('text'), index);
+      });
+    });
+    if (replay) replay.addEventListener('click', reset);
+    if (resend) resend.addEventListener('click', reset);
+    inputs[0].focus();
+  }
+  function boot() {
+    document.querySelectorAll('.aio-otp').forEach(init);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+</script>
+<section style='max-width:900px;margin:50px auto 0;padding:0 14px'><h2 style='color:#222;text-align:center;font-family:system-ui'>Login Animation Component</h2>
+
+<div class="aio-login-demo" aria-label="AIOU Coaching login animation demo">
+ <div class="liquid-bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+ <div class="login-box">
+  <div class="form-content" id="formContent">
+   <div class="logo" aria-hidden="true">A</div>
+   <h2>Welcome Back</h2><p class="subtitle">Login to continue your journey</p>
+   <form id="loginForm">
+    <div class="input-box"><input type="email" id="email" autocomplete="email" required><label for="email">Email Address</label></div>
+    <div class="input-box"><input type="password" id="password" autocomplete="current-password" required><label for="password">Password</label></div>
+    <div class="options"><label><input type="checkbox"> Remember me</label><a href="#forgot-password" data-login-demo-reset>Forgot Password?</a></div>
+    <button class="login-btn" type="submit"><span>LOGIN</span></button>
+   </form>
+   <div class="signup">Don't have an account? <a href="#create-account" data-login-demo-reset>Create Account</a></div>
+  </div>
+  <div class="success-screen" id="successScreen" aria-live="polite">
+   <div class="success-icon"><div class="check"></div></div><h2>Demo Complete!</h2>
+   <p>This is only a visual login animation. No account was authenticated.</p>
+   <div class="loading"><span></span><span></span><span></span></div>
+   <button type="button" class="login-btn" data-login-demo-reset style="margin-top:26px">BACK TO DEMO</button>
+  </div>
+ </div>
+ <p class="demo-notice">Demo only: credentials are not sent, stored, or checked. This screen does not sign anyone in.</p>
+</div>
+
+</section>
+<style>
+
+/* AIOU_LOGIN_DEMO_COMPONENT — all selectors scoped; no global theme overrides */
+.aio-login-demo{--ald-orange:#f67938;--ald-ink:#17131a;--ald-muted:#aaa4af;position:relative;isolation:isolate;display:grid;place-items:center;min-height:680px;padding:48px 16px;overflow:hidden;border-radius:28px;background:#0c0a0e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.aio-login-demo *,.aio-login-demo *:before,.aio-login-demo *:after{box-sizing:border-box}
+.aio-login-demo .liquid-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;filter:blur(2px);pointer-events:none}
+.aio-login-demo .blob{position:absolute;width:clamp(190px,35vw,360px);aspect-ratio:1;border-radius:42% 58% 63% 37%/42% 40% 60% 58%;background:linear-gradient(135deg,#f67938 0%,#e94b30 48%,#7137a8 100%);opacity:.65;filter:blur(2px);animation:aldFloat 12s ease-in-out infinite alternate}
+.aio-login-demo .blob:nth-child(1){top:-90px;left:-70px}
+.aio-login-demo .blob:nth-child(2){right:-95px;top:18%;width:clamp(220px,40vw,410px);animation-delay:-4s;background:linear-gradient(135deg,#8d3bc0,#f67938)}
+.aio-login-demo .blob:nth-child(3){bottom:-145px;left:25%;width:clamp(210px,38vw,390px);animation-delay:-8s;background:linear-gradient(135deg,#f67938,#c52f68)}
+@keyframes aldFloat{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1)}100%{transform:translate3d(35px,-28px,0) rotate(28deg) scale(1.12)}}
+.aio-login-demo .login-box{position:relative;width:min(100%,440px);min-height:560px;padding:42px 38px;border:1px solid rgba(255,255,255,.18);border-radius:28px;background:rgba(20,17,24,.72);box-shadow:0 25px 80px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow:hidden}
+.aio-login-demo .form-content{text-align:center;transition:opacity .45s,transform .45s}
+.aio-login-demo .form-content.hide{opacity:0;transform:translateY(-18px);pointer-events:none}
+.aio-login-demo .logo{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 20px;border-radius:19px;background:linear-gradient(145deg,#ff985e,var(--ald-orange));box-shadow:0 10px 30px rgba(246,121,56,.32);font-size:30px;font-weight:850;color:#171015}
+.aio-login-demo .form-content h2,.aio-login-demo .success-screen h2{margin:0 0 10px;color:#fff;font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.6px}
+.aio-login-demo .subtitle,.aio-login-demo .success-screen p{margin:0 0 30px;color:#c0bac4;font-size:14px;line-height:1.6}
+.aio-login-demo .input-box{position:relative;margin:0 0 22px;text-align:left}
+.aio-login-demo .input-box input{display:block;width:100%;height:58px;padding:18px 15px 8px;border:1px solid rgba(255,255,255,.2)!important;border-radius:13px;background:rgba(255,255,255,.055)!important;color:#fff!important;box-shadow:none!important;outline:none!important;font:inherit;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.aio-login-demo .input-box input:focus{border-color:var(--ald-orange)!important;box-shadow:0 0 0 3px rgba(246,121,56,.17)!important}
+.aio-login-demo .input-box label{position:absolute;top:18px;left:15px;color:#a9a2ad;font-size:14px;pointer-events:none;transition:all .18s}
+.aio-login-demo .input-box input:focus+label,.aio-login-demo .input-box input:valid+label{top:6px;font-size:10px;color:#ffad7d}
+.aio-login-demo .options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 24px;color:#c3bdc7;font-size:12px}
+.aio-login-demo .options label{display:flex;align-items:center;gap:7px}
+.aio-login-demo .options input{accent-color:var(--ald-orange)}
+.aio-login-demo a{color:#ffad7d;text-decoration:none}
+.aio-login-demo a:hover{text-decoration:underline}
+.aio-login-demo .login-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:13px;background:linear-gradient(100deg,#f67938,#ff965b);color:#1a1110;font-size:14px;font-weight:850;letter-spacing:1.5px;cursor:pointer;box-shadow:0 12px 28px rgba(246,121,56,.22);transition:transform .2s,filter .2s}
+.aio-login-demo .login-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.aio-login-demo .signup{margin-top:25px;color:#c3bdc7;font-size:13px}
+.aio-login-demo .signup a{margin-left:4px;font-weight:700}
+.aio-login-demo .success-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:35px;text-align:center;opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .45s,transform .45s,visibility .45s}
+.aio-login-demo .success-screen.show{opacity:1;visibility:visible;transform:scale(1)}
+.aio-login-demo .success-icon{display:grid;place-items:center;width:84px;height:84px;margin-bottom:24px;border-radius:50%;background:#25d366;box-shadow:0 12px 35px rgba(37,211,102,.22)}
+.aio-login-demo .check{width:25px;height:13px;border-left:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(-45deg) translate(2px,-2px)}
+.aio-login-demo .success-screen p{margin:0;max-width:290px}
+.aio-login-demo .loading{display:flex;gap:7px;margin-top:30px}
+.aio-login-demo .loading span{width:7px;height:7px;border-radius:50%;background:var(--ald-orange);animation:aldPulse .8s ease-in-out infinite alternate}
+.aio-login-demo .loading span:nth-child(2){animation-delay:.2s}.aio-login-demo .loading span:nth-child(3){animation-delay:.4s}
+@keyframes aldPulse{to{opacity:.25;transform:translateY(-5px)}}
+.aio-login-demo .demo-notice{max-width:440px;margin:16px auto 0;color:#e4dce7;text-align:center;font-size:12px;line-height:1.55}
+@media(max-width:520px){.aio-login-demo{min-height:620px;padding:25px 12px;border-radius:18px}.aio-login-demo .login-box{min-height:540px;padding:34px 22px;border-radius:22px}.aio-login-demo .form-content h2,.aio-login-demo .success-screen h2{font-size:26px}.aio-login-demo .options{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.aio-login-demo .blob,.aio-login-demo .loading span{animation:none!important}.aio-login-demo *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+</style>
+<script>
+
+/* AIOU_LOGIN_DEMO_COMPONENT — visual state only; never authenticates */
+(function(){
+ 'use strict';
+ function init(root){
+  if(root.getAttribute('data-aio-login-ready')==='true')return;
+  var form=root.querySelector('#loginForm'),content=root.querySelector('#formContent'),success=root.querySelector('#successScreen');
+  if(!form||!content||!success)return;
+  root.setAttribute('data-aio-login-ready','true');
+  form.addEventListener('submit',function(event){
+   event.preventDefault();
+   if(!form.reportValidity())return;
+   content.classList.add('hide');
+   window.setTimeout(function(){content.style.display='none';success.classList.add('show');},550);
+  });
+  var reset=root.querySelector('[data-login-demo-reset]');
+  if(reset)reset.addEventListener('click',function(event){
+   event.preventDefault();success.classList.remove('show');content.style.display='';content.classList.remove('hide');form.reset();
+  });
+ }
+ function boot(){document.querySelectorAll('.aio-login-demo').forEach(init);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+
+<section class="aio-fanout" aria-label="AIOU Coaching smooth fan out cards">
+ <div class="fanout-heading"><strong>AIOU Coaching — Explore Academy</strong><span>Move over the cards or tap to fan them out</span></div>
+ <div class="cards">
+  <article class="card" tabindex="0"><span class="number">01</span><div class="content"><h3>Learn</h3><p>Study guides, course notes and learning resources for AIOU students.</p></div></article>
+  <article class="card" tabindex="0"><span class="number">02</span><div class="content"><h3>Plan</h3><p>Workshop schedules, study plans and timely class reminders.</p></div></article>
+  <article class="card" tabindex="0"><span class="number">03</span><div class="content"><h3>Practice</h3><p>MCQs, quizzes and focused exam preparation tools.</p></div></article>
+  <article class="card" tabindex="0"><span class="number">04</span><div class="content"><h3>Create</h3><p>Academic writing helpers, APA references and report tools.</p></div></article>
+  <article class="card" tabindex="0"><span class="number">05</span><div class="content"><h3>Progress</h3><p>Track your learning journey and keep your goals in sight.</p></div></article>
+ </div>
+ <p class="fanout-hint">AIOU Coaching is an independent student-support platform and is not affiliated with AIOU.</p>
+</section>
+<style>
+
+/* AIOU_FANOUT_CARDS_COMPONENT — fully scoped */
+.aio-fanout{--af-orange:#f67938;position:relative;isolation:isolate;display:grid;place-items:center;width:100%;min-height:470px;padding:34px 12px;overflow:hidden;border:1px solid rgba(246,121,56,.18);border-radius:26px;background:radial-gradient(circle at 50% 48%,#30231f 0%,#171318 48%,#0b0a0d 100%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.aio-fanout *,.aio-fanout *:before,.aio-fanout *:after{box-sizing:border-box}
+.aio-fanout .fanout-heading{position:absolute;top:24px;left:16px;right:16px;text-align:center;pointer-events:none}
+.aio-fanout .fanout-heading strong{display:block;color:#fff;font-size:clamp(17px,3vw,22px);font-weight:800}
+.aio-fanout .fanout-heading span{display:block;margin-top:5px;color:#c9c1c7;font-size:12px}
+.aio-fanout .cards{position:relative;width:300px;height:400px;margin-top:36px;perspective:1400px;transform-style:preserve-3d}
+.aio-fanout .card{position:absolute;left:50%;top:50%;display:flex;align-items:flex-end;width:240px;height:340px;margin:-170px 0 0 -120px;padding:25px;border:1px solid rgba(255,255,255,.25);border-radius:24px;overflow:hidden;color:#fff;text-align:left;cursor:pointer;transform-origin:50% 100%;transition:transform .8s cubic-bezier(.22,1,.36,1),box-shadow .6s ease,filter .6s ease;box-shadow:0 20px 40px rgba(0,0,0,.38);will-change:transform;outline:none}
+.aio-fanout .card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 42%);pointer-events:none}
+.aio-fanout .card:after{content:"";position:absolute;left:0;right:0;bottom:0;height:65%;background:linear-gradient(transparent,rgba(0,0,0,.86));pointer-events:none}
+.aio-fanout .content{position:relative;z-index:2}.aio-fanout .content h3{margin:0 0 8px;color:#fff;font-size:26px;line-height:1.15;font-weight:800}.aio-fanout .content p{margin:0;color:rgba(255,255,255,.9);font-size:13px;line-height:1.5}
+.aio-fanout .number{position:absolute;top:20px;right:22px;z-index:3;color:#fff;font-size:13px;opacity:.75}
+.aio-fanout .card:nth-child(1){z-index:1;background:linear-gradient(145deg,#ff9a62,#b94720);transform:translate(0,0) rotate(0)}
+.aio-fanout .card:nth-child(2){z-index:2;background:linear-gradient(145deg,#49404a,#17131b);transform:translate(0,0) rotate(0)}
+.aio-fanout .card:nth-child(3){z-index:5;background:linear-gradient(145deg,#ffb27f,#f67938 58%,#9d351c);transform:translate(0,0) rotate(0)}
+.aio-fanout .card:nth-child(4){z-index:2;background:linear-gradient(145deg,#77606a,#30212b);transform:translate(0,0) rotate(0)}
+.aio-fanout .card:nth-child(5){z-index:1;background:linear-gradient(145deg,#f67938,#75402f);transform:translate(0,0) rotate(0)}
+.aio-fanout.is-open .card:nth-child(1),.aio-fanout .cards:hover .card:nth-child(1),.aio-fanout .cards:focus-within .card:nth-child(1){transform:translate(-170px,25px) rotate(-30deg)}
+.aio-fanout.is-open .card:nth-child(2),.aio-fanout .cards:hover .card:nth-child(2),.aio-fanout .cards:focus-within .card:nth-child(2){transform:translate(-85px,5px) rotate(-15deg)}
+.aio-fanout.is-open .card:nth-child(3),.aio-fanout .cards:hover .card:nth-child(3),.aio-fanout .cards:focus-within .card:nth-child(3){transform:translate(0,-35px) rotate(0) scale(1.04)}
+.aio-fanout.is-open .card:nth-child(4),.aio-fanout .cards:hover .card:nth-child(4),.aio-fanout .cards:focus-within .card:nth-child(4){transform:translate(85px,5px) rotate(15deg)}
+.aio-fanout.is-open .card:nth-child(5),.aio-fanout .cards:hover .card:nth-child(5),.aio-fanout .cards:focus-within .card:nth-child(5){transform:translate(170px,25px) rotate(30deg)}
+.aio-fanout .card:hover,.aio-fanout .card:focus-visible{z-index:50!important;filter:brightness(1.13);box-shadow:0 35px 70px rgba(0,0,0,.68),0 0 28px rgba(246,121,56,.22)}
+.aio-fanout .card:nth-child(1):hover,.aio-fanout .card:nth-child(1):focus-visible{transform:translate(-170px,-5px) rotate(-30deg) scale(1.08) translateZ(80px)}
+.aio-fanout .card:nth-child(2):hover,.aio-fanout .card:nth-child(2):focus-visible{transform:translate(-85px,-25px) rotate(-15deg) scale(1.08) translateZ(80px)}
+.aio-fanout .card:nth-child(3):hover,.aio-fanout .card:nth-child(3):focus-visible{transform:translate(0,-65px) rotate(0) scale(1.12) translateZ(100px)}
+.aio-fanout .card:nth-child(4):hover,.aio-fanout .card:nth-child(4):focus-visible{transform:translate(85px,-25px) rotate(15deg) scale(1.08) translateZ(80px)}
+.aio-fanout .card:nth-child(5):hover,.aio-fanout .card:nth-child(5):focus-visible{transform:translate(170px,-5px) rotate(30deg) scale(1.08) translateZ(80px)}
+.aio-fanout .card{animation:afFloat 4.5s ease-in-out infinite}.aio-fanout .card:nth-child(2){animation-delay:-.7s}.aio-fanout .card:nth-child(3){animation-delay:-1.4s}.aio-fanout .card:nth-child(4){animation-delay:-2.1s}.aio-fanout .card:nth-child(5){animation-delay:-2.8s}
+@keyframes afFloat{0%,100%{margin-top:-170px}50%{margin-top:-176px}}
+.aio-fanout.is-open .card,.aio-fanout .cards:hover .card,.aio-fanout .cards:focus-within .card{animation:none}
+.aio-fanout .fanout-hint{position:absolute;bottom:17px;left:12px;right:12px;color:#bdb4bb;text-align:center;font-size:11px}
+@media(max-width:700px){.aio-fanout{min-height:390px;padding:28px 4px 34px}.aio-fanout .cards{transform:scale(.57);transform-origin:center center;margin-top:28px}.aio-fanout .fanout-heading{top:15px}.aio-fanout .fanout-hint{bottom:10px}}
+@media(prefers-reduced-motion:reduce){.aio-fanout .card{animation:none!important;transition:none!important}.aio-fanout .card:hover,.aio-fanout .card:focus-visible{filter:none}}
+
+</style>
+<script>
+
+/* AIOU_FANOUT_CARDS_COMPONENT — touch toggle only */
+(function(){
+ 'use strict';
+ function init(root){
+  if(root.getAttribute('data-af-ready')==='true')return;
+  var cards=root.querySelector('.cards');if(!cards)return;
+  root.setAttribute('data-af-ready','true');
+  cards.addEventListener('click',function(){
+   if(window.matchMedia&&window.matchMedia('(hover: none)').matches)root.classList.toggle('is-open');
+  });
+  root.addEventListener('keydown',function(event){if(event.key==='Escape')root.classList.remove('is-open');});
+ }
+ function boot(){document.querySelectorAll('.aio-fanout').forEach(init);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+</body></html>
