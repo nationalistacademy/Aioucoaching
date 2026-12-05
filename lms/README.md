@@ -2,7 +2,15 @@
 
 The LMS is a static browser application backed by Supabase Auth and database policies. This guide describes required configuration and the current test workflow. A committed page or workflow is not proof that a live deployment or end-to-end test has passed.
 
-## Academy pilot UI (Phase 2 draft)\n\n- Student catalogue and request form: [academy.html](./academy.html)\n- Trusted admin offering manager and request review: [academy-admin.html](./academy-admin.html)\n- Phase 2 scope and release gates: [PHASE-2-STUDENT-EXPERIENCE.md](../docs/lms-academy/PHASE-2-STUDENT-EXPERIENCE.md)\n\nThese pages depend on the proposed `academy_offerings` and `academy_enrollment_requests` tables. They are not production-ready until the isolated pgTAP/RLS suite passes, the Data API exposure setting is reviewed, and real-account staging E2E is completed. No production migration or deployment is included.\n\n## 1. Supabase Auth configuration
+## Academy pilot UI (Phase 2 draft)
+
+- Student catalogue and request form: [academy.html](./academy.html)
+- Trusted admin offering manager and request review: [academy-admin.html](./academy-admin.html)
+- Phase 2 scope and release gates: [PHASE-2-STUDENT-EXPERIENCE.md](../docs/lms-academy/PHASE-2-STUDENT-EXPERIENCE.md)
+
+These pages depend on the proposed `academy_offerings` and `academy_enrollment_requests` tables. They are not production-ready until the isolated pgTAP/RLS suite passes, the Data API exposure setting is reviewed, and real-account staging E2E is completed. No production migration or deployment is included.
+
+## 1. Supabase Auth configuration
 
 Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
 
