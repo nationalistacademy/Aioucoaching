@@ -85,7 +85,7 @@ One public-facing course/coaching cohort or service listing. Main fields:
 - Schedule: optional `starts_at`, `ends_at`, `schedule_summary`, `timezone` (default `Asia/Karachi`).
 - Enrollment window: optional `enrollment_opens_at`, `enrollment_closes_at`.
 - Price: `fee_amount`, `currency` (pilot currency `PKR`). Price is data, not a promise of an active payment method.
-- Governance: `status` (`draft`, `published`, `archived`, `cancelled`, `completed`), `created_by`, `created_at`, `updated_at` (maintained by a private, non-definer trigger).
+- Governance: `status` (`draft`, `published`, `archived`, `cancelled`, `completed`), `created_by`, `created_at`, `updated_at` (maintained by a dedicated unexposed-schema, non-definer trigger).
 
 Descriptions are plain text in Phase 1. Do not render untrusted HTML. `course_code` is descriptive and is not a foreign key to the AIOU reference catalogue.
 
