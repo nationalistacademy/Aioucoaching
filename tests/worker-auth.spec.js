@@ -7,7 +7,7 @@ const { webcrypto } = require('node:crypto');
 const workerSource = fs.readFileSync(path.resolve(__dirname, '../worker/worker.js'), 'utf8')
   .replace(/^\s*export\s+default\s+/m, 'const worker = ');
 
-function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], userId = 'student-test-1' } = {}) {
+function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], userId = 'student-test-1', rateAllowed = true } = {}) {
   const calls = [];
   const aiCalls = [];
   const context = {
@@ -62,7 +62,15 @@ function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], 
     },
     SUPABASE_URL: 'https://project.test.supabase.co',
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test_only',
-    ALLOWED_ORIGINS: 'https://aioucoaching.blogspot.com,https://aioun-coaching.vercel.app'
+    ALLOWED_ORIGINS: 'https://aioucoaching.blogspot.com,https://aioucoaching-lms.vercel.app,https://aioun-coaching.vercel.app',
+    RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: () => ({
+        fetch: async () => Response.json(rateAllowed
+          ? { allowed: true }
+          : { allowed: false, retryAfter: 17 })
+      })
+    }
   };
   return { worker, env, calls, aiCalls };
 }
@@ -174,6 +182,60 @@ test.describe('Cloudflare AI Worker authentication and entitlements', () => {
     expect(h.aiCalls[0].input.max_tokens).toBe(1200);
   });
 
+  test('allows the current standalone LMS origin and its CORS preflight', async () => {
+    const h = createHarness();
+    const preflight = await h.worker.fetch(new Request('https://worker.test/', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://aioucoaching-lms.vercel.app',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'authorization,content-type'
+      }
+    }), h.env);
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe('https://aioucoaching-lms.vercel.app');
+
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-lms-session-token',
+      origin: 'https://aioucoaching-lms.vercel.app'
+    }), h.env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://aioucoaching-lms.vercel.app');
+  });
+
+  test('rejects oversized request bodies before JSON parsing or AI inference', async () => {
+    const h = createHarness();
+    const body = JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(140 * 1024) }] });
+    const response = await h.worker.fetch(new Request('https://worker.test/', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://aioucoaching.blogspot.com',
+        Authorization: 'Bearer valid-test-token',
+        'Content-Type': 'application/json'
+      },
+      body
+    }), h.env);
+    expect(response.status).toBe(413);
+    expect((await response.json()).error).toContain('too large');
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('enforces the shared Durable Object request limit', async () => {
+    const h = createHarness({ rateAllowed: false });
+    const response = await h.worker.fetch(postRequest({ token: 'valid-rate-limit-token' }), h.env);
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('17');
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
+  test('fails closed if the Durable Object limiter is unavailable', async () => {
+    const h = createHarness();
+    delete h.env.RATE_LIMITER;
+    const response = await h.worker.fetch(postRequest({ token: 'valid-no-limiter-token' }), h.env);
+    expect(response.status).toBe(503);
+    expect(h.aiCalls).toHaveLength(0);
+  });
+
   test('rejects an origin outside the explicit allowlist', async () => {
     const h = createHarness();
     const response = await h.worker.fetch(postRequest({
@@ -275,7 +337,7 @@ test.describe('Cloudflare AI Worker authentication and entitlements', () => {
   });
 
 
-  test('allows authenticated requests from the canonical Vercel LMS origin', async () => {
+  test('allows authenticated requests from the legacy canonical Vercel origin', async () => {
     const h = createHarness();
     const response = await h.worker.fetch(postRequest({
       token: 'valid-vercel-session-token',
