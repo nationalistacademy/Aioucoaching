@@ -291,7 +291,7 @@ async function enforceRateLimit(env, request, userId, plan) {
     return { unavailable: true };
   }
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const key = userId + ':' + ip;
+  const key = userId;
   const id = env.RATE_LIMITER.idFromName(key);
   const stub = env.RATE_LIMITER.get(id);
   const limit = plan === 'premium' ? PREMIUM_REQUESTS_PER_MINUTE : FREE_REQUESTS_PER_MINUTE;
