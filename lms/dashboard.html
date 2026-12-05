@@ -16,6 +16,7 @@
 </style>
 <link rel="stylesheet" href="./glass-ui.css">
 <link rel="stylesheet" href="./dashboard-ui.css">
+<link rel="stylesheet" href="./announcements-ui.css">
 </head>
 <body>
 <main class="shell lms-dashboard" id="app">
@@ -27,17 +28,20 @@
     <a href="#academic-record"><span aria-hidden="true">▤</span>Academic record</a>
     <a href="#study-planner"><span aria-hidden="true">◷</span>Study planner</a>
     <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
+    <a href="#announcements"><span aria-hidden="true">◉</span>Announcements</a>
   </nav>
   <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
 <div class="workspace">
 <div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
 <header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
+<section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
 <div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
 <div class="stat"><span class="muted">Semesters</span><strong id="semesterCount">0</strong></div>
 <div class="stat"><span class="muted">Pending study tasks</span><strong id="taskCount">0</strong></div>
+<div class="stat"><span class="muted">Published notices</span><strong id="announcementStat">—</strong></div>
 </section>
 <section class="grid">
 <div class="panel" id="academic-record"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
@@ -48,6 +52,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
+<script src="./cms-announcements-config.js"></script>
 <script>
 const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
   ? window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
@@ -211,5 +216,6 @@ logoutButton.addEventListener('click', async () => {
 });
 initializeDashboard();
 </script>
+<script src="./cms-announcements.js"></script>
 </body>
 </html>
