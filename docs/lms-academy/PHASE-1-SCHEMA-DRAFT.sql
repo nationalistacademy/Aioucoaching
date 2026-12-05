@@ -3,10 +3,10 @@
 -- CI generates a temporary migration filename with `supabase migration new`.
 
 -- Paid academy offerings are separate from the existing official AIOU reference catalogue.
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+create schema if not exists academy_internal;
+revoke all on schema academy_internal from public, anon, authenticated;
 
-create or replace function private.academy_touch_updated_at()
+create or replace function academy_internal.academy_touch_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -17,7 +17,7 @@ begin
 end;
 $$;
 
-revoke all on function private.academy_touch_updated_at() from public, anon, authenticated;
+revoke all on function academy_internal.academy_touch_updated_at() from public, anon, authenticated;
 
 create table public.academy_offerings (
   id uuid primary key default gen_random_uuid(),
@@ -54,7 +54,7 @@ create index academy_offerings_institution_idx
 
 create trigger academy_offerings_touch_updated_at
   before update on public.academy_offerings
-  for each row execute function private.academy_touch_updated_at();
+  for each row execute function academy_internal.academy_touch_updated_at();
 
 create table public.academy_enrollment_requests (
   id uuid primary key default gen_random_uuid(),
@@ -77,7 +77,7 @@ create index academy_enrollment_requests_offering_status_idx
 
 create trigger academy_enrollment_requests_touch_updated_at
   before update on public.academy_enrollment_requests
-  for each row execute function private.academy_touch_updated_at();
+  for each row execute function academy_internal.academy_touch_updated_at();
 
 alter table public.academy_offerings enable row level security;
 alter table public.academy_enrollment_requests enable row level security;
