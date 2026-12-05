@@ -3,6 +3,15 @@
 This Worker uses Cloudflare Workers AI with `@cf/zai-org/glm-4.7-flash`.
 It no longer accepts the legacy shared `X-Auth-Token`.
 
+## Hybrid hosting architecture
+
+- Blogger (`https://aioucoaching.blogspot.com`) is the public portal for content, announcements, SEO, and links to student services.
+- Vercel (`https://aioun-coaching.vercel.app`) is the canonical LMS, sign-in, and authenticated AI-tools origin.
+- Keep LMS sign-in and AI tools on the same Vercel origin so they share the same browser Supabase Auth session. Blogger should link students to the Vercel tools rather than embedding protected tools on Blogger.
+- Cloudflare Worker remains the server-side AI endpoint; Supabase Auth validates user sessions.
+
+The canonical Vercel origin is included in the PR-branch CORS allowlist. The existing Blogger and known preview origins remain for compatibility/testing. This source change does not deploy the Worker.
+
 ## Required bindings and variables
 
 The checked-in `wrangler.toml` configures the Workers AI binding and the public
@@ -21,7 +30,7 @@ user's session and send it as a Bearer token:
 POST /
 Authorization: Bearer <SUPABASE_ACCESS_TOKEN>
 Content-Type: application/json
-Origin: https://aioucoaching.blogspot.com
+Origin: https://aioun-coaching.vercel.app
 ```
 
 ```json
@@ -65,7 +74,7 @@ does not modify or deploy the old Worker, and does not rotate Cloudflare secrets
 
 ## CORS and rate limiting
 
-The default allowed browser origin is `https://aioucoaching.blogspot.com`. The checked-in variable also includes the two known AIOU Coaching Vercel deployment origins. Add any stable custom domain explicitly to `ALLOWED_ORIGINS`; no wildcard origin is used.
+The explicit allowlist includes the Blogger public portal origin, canonical Vercel LMS origin `https://aioun-coaching.vercel.app`, and previously known Vercel preview origins. No wildcard origin is used. Keep authenticated AI requests on the canonical Vercel origin; Blogger pages should link to the LMS/tools rather than assume a Supabase session can be shared across origins.
 
 Current rate limits are 10 requests/minute for Free and 30 requests/minute for
 Premium. The in-memory limiter is best-effort and resets when Worker isolates
@@ -94,13 +103,14 @@ is listed in Cloudflare's Workers AI model catalog.
 ## Pre-deployment QA checklist
 
 Run these checks on the exact PR head before deployment:
-- Open each migrated tool on its actual hosting origin and confirm the pinned Supabase SDK, project config, and shared client load.
-- Sign in through the LMS and verify the session is available to the AI tool on the same origin; separate origins do not share browser sessions.
+- Open each migrated tool on the canonical Vercel origin and confirm the pinned Supabase SDK, project config, and shared client load.
+- Sign in through the Vercel LMS and verify the session is available to each AI tool on that same origin; separate origins do not share browser sessions.
+- Confirm Blogger links navigate students to the canonical Vercel LMS/tools instead of embedding protected AI tools on Blogger.
 - Confirm AI Studio labels describe one official GLM connection and do not imply that shared tokens or multi-provider fan-out are supported.
 - Signed out: submit an AI request and confirm the UI displays the sign-in guidance without making an unauthenticated inference request.
 - Signed in: submit a short prompt and confirm the request reaches the Worker with a Supabase Bearer access token and returns the OpenAI-compatible `choices[0].message.content` shape.
 - Confirm the browser request is sent only to `aioucoaching.learnmaloomat.workers.dev` and that no `X-Auth-Token` or static token is stored or transmitted.
-- Verify allowed Blogger/Vercel origins pass CORS and an unlisted origin is rejected.
+- Verify the canonical Vercel origin and allowed Blogger origin pass CORS and an unlisted origin is rejected.
 - Verify no subscription row, an expired subscription, and an active Premium subscription resolve to the intended Free/Premium limits.
 - Check each tool's primary action, error state, and mobile layout; inspect the browser console and network panel.
 - Do not consider CI or static syntax checks a substitute for authenticated end-to-end Worker testing.
