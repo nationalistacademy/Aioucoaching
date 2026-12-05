@@ -5,7 +5,8 @@ const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 
 const workerSource = fs.readFileSync(path.resolve(__dirname, '../worker/worker.js'), 'utf8')
-  .replace(/^\s*export\s+default\s+/m, 'const worker = ');
+  .replace(/^\s*export\s+default\s+/m, 'const worker = ')
+  .replace(/^\s*export\s+class\s+/m, 'class ');
 
 function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], userId = 'student-test-1', rateAllowed = true } = {}) {
   const calls = [];
