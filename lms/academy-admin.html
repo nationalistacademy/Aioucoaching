@@ -65,7 +65,7 @@
  let db=null,admin=null,offerings=[],requests=[],view='requests';
  const names={subject_tutoring:'Subject tutoring',exam_preparation:'Exam preparation',academic_skills:'Academic skills',research_skills:'Research skills',digital_skills:'Digital skills',live_group:'Live group',one_to_one:'One-to-one',self_paced:'Self-paced',hybrid:'Hybrid'};
  function notice(message,type){const el=$('notice');el.textContent=message;el.className='ad-alert'+(type?' '+type:'');el.hidden=false}
- function iso(id){const v=$(id).value;return v?new Date(v).toISOString():null}
+ function iso(id){const v=$(id).value;return v?new Date(v+':00+05:00').toISOString():null}
  function draw(){
   const box=$('list');
   if(view==='requests'){
