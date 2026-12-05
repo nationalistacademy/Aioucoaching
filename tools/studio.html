@@ -27,7 +27,7 @@
 
 <div class="stepper" id="nav"></div>
 
-<!-- ======================= 1. MULTI-ID RESPONSE ======================= -->
+<!-- ======================= 1. AI RESPONSE ======================= -->
 <section id="s1">
   <div class="panel">
     <div class="sec-head">
@@ -38,7 +38,7 @@
     <div id="idList"></div>
     <div class="row">
       <div><button class="btn pk" id="btnAddId" type="button">➕ Naya ID add karein</button></div>
-      <div><button class="btn ghost" id="btnPingAll" type="button">🔌 Sab IDs test karein</button></div>
+      <div><button class="btn ghost" id="btnPingAll" type="button">🔌 Connection test</button></div>
     </div>
     <div class="row">
       <div><button class="btn ghost sm" id="btnExportIds" type="button">⬇️ Connection export (JSON)</button></div>
@@ -55,9 +55,9 @@
     <textarea id="userPrompt" style="min-height:150px" placeholder="Assignment ka sawal, topic ya instruction yahan likhein..."></textarea>
     <div class="row">
       <div><label class="lab" for="temp">Temperature — <span id="tempOut">0.7</span></label>
-        <input id="temp" type="number" min="0" max="2" step="0.1" value="0.7"></div>
-      <div><label class="lab" for="maxTok">Max tokens</label>
-        <input id="maxTok" type="number" min="64" max="8192" step="64" value="4000"></div>
+        <input id="temp" type="number" min="0" max="1.5" step="0.1" value="0.7"></div>
+      <div><label class="lab" for="maxTok">Max tokens</label><small class="muted">Free: up to 1,200 · Premium: up to 4,096. Worker plan ke mutabiq limit apply karta hai.</small>
+        <input id="maxTok" type="number" min="64" max="4096" step="64" value="4000"></div>
       <div><label class="lab" for="jsonMode">JSON mode</label>
         <div style="padding-top:9px"><input id="jsonMode" type="checkbox"> <span class="muted">valid JSON mangwayein</span></div></div>
     </div>
