@@ -26,6 +26,8 @@
     <a href="#academic-record"><span aria-hidden="true">▤</span>Academic record</a>
     <a href="#study-planner"><span aria-hidden="true">◷</span>Study planner</a>
     <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
+    <a href="./academy.html"><span aria-hidden="true">✦</span>Coaching Academy</a>
+    <a id="academyAdminLink" href="./academy-admin.html" hidden><span aria-hidden="true">⚙</span>Academy admin</a>
   </nav>
   <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
@@ -120,6 +122,7 @@ async function initializeDashboard() {
       return;
     }
     const user = authResult.data.user;
+    document.getElementById("academyAdminLink").hidden = user.app_metadata?.role !== "admin";
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
       supabase.from('profiles').select('full_name,student_id,programme,role').eq('id', user.id).maybeSingle(),
       supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
