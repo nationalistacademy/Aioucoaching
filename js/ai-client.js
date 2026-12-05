@@ -17,11 +17,13 @@
     }
     if (!clientPromise) {
       try {
-        clientPromise = Promise.resolve(w.supabase.createClient(
+        var client = w.supabase.createClient(
           w.AIOU_SUPABASE_URL,
           w.AIOU_SUPABASE_PUBLISHABLE_KEY,
           { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
-        ));
+        );
+        w.aiouSupabase = client;
+        clientPromise = Promise.resolve(client);
       } catch (error) {
         clientPromise = Promise.reject(error);
       }
