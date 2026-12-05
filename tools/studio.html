@@ -31,11 +31,10 @@
 <section id="s1">
   <div class="panel">
     <div class="sec-head">
-      <h2>🔀 AI Worker Profiles</h2>
+      <h2>🔐 AI Worker Connection</h2>
       <span class="pill" id="idSummary">Koi ID nahi</span>
     </div>
-    <p class="muted">Har ID = ek Cloudflare Worker URL + uska Auth token + model. Aap kai IDs rakh sakte hain:
-      apne, dost ke, ya backup keys. Ek prompt sab ko jayega aur jawab sath dikhega.</p>
+    <p class="muted">AIOU Coaching ka official GLM Worker is connection ke zariye use hota hai. Sign-in session automatically secure authentication provide karti hai; Worker URL ke ilawa koi API token ya backup key enter karne ki zaroorat nahi.</p>
     <div id="idList"></div>
     <div class="row">
       <div><button class="btn pk" id="btnAddId" type="button">➕ Naya ID add karein</button></div>
@@ -47,12 +46,11 @@
       <div><button class="btn ghost sm" id="btnClearIds" type="button">🗑️ List khaali karein</button></div>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" class="hid">
-    <div class="ib">🔐 Token sirf aap ke browser (localStorage) me rehta hai aur seedha aap ke Worker ko jata hai.
-      Aapka Supabase session hi secure login provide karta hai; koi shared Worker token save nahi hota.</div>
+    <div class="ib">🔐 Authentication aapke current Supabase login session se hoti hai. Access token local AI profile mein export ya save nahi hota.</div>
   </div>
 
   <div class="panel">
-    <h2>✉️ Prompt — sab IDs ko bhejein</h2>
+    <h2>✉️ Prompt — GLM AI ko bhejein</h2>
     <label class="lab" for="userPrompt">Aap ka sawal / task</label>
     <textarea id="userPrompt" style="min-height:150px" placeholder="Assignment ka sawal, topic ya instruction yahan likhein..."></textarea>
     <div class="row">
@@ -68,16 +66,16 @@
       <textarea id="sysPrompt" style="min-height:120px"></textarea>
     </details>
     <div class="grid2">
-      <button class="btn" id="btnRunAll" type="button">🚀 Sab IDs ko bhejein</button>
-      <button class="btn g" id="btnRunFirst" type="button">🛟 Fallback (pehla kaam wala)</button>
+      <button class="btn" id="btnRunAll" type="button">🚀 AI se jawab lein</button>
+      <button class="btn g" id="btnRunFirst" type="button">↻ Dobara koshish karein</button>
     </div>
     <div class="stt hid" id="runStatus"></div>
   </div>
 
   <div class="panel">
-    <div class="sec-head"><h2>📊 Jawab (side by side)</h2><span class="count" id="resultCount"></span></div>
+    <div class="sec-head"><h2>📊 AI ka jawab</h2><span class="count" id="resultCount"></span></div>
     <div class="res-grid" id="results">
-      <div class="empty">"Sab IDs ko bhejein" dabayein — har ID ka jawab apne card me yahan aayega. ⭐ se best jawab mark karein aur ⤵ se draft me daal dein.</div>
+      <div class="empty">AI ka jawab yahan dikhega. Copy karein ya Assignment Builder mein bhejein.</div>
     </div>
   </div>
 </section>
