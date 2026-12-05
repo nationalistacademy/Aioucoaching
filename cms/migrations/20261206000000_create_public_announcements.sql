@@ -18,7 +18,9 @@ create table if not exists public.public_announcements (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint public_announcements_expiry_after_publish
-    check (expires_at is null or published_at is null or expires_at > published_at)
+    check (expires_at is null or published_at is null or expires_at > published_at),
+  constraint public_announcements_publish_timestamp_required
+    check (not is_published or published_at is not null)
 );
 
 create index if not exists public_announcements_published_feed_idx
@@ -64,5 +66,17 @@ create policy public_announcements_admin_update
   using (private.is_any_role(array['admin','principal']))
   with check (private.is_any_role(array['admin','principal']));
 
-grant select on public.public_announcements to anon, authenticated;
-grant insert, update on public.public_announcements to authenticated;
+-- Keep the public Data API surface limited to announcement content and display metadata.
+revoke all on public.public_announcements from anon, authenticated;
+grant select (
+  id, title, summary, body, category, severity, action_url,
+  is_published, published_at, expires_at, created_at, updated_at
+) on public.public_announcements to anon, authenticated;
+grant insert (
+  title, summary, body, category, severity, action_url,
+  is_published, published_at, expires_at, created_by, updated_at
+) on public.public_announcements to authenticated;
+grant update (
+  title, summary, body, category, severity, action_url,
+  is_published, published_at, expires_at, updated_at
+) on public.public_announcements to authenticated;
