@@ -128,7 +128,7 @@
   db=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
   const auth=await db.auth.getUser();admin=auth.data&&auth.data.user||null;
   if(!admin){location.replace('./signin-signup.html');return}
-  if(admin.app_metadata&&admin.app_metadata.role!=='admin')throw new Error('Access denied. A trusted app_metadata.role = admin claim is required.');
+  if(!admin.app_metadata||admin.app_metadata.role!=='admin')throw new Error('Access denied. A trusted app_metadata.role = admin claim is required.');
   $('identity').textContent=admin.email+' · Trusted administrator';
   await load();$('workspace').hidden=false;
  }
