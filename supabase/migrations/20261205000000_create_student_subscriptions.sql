@@ -1,4 +1,5 @@
 -- AIOU Coaching AI: student subscription entitlements.
+-- Admin policies reuse public.is_admin(), defined by the earlier LMS security migration.
 -- This migration is source-controlled only until explicitly applied by the owner.
 -- No payment processing or automatic billing is implemented here.
 
@@ -50,7 +51,7 @@ create policy student_subscriptions_read_own_or_admin
   to authenticated
   using (
     user_id = (select auth.uid())
-    or (select private.is_admin())
+    or (select public.is_admin())
   );
 
 drop policy if exists student_subscriptions_admin_insert
@@ -59,7 +60,7 @@ create policy student_subscriptions_admin_insert
   on public.student_subscriptions
   for insert
   to authenticated
-  with check ((select private.is_admin()));
+  with check ((select public.is_admin()));
 
 drop policy if exists student_subscriptions_admin_update
   on public.student_subscriptions;
@@ -67,7 +68,7 @@ create policy student_subscriptions_admin_update
   on public.student_subscriptions
   for update
   to authenticated
-  using ((select private.is_admin()))
-  with check ((select private.is_admin()));
+  using ((select public.is_admin()))
+  with check ((select public.is_admin()));
 
 commit;
