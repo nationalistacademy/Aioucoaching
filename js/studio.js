@@ -1,10 +1,10 @@
 /* ==========================================================================
    AIOU Coaching — studio.js
-   The Multi-ID AI Studio app. Uses:
-     AIOU.store (IDs + settings)   AIOU.ai (DeepSeek via your Worker)
+   The authenticated AI Studio app. Uses:
+     AIOU.store (Worker profile + settings)   AIOU.ai (GLM via official Worker)
      AIOU.ui    (helpers)          AIOU.hub (tool grid)
 
-   Sections: 1 Multi-ID Response · 2 Study Helper · 3 Diagram
+   Sections: 1 AI Response · 2 Study Helper · 3 Diagram
              4 Assignment Builder · 5 All Tools
    ========================================================================== */
 (function (w, d) {
@@ -13,7 +13,7 @@
   var S = w.AIOU.store, AI = w.AIOU.ai, UI = w.AIOU.ui;
   var $ = UI.$, el = UI.el, add = UI.add;
 
-  var SECTIONS = ['Multi-ID Response', 'Study Helper', 'Diagram', 'Assignment', 'All Tools'];
+  var SECTIONS = ['AI Response', 'Study Helper', 'Diagram', 'Assignment', 'All Tools'];
   var current = 1;
   var diagramPng = null;
 
@@ -175,13 +175,13 @@
     var old = btn.textContent;
     btn.disabled = true;
     btn.textContent = '⏳ Testing...';
-    UI.status($('runStatus'), ids.length + ' IDs ko chhota test bheja ja raha hai...', 'ld');
+    UI.status($('runStatus'), ids.length + ' official Worker ko chhota test bheja ja raha hai...', 'ld');
     renderResults(ids);
     AI.askAll(ids, { user: 'Reply with exactly this word and nothing else: OK', temperature: 0, maxTokens: 16 }, function (r) {
       if (cards[r.id]) cards[r.id].update(r);
     }).then(function (res) {
       var ok = res.filter(function (r) { return r.ok; }).length;
-      UI.status($('runStatus'), ok + ' / ' + res.length + ' IDs kaam kar rahe hain', ok ? 'ok' : 'err');
+      UI.status($('runStatus'), ok + ' / ' + res.length + ' connection test successful', ok ? 'ok' : 'err');
       UI.toast(ok + '/' + res.length + ' IDs ready', ok ? 'ok' : 'err');
     })['catch'](function (e) {
       UI.status($('runStatus'), '❌ ' + e.message, 'err');
@@ -297,7 +297,7 @@
       var ok = res.filter(function (r) { return r.ok; });
       var fast = ok.slice().sort(function (a, b) { return a.ms - b.ms; })[0];
       UI.status($('runStatus'),
-        ok.length + ' / ' + res.length + ' jawab aa gaye' + (fast ? ' · sabse tez: ' + fast.name + ' (' + UI.fmtMs(fast.ms) + ')' : ''),
+        ok.length + ' / ' + res.length + ' jawab aa gaya' + (fast ? ' · sabse tez: ' + fast.name + ' (' + UI.fmtMs(fast.ms) + ')' : ''),
         ok.length ? 'ok' : 'err');
       $('resultCount').textContent = ok.length + ' jawab · ' + res.length + ' ID';
     })['catch'](function (e) {
