@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore independent AIOU Coaching Academy programmes and submit an enrollment request.">
+<title>AIOU Coaching — Academy Catalogue</title>
+<link rel="stylesheet" href="./glass-ui.css">
+<style>
+:root{--ac-ink:#f7f7fa;--ac-muted:#c3c4cc;--ac-line:rgba(255,255,255,.16);--ac-glass:rgba(255,255,255,.09);--ac-orange:#f67938;--ac-soft:rgba(246,121,56,.16)}
+*{box-sizing:border-box}body{margin:0;color:var(--ac-ink);font:15px/1.6 Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 10% 0%,rgba(246,121,56,.24),transparent 34%),#121318}
+.ac-shell{width:min(1180px,100%);margin:auto;padding:clamp(14px,3vw,32px)}
+.ac-top,.ac-panel,.ac-card{border:1px solid var(--ac-line);background:var(--ac-glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 55px rgba(0,0,0,.18)}
+.ac-top{padding:clamp(20px,4vw,34px);border-radius:26px;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.ac-brand{font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffb48b}.ac-top h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:8px 0}.ac-muted{color:var(--ac-muted)}.ac-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ac-btn{min-height:44px;border:1px solid transparent;border-radius:12px;padding:10px 16px;background:var(--ac-orange);color:#fff;font-weight:850;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ac-btn.secondary{background:rgba(255,255,255,.09);border-color:var(--ac-line);color:#fff}.ac-btn:disabled{opacity:.55;cursor:wait}
+.ac-toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(140px,1fr));gap:10px;margin:18px 0}
+.ac-field label{display:block;font-size:12px;font-weight:800;margin:0 0 6px;color:#e5e5eb}.ac-field input,.ac-field select,.ac-field textarea{width:100%;min-height:44px;border:1px solid var(--ac-line);border-radius:11px;padding:10px 12px;background:rgba(12,13,18,.65);color:#fff;font:inherit}.ac-field textarea{min-height:100px;resize:vertical}
+.ac-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}.ac-panel{padding:20px;border-radius:20px}.ac-panel h2{font-size:19px;margin:0 0 14px}.ac-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ac-card{padding:17px;border-radius:17px;display:flex;flex-direction:column;gap:9px;min-width:0}.ac-card h3{font-size:18px;line-height:1.25;margin:0}.ac-card p{margin:0;color:var(--ac-muted);font-size:13px}.ac-tags{display:flex;flex-wrap:wrap;gap:6px}.ac-tag{border:1px solid var(--ac-line);border-radius:99px;padding:4px 9px;font-size:11px;color:#ffe0ce}.ac-price{font-size:22px;font-weight:900;color:#fff}.ac-card .ac-btn{margin-top:auto;width:100%}
+.ac-empty{padding:20px;border:1px dashed var(--ac-line);border-radius:14px;color:var(--ac-muted);line-height:1.6}.ac-notice{padding:12px 14px;border-radius:12px;background:rgba(246,121,56,.15);border:1px solid rgba(246,121,56,.28);color:#ffe0ce;margin:14px 0}.ac-notice[hidden]{display:none}.ac-notice.error{background:rgba(190,35,35,.16);border-color:rgba(255,100,100,.3);color:#ffd4d4}.ac-request{padding:12px;border:1px solid var(--ac-line);border-radius:13px;margin:9px 0}.ac-request strong{display:block}.ac-status{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:900;background:rgba(246,121,56,.18);color:#ffd1b8;text-transform:capitalize}.ac-status.accepted{background:rgba(25,160,95,.18);color:#a6f0c8}.ac-status.declined{background:rgba(200,60,60,.18);color:#ffc0c0}
+.ac-disclaimer{margin:18px 4px 0;font-size:12px;color:var(--ac-muted);line-height:1.7}
+dialog{width:min(560px,calc(100% - 24px));border:1px solid var(--ac-line);border-radius:20px;padding:22px;background:#202127;color:#fff;box-shadow:0 30px 90px #0009}dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}.ac-dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.ac-dialog-head h2{margin:0}.ac-close{border:1px solid var(--ac-line);border-radius:9px;background:transparent;color:#fff;padding:6px 10px;min-height:40px;cursor:pointer}.ac-form{display:grid;gap:12px;margin-top:15px}
+@media(max-width:900px){.ac-layout{grid-template-columns:1fr}.ac-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.ac-shell{padding:12px}.ac-top,.ac-panel{padding:16px}.ac-toolbar,.ac-list{grid-template-columns:1fr}.ac-actions{width:100%}.ac-actions .ac-btn{flex:1}}
+</style>
+</head>
+<body>
+<main class="ac-shell">
+<header class="ac-top">
+<div><div class="ac-brand">AIOU COACHING · INDEPENDENT ACADEMY</div><h1>Learn with a clear plan.</h1><p class="ac-muted">Explore tutoring, exam preparation, academic skills and digital learning programmes.</p></div>
+<div class="ac-actions"><a class="ac-btn secondary" href="./dashboard.html">Student dashboard</a><a class="ac-btn" id="authAction" href="./signin-signup.html">Sign in to LMS</a></div>
+</header>
+<div id="notice" class="ac-notice" role="status" aria-live="polite" hidden></div>
+<section class="ac-toolbar" aria-label="Filter academy offerings">
+<div class="ac-field"><label for="search">Search programmes</label><input id="search" type="search" placeholder="Course, university, programme…"></div>
+<div class="ac-field"><label for="category">Category</label><select id="category"><option value="">All categories</option><option value="subject_tutoring">Subject tutoring</option><option value="exam_preparation">Exam preparation</option><option value="academic_skills">Academic skills</option><option value="research_skills">Research skills</option><option value="digital_skills">Digital skills</option></select></div>
+<div class="ac-field"><label for="delivery">Learning mode</label><select id="delivery"><option value="">All modes</option><option value="live_group">Live group</option><option value="one_to_one">One-to-one</option><option value="self_paced">Self-paced</option><option value="hybrid">Hybrid</option></select></div>
+<div class="ac-field"><label for="institution">University / institution</label><input id="institution" type="search" placeholder="Any institution"></div>
+</section>
+<div class="ac-layout">
+<section class="ac-panel"><h2>Available programmes</h2><div id="catalogue" class="ac-list"><div class="ac-empty">Loading published academy programmes…</div></div></section>
+<aside class="ac-panel"><h2>My enrollment requests</h2><p class="ac-muted" style="font-size:13px;margin-top:-7px">Your application status is private to your account.</p><div id="requests"><div class="ac-empty">Sign in to view your requests.</div></div></aside>
+</div>
+<p class="ac-disclaimer">AIOU Coaching is an independent study-support platform and is not affiliated with Allama Iqbal Open University. Displayed fees are informational; this page does not accept payments. An accepted request confirms a place decision only and does not activate paid lesson access.</p>
+</main>
+<dialog id="applyDialog" aria-labelledby="applyTitle">
+<div class="ac-dialog-head"><div><div class="ac-brand">ENROLLMENT REQUEST</div><h2 id="applyTitle">Request a place</h2></div><button type="button" class="ac-close" id="closeDialog" aria-label="Close">✕</button></div>
+<p id="applySummary" class="ac-muted"></p>
+<form id="applyForm" class="ac-form">
+<div class="ac-field"><label for="studentMessage">Message to the academy (optional)</label><textarea id="studentMessage" maxlength="1000" placeholder="Share your learning goals or relevant context. Do not include passwords, CNIC or payment details."></textarea></div>
+<div class="ac-actions"><button class="ac-btn" id="submitRequest" type="submit">Submit request</button><button class="ac-btn secondary" id="cancelApply" type="button">Cancel</button></div>
+</form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const labels={subject_tutoring:'Subject tutoring',exam_preparation:'Exam preparation',academic_skills:'Academic skills',research_skills:'Research skills',digital_skills:'Digital skills',live_group:'Live group',one_to_one:'One-to-one',self_paced:'Self-paced',hybrid:'Hybrid'};
+  let client=null,user=null,offerings=[],requests=[],selected=null;
+  function notify(message,isError){const n=$('notice');n.textContent=message;n.classList.toggle('error',!!isError);n.hidden=false}
+  function money(row){const n=Number(row.fee_amount||0);return n===0?'Free':new Intl.NumberFormat('en-PK',{style:'currency',currency:row.currency||'PKR',maximumFractionDigits:0}).format(n)}
+  function openDialog(row){selected=row;$('applyTitle').textContent='Request: '+row.title;$('applySummary').textContent=money(row)+' · '+(labels[row.delivery_mode]||row.delivery_mode)+' · '+(row.timezone||'Asia/Karachi');$('studentMessage').value='';$('applyDialog').showModal()}
+  function renderCatalogue(){
+    const term=$('search').value.trim().toLowerCase(),category=$('category').value,delivery=$('delivery').value,institution=$('institution').value.trim().toLowerCase();
+    const rows=offerings.filter(o=>{
+      const hay=[o.title,o.summary,o.description,o.institution_name,o.programme_name,o.course_code].join(' ').toLowerCase();
+      return (!term||hay.includes(term))&&(!category||o.category===category)&&(!delivery||o.delivery_mode===delivery)&&(!institution||String(o.institution_name||'').toLowerCase().includes(institution));
+    });
+    const box=$('catalogue');
+    if(!rows.length){box.innerHTML='<div class="ac-empty">No programmes match these filters. Try a broader search or check again later.</div>';return}
+    box.innerHTML=rows.map(o=>{
+      const context=[o.institution_name,o.programme_name,o.course_code].filter(Boolean).join(' · ');
+      const dates=o.starts_at?'Starts '+new Date(o.starts_at).toLocaleDateString():'Schedule to be confirmed';
+      return '<article class="ac-card"><div class="ac-tags"><span class="ac-tag">'+esc(labels[o.category]||o.category)+'</span><span class="ac-tag">'+esc(labels[o.delivery_mode]||o.delivery_mode)+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.summary)+'</p><p>'+esc(context||'Multi-university / general skills')+'</p><p>'+esc(dates)+' · '+esc(o.language||'Bilingual')+'</p><div class="ac-price">'+esc(money(o))+'</div><button class="ac-btn" type="button" data-apply="'+esc(o.id)+'">'+(user?'Request a place':'Sign in to apply')+'</button></article>';
+    }).join('');
+    box.querySelectorAll('[data-apply]').forEach(btn=>btn.addEventListener('click',()=>{const row=offerings.find(o=>o.id===btn.dataset.apply);if(!row)return;if(!user){location.href='./signin-signup.html?next=academy';return}const existing=requests.find(r=>r.offering_id===row.id);if(existing){notify('Aap is programme ke liye pehle hi request submit kar chuke hain. Status: '+existing.status,false);return}openDialog(row)}));
+  }
+  function renderRequests(){
+    const box=$('requests');
+    if(!user){box.innerHTML='<div class="ac-empty">Sign in to view your private enrollment requests.</div>';return}
+    if(!requests.length){box.innerHTML='<div class="ac-empty">You have not submitted any requests yet.</div>';return}
+    box.innerHTML=requests.map(r=>'<div class="ac-request"><strong>'+esc(r.offering_title||'Academy programme')+'</strong><span class="ac-muted">'+esc(new Date(r.created_at).toLocaleDateString())+'</span><br><span class="ac-status '+esc(r.status)+'">'+esc(r.status)+'</span></div>').join('');
+  }
+  async function loadRequests(){
+    const result=await client.from('academy_enrollment_requests').select('id,offering_id,status,created_at,academy_offerings(title)').order('created_at',{ascending:false});
+    if(result.error){if(result.error.code==='PGRST205'||result.error.code==='42P01')throw new Error('Academy database foundation abhi staging par available nahi. Aap published catalogue dekh sakte hain; requests baad mein enable hongi.');throw result.error}
+    requests=(result.data||[]).map(r=>({id:r.id,offering_id:r.offering_id,status:r.status,created_at:r.created_at,offering_title:r.academy_offerings&&r.academy_offerings.title}));
+  }
+  async function load(){
+    if(!window.supabase||!window.AIOU_SUPABASE_URL||!window.AIOU_SUPABASE_PUBLISHABLE_KEY)throw new Error('LMS connection configuration load nahi hui.');
+    client=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);
+    const auth=await client.auth.getUser();user=auth.data&&auth.data.user||null;
+    if(user){$('authAction').textContent='Sign out';$('authAction').href='#';$('authAction').addEventListener('click',async e=>{e.preventDefault();await client.auth.signOut({scope:'local'});location.reload()})}
+    const result=await client.from('academy_offerings').select('id,slug,title,summary,description,institution_name,programme_name,course_code,category,delivery_mode,language,starts_at,ends_at,schedule_summary,timezone,enrollment_opens_at,enrollment_closes_at,fee_amount,currency,status').eq('status','published').order('starts_at',{ascending:true,nullsFirst:false}).order('title');
+    if(result.error)throw result.error;
+    offerings=result.data||[];
+    if(user)await loadRequests();
+    renderCatalogue();renderRequests();
+    if(!user)$('authAction').href='./signin-signup.html';
+  }
+  ['search','category','delivery','institution'].forEach(id=>$(id).addEventListener('input',renderCatalogue));
+  $('closeDialog').addEventListener('click',()=>$('applyDialog').close());
+  $('cancelApply').addEventListener('click',()=>$('applyDialog').close());
+  $('applyForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(!user||!selected)return;
+    const button=$('submitRequest');button.disabled=true;button.textContent='Submitting…';
+    try{
+      const result=await client.from('academy_enrollment_requests').insert({offering_id:selected.id,student_id:user.id,student_message:$('studentMessage').value.trim()||null}).select('id,status,created_at').single();
+      if(result.error)throw result.error;
+      requests.unshift({id:result.data.id,offering_id:selected.id,status:result.data.status,created_at:result.data.created_at,offering_title:selected.title});
+      renderRequests();$('applyDialog').close();notify('Your request has been submitted. Current status: pending. This is not a payment or course-access confirmation.',false);
+    }catch(error){notify(error.message||'Request submit nahi ho saki. Dobara try karein.',true)}
+    finally{button.disabled=false;button.textContent='Submit request'}
+  });
+  load().catch(error=>{notify(error.message||'Academy catalogue load nahi ho saka.',true);$('catalogue').innerHTML='<div class="ac-empty">Catalogue temporarily unavailable. Please refresh later or contact the LMS administrator.</div>'});
+})();
+</script>
+</body>
+</html>
