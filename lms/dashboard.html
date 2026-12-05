@@ -14,11 +14,24 @@
 .profile{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{font-size:19px;margin:0 0 14px}.stack{display:grid;gap:10px}.record,.course,.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.record{display:flex;align-items:center;justify-content:space-between;gap:12px}.record b,.plan b{display:block}.record small,.plan small{display:block;margin-top:5px}.grade{border-radius:99px;background:var(--soft);color:#a74412;padding:6px 10px;font-size:12px;font-weight:800}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-code{font-size:12px;font-weight:900;color:#b94e18}.course h3{font-size:15px;margin:7px 0}.course p{font-size:13px;color:var(--muted);margin:0 0 8px}.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}.plan-status.done{background:#eaf8ef;color:var(--green)}.empty{padding:18px;border:1px dashed #d6dce5;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}.error{margin-top:14px;padding:13px 15px;background:#fff1f0;color:#a32620;border-radius:12px;font-size:13px;line-height:1.5}.error[hidden]{display:none}
 @media(max-width:780px){.shell{padding:13px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.panel{padding:16px}}
 </style>
+<link rel="stylesheet" href="./glass-ui.css">
 </head>
 <body>
 <main class="shell lms-dashboard" id="app">
+<aside class="side-rail" aria-label="Student dashboard navigation">
+  <div class="rail-brand"><div class="rail-mark" aria-hidden="true">A</div><div><strong>AIOU COACHING</strong><small>STUDENT LMS</small></div></div>
+  <div class="rail-label">Workspace</div>
+  <nav class="rail-nav">
+    <a href="#overview"><span aria-hidden="true">⌂</span>Overview</a>
+    <a href="#academic-record"><span aria-hidden="true">▤</span>Academic record</a>
+    <a href="#study-planner"><span aria-hidden="true">◷</span>Study planner</a>
+    <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
+  </nav>
+  <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
+</aside>
+<div class="workspace">
 <div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
-<header class="top"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
+<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
 <div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
@@ -26,10 +39,11 @@
 <div class="stat"><span class="muted">Pending study tasks</span><strong id="taskCount">0</strong></div>
 </section>
 <section class="grid">
-<div class="panel"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
-<div class="panel"><h2>My Study Planner</h2><div class="stack" id="plans"><div class="empty">Loading your study plan…</div></div></div>
+<div class="panel" id="academic-record"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
+<div class="panel" id="study-planner"><h2>My Study Planner</h2><div class="stack" id="plans"><div class="empty">Loading your study plan…</div></div></div>
 </section>
-<section class="panel" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
+<section class="panel" id="course-catalog" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
+</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
@@ -155,17 +169,43 @@ if (supabase) {
     if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
   });
 }
-document.getElementById('logout').addEventListener('click', async event => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  button.textContent = 'Signing out…';
-  const result = await supabase.auth.signOut();
-  if (result.error) {
-    button.disabled = false;
-    button.textContent = 'Logout';
-    showError(result.error.message);
-  } else {
-    window.location.replace('./signin-signup.html');
+const logoutButton = document.getElementById('logout');
+logoutButton.addEventListener('click', async () => {
+  if (logoutButton.disabled) return;
+
+  logoutButton.disabled = true;
+  logoutButton.setAttribute('aria-busy', 'true');
+  logoutButton.textContent = 'Signing out…';
+  errorBox.hidden = true;
+
+  // Supabase's local sign-out should clear this browser's session. If its
+  // best-effort network revocation throws, force-clear only this project's
+  // documented default browser storage keys before leaving the dashboard.
+  const clearLocalAuth = () => {
+    try {
+      const projectRef = new URL(window.AIOU_SUPABASE_URL).hostname.split('.')[0];
+      localStorage.removeItem('sb-' + projectRef + '-auth-token');
+      localStorage.removeItem('sb-' + projectRef + '-auth-token-code-verifier');
+    } catch (storageError) {
+      console.error('Could not clear the local LMS session:', storageError);
+    }
+  };
+
+  try {
+    if (!supabase) throw new Error('Login service load nahi hui.');
+
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) {
+      console.warn('Supabase local sign-out returned an error; clearing this browser session:', error);
+      clearLocalAuth();
+    }
+    window.location.replace('./signin-signup.html?logged_out=1');
+  } catch (error) {
+    console.error('Logout request failed; clearing this browser session:', error);
+    clearLocalAuth();
+    // Reloading the login page creates a clean unauthenticated UI even if
+    // Supabase's remote refresh-token revocation endpoint is unavailable.
+    window.location.replace('./signin-signup.html?logged_out=1');
   }
 });
 initializeDashboard();
