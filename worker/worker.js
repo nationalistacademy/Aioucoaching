@@ -10,13 +10,11 @@
 
 const MODEL = '@cf/zai-org/glm-4.7-flash';
 const DEFAULT_ALLOWED_ORIGINS = ['https://aioucoaching.blogspot.com'];
-const WINDOW_MS = 60_000;
 const FREE_REQUESTS_PER_MINUTE = 10;
 const PREMIUM_REQUESTS_PER_MINUTE = 30;
 const MAX_MESSAGES = 40;
 const MAX_INPUT_CHARS = 24_000;
-
-const HITS = new Map();
+const MAX_BODY_BYTES = 128 * 1024;
 
 export default {
   async fetch(request, env) {
@@ -72,7 +70,10 @@ export default {
     }
 
     const plan = entitlement.plan;
-    const rate = enforceRateLimit(request, authResult.user.id, plan);
+    const rate = await enforceRateLimit(env, request, authResult.user.id, plan);
+    if (rate.unavailable) {
+      return json({ error: 'Rate limit service temporarily unavailable. Please try again.' }, 503, origin);
+    }
     if (!rate.allowed) {
       return json(
         { error: 'Request limit reached. Please wait and try again.', plan, retryAfter: rate.retryAfter },
@@ -82,12 +83,11 @@ export default {
       );
     }
 
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: 'Invalid JSON body' }, 400, origin);
+    const parsedBody = await readBoundedJson(request);
+    if (!parsedBody.ok) {
+      return json({ error: parsedBody.error }, parsedBody.status, origin);
     }
+    const body = parsedBody.value;
 
     const validation = validateMessages(body && body.messages);
     if (!validation.ok) return json({ error: validation.error }, 400, origin);
@@ -286,30 +286,103 @@ function extractResponseText(output) {
   return '';
 }
 
-function enforceRateLimit(request, userId, plan) {
+async function enforceRateLimit(env, request, userId, plan) {
+  if (!env.RATE_LIMITER || typeof env.RATE_LIMITER.idFromName !== 'function') {
+    return { unavailable: true };
+  }
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const key = userId + ':' + ip;
-  const now = Date.now();
+  const id = env.RATE_LIMITER.idFromName(key);
+  const stub = env.RATE_LIMITER.get(id);
   const limit = plan === 'premium' ? PREMIUM_REQUESTS_PER_MINUTE : FREE_REQUESTS_PER_MINUTE;
-  let entry = HITS.get(key);
-
-  if (!entry || now - entry.start >= WINDOW_MS) {
-    entry = { start: now, count: 0 };
-    HITS.set(key, entry);
+  try {
+    const response = await stub.fetch('https://rate-limiter.internal/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ limit })
+    });
+    if (!response.ok) return { unavailable: true };
+    const result = await response.json();
+    return result && typeof result.allowed === 'boolean'
+      ? result
+      : { unavailable: true };
+  } catch {
+    return { unavailable: true };
   }
+}
 
-  entry.count += 1;
-  if (HITS.size > 5000) {
-    for (const [storedKey, stored] of HITS) {
-      if (now - stored.start >= WINDOW_MS) HITS.delete(storedKey);
+async function readBoundedJson(request) {
+  const declaredLength = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'Request body is too large' };
+  }
+  if (!request.body) return { ok: false, status: 400, error: 'Invalid JSON body' };
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return { ok: false, status: 413, error: 'Request body is too large' };
+      }
+      chunks.push(value);
     }
-    if (HITS.size > 5000) HITS.clear();
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { ok: true, value: JSON.parse(decoded) };
+  } catch {
+    return { ok: false, status: 400, error: 'Invalid JSON body' };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+// Durable Object storage gives each user/IP pair a shared, persistent fixed-window
+// counter across Worker isolates. The namespace is provisioned by wrangler.toml.
+export class RateLimiter {
+  constructor(state) {
+    this.state = state;
   }
 
-  if (entry.count > limit) {
-    return { allowed: false, retryAfter: Math.max(1, Math.ceil((WINDOW_MS - (now - entry.start)) / 1000)) };
+  async fetch(request) {
+    if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+    let payload;
+    try {
+      payload = await request.json();
+    } catch {
+      return Response.json({ error: 'Invalid limiter request' }, { status: 400 });
+    }
+    const limit = Math.max(1, Math.min(100, Math.floor(Number(payload.limit) || FREE_REQUESTS_PER_MINUTE)));
+    const now = Date.now();
+    const result = await this.state.storage.transaction(async (txn) => {
+      const current = await txn.get('window');
+      if (!current || now - current.start >= 60_000) {
+        const next = { start: now, count: 1 };
+        await txn.put('window', next);
+        return { allowed: true };
+      }
+      if (current.count >= limit) {
+        return {
+          allowed: false,
+          retryAfter: Math.max(1, Math.ceil((60_000 - (now - current.start)) / 1000))
+        };
+      }
+      current.count += 1;
+      await txn.put('window', current);
+      return { allowed: true };
+    });
+    return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
   }
-  return { allowed: true };
 }
 
 function clampInteger(value, fallback, min, max) {
