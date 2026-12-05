@@ -59,12 +59,14 @@ select is(
  'new request always starts pending'
 );
 
+update public.academy_enrollment_requests
+set status='accepted'
+where student_id = auth.uid();
+
 select is(
- (with changed as (
-   update public.academy_enrollment_requests
-   set status='accepted'
-   returning id
-  ) select count(*)::int from changed),
+ (select count(*)::int
+  from public.academy_enrollment_requests
+  where student_id = auth.uid() and status = 'accepted'),
  0,
  'student cannot approve own request'
 );
