@@ -1,0 +1,66 @@
+/* AIOU Coaching CMS — editorial operations workspace */
+:root{
+ --navy:#171717;--blue:#f67938;--teal:#f67938;--line:#e9e4df;--muted:#77736f;--paper:#fff;
+ --cms-orange:#f67938;--cms-dark:#171717;--cms-soft:#fff5ee
+}
+body{background:#f2f0ed!important;color:#211e1b}
+.login-wrap{background:radial-gradient(ellipse at 12% 8%,#fbd9c7 0,transparent 32%),radial-gradient(ellipse at 90% 88%,#f6e6dc 0,transparent 30%),#f3f0ed}
+.login{border:1px solid #ffffff;border-radius:22px;box-shadow:0 28px 80px #27180f18;padding:38px}
+.login .brand{color:#c45118;font-size:10px;letter-spacing:.18em}
+.login h1{font-size:31px;letter-spacing:-.045em}
+.login input,.staff-grid input,.staff-grid select,.staff-grid textarea{border:1px solid #e7ded7;border-radius:10px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.login input:focus,.staff-grid input:focus,.staff-grid select:focus,.staff-grid textarea:focus{outline:0;border-color:#f67938;box-shadow:0 0 0 4px #f679381a}
+.primary{background:#f67938;color:#21140e;border-radius:10px;box-shadow:0 8px 20px #f6793833;transition:transform .18s,filter .18s}
+.primary:hover{background:#e96627;transform:translateY(-1px)}
+.shell{grid-template-columns:248px minmax(0,1fr);gap:0}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:#171717;padding:24px 15px;box-shadow:12px 0 34px #1717170d}
+.side-brand{padding:6px 9px 23px;border-bottom:1px solid #ffffff20;font-size:12px;letter-spacing:.12em}
+.side-brand img{border-radius:9px}
+.side-brand small{color:#ff9b65;font-size:9px;letter-spacing:.17em}
+.nav{gap:5px}
+.nav-group{display:grid;gap:5px}
+.nav-group-label{padding:16px 11px 5px;color:#807b76;font-size:9px;font-weight:900;letter-spacing:.17em}
+.nav button{min-height:40px;padding:10px 11px;border:1px solid transparent;border-radius:9px;color:#bdb8b3;font-size:11px;font-weight:700;transition:all .18s}
+.nav button.active,.nav button:hover{background:#f679381c;border-color:#f6793840;color:#fff}
+.main{width:100%;max-width:1700px;margin:0 auto;padding:30px clamp(18px,3vw,48px);background:#f2f0ed}
+.main>.top{position:relative;min-height:106px;padding:22px 25px;margin-bottom:20px;border:1px solid #e9e4df;border-radius:16px;background:#fff;box-shadow:0 5px 22px #24170e08}
+.top h1{font-size:25px;font-weight:900;letter-spacing:-.045em;color:#211e1b}
+.top p{font-size:11px;color:#827a73}
+.logout{border:1px solid #eadfd7;background:#fff;border-radius:9px;color:#5a514b;font-size:11px;font-weight:800;transition:all .18s}
+.logout:hover{border-color:#f67938;color:#a94718;background:#fff8f3}
+.card,.panel{border:1px solid #e9e4df;border-radius:15px;background:#fff;box-shadow:0 5px 22px #24170e07}
+.card{padding:19px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-2px);border-color:#f2c3a9;box-shadow:0 12px 26px #24170e0d}
+.card span{color:#817970;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.card strong{color:#211e1b;font-size:29px;font-weight:900;letter-spacing:-.06em}
+.panel{padding:21px;margin-top:15px}
+.panel h2{color:#211e1b;font-size:15px;font-weight:900;letter-spacing:-.025em}
+.welcome{position:relative;overflow:hidden;padding:26px 28px;background:linear-gradient(115deg,#211e1b,#30231d 72%,#66351f);border:0;color:#fff}
+.welcome h2,.welcome .muted{color:#fff!important}
+.welcome .eyebrow{color:#ff9b65;font-size:9px;font-weight:900;letter-spacing:.18em}
+.welcome:after{content:"";position:absolute;right:7%;top:-170px;width:290px;height:290px;border:1px solid #f6793860;border-radius:50%;box-shadow:0 0 0 28px #f6793810,0 0 0 58px #f6793808;pointer-events:none}
+.live-pill{border:1px solid #ffffff35;background:#ffffff12;color:#ffd8c4}
+.live-pill i{background:#f67938;box-shadow:0 0 0 4px #f6793825}
+.section-head h2{font-size:14px;font-weight:900}
+.section-head p{font-size:10px;color:#827a73}
+table{font-size:11px}
+th{background:#faf7f4;color:#827a73;font-size:9px;letter-spacing:.1em}
+td{color:#39332f}
+.status{background:#fff2e8;color:#a94718}
+.note{background:#fff8f3;border:1px solid #f2ddce;color:#74533f;font-size:11px}
+.empty{color:#827a73}
+.role-chip{background:#fff0e6;color:#a94718}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f6793840;outline-offset:2px}
+@media(max-width:850px){
+ .shell{display:block}
+ .sidebar{position:relative;height:auto;padding:12px 13px;overflow:visible}
+ .side-brand{padding:3px 8px 11px}
+ .nav{display:flex;overflow-x:auto;gap:5px;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav-group{display:flex;flex:0 0 auto;gap:4px}
+ .nav-group-label{display:none}
+ .nav button{white-space:nowrap;min-height:38px;padding:8px 10px;font-size:10px}
+ .main{padding:14px}
+ .main>.top{padding:17px}
+}
+@media(max-width:520px){.login{padding:27px 22px}.cards,.planned{grid-template-columns:1fr}.welcome{padding:20px}.main>.top{align-items:flex-start}}
