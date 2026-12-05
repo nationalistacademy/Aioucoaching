@@ -12,6 +12,8 @@ Read-only inspection of the connected LMS Supabase project found these pre-exist
    - A signed-in-callable `SECURITY DEFINER` function: `public.admin_update_student_details(p_student_id uuid, p_updates jsonb)`.
    - Three functions in the `college` schema with mutable search paths: `deny_audit_mutation`, `lock_published_marks`, and `touch_updated_at`.
    - Leaked-password protection disabled.
+
+4. Supabase Performance Advisor reports pre-existing findings across the LMS project: 20 tables/actions with multiple permissive SELECT/UPDATE policies, 36 unindexed foreign keys and 23 unused indexes. These are broad project-wide observations, not all confirmed defects. The academy draft adds indexes for its foreign-key columns; do not mass-drop existing indexes or merge policies without query-plan and access-regression review.
    
    These are pre-existing project findings, not introduced by this academy work. Review each function's intended caller and exact EXECUTE grants before changing anything. References:
    - https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
