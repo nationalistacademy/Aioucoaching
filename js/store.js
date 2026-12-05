@@ -17,8 +17,7 @@
   };
 
   var MODELS = [
-    { value: 'deepseek-chat', label: 'deepseek-chat (V3 — tez, sasta)' },
-    { value: 'deepseek-reasoner', label: 'deepseek-reasoner (R1 — soch kar jawab)' }
+    { value: '@cf/zai-org/glm-4.7-flash', label: 'GLM-4.7-Flash (Cloudflare Workers AI)' }
   ];
 
   var DEFAULT_SYSTEM =
@@ -80,7 +79,7 @@
       name: name.slice(0, 40),
       url: url,
       token: String(o.token || '').trim(),
-      model: isModel(o.model) ? o.model : 'deepseek-chat',
+      model: isModel(o.model) ? o.model : '@cf/zai-org/glm-4.7-flash',
       enabled: o.enabled !== false
     };
   }
