@@ -74,7 +74,7 @@ dialog{width:min(560px,calc(100% - 24px));border:1px solid var(--ac-line);border
     if(!rows.length){box.innerHTML='<div class="ac-empty">No programmes match these filters. Try a broader search or check again later.</div>';return}
     box.innerHTML=rows.map(o=>{
       const context=[o.institution_name,o.programme_name,o.course_code].filter(Boolean).join(' · ');
-      const dates=o.starts_at?'Starts '+new Date(o.starts_at).toLocaleDateString():'Schedule to be confirmed';
+      const dateFmt=new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium'});const dates=o.starts_at?'Starts '+dateFmt.format(new Date(o.starts_at)):'Schedule to be confirmed';
       return '<article class="ac-card"><div class="ac-tags"><span class="ac-tag">'+esc(labels[o.category]||o.category)+'</span><span class="ac-tag">'+esc(labels[o.delivery_mode]||o.delivery_mode)+'</span></div><h3>'+esc(o.title)+'</h3><p>'+esc(o.summary)+'</p><p>'+esc(context||'Multi-university / general skills')+'</p><p>'+esc(dates)+' · '+esc(o.language||'Bilingual')+'</p><div class="ac-price">'+esc(money(o))+'</div><button class="ac-btn" type="button" data-apply="'+esc(o.id)+'">'+(user?'Request a place':'Sign in to apply')+'</button></article>';
     }).join('');
     box.querySelectorAll('[data-apply]').forEach(btn=>btn.addEventListener('click',()=>{const row=offerings.find(o=>o.id===btn.dataset.apply);if(!row)return;if(!user){location.href='./signin-signup.html?next=academy';return}const existing=requests.find(r=>r.offering_id===row.id);if(existing){notify('Aap is programme ke liye pehle hi request submit kar chuke hain. Status: '+existing.status,false);return}openDialog(row)}));
