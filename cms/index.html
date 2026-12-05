@@ -6,6 +6,7 @@
 <title>AIOU Coaching Management System</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 <link rel="stylesheet" href="./cms.css">
+<link rel="stylesheet" href="./announcements.css">
 
 </head>
 <body>
@@ -44,7 +45,25 @@
   <div class="notification-wide"><label for="notificationMessage">Message</label><textarea id="notificationMessage" class="form-control" rows="3" maxlength="2000" required></textarea></div>
   <div class="notification-wide"><button class="btn btn-primary" type="submit" id="sendNotificationBtn">Send announcement</button><span id="notificationSendStatus" class="muted" aria-live="polite"></span></div>
  </form></div>
- <div class="panel"><div class="section-head"><div><h2>Your inbox</h2><p class="muted">Latest 50 notifications</p></div><button id="refreshNotifications" class="btn btn-outline-secondary" type="button">Refresh</button></div><div id="notificationsList"><div class="empty">Loading notifications…</div></div></div>
+ <section class="panel hidden" id="publicAnnouncementsManager" aria-labelledby="publicAnnouncementHeading">
+  <div class="section-head"><div><span class="eyebrow">STUDENT LMS BROADCAST</span><h2 id="publicAnnouncementHeading">Published Announcements</h2><p class="muted">Public notices created here are displayed in the separate AIOU Coaching LMS. Private role notifications remain in your personal inbox.</p></div><button id="publicAnnouncementRefresh" class="btn btn-outline-secondary" type="button">Refresh</button></div>
+  <form id="publicAnnouncementForm" class="public-announcement-form">
+    <input type="hidden" id="publicAnnouncementId">
+    <div class="wide"><h3 id="publicAnnouncementFormTitle">Create a public announcement</h3><p class="muted">Only Admin / Principal can publish. Published notices are visible to all LMS students.</p></div>
+    <div><label for="publicAnnouncementTitle">Announcement title</label><input id="publicAnnouncementTitle" class="form-control" maxlength="160" minlength="3" required></div>
+    <div><label for="publicAnnouncementCategory">Category</label><select id="publicAnnouncementCategory" class="form-select"><option value="general">General</option><option value="academic">Academic</option><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="workshop">Workshop</option><option value="event">Event</option><option value="system">System</option></select></div>
+    <div><label for="publicAnnouncementSeverity">Priority</label><select id="publicAnnouncementSeverity" class="form-select"><option value="info">Normal</option><option value="success">Success</option><option value="warning">Important</option><option value="urgent">Urgent</option></select></div>
+    <div><label for="publicAnnouncementStatusSelect">Publication status</label><select id="publicAnnouncementStatusSelect" class="form-select"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></div>
+    <div class="wide"><label for="publicAnnouncementSummary">Short summary (optional)</label><input id="publicAnnouncementSummary" class="form-control" maxlength="320"></div>
+    <div class="wide"><label for="publicAnnouncementBody">Full announcement</label><textarea id="publicAnnouncementBody" class="form-control" rows="4" maxlength="10000" required></textarea></div>
+    <div><label for="publicAnnouncementActionUrl">Related link (optional, HTTPS or relative path)</label><input id="publicAnnouncementActionUrl" class="form-control" type="url" placeholder="https://example.com/resource"></div>
+    <div><label for="publicAnnouncementExpiry">Expiry date (optional)</label><input id="publicAnnouncementExpiry" class="form-control" type="datetime-local"></div>
+    <div class="wide public-announcement-actions"><button id="publicAnnouncementSave" class="btn btn-primary" type="submit">Save announcement</button><button id="publicAnnouncementCancel" class="btn btn-outline-secondary hidden" type="button">Cancel edit</button><span id="publicAnnouncementStatus" class="muted" aria-live="polite"></span></div>
+  </form>
+  <div class="section-head" style="margin-top:22px"><div><h3>Announcement library</h3><p class="muted">Edit, publish or return an announcement to draft.</p></div></div>
+  <div id="publicAnnouncementsAdminList"><div class="empty">Loading announcements…</div></div>
+</section>
+<div class="panel"><div class="section-head"><div><h2>Your inbox</h2><p class="muted">Latest 50 notifications</p></div><button id="refreshNotifications" class="btn btn-outline-secondary" type="button">Refresh</button></div><div id="notificationsList"><div class="empty">Loading notifications…</div></div></div>
 </section>
 <section id="peoplePage" class="hidden"><div class="panel"><h2>People directory</h2><div id="peopleDirectory" class="table-wrap"><div class="empty">Loading…</div></div></div></section>
 <section id="studentPortalPage" class="hidden">
@@ -241,7 +260,6 @@
 <section id="superAdminPage" class="hidden"><div class="welcome panel" style="margin-top:0"><div><span class="eyebrow">PLATFORM OWNER</span><h2 style="font-size:24px;margin:8px 0">Super Admin Console</h2><p class="muted" style="margin:0">Institution-wide oversight and security posture for the Coaching Management System.</p></div><span class="live-pill"><i></i> ADMIN ACCESS</span></div><div class="cards" id="adminStats" style="margin-top:18px"></div><div class="panel"><h2>Platform administration</h2><div class="planned"><div class="card"><span>Identity & access</span><strong style="font-size:17px">Role-based</strong><p class="muted">Staff accounts are provisioned through Supabase Auth. Institution-wide admin role is controlled by person_roles and RLS.</p></div><div class="card"><span>Data security</span><strong style="font-size:17px">RLS enforced</strong><p class="muted">Database policies remain the authorization boundary. Frontend visibility is not treated as security.</p></div><div class="card"><span>Academic pipeline</span><strong style="font-size:17px">Approval-gated</strong><p class="muted">Transcript imports require matching, review and an authorized approval before records are inserted.</p></div><div class="card"><span>Release channel</span><strong style="font-size:17px">Preview</strong><p class="muted">This version is deployed to Preview. Production domains and production deployment have not been changed.</p></div></div></div><div class="panel"><h2>Staff & role directory</h2><p class="muted">Role changes are routed through server-checked database functions and recorded in the audit log.</p><div id="adminRoles"><div class="empty">Loading role grants…</div></div></div><div class="panel"><h2>Coaching policy settings</h2><div id="adminSettings"><div class="empty">Loading policy settings…</div></div></div><div class="panel"><h2>Recent audit activity</h2><div id="adminAudit"><div class="empty">Loading audit trail…</div></div></div><div class="panel"><h2>First-owner setup</h2><p class="muted">If this account is the first platform owner, follow the one-time Supabase Auth + SQL bootstrap in <code>cms/README.md</code>. Never enable public signup or place service-role keys in browser code.</p></div></section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script src="./supabase-config.js"></script>
-<link rel="stylesheet" href="./announcements.css">
 <script src="./cms.js"></script>
 <script src="./announcements.js"></script><script src="./cms-ui.js"></script>
 
