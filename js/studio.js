@@ -67,7 +67,7 @@
     S.MODELS.forEach(function (m) { add(sel, el('option', '', m.label, { value: m.value })); });
     sel.value = item.model;
 
-    var on = el('input', '', null, { type: 'checkbox', title: 'Is ID ko istemal karein' });
+    var on = el('input', '', null, { type: 'checkbox', title: 'Official AI connection enabled' });
     on.checked = item.enabled !== false;
 
     var del = el('button', 'del', '🗑', { type: 'button', title: 'ID hataayein' });
@@ -102,7 +102,7 @@
     var mount = $('idList');
     UI.empty(mount);
     if (!list.length) {
-      add(mount, el('div', 'empty', 'Abhi koi profile save nahi. "+ Naya profile" dabayein; official Worker URL default hai.'));
+      add(mount, el('div', 'empty', 'Official GLM Worker connection ready nahi. Connection profile add karein.'));
     } else {
       list.forEach(function (item) { add(mount, idRow(item)); });
     }
@@ -114,8 +114,8 @@
     var ready = S.enabledIds();
     var bad = all.filter(function (x) { return x.enabled && !S.validUrl(x.url); }).length;
     var txt = all.length
-      ? ready.length + ' / ' + all.length + ' ID ready' + (bad ? ' · ' + bad + ' URL adhoora hai' : '')
-      : 'Koi ID nahi';
+      ? ready.length + ' / ' + all.length + ' connection ready' + (bad ? ' · ' + bad + ' URL adhoora hai' : '')
+      : 'Connection not configured';
     var pill = $('idSummary');
     pill.textContent = txt;
     pill.className = 'pill' + (ready.length ? '' : ' w');
@@ -125,7 +125,7 @@
     $('btnAddId').addEventListener('click', function () {
       S.addId({});
       renderIds();
-      UI.toast('Official GLM AI profile ready');
+      UI.toast('Official GLM AI connection ready');
     });
 
     $('btnClearIds').addEventListener('click', function () {
@@ -138,7 +138,7 @@
     $('btnExportIds').addEventListener('click', function () {
       var blob = new w.Blob([S.exportIds()], { type: 'application/json' });
       UI.downloadBlob(blob, 'aiou-ids.json');
-      UI.toast('AI profile file download ho gayi');
+      UI.toast('Connection settings export ho gayi');
     });
 
     $('btnImportIds').addEventListener('click', function () { $('importFile').click(); });
@@ -151,7 +151,7 @@
         try {
           S.importIds(String(reader.result));
           renderIds();
-          UI.toast('AI profile import ho gayi');
+          UI.toast('Connection settings import ho gayi');
         } catch (e) { UI.toast('Import nahi ho saka: ' + e.message, 'err'); }
       };
       reader.readAsText(file);
@@ -168,7 +168,7 @@
       if (!x.enabled) return;
       if (S.validUrl(x.url)) ids.push(x); else bad.push(x.name);
     });
-    if (!ids.length) return UI.toast('AI Worker profile configure karein', 'err');
+    if (!ids.length) return UI.toast('Official AI Worker connection configure karein', 'err');
     if (bad.length) UI.toast('URL adhoora: ' + bad.join(', '), 'err');
 
     var btn = $('btnPingAll');
@@ -182,7 +182,7 @@
     }).then(function (res) {
       var ok = res.filter(function (r) { return r.ok; }).length;
       UI.status($('runStatus'), ok + ' / ' + res.length + ' connection test successful', ok ? 'ok' : 'err');
-      UI.toast(ok + '/' + res.length + ' IDs ready', ok ? 'ok' : 'err');
+      UI.toast(ok + '/' + res.length + ' connection test passed', ok ? 'ok' : 'err');
     })['catch'](function (e) {
       UI.status($('runStatus'), '❌ ' + e.message, 'err');
     }).then(function () {
@@ -191,7 +191,7 @@
     });
   }
 
-  /* ================= multi-ID run ====================================== */
+  /* ================= AI response ======================================= */
   var cards = {};
 
   function cardFor(id) {
@@ -282,13 +282,13 @@
 
   function runAll() {
     var ids = S.enabledIds();
-    if (!ids.length) return UI.toast('Pehle ek sahi Worker ID save karein', 'err');
+    if (!ids.length) return UI.toast('Official Worker connection check karein', 'err');
     var prompt = promptText();
     if (!prompt) return;
 
     var btn = $('btnRunAll');
     btn.disabled = true;
-    UI.status($('runStatus'), ids.length + ' IDs ko ek sath bheja ja raha hai...', 'ld');
+    UI.status($('runStatus'), 'Official GLM Worker ko prompt bheja ja raha hai...', 'ld');
     renderResults(ids);
 
     AI.askAll(ids, { user: prompt }, function (r) {
@@ -391,7 +391,7 @@
     b.disabled = true;
     b.textContent = '⏳ ...';
     tab(0);
-    UI.status($('st2'), 'AI soch raha hai (IDs par fallback chal raha hai)...', 'ld');
+    UI.status($('st2'), 'Official GLM AI jawab tayar kar raha hai...', 'ld');
     $('guide').textContent = 'Loading...';
 
     AI.ask({ system: TUTOR, user: a.p() }).then(function (r) {
