@@ -46,8 +46,8 @@ from public.academy_offerings where slug='published-subject-batch';
 select is((select count(*)::int from public.academy_enrollment_requests),1,'student can submit own pending request');
 
 select throws_ok(
- $insert into public.academy_enrollment_requests (offering_id,student_id)
-   select id,auth.uid() from public.academy_offerings where slug='published-subject-batch'$,
+ $$insert into public.academy_enrollment_requests (offering_id,student_id)
+   select id,auth.uid() from public.academy_offerings where slug='published-subject-batch'$$,
  '23505',
  null,
  'duplicate request for the same offering is rejected'
