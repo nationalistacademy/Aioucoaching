@@ -14,6 +14,8 @@ The canonical Vercel origin is included in the PR-branch CORS allowlist. The exi
 
 ## Required bindings and variables
 
+The checked-in Wrangler configuration provisions a SQLite-backed Durable Object named `RateLimiter`. Keep its migration declaration when deploying this Worker; requests fail closed with HTTP 503 if the binding is missing or unavailable.
+
 The checked-in `wrangler.toml` configures the Workers AI binding and the public
 Supabase project URL/publishable key. The publishable key is intentionally
 public; it is not an authorization credential.
@@ -74,12 +76,13 @@ does not modify or deploy the old Worker, and does not rotate Cloudflare secrets
 
 ## CORS and rate limiting
 
-The explicit allowlist includes the Blogger public portal origin, canonical Vercel LMS origin `https://aioun-coaching.vercel.app`, and previously known Vercel preview origins. No wildcard origin is used. Keep authenticated AI requests on the canonical Vercel origin; Blogger pages should link to the LMS/tools rather than assume a Supabase session can be shared across origins.
+The explicit allowlist includes the Blogger public portal origin, standalone LMS origin `https://aioucoaching-lms.vercel.app`, legacy canonical Vercel origin `https://aioun-coaching.vercel.app`, and previously known Vercel preview origins. No wildcard origin is used. Keep authenticated AI requests on the canonical Vercel origin; Blogger pages should link to the LMS/tools rather than assume a Supabase session can be shared across origins.
 
 Current rate limits are 10 requests/minute for Free and 30 requests/minute for
-Premium. The in-memory limiter is best-effort and resets when Worker isolates
-restart; it is not a durable quota or billing control. Add Durable Objects or
-another persistent limiter before relying on strict quotas.
+Premium. A Durable Object stores a fixed-window counter per authenticated user, shared
+across Worker isolates. This is stronger than an in-memory counter, but it is
+still an abuse-control layer rather than a billing guarantee. Monitor Workers AI
+usage and account limits separately.
 
 ## Deployment and cost
 
