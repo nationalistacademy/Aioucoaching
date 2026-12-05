@@ -1,0 +1,41 @@
+/* Read-only public announcements feed from the CMS Supabase project. */
+(() => {
+  const list = document.getElementById('cmsAnnouncementsList');
+  if (!list || !window.supabase?.createClient || !window.AIOU_CMS_ANNOUNCEMENTS_URL || !window.AIOU_CMS_ANNOUNCEMENTS_KEY) return;
+  const client = window.supabase.createClient(window.AIOU_CMS_ANNOUNCEMENTS_URL, window.AIOU_CMS_ANNOUNCEMENTS_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+  });
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const safeUrl = value => {
+    if (!value) return '';
+    const text = String(value).trim();
+    if (/^https:\/\//i.test(text)) { try { const u = new URL(text); return u.protocol === 'https:' ? u.href : ''; } catch (_) { return ''; } }
+    return /^\/(?!\/)[a-zA-Z0-9/_#?=&.%+-]*$/.test(text) ? text : '';
+  };
+  const setStatus = (message, error = false) => {
+    list.innerHTML = '<div class="cms-announcement-state'+(error?' is-error':'')+'">'+esc(message)+(error?' <button type="button" id="retryCmsAnnouncements">Retry</button>':'')+'</div>';
+    document.getElementById('retryCmsAnnouncements')?.addEventListener('click', load);
+  };
+  function render(rows) {
+    const count = document.getElementById('announcementCount');
+    if (count) count.textContent = String(rows.length); const stat = document.getElementById('announcementStat'); if (stat) stat.textContent = String(rows.length);
+    if (!rows.length) { setStatus('There are no published announcements right now. Please check again later.'); return; }
+    list.innerHTML = rows.map(row => {
+      const action = safeUrl(row.action_url);
+      const external = action.startsWith('https://');
+      return '<article class="cms-announcement-card"><div class="cms-announcement-meta"><span class="cms-announcement-category">'+esc(row.category)+'</span><span class="cms-announcement-priority priority-'+esc(row.severity)+'">'+esc(row.severity)+'</span><time>'+esc(new Date(row.published_at).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))+'</time></div><h3>'+esc(row.title)+'</h3>'+(row.summary?'<p class="cms-announcement-summary">'+esc(row.summary)+'</p>':'')+'<details><summary>Read announcement</summary><p class="cms-announcement-body">'+esc(row.body)+'</p></details>'+(action?'<a class="cms-announcement-link" href="'+esc(action)+'" '+(external?'target="_blank" rel="noopener noreferrer"':'')+'>Open related resource <span aria-hidden="true">→</span></a>':'')+'</article>';
+    }).join('');
+  }
+  async function load() {
+    setStatus('Loading latest CMS announcements…');
+    const now = new Date().toISOString();
+    const {data,error} = await client.from('public_announcements')
+      .select('id,title,summary,body,category,severity,action_url,published_at,expires_at')
+      .eq('is_published',true).lte('published_at',now)
+      .or('expires_at.is.null,expires_at.gt.'+now)
+      .order('published_at',{ascending:false}).limit(8);
+    if (error) { setStatus('CMS announcements are temporarily unavailable. Please try again.',true); console.error('CMS announcements feed:',error.message); return; }
+    render(data || []);
+  }
+  load();
+})();
