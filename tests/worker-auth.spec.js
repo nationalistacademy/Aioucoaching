@@ -62,7 +62,7 @@ function createHarness({ authStatus = 200, subscriptionStatus = 200, rows = [], 
     },
     SUPABASE_URL: 'https://project.test.supabase.co',
     SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test_only',
-    ALLOWED_ORIGINS: 'https://aioucoaching.blogspot.com'
+    ALLOWED_ORIGINS: 'https://aioucoaching.blogspot.com,https://aioun-coaching.vercel.app'
   };
   return { worker, env, calls, aiCalls };
 }
@@ -272,6 +272,19 @@ test.describe('Cloudflare AI Worker authentication and entitlements', () => {
     expect(subscriptionCall.init.headers.Authorization).toBe('Bearer user-scoped-test-token');
     expect(subscriptionCall.init.headers.apikey).toBe('sb_publishable_test_only');
     expect(subscriptionCall.init.headers.Authorization).not.toContain('service_role');
+  });
+
+
+  test('allows authenticated requests from the canonical Vercel LMS origin', async () => {
+    const h = createHarness();
+    const response = await h.worker.fetch(postRequest({
+      token: 'valid-vercel-session-token',
+      origin: 'https://aioun-coaching.vercel.app'
+    }), h.env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe('https://aioun-coaching.vercel.app');
+    expect(h.calls).toHaveLength(2);
+    expect(h.aiCalls).toHaveLength(1);
   });
 
 });
