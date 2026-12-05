@@ -206,7 +206,7 @@ select option { background: #1e293b; color: #fff; }
         <option value="casual">Casual (Highly human, slight informal tone)</option>
       </select>
 
-      <label>Original Text (From ChatGPT / DeepSeek)</label>
+      <label>Original Text (From any AI tool)</label>
       <textarea id="inputText" placeholder="Paste your AI-generated assignment here..."></textarea>
 
       <button class="btn" id="generateBtn" onclick="humanizeText()">
@@ -326,7 +326,7 @@ async function humanizeText() {
                     { role: 'user', content: userPrompt }
                 ],
                 temperature: 0.9, // High temperature for maximum variation
-                max_tokens: 4000
+                max_tokens: 1200
             })
         });
 
