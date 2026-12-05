@@ -4,6 +4,7 @@
  if(!window.supabase||!cfg.url||!cfg.key){$('loginError').textContent='CMS configuration missing. Please contact the administrator.';$('loginError').classList.remove('hidden');return;}
 
  const client=window.supabase.createClient(cfg.url,cfg.key);
+ window.AIOU_CMS_CLIENT = client; // Share the authenticated client with the announcements module.
  // Keep authentication controls available even if a later dashboard module fails.
  $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('loginBtn'),msg=$('loginError');btn.disabled=true;btn.textContent='Signing in…';msg.classList.add('hidden');
