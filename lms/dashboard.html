@@ -178,20 +178,34 @@ logoutButton.addEventListener('click', async () => {
   logoutButton.textContent = 'Signing out…';
   errorBox.hidden = true;
 
+  // Supabase's local sign-out should clear this browser's session. If its
+  // best-effort network revocation throws, force-clear only this project's
+  // documented default browser storage keys before leaving the dashboard.
+  const clearLocalAuth = () => {
+    try {
+      const projectRef = new URL(window.AIOU_SUPABASE_URL).hostname.split('.')[0];
+      localStorage.removeItem('sb-' + projectRef + '-auth-token');
+      localStorage.removeItem('sb-' + projectRef + '-auth-token-code-verifier');
+    } catch (storageError) {
+      console.error('Could not clear the local LMS session:', storageError);
+    }
+  };
+
   try {
-    if (!supabase) throw new Error('Login service load nahi hui. Page refresh karke dobara try karein.');
+    if (!supabase) throw new Error('Login service load nahi hui.');
 
-    // Local scope clears this browser's LMS session without requiring a
-    // network-wide sign-out of the student's other active sessions.
     const { error } = await supabase.auth.signOut({ scope: 'local' });
-    if (error) throw error;
-
+    if (error) {
+      console.warn('Supabase local sign-out returned an error; clearing this browser session:', error);
+      clearLocalAuth();
+    }
     window.location.replace('./signin-signup.html?logged_out=1');
   } catch (error) {
-    logoutButton.disabled = false;
-    logoutButton.removeAttribute('aria-busy');
-    logoutButton.textContent = 'Logout';
-    showError(error?.message || 'Logout nahi ho saka. Dobara try karein.');
+    console.error('Logout request failed; clearing this browser session:', error);
+    clearLocalAuth();
+    // Reloading the login page creates a clean unauthenticated UI even if
+    // Supabase's remote refresh-token revocation endpoint is unavailable.
+    window.location.replace('./signin-signup.html?logged_out=1');
   }
 });
 initializeDashboard();
