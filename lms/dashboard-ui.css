@@ -1,0 +1,113 @@
+/* AIOU Coaching LMS — CMS-inspired dashboard refresh
+   Scoped to the LMS dashboard only. Existing Supabase/auth/data logic is untouched. */
+:root{
+  --dash-bg:#f4f5f7;--dash-paper:#fff;--dash-ink:#17191f;--dash-muted:#747b86;
+  --dash-line:#e8e9ec;--dash-orange:#f67938;--dash-orange-deep:#c94f18;
+  --dash-orange-soft:#fff0e7;--dash-green:#16845b;--dash-shadow:0 12px 34px rgba(20,24,32,.065);
+}
+body:has(.lms-dashboard){
+  min-height:100vh;background:
+    radial-gradient(ellipse at 82% 0%,rgba(246,121,56,.11),transparent 30%),
+    radial-gradient(ellipse at 8% 90%,rgba(246,121,56,.07),transparent 26%),
+    linear-gradient(145deg,#f8f9fb,#eef0f4)!important;
+  color:var(--dash-ink);
+}
+.lms-dashboard{
+  width:min(1520px,100%);max-width:1520px;min-height:100vh;margin:0 auto;padding:22px;
+  display:grid;grid-template-columns:252px minmax(0,1fr);gap:20px;align-items:start;
+}
+.lms-dashboard .side-rail{
+  position:sticky;top:20px;min-height:calc(100vh - 40px);padding:23px 16px;
+  display:flex;flex-direction:column;gap:25px;border:1px solid rgba(255,255,255,.2);
+  border-radius:24px;color:#fff;background:linear-gradient(155deg,#f67938 0%,#c94e18 48%,#17191f 100%);
+  box-shadow:0 18px 42px rgba(28,24,22,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.lms-dashboard .rail-brand{display:flex;align-items:center;gap:11px;padding:3px 7px 19px;border-bottom:1px solid rgba(255,255,255,.2)}
+.lms-dashboard .rail-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-size:20px;font-weight:950;box-shadow:inset 0 1px 0 #ffffff50,0 8px 20px #5e220d30}
+.lms-dashboard .rail-brand strong{display:block;color:#fff;font-size:12px;letter-spacing:.075em}
+.lms-dashboard .rail-brand small{display:block;margin-top:4px;color:#ffe0cf;font-size:9px;letter-spacing:.14em}
+.lms-dashboard .rail-label{padding:0 10px;color:#ffdfce;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.lms-dashboard .rail-nav{display:grid;gap:7px}
+.lms-dashboard .rail-nav a{display:flex;align-items:center;gap:11px;min-height:46px;padding:10px 12px;border:1px solid transparent;border-radius:13px;color:rgba(255,255,255,.86);font-size:12px;font-weight:750;transition:background .2s,border-color .2s,transform .2s}
+.lms-dashboard .rail-nav a span{width:22px;text-align:center;font-size:17px}
+.lms-dashboard .rail-nav a:hover{background:#ffffff19;border-color:#ffffff24;color:#fff;transform:translateX(2px)}
+.lms-dashboard .rail-note{margin-top:auto;padding:14px;border:1px solid #ffffff25;border-radius:16px;background:#ffffff12;font-size:11px;line-height:1.7;color:#fff0e8}
+.lms-dashboard .workspace{min-width:0;padding:3px 1px 32px}
+.lms-dashboard .top,.lms-dashboard .stat,.lms-dashboard .panel{
+  border:1px solid rgba(35,40,48,.075);border-radius:19px;background:rgba(255,255,255,.91);
+  box-shadow:var(--dash-shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.lms-dashboard .top{
+  position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;
+  padding:25px 28px;margin:0 0 17px;isolation:isolate;animation:dashRise .55s both;
+}
+.lms-dashboard .top:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-75px;top:-140px;border:1px solid #f6793830;border-radius:50%;box-shadow:0 0 0 26px #f6793808,0 0 0 54px #f6793806}
+.lms-dashboard .top:before{content:"AIOU COACHING  /  STUDENT WORKSPACE";display:block;position:absolute;top:16px;left:28px;color:var(--dash-orange-deep);font-size:9px;font-weight:900;letter-spacing:.16em}
+.lms-dashboard .top>div{padding-top:13px;min-width:0}
+.lms-dashboard .top h1{margin:4px 0 6px;color:var(--dash-ink);font-size:clamp(24px,3vw,34px);font-weight:850;letter-spacing:-.05em}
+.lms-dashboard .top .muted,.lms-dashboard .profile{color:var(--dash-muted);font-size:12px}
+.lms-dashboard .profile{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:13px}
+.lms-dashboard .profile span{padding:7px 10px;border:1px solid var(--dash-line);border-radius:10px;background:#fafbfc}
+.lms-dashboard .profile b{color:#343943}
+.lms-dashboard .logout{min-height:43px;padding:11px 17px;border:0;border-radius:12px;background:linear-gradient(120deg,#fa884b,#e85e20);color:#fff;font-size:12px;font-weight:800;box-shadow:0 8px 20px #dd5b212e;transition:transform .2s,box-shadow .2s}
+.lms-dashboard .logout:hover{transform:translateY(-2px);box-shadow:0 12px 24px #dd5b2140}
+.lms-dashboard .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 17px}
+.lms-dashboard .stat{position:relative;overflow:hidden;padding:19px 20px;animation:dashRise .55s both}
+.lms-dashboard .stat:nth-child(2){animation-delay:.07s}.lms-dashboard .stat:nth-child(3){animation-delay:.14s}
+.lms-dashboard .stat:after{content:"";position:absolute;right:-27px;top:-35px;width:105px;height:105px;border-radius:50%;background:var(--dash-orange-soft)}
+.lms-dashboard .stat:nth-child(2):after{background:#edf4ff}.lms-dashboard .stat:nth-child(3):after{background:#eaf8f1}
+.lms-dashboard .stat .muted{position:relative;z-index:1;color:var(--dash-muted);font-size:10px;font-weight:850;letter-spacing:.075em;text-transform:uppercase}
+.lms-dashboard .stat strong{position:relative;z-index:1;display:block;margin-top:9px;color:var(--dash-ink);font-size:30px;font-weight:850;letter-spacing:-.055em}
+.lms-dashboard .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);gap:16px;margin:0 0 16px}
+.lms-dashboard .panel{min-width:0;padding:21px}
+.lms-dashboard .panel h2{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:#20232a;font-size:15px;font-weight:850;letter-spacing:-.025em}
+.lms-dashboard .panel h2:before{content:"";width:4px;height:19px;border-radius:4px;background:var(--dash-orange)}
+.lms-dashboard .record,.lms-dashboard .course,.lms-dashboard .plan{
+  border:1px solid var(--dash-line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #17191e05;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.lms-dashboard .record:hover,.lms-dashboard .course:hover,.lms-dashboard .plan:hover{transform:translateY(-2px);border-color:#f3c0a3;box-shadow:0 10px 22px #17191e0c}
+.lms-dashboard .record{padding:13px 14px}
+.lms-dashboard .record b,.lms-dashboard .plan b,.lms-dashboard .course h3{color:#242832;font-size:12px}
+.lms-dashboard .record small,.lms-dashboard .plan small,.lms-dashboard .course p,.lms-dashboard .course small{color:var(--dash-muted);font-size:10px}
+.lms-dashboard .grade,.lms-dashboard .plan-status{border:1px solid #f5c8ae;border-radius:99px;background:var(--dash-orange-soft);color:#a74412;font-size:9px;font-weight:850;padding:6px 9px}
+.lms-dashboard .plan-status.done{border-color:#c8ead6;background:#eaf8ef;color:#176a43}
+.lms-dashboard .course{padding:15px}
+.lms-dashboard .course-code{color:var(--dash-orange-deep);font-size:10px;font-weight:900;letter-spacing:.07em}
+.lms-dashboard .course h3{margin:7px 0;font-size:13px}
+.lms-dashboard .course p{margin:0 0 7px}
+.lms-dashboard .empty{border:1px dashed #d8dce2;border-radius:13px;background:#fafbfc;color:#747b86;padding:18px;font-size:11px;line-height:1.65}
+.lms-dashboard .error{border:1px solid #f2d0cc;border-radius:13px;background:#fff1f0;color:#9f3028;padding:12px 14px}
+.lms-dashboard #loadingState{grid-column:2;grid-row:1;margin:0 0 14px}
+@keyframes dashRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:980px){
+ .lms-dashboard{grid-template-columns:205px minmax(0,1fr);padding:14px;gap:13px}
+ .lms-dashboard .side-rail{padding:18px 12px}
+ .lms-dashboard .grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .lms-dashboard{display:block;padding:12px}
+ .lms-dashboard .side-rail{position:static;min-height:0;padding:13px;border-radius:18px;margin-bottom:13px;gap:11px}
+ .lms-dashboard .rail-brand{padding:2px 5px 10px}
+ .lms-dashboard .rail-mark{width:36px;height:36px}
+ .lms-dashboard .rail-label,.lms-dashboard .rail-note{display:none}
+ .lms-dashboard .rail-nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+ .lms-dashboard .rail-nav::-webkit-scrollbar{display:none}
+ .lms-dashboard .rail-nav a{flex:0 0 auto;justify-content:center;min-height:40px;padding:8px 10px;font-size:10px}
+ .lms-dashboard .workspace{padding:0 0 18px}
+ .lms-dashboard #loadingState{margin-bottom:12px}
+ .lms-dashboard .top{align-items:flex-start;padding:23px 17px 17px;flex-direction:column}
+ .lms-dashboard .top:before{left:17px;font-size:8px}
+ .lms-dashboard .stats{gap:8px}
+ .lms-dashboard .stat{padding:14px 11px;border-radius:15px}
+ .lms-dashboard .stat .muted{font-size:8px}
+ .lms-dashboard .stat strong{font-size:24px}
+ .lms-dashboard .panel{padding:15px;border-radius:15px}
+}
+@media(max-width:390px){
+ .lms-dashboard .stats{grid-template-columns:1fr}
+ .lms-dashboard .rail-nav a{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .lms-dashboard *, .lms-dashboard *:before,.lms-dashboard *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
