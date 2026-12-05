@@ -51,6 +51,8 @@ create index academy_offerings_public_listing_idx
   on public.academy_offerings (status, starts_at, title);
 create index academy_offerings_institution_idx
   on public.academy_offerings (institution_name, programme_name);
+create index academy_offerings_created_by_idx
+  on public.academy_offerings (created_by);
 
 create trigger academy_offerings_touch_updated_at
   before update on public.academy_offerings
@@ -74,6 +76,8 @@ create index academy_enrollment_requests_student_idx
   on public.academy_enrollment_requests (student_id, created_at desc);
 create index academy_enrollment_requests_offering_status_idx
   on public.academy_enrollment_requests (offering_id, status, created_at);
+create index academy_enrollment_requests_reviewed_by_idx
+  on public.academy_enrollment_requests (reviewed_by);
 
 create trigger academy_enrollment_requests_touch_updated_at
   before update on public.academy_enrollment_requests
