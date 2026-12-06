@@ -64,6 +64,10 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-06 — export tests for the assignment builder and cover sheet
+- Added two specs to `tests/tool-exports.spec.js`: the solved-assignment builder's Word `.doc` (BOM plus Word HTML), its single-assignment PDF, and the two-file "both assignments" PDF export; and the cover sheet's PDF, JPEG and PNG downloads with real file signatures. Filenames are asserted so the topic/course-derived naming stays stable.
+- Verification: 10/10 export specs and 20 total Playwright tests passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.
+
 ### 2026-12-06 — Word export tests for studio, bulk downloader and PDF tools
 - Extended `tests/tool-exports.spec.js` with three specs that drive the real Word buttons: studio's assignment DOCX (student details plus draft), the bulk downloader's per-student DOCX inside the ZIP, and PDF tools' extracted-text DOCX. The PDF spec builds a real one-page PDF in the browser with pdf-lib, extracts its text through pdf.js, then exports it.
 - Verification: 8/8 export specs and 18 total Playwright tests passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.

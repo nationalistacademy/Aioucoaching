@@ -69,6 +69,16 @@ async function pdfDownload(page, trigger) {
   expect(download.suggestedFilename()).toMatch(/\.pdf$/i);
   const bytes = fs.readFileSync(await download.path());
   expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
+  return download;
+}
+
+async function imageDownload(page, trigger, ext) {
+  const download = await downloadFrom(page, trigger);
+  expect(download.suggestedFilename()).toMatch(new RegExp(`\\.${ext}$`));
+  const bytes = fs.readFileSync(await download.path());
+  const signature = ext === 'png' ? [0x89, 0x50, 0x4e, 0x47] : [0xff, 0xd8, 0xff];
+  expect([...bytes.subarray(0, signature.length)]).toEqual(signature);
+  return download;
 }
 
 async function printPopup(page, context, trigger) {
@@ -188,6 +198,48 @@ test('pdf tools converts extracted PDF text into a Word document', async ({ page
   const download = await downloadFrom(page, () => page.locator('#word').click());
   expect(download.suggestedFilename()).toBe('extracted-pdf-text.docx');
   expect(await docxXml(download)).toContain('QA extract marker for Word export');
+});
+
+test('assignment builder exports Word, single PDF and both-assignment PDFs', async ({ page }) => {
+  await page.goto('/tools/Aiou-solved-assignment-builder.html');
+  await page.locator('#s-sample').click();
+  await page.locator('#s-name').fill('QA Builder Student');
+  await page.locator('#s-code').fill('AIOU 9001');
+
+  const word = await downloadFrom(page, () => page.locator('#s-doc').click());
+  expect(word.suggestedFilename()).toBe('Assignment_1.doc');
+  const html = await wordHtml(word);
+  expect(html).toContain('QA Builder Student');
+  expect(html).toContain('What is economics?');
+
+  const pdf = await pdfDownload(page, () => page.locator('#s-pdf').click());
+  expect(pdf.suggestedFilename()).toBe('Assignment_1_AIOU9001_QA_Builder_Student.pdf');
+
+  await page.locator('#s-t2').click();
+  await page.locator('#s-sample').click();
+  // Two downloads from one click, so collect the events instead of awaiting
+  // two waitForEvent promises (both would resolve on the first file).
+  const both = [];
+  page.on('download', download => both.push(download));
+  await page.locator('#s-both').click();
+  await expect.poll(() => both.length, { timeout: 20000 }).toBe(2);
+  expect(both.map(download => download.suggestedFilename())).toEqual([
+    'Assignment_1_AIOU9001_QA_Builder_Student.pdf',
+    'Assignment_2_AIOU9001_QA_Builder_Student.pdf'
+  ]);
+});
+
+test('assignment cover sheet exports PDF, JPEG and PNG', async ({ page }) => {
+  await page.goto('/tools/assignment-cover-sheet.html');
+  await page.locator('#i-sname').fill('QA Cover Student');
+  await page.locator('#i-code').fill('9002');
+
+  const pdf = await pdfDownload(page, () => page.locator('#b-pdf').click());
+  expect(pdf.suggestedFilename()).toBe('AIOU_QA_Cover_Student_9002.pdf');
+  const jpg = await imageDownload(page, () => page.locator('#b-jpg').click(), 'jpg');
+  expect(jpg.suggestedFilename()).toBe('AIOU_QA_Cover_Student_9002.jpg');
+  const png = await imageDownload(page, () => page.locator('#b-png').click(), 'png');
+  expect(png.suggestedFilename()).toBe('AIOU_QA_Cover_Student_9002.png');
 });
 
 test('BS/BBA guess paper exports editable Word file and PDF', async ({ page }) => {
