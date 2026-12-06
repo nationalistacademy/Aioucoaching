@@ -52,7 +52,7 @@ The shared theme is [`../theme/aioucoaching.xml`](../theme/aioucoaching.xml). It
 
 ## Student portal source
 
-`student-login.html` is the single canonical Blogger Page source for `/p/student-login.html`. It uses the existing `student-login` Supabase Edge Function and the `tjfqkawhojobdartjoki` project publishable key. It is a page-specific full-screen portal overlay; it does not modify the shared JetTheme XML. Its dashboard main pane and navigation have independent vertical scrolling so long content remains reachable. Courses are limited to available academic records; activities and notification preferences are device-local; chat, notices, and outbound email/SMS are not connected services. Admin UI visibility is not a security boundary; Supabase RLS/RPC remains authoritative.
+`student-login.html` is the single canonical Blogger Page source for `/p/student-login.html`. It uses the existing `student-login` Supabase Edge Function and the `ktmeipbspavgvgecqzwg` (Lms) project publishable key. It is a page-specific full-screen portal overlay; it does not modify the shared JetTheme XML. Its dashboard main pane and navigation have independent vertical scrolling so long content remains reachable. Courses are limited to available academic records; activities and notification preferences are device-local; chat, notices, and outbound email/SMS are not connected services. Admin UI visibility is not a security boundary; Supabase RLS/RPC remains authoritative.
 
 The older `pages/student-login.html` copy is retired; use only this root `p/` source for future Blogger edits.
 
