@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIOU Coaching UI Kit</title>
+<link rel="stylesheet" href="./ui-kit.css">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fafafa;color:#171717;padding:32px}
+h1{margin:0 0 8px;font-size:28px} .sub{color:#5f5f5f;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.section{margin:32px 0 12px;font-size:18px;font-weight:800;border-left:4px solid #f67938;padding-left:10px}
+.card-demo{padding:24px;display:flex;align-items:center;justify-content:center;min-height:120px}
+</style>
+</head>
+<body>
+<h1>AIOU Coaching UI Kit</h1>
+<p class="sub">Merged animation and interaction components (adapted from theme/ demos). Reuse via <code>../ui-kit/ui-kit.css</code>.</p>
+
+<div class="section">Loaders</div>
+<div class="grid">
+  <div class="ui-card"><div class="card-demo"><div class="ui-loader-ring"></div></div></div>
+  <div class="ui-card"><div class="card-demo"><div class="ui-loader-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div></div></div>
+  <div class="ui-card"><div class="card-demo"><div class="ui-loader-morph"></div></div></div>
+</div>
+
+<div class="section">Buttons</div>
+<div class="grid">
+  <div class="card-demo"><button class="ui-btn"><span class="ui-btn-fill"></span>Save changes</button></div>
+  <div class="card-demo"><button class="ui-btn" style="background:#171717"><span class="ui-btn-fill"></span>Admin action</button></div>
+</div>
+
+<div class="section">Glass panel</div>
+<div class="ui-glass" style="padding:24px;max-width:420px">AIOU Coaching — glass panel with blur and brand tint.</div>
+
+<div class="section">Inline editable value</div>
+<div class="ui-card" style="padding:24px;max-width:420px">
+  <p>Student ID: <span class="editable-value" id="demoEdit">AIOU-2026-001</span></p>
+  <p class="sub" style="margin:8px 0 0">Click the value above to edit (demo only).</p>
+</div>
+<script>
+const demo = document.getElementById('demoEdit');
+demo.addEventListener('click', () => {
+  if (demo.querySelector('input')) return;
+  const input = document.createElement('input');
+  input.className = 'inline-edit-input';
+  input.value = demo.textContent;
+  demo.textContent = '';
+  demo.appendChild(input);
+  input.focus(); input.select();
+  const finish = () => { demo.textContent = input.value.trim() || '—'; };
+  input.addEventListener('blur', finish);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = demo.dataset.prev || demo.textContent; input.blur(); } });
+  demo.dataset.prev = demo.textContent;
+});
+</script>
+</body>
+</html>

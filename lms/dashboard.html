@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./glass-ui.css">
 <link rel="stylesheet" href="./dashboard-ui.css">
 <link rel="stylesheet" href="./announcements-ui.css">
+<link rel="stylesheet" href="../ui-kit/ui-kit.css">
 </head>
 <body>
 <main class="shell lms-dashboard" id="app">
@@ -33,8 +34,8 @@
   <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
 <div class="workspace">
-<div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
-<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><a id="adminLink" href="./admin.html" hidden style="display:none;border:0;border-radius:12px;padding:12px 18px;background:#171717;color:#fff;font-weight:800;text-decoration:none">Admin</a>
+<div class="empty ui-loader-wrap" id="loadingState" role="status"><div class="ui-loader-ring" aria-hidden="true"></div><span>Dashboard load ho raha hai…</span></div>
+<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Welcome back, <span id="studentName" class="editable-value" title="Click to edit your name">Student</span></h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId" class="editable-value" title="Click to edit">—</b></span><span>Programme: <b id="programme" class="editable-value" title="Click to edit">—</b></span></div></div><a id="adminLink" href="./admin.html" hidden style="display:none;border:0;border-radius:12px;padding:12px 18px;background:#171717;color:#fff;font-weight:800;text-decoration:none">Admin</a>
 <button class="logout" id="logout" type="button">Logout</button></header>
 <section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
 <div class="error" id="error" role="status" hidden></div>
@@ -84,7 +85,7 @@ function renderRecords(records, semesters) {
   const semesterMap = new Map(semesters.map(item => [item.id, item.semester_label]));
   box.innerHTML = records.map(record => {
     const semester = semesterMap.get(record.semester_id) || 'Academic record';
-    return '<article class="record"><div><b>' + esc(record.course_code || 'Course') + ' — ' + esc(record.course_title) +
+    return '<article class="record ui-card"><div><b>' + esc(record.course_code || 'Course') + ' — ' + esc(record.course_title) +
       '</b><small>' + esc(semester) + ' · ' + esc(record.credit_hours ?? '—') + ' credit hours</small></div>' +
       '<span class="grade">' + esc(record.grade || 'Pending') + '</span></article>';
   }).join('');
@@ -97,7 +98,7 @@ function renderCourses(courses) {
     return;
   }
   box.innerHTML = courses.map(course =>
-    '<article class="course"><div class="course-code">' + esc(course.course_code || '—') + '</div>' +
+    '<article class="course ui-card"><div class="course-code">' + esc(course.course_code || '—') + '</div>' +
     '<h3>' + esc(course.title) + '</h3>' +
     '<p>' + esc(course.programme || 'AIOU course') + '</p>' +
     '<small>' + esc(course.academic_level || '—') + '</small></article>'
@@ -111,7 +112,7 @@ function renderPlans(plans) {
     return;
   }
   box.innerHTML = plans.map(plan =>
-    '<article class="plan"><span class="plan-status ' + (plan.completed ? 'done' : '') + '">' +
+    '<article class="plan ui-card"><span class="plan-status ' + (plan.completed ? 'done' : '') + '">' +
     (plan.completed ? 'Completed' : 'To do') + '</span><b>' + esc(plan.title) + '</b>' +
     '<small>' + (plan.due_at ? 'Due: ' + esc(new Date(plan.due_at).toLocaleDateString()) : 'No due date') + '</small></article>'
   ).join('');
@@ -157,10 +158,48 @@ async function initializeDashboard() {
     const courses = take(courseRes, 'Course catalogue');
 
     const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
-    document.getElementById('welcome').textContent = 'Welcome back, ' + name;
+    document.getElementById('studentName').textContent = name;
     document.getElementById('email').textContent = user.email || '';
     document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
     document.getElementById('programme').textContent = profile?.programme || 'Programme not added yet';
+
+    // Inline editable values: click any .editable-value to edit and save to Supabase.
+    const isPlaceholder = v => v === '' || v === '—' || v === 'Not linked yet' || v === 'Programme not added yet' || v === 'Student';
+    const saveProfileField = async (field, value) => {
+      const { error } = await supabase.from('profiles').update({ [field]: value || null }).eq('id', user.id);
+      if (error) throw error;
+    };
+    const wireEditable = (el, field, fallback) => {
+      if (!el) return;
+      el.addEventListener('click', () => {
+        if (el.querySelector('input')) return;
+        const prev = el.textContent;
+        const input = document.createElement('input');
+        input.className = 'inline-edit-input';
+        input.value = isPlaceholder(prev) ? '' : prev;
+        el.textContent = '';
+        el.appendChild(input);
+        input.focus(); input.select();
+        const finish = async () => {
+          const value = input.value.trim();
+          el.textContent = value || fallback;
+          const changed = isPlaceholder(prev) ? value !== '' : value !== prev;
+          if (!changed) return;
+          el.classList.add('is-saving');
+          try { await saveProfileField(field, value); }
+          catch (err) { el.textContent = prev; showError('Save nahi ho saka: ' + (err?.message || err)); }
+          finally { el.classList.remove('is-saving'); }
+        };
+        input.addEventListener('blur', finish, { once: true });
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+          if (e.key === 'Escape') { input.value = isPlaceholder(prev) ? '' : prev; input.blur(); }
+        });
+      });
+    };
+    wireEditable(document.getElementById('studentName'), 'full_name', 'Student');
+    wireEditable(document.getElementById('studentId'), 'student_id', 'Not linked yet');
+    wireEditable(document.getElementById('programme'), 'programme', 'Programme not added yet');
     document.getElementById('courseCount').textContent = records.length;
     document.getElementById('semesterCount').textContent = semesters.length;
     document.getElementById('taskCount').textContent = plans.filter(plan => !plan.completed).length;
