@@ -64,6 +64,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-06 — export regression tests for the repaired tools
+- Added `tests/tool-exports.spec.js`, which drives the real export buttons of the five tools repaired by the inline-script fix: `academic-report-generator` and `report-builder` (DOCX plus print-to-PDF popup), `guess-paper` and `bs-bba-guess-paper` (Word `.doc` plus PDF), and `assignment-writer` (editable HTML download — the export that tool actually has). Each spec asserts the downloaded file's bytes (`word/document.xml` inside the ZIP, `%PDF` header, UTF-8 BOM before the Word HTML) and that no alert dialog appears.
+- The new specs exposed a live regression: `academic-report-generator` and `report-builder` loaded `docx` 8.0.2 from cdnjs, but cdnjs does not host a `docx` library at all, so the script 404'd and Word export only raised the "Word library load nahi hui" alert. Both pages now load the committed `vendor/docx.min.js` and `vendor/FileSaver.min.js`, the same bundling the report engine already uses.
+- Verification: `tests/tool-exports.spec.js` 5/5 passed locally, full Playwright suite 15 passed with the 4 real-account LMS checks skipped, `npm run check:inline-scripts` exit 0. No deployment, Blogger publish or Cloudflare change.
+
 ### 2026-12-06 — inline script syntax CI guard
 - Added `automation/scripts/check-inline-scripts.js` and `npm run check:inline-scripts`; Browser QA now runs it before installing dependencies. It compiles inline classic/module JavaScript from every tracked HTML file without executing it, skips external scripts and JSON-LD/import-map/template blocks, and reports file/line context. The footer injector now refuses to use a `</body>` that sits inside a script block, preventing recurrence of the print/export-string corruption.
 - The new check found and this change fixed seven existing errors: footer/meta injection inside five tools' export strings (`academic-report-generator`, `assignment-writer`, `bs-bba-guess-paper`, `guess-paper`, `report-builder`), a missing ternary branch in `firebase/index.html`, and an unescaped apostrophe in the interactive student handbook.
