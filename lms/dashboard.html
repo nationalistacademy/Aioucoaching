@@ -54,6 +54,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./role-guard.js"></script>
+<script src="./student-onboarding.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
 const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
@@ -128,6 +129,7 @@ async function initializeDashboard() {
       return;
     }
     const user = authResult.data.user;
+    try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
       supabase.from('profiles').select('full_name,student_id,programme,role').eq('id', user.id).maybeSingle(),
       supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
