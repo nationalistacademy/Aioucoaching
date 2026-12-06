@@ -1,32 +1,33 @@
 name: AIOU resource links
 
-# Fetches the official AIOU pages the LMS links to, server-side, and refreshes
-# lms/aiou-links-status.json through a pull request. The LMS itself cannot read
-# aiou.edu.pk (no CORS headers), so this is the only place the check can run.
+# Read-only weekly check of the official AIOU pages the LMS links to.
+#
+# The LMS page itself cannot read aiou.edu.pk (no CORS headers), so the fetch
+# happens here, in Node. This workflow never writes, commits or opens a pull
+# request: it reports every link's state in the run summary and fails the run
+# when a page stops responding. lms/aiou-links-status.json is refreshed only by
+# a deliberate local run of `node automation/scripts/check-aiou-links.js --write`.
 on:
   schedule:
     - cron: '20 5 * * 1'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  refresh:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Check AIOU pages and refresh the status file
+      - name: Check AIOU pages
         id: check
         continue-on-error: true
-        run: node automation/scripts/check-aiou-links.js --write
+        run: node automation/scripts/check-aiou-links.js --json > aiou-links-check.json
 
       - name: Add the result to the run summary
         if: always()
@@ -34,36 +35,32 @@ jobs:
           {
             echo '### AIOU resource link check'
             echo ''
-            echo '| Link id | State | HTTP | Checked |'
-            echo '|---|---|---|---|'
             node -e "
-              const s = require('./lms/aiou-links-status.json');
-              for (const [id, e] of Object.entries(s.links)) {
-                console.log('| ' + id + ' | ' + e.state + ' | ' + (e.httpStatus || e.note || '—') + ' | ' + e.checkedAt + ' |');
+              const fs = require('fs');
+              const file = 'aiou-links-check.json';
+              if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').trim()) {
+                console.log('The check did not produce a report.');
+                process.exit(0);
+              }
+              const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+              console.log(report.checked + ' link(s) checked: ' + (report.checked - report.broken - report.warned) +
+                ' OK, ' + report.warned + ' certificate warning(s), ' + report.broken + ' broken.');
+              console.log('');
+              console.log('| Link id | State | HTTP / note | Checked |');
+              console.log('|---|---|---|---|');
+              for (const [id, entry] of Object.entries(report.status.links)) {
+                console.log('| ' + id + ' | ' + entry.state + ' | ' + (entry.httpStatus || entry.note || '—') + ' | ' + entry.checkedAt + ' |');
               }
             "
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Open or update the status refresh pull request
+      - name: Upload the report
         if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if git diff --quiet -- lms/aiou-links-status.json; then
-            echo 'Status file is unchanged; nothing to propose.'
-            exit 0
-          fi
-          branch='automation/aiou-links-status'
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git checkout -B "$branch"
-          git add lms/aiou-links-status.json
-          git commit -m 'Refresh AIOU resource link status'
-          git push --force origin "$branch"
-          body='Weekly server-side check of the official AIOU pages linked from the LMS dashboard. Review the table in the workflow run summary, then merge to update the availability badges students see.'
-          gh pr view "$branch" --json number >/dev/null 2>&1 \
-            && gh pr edit "$branch" --body "$body" \
-            || gh pr create --head "$branch" --base "${GITHUB_REF_NAME:-main}" --title 'Refresh AIOU resource link status' --body "$body"
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiou-links-check
+          path: aiou-links-check.json
+          if-no-files-found: ignore
 
       - name: Fail when a page is unreachable
         if: steps.check.outcome == 'failure'
