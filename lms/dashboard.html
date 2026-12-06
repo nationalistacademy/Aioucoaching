@@ -96,9 +96,9 @@ function renderCourses(courses) {
   }
   box.innerHTML = courses.map(course =>
     '<article class="course"><div class="course-code">' + esc(course.course_code) + '</div>' +
-    '<h3>' + esc(course.course_title) + '</h3>' +
-    '<p>' + esc(course.programme || course.level || 'AIOU course') + '</p>' +
-    '<small>' + esc(course.credit_hours ?? '—') + ' credit hours</small></article>'
+    '<h3>' + esc(course.title) + '</h3>' +
+    '<p>' + esc(course.programme || course.academic_level || 'AIOU course') + '</p>' +
+    '<small>' + esc(course.course_code || '—') + '</small></article>'
   ).join('');
 }
 
@@ -131,11 +131,11 @@ async function initializeDashboard() {
     const user = authResult.data.user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
-      supabase.from('profiles').select('full_name,student_id,programme,role').eq('id', user.id).maybeSingle(),
+      supabase.from('profiles').select('full_name,student_id,programme').eq('id', user.id).maybeSingle(),
       supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
-      supabase.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published', true).order('course_title', { ascending: true }).limit(12)
+      supabase.from('courses').select('id,course_code,title,programme,academic_level').eq('published', true).order('title', { ascending: true }).limit(12)
     ]);
 
     const failures = [];
