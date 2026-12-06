@@ -1,8 +1,6 @@
 // RoleGuardAgent — client-side UX guard only.
 // Authoritative admin check is server-side via Supabase RLS (public.is_admin()).
 // Never treat this as a security boundary; RLS is the enforcement.
-// The Supabase client is created lazily so it reads the persisted session from
-// localStorage (a module-level client would cache a stale null session).
 (function () {
   'use strict';
 
@@ -11,47 +9,77 @@
     return;
   }
 
+  // Prefer the shared client created by supabase-config.js; fall back to a
+  // lazily-created one so this module still works if config runs later.
   let client = null;
   function getClient() {
+    if (window.AIOU_SUPABASE) return window.AIOU_SUPABASE;
     if (!client) {
       client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
         auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
       });
+      window.AIOU_SUPABASE = client;
     }
     return client;
   }
 
+  // Cache the resolved user for the page lifetime to avoid repeated getUser
+  // round-trips (role-guard, dashboard admin-link, etc.).
+  let cachedUser = null;
+  let userPromise = null;
   async function getSessionUser() {
-    try {
-      const supabase = getClient();
-      const { data, error } = await supabase.auth.getUser();
-      if (error || !data || !data.user) return null;
-      return data.user;
-    } catch (e) {
-      return null;
-    }
+    if (cachedUser) return cachedUser;
+    if (userPromise) return userPromise;
+    userPromise = (async () => {
+      try {
+        const supabase = getClient();
+        const { data, error } = await supabase.auth.getUser();
+        if (error || !data || !data.user) return null;
+        cachedUser = data.user;
+        window.AIOU_CURRENT_USER = cachedUser;
+        return cachedUser;
+      } catch (e) {
+        return null;
+      } finally {
+        userPromise = null;
+      }
+    })();
+    return userPromise;
   }
 
-  // Authoritative check via the server-side is_admin() RPC (RLS function).
-  // Falls back to JWT app_metadata.role if the RPC is unavailable.
+  // Cache admin status per user id for the page lifetime.
+  const adminCache = new Map();
   async function isAdmin(user) {
     if (!user) user = await getSessionUser();
     if (!user) return false;
+    if (adminCache.has(user.id)) return adminCache.get(user.id);
+    let result = false;
     try {
       const supabase = getClient();
       const { data, error } = await supabase.rpc('is_admin');
-      if (!error && typeof data === 'boolean') return data;
+      if (!error && typeof data === 'boolean') result = data;
+      else {
+        const role = user.app_metadata && user.app_metadata.role;
+        result = role === 'admin' || role === 'teacher';
+      }
     } catch (e) {
-      // fall through
+      const role = user.app_metadata && user.app_metadata.role;
+      result = role === 'admin' || role === 'teacher';
     }
-    const role = user.app_metadata && user.app_metadata.role;
-    return role === 'admin' || role === 'teacher';
+    adminCache.set(user.id, result);
+    return result;
   }
 
   function logGuard(userId, inputSummary, outputSummary) {
     if (window.AIOU_AGENT_RUNNER) {
       window.AIOU_AGENT_RUNNER.log({ agentName: 'RoleGuardAgent', action: 'guardAdminPage', userId: userId, status: 'success', inputSummary: inputSummary, outputSummary: outputSummary });
     }
+  }
+
+  function revealAdminContent() {
+    document.body.classList.add('guard-ok');
+    const loading = document.getElementById('guardLoading');
+    if (loading) loading.remove();
   }
 
   async function guardAdminPage() {
@@ -67,6 +95,7 @@
       return null;
     }
     logGuard(user.id, 'admin', 'allow');
+    revealAdminContent();
     return user;
   }
 

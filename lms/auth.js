@@ -87,11 +87,16 @@
   }
 
   try {
-    supabaseClient = window.supabase.createClient(
-      window.AIOU_SUPABASE_URL,
-      window.AIOU_SUPABASE_PUBLISHABLE_KEY,
-      { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
-    );
+    if (window.AIOU_SUPABASE) {
+      supabaseClient = window.AIOU_SUPABASE;
+    } else {
+      supabaseClient = window.supabase.createClient(
+        window.AIOU_SUPABASE_URL,
+        window.AIOU_SUPABASE_PUBLISHABLE_KEY,
+        { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
+      );
+      window.AIOU_SUPABASE = supabaseClient;
+    }
   } catch (error) {
     showMessage(friendlyError(error));
     return;
@@ -103,15 +108,22 @@
     window.location.replace(new URL('./dashboard.html', window.location.href).href);
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+  // Auto-redirect on a real sign-in (incl. email-confirmation callback) or an
+  // existing session on page load, but only after ensureProfile has run so the
+  // profile row exists before the dashboard loads.
+  supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && !redirecting) {
+      try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(session.user); } catch (e) { /* non-blocking */ }
       goToDashboard();
     }
   });
 
-  supabaseClient.auth.getSession().then(({ data, error }) => {
+  supabaseClient.auth.getSession().then(async ({ data, error }) => {
     if (error) showMessage(friendlyError(error));
-    else if (data?.session) goToDashboard();
+    else if (data?.session && !redirecting) {
+      try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.session.user); } catch (e) { /* non-blocking */ }
+      goToDashboard();
+    }
   }).catch((error) => showMessage(friendlyError(error)));
 
   loginForm.addEventListener('submit', async (event) => {
@@ -129,7 +141,9 @@
       if (error) throw error;
       if (data?.session) {
         showMessage('Sign in successful. Dashboard khul raha hai…', true);
-        try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
+        if (!redirecting) {
+          try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
+        }
         goToDashboard();
       } else {
         showMessage('Sign in response mil gaya lekin session create nahi hui. Dobara koshish karein.');
@@ -177,7 +191,9 @@
       if (error) throw error;
       if (data?.session) {
         showMessage('Account create ho gaya. Dashboard khul raha hai…', true);
-        try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
+        if (!redirecting) {
+          try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
+        }
         goToDashboard();
       } else {
         showMessage('Account request submit ho gayi. Apne email inbox/Spam folder se confirmation link open karein, phir sign in karein.', true);

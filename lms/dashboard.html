@@ -58,11 +58,12 @@
 <script src="./student-onboarding.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
-const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
+const supabase = window.AIOU_SUPABASE || ((window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
   ? window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
       auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
     })
-  : null;
+  : null);
+if (supabase && !window.AIOU_SUPABASE) window.AIOU_SUPABASE = supabase;
 const app = document.getElementById('app');
 const errorBox = document.getElementById('error');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -130,6 +131,7 @@ async function initializeDashboard() {
       return;
     }
     const user = authResult.data.user;
+    window.AIOU_CURRENT_USER = user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
       supabase.from('profiles').select('full_name,student_id,programme').eq('id', user.id).maybeSingle(),
@@ -226,7 +228,8 @@ initializeDashboard();
 (async function showAdminLink() {
   try {
     if (!window.AIOU_ROLE_GUARD) return;
-    const admin = await window.AIOU_ROLE_GUARD.isAdmin();
+    const user = window.AIOU_CURRENT_USER || await window.AIOU_ROLE_GUARD.getUser();
+    const admin = await window.AIOU_ROLE_GUARD.isAdmin(user);
     if (admin) {
       const link = document.getElementById('adminLink');
       if (link) { link.hidden = false; link.style.display = 'inline-block'; }

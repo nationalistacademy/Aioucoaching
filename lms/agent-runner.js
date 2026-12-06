@@ -13,10 +13,12 @@
 
   let client = null;
   function getClient() {
+    if (window.AIOU_SUPABASE) return window.AIOU_SUPABASE;
     if (!client) {
       client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
         auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
       });
+      window.AIOU_SUPABASE = client;
     }
     return client;
   }
