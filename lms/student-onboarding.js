@@ -8,12 +8,14 @@
     return;
   }
 
-  const supabase = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-  });
-
+  // Create the client lazily inside ensureProfile so it reads the persisted
+  // session from localStorage (the module-level client is created before sign-in
+  // and would otherwise hold a stale null session).
   async function ensureProfile(user) {
     if (!user || !user.id) return null;
+    const supabase = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+    });
     try {
       const { data: existing, error: selErr } = await supabase
         .from('profiles')
