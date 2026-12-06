@@ -268,17 +268,7 @@ $('bWord').onclick=function(){
   var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><link rel="stylesheet" href="../css/neumorphic-tools.css"><meta charset="utf-8"><title>AIOU Paper</title><style>'
   +'body{font-family:Times New Roman,serif;direction:'+(ur?'rtl':'ltr')+';text-align:'+(ur?'right':'left')+'}'
   +'.ag-hd{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid black;padding:8px}th{background:#f2f2f2}'
-  +'.cn,.cm{text-align:center}.ag-note{text-align:center;font-weight:bold}.qx{font-family:'+qf+';font-size:15pt}</style><meta name="theme-color" content="#f67938">
-<meta name="application-name" content="AIOU Coaching">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/brand.css">
-</head><body>'+c.innerHTML+'<script src="../js/pwa.js" defer></script>
-<footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
-<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
-<p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
-</footer>
-</body></html>';
+  +'.cn,.cm{text-align:center}.ag-note{text-align:center;font-weight:bold}.qx{font-family:'+qf+';font-size:15pt}</style></head><body>'+c.innerHTML+'<script src="../js/pwa.js" defer><\/script></body></html>';
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}));
   a.download='AIOU_Paper.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);

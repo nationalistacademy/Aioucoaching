@@ -482,17 +482,7 @@
     });
     var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
       '<head><link rel="stylesheet" href="../css/neumorphic-tools.css"><meta charset="utf-8"><title>Paper</title><style>body{font-family:' + (rtl ? "'Jameel Noori Nastaleeq','Noto Nastaliq Urdu'," : '') +
-      "'Times New Roman',serif;font-size:12pt}</style><meta name="theme-color" content="#f67938">
-<meta name="application-name" content="AIOU Coaching">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/brand.css">
-</head><body dir=\"" + (rtl ? 'rtl' : 'ltr') + '">' + h + '<script src="../js/pwa.js" defer></script>
-<footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
-<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
-<p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
-</footer>
-</body></html>';
+      "'Times New Roman',serif;font-size:12pt}</style></head><body dir=\"" + (rtl ? 'rtl' : 'ltr') + '">' + h + '<script src="../js/pwa.js" defer><\/script></body></html>';
     download(new Blob(['\ufeff', doc], { type: 'application/msword;charset=utf-8' }), baseName() + '.doc');
   }
   function init() {

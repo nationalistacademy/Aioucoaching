@@ -123,6 +123,22 @@ const footerFor = prefix => `<footer data-aiou-footer="1" style="max-width:1080p
 <p style="margin:0"><a href="${prefix}site-directory.html" style="color:#075f9e">All pages</a> · <a href="${prefix}app/index.html" style="color:#075f9e">Study App</a> · <a href="${prefix}academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="${prefix}academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="${prefix}tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
 </footer>`;
 
+function lastBodyCloseOutsideScripts(html) {
+  const ranges = [];
+  const scriptPattern = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
+  let script;
+  while ((script = scriptPattern.exec(html)) !== null) {
+    ranges.push([script.index, scriptPattern.lastIndex]);
+  }
+
+  const lower = html.toLowerCase();
+  let bodyClose = lower.lastIndexOf('</body>');
+  while (bodyClose !== -1 && ranges.some(([start, end]) => bodyClose >= start && bodyClose < end)) {
+    bodyClose = lower.lastIndexOf('</body>', bodyClose - 1);
+  }
+  return bodyClose;
+}
+
 let injected = 0;
 for (const item of items) {
   if (!item.standalone || EXCLUDE_FILES.has(item.rel)) continue;
@@ -131,7 +147,7 @@ for (const item of items) {
   if (html.includes('data-aiou-footer') || html.includes('site-directory.html')) continue;
   const depth = item.rel.split('/').length - 1;
   const prefix = '../'.repeat(depth);
-  const bodyClose = html.toLowerCase().lastIndexOf('</body>');
+  const bodyClose = lastBodyCloseOutsideScripts(html);
   if (bodyClose !== -1) html = html.slice(0, bodyClose) + `${footerFor(prefix)}\n` + html.slice(bodyClose);
   fs.writeFileSync(file, html);
   injected++;

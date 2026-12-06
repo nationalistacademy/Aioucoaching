@@ -32,7 +32,7 @@ if (!window.AIOU_FIREBASE_CONFIG || !window.AIOU_FIREBASE_CONFIG.apiKey) {
 import {signUp,signIn,signOut,sendPasswordReset,getCurrentUser,listOwnNotifications,uploadOwnFile,enablePushNotifications,isTrustedAdmin,sendUserNotification} from "./client.js";
 const $=id=>document.getElementById(id), status=$("status");
 let user=null;
-function say(message,kind=""){status.textContent=message;status.className="status"+(kind?" "+kind)}
+function say(message,kind=""){status.textContent=message;status.className="status"+(kind?" "+kind:"")}
 function setSignedIn(next){user=next;$("signout").disabled=!user;$("push").disabled=!user;$("refresh-notifications").disabled=!user;$("upload-button").disabled=!user;$("account").textContent=user?("Signed in as "+(user.email||user.uid)+" · UID: "+user.uid):"Sign in to view your profile.";refreshAdminPanel() }
 async function refreshAdminPanel(){const panel=$("admin-notify");panel.classList.add("hidden");if(user){try{if(await isTrustedAdmin())panel.classList.remove("hidden")}catch(_){}}}
 async function run(fn){try{say("Working…");const result=await fn();say(result||"Done.","ok");return true}catch(error){say(error&&error.message?error.message:String(error),"error");return false}}

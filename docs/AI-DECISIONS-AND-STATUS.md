@@ -64,6 +64,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-06 — inline script syntax CI guard
+- Added `automation/scripts/check-inline-scripts.js` and `npm run check:inline-scripts`; Browser QA now runs it before installing dependencies. It compiles inline classic/module JavaScript from every tracked HTML file without executing it, skips external scripts and JSON-LD/import-map/template blocks, and reports file/line context. The footer injector now refuses to use a `</body>` that sits inside a script block, preventing recurrence of the print/export-string corruption.
+- The new check found and this change fixed seven existing errors: footer/meta injection inside five tools' export strings (`academic-report-generator`, `assignment-writer`, `bs-bba-guess-paper`, `guess-paper`, `report-builder`), a missing ternary branch in `firebase/index.html`, and an unescaped apostrophe in the interactive student handbook.
+- Verification: checker passed 47 inline blocks across 140 HTML files; a deliberately broken fixture made it exit 1; repository-local link test passed (1/1); data validation passed. Full Playwright was not run locally because the sandbox lacks browser host libraries; Browser QA will run it in CI.
+
 ### 2026-12-06 — remove duplicate programme pipeline
 - Removed root `build:pages`, `scripts/build-programmes.js` and the duplicate `academic-library/programmes/programmes.json`. `data/programmes.json` → `automation/scripts/build-portal-programmes.js` is now the sole programme pipeline. Kept `academic-library/programmes/index.html` and `p/programmes.html` as frozen static snapshots because live links still reference them, and removed their generator links/instructions. `site-directory.html` remains refreshable through the standalone `npm run build:site-directory` script.
 - Verification: `node automation/scripts/validate-data.js` exit 0; `build-portal.js --check`, `build-portal-landing.js --check` and `build-portal-programmes.js --check` exit 0; `check-links.js` exit 0; `node --check scripts/build-site-directory.js` exit 0. No deployment or Blogger publish was performed.
