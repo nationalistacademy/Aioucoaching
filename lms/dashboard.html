@@ -59,7 +59,7 @@
 <script src="./student-onboarding.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
-const supabase = window.AIOU_SUPABASE;
+const supabaseClient = window.AIOU_SUPABASE;
 const app = document.getElementById('app');
 const errorBox = document.getElementById('error');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -115,9 +115,9 @@ function renderPlans(plans) {
 async function initializeDashboard() {
   const loading = document.getElementById('loadingState');
   try {
-    if (!supabase) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
+    if (!supabaseClient) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
     const authResult = await Promise.race([
-      supabase.auth.getUser(),
+      supabaseClient.auth.getUser(),
       new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase se response nahi mila. Page refresh karke dobara try karein.')), 12000))
     ]);
     if (authResult.error || !authResult.data.user) {
@@ -128,11 +128,11 @@ async function initializeDashboard() {
     window.AIOU_CURRENT_USER = user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
-      supabase.from('profiles').select('full_name,student_id,programme').eq('id', user.id).maybeSingle(),
-      supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
-      supabase.from('courses').select('id,course_code,title,programme,academic_level').eq('published', true).order('title', { ascending: true }).limit(12)
+      supabaseClient.from('profiles').select('full_name,student_id,programme').eq('id', user.id).maybeSingle(),
+      supabaseClient.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabaseClient.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabaseClient.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
+      supabaseClient.from('courses').select('id,course_code,title,programme,academic_level').eq('published', true).order('title', { ascending: true }).limit(12)
     ]);
 
     const failures = [];
@@ -159,7 +159,7 @@ async function initializeDashboard() {
     // Inline editable values: click any .editable-value to edit and save to Supabase.
     const isPlaceholder = v => v === '' || v === '—' || v === 'Not linked yet' || v === 'Programme not added yet' || v === 'Student';
     const saveProfileField = async (field, value) => {
-      const { error } = await supabase.from('profiles').update({ [field]: value || null }).eq('id', user.id);
+      const { error } = await supabaseClient.from('profiles').update({ [field]: value || null }).eq('id', user.id);
       if (error) throw error;
     };
     const wireEditable = (el, field, fallback) => {
@@ -209,8 +209,8 @@ async function initializeDashboard() {
   }
 }
 
-if (supabase) {
-  supabase.auth.onAuthStateChange(event => {
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
   });
 }
@@ -237,9 +237,9 @@ logoutButton.addEventListener('click', async () => {
   };
 
   try {
-    if (!supabase) throw new Error('Login service load nahi hui.');
+    if (!supabaseClient) throw new Error('Login service load nahi hui.');
 
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
     if (error) {
       console.warn('Supabase local sign-out returned an error; clearing this browser session:', error);
       clearLocalAuth();
