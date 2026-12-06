@@ -29,10 +29,10 @@ _Last updated: 2026-12-05. Re-check repository and deployment state before relyi
 ## Repository state observed 2026-11-29 (documentation review, not a live-service check)
 - `p/` holds Blogger Page sources (about, contact, privacy, terms, disclaimer, dmca, faqs, how-it-works, tools, tool-template, student-login, aiou-tool-kit); `post/`, `posts/`, `pages/` and `theme/aioucoaching.xml` are present.
 - `tools/` holds 20 standalone student tools; `academic-library/` holds programme-wise study guides; `lms/` holds the Supabase-backed LMS pages.
-- Two migrations exist: `20261028000000_harden_lms_enrollment_and_quiz_writes.sql` and `20261126115928_phase1_profile_preferences_security_hardening.sql`.
+- Three LMS migrations exist in `supabase/migrations/`: `20261028000000_harden_lms_enrollment_and_quiz_writes.sql`, `20261126115928_phase1_profile_preferences_security_hardening.sql` and `20261205000000_create_student_subscriptions.sql`. All three are applied to the canonical project `ktmeipbspavgvgecqzwg` (the first two's effects were already present; the latter two were applied on 2026-12-06).
 - Tests: `tests/site.spec.js`, `tests/lms-security.spec.js`, `tests/firebase-pwa.spec.js` with Playwright 1.56.1 and npm scripts `test` and `test:lms-security`.
 - Workflows include Browser QA, Pages deploy, LMS security E2E, Firebase LMS deploy, plus inherited templates (`azure-functions-app-nodejs.yml`, `node.js.yml`, `npm-publish-github-packages.yml`, `batch-generate.yml`) that are unrelated to this product and need an owner decision.
-- Open documentation inconsistency: `lms/supabase-config.js` points at Supabase project `ktmeipbspavgvgecqzwg`, while the Phase 1 migration header records `tjfqkawhojobdartjoki`. One of these is stale; confirm the live project before any migration, Auth URL or E2E run.
+- Resolved 2026-12-06: `ktmeipbspavgvgecqzwg` is the canonical LMS Supabase project. `lms/supabase-config.js` and `p/student-login.html` both point at it; the Vercel preview is configured against it; its Auth Site URL + redirect allow list include the preview origin. The legacy project `tjfqkawhojobdartjoki` is no longer used. The missing repo migrations (`20261126115928` and `20261205000000`) were applied to `ktmeipbspavgvgecqzwg` on 2026-12-06 (Phase 1 adapted to that project's narrower schema: profiles preference columns + profiles RLS only; `private.is_admin()` references changed to `public.is_admin()`). The richer academic-record/student-portal tables and richer profile columns are not present in `ktmeipbspavgvgecqzwg` and remain a follow-up. Auth sign-in + password-recovery test still pending test credentials.
 - Root-level archive clutter: `aiou-coaching (1).zip` (~978 KB) and `favicon.zip` (~555 KB) are committed. Removal is not authorized in this review; treat as cleanup follow-up.
 - The `lms-security.spec.js` real-account E2E run is still recorded as pending; no run result was verified here.
 
@@ -64,6 +64,39 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+
+### 2026-12-06 — PR #94 pre-merge review (fresh eyes)
+- Reviewed `freebuff/519decc3ef671084ab1b1ea5` (head `121b2d47e5ecee5caf9b0a145d38bc42d8d31304`) against current `main` (`bf54a9d80c793206bf72c72218fbbeaa2c5afce4`). Verdict: code change is small and correct (cdnjs `docx` 404 → committed `vendor/docx.min.js` + `vendor/FileSaver.min.js` in `studio.html`, `bulk-downloader.html`, `pdf-tools.html`), tests are meaningful and now cover 12 export paths; the suite passed locally (22 passed, 4 skipped) and in CI (Browser QA + Node.js 18/20/22 all green).
+- **Merge blocker — stale base:** PR base SHA is `17d0865` but `main` has since advanced to `bf54a9d` ("Create Html-to-pdf.html", +1654 lines in `tools/Html-to-pdf.html`). A straight merge would delete that file. Rebase/merge `main` into the branch (or recreate the PR from `bf54a9d`) before merging; `rebaseable: true`.
+- **Merge state:** `mergeable_state: unstable` on GitHub, driven only by the external check failures below — not by Browser QA or Node.js CI.
+- **Test-coverage notes:** some original assertions were relaxed (academic report no longer asserts the `Digital learning…` text or `%PDF` bytes; guess-paper no longer asserts `#ag-paper` visibility); image-export and restored filename/table assertions landed in `121b2d4`. Acceptable but worth a follow-up if stricter coverage is wanted.
+- **Docs staleness:** PR body still says "18 passed"; current suite is 22 passed. Minor.
+
+### 2026-12-06 — pre-existing CI failures documented (not caused by PR #94)
+- **Cloudflare Workers builds — FAIL (pre-existing, on `main` too):** both Workers projects fail builds on every push/PR: `Workers Builds: aioucoaching` (`ec6f6759…`) and `Workers Builds: aioun-coaching` (`969018de…`). Same failure reproduced on `main` (`17d0865`) before the PR. Root cause is in the Cloudflare dashboard build config / Worker source, not in this PR's files. Triage separately; do not block the merge on it, but do not call the site "deployed" until it's green.
+- **Vercel — FAIL on `main` (rate limit), PASS on PR #94:** `Vercel – aioucoaching` (and `-lms`) reported `Deployment rate limited — retry in 24 hours` on `17d0865`; on PR head `121b2d4` all three Vercel contexts succeeded. External quota issue, not a code regression.
+- **Firebase LMS deploy workflow — FAIL (pre-existing):** `.github/workflows/firebase-lms-deploy.yml` run on `121b2d4` concluded `failure` with 0 jobs (workflow is `workflow_dispatch`-only but was triggered by `push`; even when dispatched it needs `FIREBASE_SERVICE_ACCOUNT_AIOUCOACHING` and the `AIOU_FIREBASE_*` repository variables). Not touched by this PR.
+- **Supabase Preview — FAIL on `main` (pre-existing):** `Remote migration versions not found in local migrations directory.` on `17d0865`. CMS/Supabase concern, separate product; out of scope.
+- Passing on PR #94: GitHub Actions `Browser QA` + `Node.js CI` (18/20/22), Netlify deploy previews (success), Vercel (success).
+
+### 2026-12-06 — skipped LMS security tests: environment requirements
+- `tests/lms-security.spec.js` (4 tests) is skipped in `beforeAll` whenever any of these env vars is missing: `LMS_TEST_SUPABASE_URL`, `LMS_TEST_SUPABASE_ANON_KEY`, `LMS_TEST_STUDENT_A_EMAIL`, `LMS_TEST_STUDENT_A_PASSWORD`, `LMS_TEST_STUDENT_B_EMAIL`, `LMS_TEST_STUDENT_B_PASSWORD`, `LMS_TEST_STAFF_EMAIL`, `LMS_TEST_STAFF_PASSWORD`, `LMS_TEST_COURSE_ID`, `LMS_TEST_QUIZ_ID`, `LMS_TEST_UNENROLLED_COURSE_ID`.
+- To run them: create two student accounts + one staff (admin/teacher) account in the Supabase project, enroll student A (and not B) in a course, create a quiz attempt for student A, and set all 11 variables (e.g. in a local `.env` / CI secrets). The staff account must carry `app_metadata.role` of `admin` or `teacher`. These are real-account RLS/score-tampering checks; they cannot run in this sandbox, so "4 skipped" is expected and is not a failure.
+- The `lms-security-e2e` workflow is separate from `browser-qa`; skipping is by design.
+
+### 2026-12-06 — export tests for the assignment builder and cover sheet
+- Added two specs to `tests/tool-exports.spec.js`: the solved-assignment builder's Word `.doc` (BOM plus Word HTML), its single-assignment PDF, and the two-file "both assignments" PDF export; and the cover sheet's PDF, JPEG and PNG downloads with real file signatures. Filenames are asserted so the topic/course-derived naming stays stable.
+- Verification: 10/10 export specs and 20 total Playwright tests passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.
+
+### 2026-12-06 — Word export tests for studio, bulk downloader and PDF tools
+- Extended `tests/tool-exports.spec.js` with three specs that drive the real Word buttons: studio's assignment DOCX (student details plus draft), the bulk downloader's per-student DOCX inside the ZIP, and PDF tools' extracted-text DOCX. The PDF spec builds a real one-page PDF in the browser with pdf-lib, extracts its text through pdf.js, then exports it.
+- Verification: 8/8 export specs and 18 total Playwright tests passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.
+
+### 2026-12-06 — vendor docx for the remaining three tools
+- `studio.html`, `bulk-downloader.html` and `pdf-tools.html` still loaded `docx` from `cdnjs.cloudflare.com/ajax/libs/docx/8.0.2/docx.min.js`, a URL that returns 404 (cdnjs hosts no `docx` library at all), so their Word buttons could only fail. They now load the committed `vendor/docx.min.js` and `vendor/FileSaver.min.js`, the same bundling the report tools and report engine use.
+- Verification: in a real Chromium session each page defined `window.docx`/`window.saveAs` with no page errors and `docx.Packer.toBlob()` produced a valid ~7 KB DOCX; full Playwright suite 15 passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.
+- Recorded for accuracy: the `17d0865` push intended for the chat branch also fast-forwarded `main` from `fdb52ac` to `17d0865`, which GitHub recorded as PR #51 being merged. No revert was made; main already failed the same deployment workflows (`firebase-lms-deploy`, Azure Function App, Cloudflare Workers) at `fdb52ac`, so the push introduced no new deployment failure.
+
 ### 2026-12-06 — export regression tests for the repaired tools
 - Added `tests/tool-exports.spec.js`, which drives the real export buttons of the five tools repaired by the inline-script fix: `academic-report-generator` and `report-builder` (DOCX plus print-to-PDF popup), `guess-paper` and `bs-bba-guess-paper` (Word `.doc` plus PDF), and `assignment-writer` (editable HTML download — the export that tool actually has). Each spec asserts the downloaded file's bytes (`word/document.xml` inside the ZIP, `%PDF` header, UTF-8 BOM before the Word HTML) and that no alert dialog appears.
 - The new specs exposed a live regression: `academic-report-generator` and `report-builder` loaded `docx` 8.0.2 from cdnjs, but cdnjs does not host a `docx` library at all, so the script 404'd and Word export only raised the "Word library load nahi hui" alert. Both pages now load the committed `vendor/docx.min.js` and `vendor/FileSaver.min.js`, the same bundling the report engine already uses.

@@ -4,7 +4,7 @@ The LMS is a static browser application backed by Supabase Auth and database pol
 
 ## 1. Supabase Auth configuration
 
-Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
+Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/ktmeipbspavgvgecqzwg/auth/url-configuration).
 
 1. Set **Site URL** to the exact public origin used by the deployed LMS.
 2. Add the exact callback destinations needed by the application:
@@ -21,7 +21,7 @@ Supabase only permits redirect destinations on its configured allow list. Read t
 Google and Facebook buttons require each provider to be enabled and configured in **Authentication → Sign In / Providers**. The Supabase callback URL for this project is:
 
 ```text
-https://tjfqkawhojobdartjoki.supabase.co/auth/v1/callback
+https://ktmeipbspavgvgecqzwg.supabase.co/auth/v1/callback
 ```
 
 Configure provider credentials in their provider consoles and Supabase dashboard. Never commit OAuth client secrets.
@@ -39,7 +39,7 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 
 The last recorded security-advisor review reported no security warnings and one intentional informational item for the private answer-key table. Re-run the advisor after future schema or policy changes; do not assume that old results certify future changes.
 
-**Verify the project before running anything.** This guide names project `ktmeipbspavgvgecqzwg` (also the URL in `lms/supabase-config.js`), while the Phase 1 migration header records `tjfqkawhojobdartjoki` as the project it was applied to. Only one of these can be the live LMS database — confirm which project the deployed site actually points at before applying migrations, changing Auth URLs or running the security E2E suite.
+**Canonical LMS project (as of 2026-12-06):** `ktmeipbspavgvgecqzwg` (region eu-west-1). `lms/supabase-config.js` and `p/student-login.html` both point at it, and the Vercel preview is configured against it. The older project `tjfqkawhojobdartjoki` is legacy; do not apply LMS migrations or Auth URL changes to it. The Phase 1 migration (`20261126115928_phase1_profile_preferences_security_hardening.sql`) was originally applied to `tjfqkawhojobdartjoki`; an adapted version (profiles preference columns + profiles RLS only) was applied to `ktmeipbspavgvgecqzwg` on 2026-12-06, along with `20261205000000_create_student_subscriptions` (adapted to use `public.is_admin()`). The richer academic-record/student-portal tables (`academic_records`, `semesters`, `question_bank`, `study_plans`, `attendance_logs`, `assignment_submissions`) and the richer profile columns (`role`, `programme`, `phone_number`, `postal_address`, `guardian_*`, `nic_number`, `avatar_path`) are not present in `ktmeipbspavgvgecqzwg` yet — see `docs/AI-DECISIONS-AND-STATUS.md`.
 
 The college-management (ERP) blueprint in `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` is a separate system. Do not add its tables, policies or migrations to the LMS project.
 

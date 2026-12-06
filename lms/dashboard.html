@@ -34,7 +34,8 @@
 </aside>
 <div class="workspace">
 <div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
-<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
+<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><a id="adminLink" href="./admin.html" hidden style="display:none;border:0;border-radius:12px;padding:12px 18px;background:#171717;color:#fff;font-weight:800;text-decoration:none">Admin</a>
+<button class="logout" id="logout" type="button">Logout</button></header>
 <section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
@@ -52,6 +53,8 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
+<script src="./role-guard.js"></script>
+<script src="./student-onboarding.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
 const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
@@ -126,6 +129,7 @@ async function initializeDashboard() {
       return;
     }
     const user = authResult.data.user;
+    try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
       supabase.from('profiles').select('full_name,student_id,programme,role').eq('id', user.id).maybeSingle(),
       supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
@@ -217,5 +221,17 @@ logoutButton.addEventListener('click', async () => {
 initializeDashboard();
 </script>
 <script src="./cms-announcements.js"></script>
+<script>
+(async function showAdminLink() {
+  try {
+    if (!window.AIOU_ROLE_GUARD) return;
+    const admin = await window.AIOU_ROLE_GUARD.isAdmin();
+    if (admin) {
+      const link = document.getElementById('adminLink');
+      if (link) { link.hidden = false; link.style.display = 'inline-block'; }
+    }
+  } catch (e) { /* ignore */ }
+})();
+</script>
 </body>
 </html>

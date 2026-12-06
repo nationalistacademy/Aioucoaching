@@ -4,7 +4,7 @@ Both Vercel projects use the GitHub repository `nationalistacademy/Aioucoaching`
 
 | Vercel project | Root directory | Supabase project |
 |---|---|---|
-| `aiou-coaching` (LMS) | `lms` | AIOU Coaching (`tjfqkawhojobdartjoki`) |
+| `aiou-coaching` (LMS) | `lms` | AIOU Coaching LMS (`ktmeipbspavgvgecqzwg`) |
 | `aioucoaching` (Coaching Management System) | `cms` | CMS (`rumigitmputjpemgwpza`) |
 
 Only public Supabase publishable keys may be stored in browser configuration files. Secret and service-role keys must remain in trusted server-side environment variables. Do not use the CMS database for LMS records or vice versa unless an explicit sync contract is implemented.

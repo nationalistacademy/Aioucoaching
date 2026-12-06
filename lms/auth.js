@@ -129,6 +129,7 @@
       if (error) throw error;
       if (data?.session) {
         showMessage('Sign in successful. Dashboard khul raha hai…', true);
+        try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
         goToDashboard();
       } else {
         showMessage('Sign in response mil gaya lekin session create nahi hui. Dobara koshish karein.');
@@ -176,6 +177,7 @@
       if (error) throw error;
       if (data?.session) {
         showMessage('Account create ho gaya. Dashboard khul raha hai…', true);
+        try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
         goToDashboard();
       } else {
         showMessage('Account request submit ho gayi. Apne email inbox/Spam folder se confirmation link open karein, phir sign in karein.', true);
