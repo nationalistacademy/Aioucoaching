@@ -11,6 +11,20 @@
   // Create the client lazily inside ensureProfile so it reads the persisted
   // session from localStorage (the module-level client is created before sign-in
   // and would otherwise hold a stale null session).
+  function logResult(user, status, inputSummary, outputSummary, errorMessage) {
+    if (window.AIOU_AGENT_RUNNER) {
+      window.AIOU_AGENT_RUNNER.log({
+        agentName: 'StudentOnboardingAgent',
+        action: 'ensureProfile',
+        userId: user.id,
+        status: status,
+        inputSummary: inputSummary,
+        outputSummary: outputSummary || null,
+        errorMessage: errorMessage || null
+      });
+    }
+  }
+
   async function ensureProfile(user) {
     if (!user || !user.id) return null;
     const supabase = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
@@ -27,9 +41,7 @@
         return null;
       }
       if (existing) {
-        if (window.AIOU_AGENT_RUNNER) {
-          window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'success', inputSummary: 'existing', outputSummary: 'found' });
-        }
+        logResult(user, 'success', 'existing', 'found');
         return existing;
       }
 
@@ -43,20 +55,14 @@
         // Race: another tab may have created it; re-check.
         if (insErr.code === '23505') {
           const { data: again } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle();
-          if (window.AIOU_AGENT_RUNNER) {
-            window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'success', inputSummary: 'race', outputSummary: 'found-after-conflict' });
-          }
+          logResult(user, 'success', 'race', 'found-after-conflict');
           return again || null;
         }
         console.warn('StudentOnboarding: profile insert failed', insErr);
-        if (window.AIOU_AGENT_RUNNER) {
-          window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'error', inputSummary: 'insert', errorMessage: insErr.message, outputSummary: null });
-        }
+        logResult(user, 'error', 'insert', null, insErr.message);
         return null;
       }
-      if (window.AIOU_AGENT_RUNNER) {
-        window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'success', inputSummary: 'insert', outputSummary: 'created' });
-      }
+      logResult(user, 'success', 'insert', 'created');
       return created;
     } catch (e) {
       console.warn('StudentOnboarding: unexpected error', e);

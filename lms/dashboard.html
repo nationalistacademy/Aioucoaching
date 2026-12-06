@@ -96,10 +96,10 @@ function renderCourses(courses) {
     return;
   }
   box.innerHTML = courses.map(course =>
-    '<article class="course"><div class="course-code">' + esc(course.course_code) + '</div>' +
+    '<article class="course"><div class="course-code">' + esc(course.course_code || '—') + '</div>' +
     '<h3>' + esc(course.title) + '</h3>' +
-    '<p>' + esc(course.programme || course.academic_level || 'AIOU course') + '</p>' +
-    '<small>' + esc(course.course_code || '—') + '</small></article>'
+    '<p>' + esc(course.programme || 'AIOU course') + '</p>' +
+    '<small>' + esc(course.academic_level || '—') + '</small></article>'
   ).join('');
 }
 

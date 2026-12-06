@@ -37,26 +37,26 @@
     return role === 'admin' || role === 'teacher';
   }
 
+  function logGuard(userId, inputSummary, outputSummary) {
+    if (window.AIOU_AGENT_RUNNER) {
+      window.AIOU_AGENT_RUNNER.log({ agentName: 'RoleGuardAgent', action: 'guardAdminPage', userId: userId, status: 'success', inputSummary: inputSummary, outputSummary: outputSummary });
+    }
+  }
+
   async function guardAdminPage() {
     const user = await getSessionUser();
     if (!user) {
-      if (window.AIOU_AGENT_RUNNER) {
-        window.AIOU_AGENT_RUNNER.log({ agentName: 'RoleGuardAgent', action: 'guardAdminPage', userId: null, status: 'success', inputSummary: 'no-session', outputSummary: 'redirect:signin' });
-      }
+      logGuard(null, 'no-session', 'redirect:signin');
       window.location.replace('./signin-signup.html');
       return null;
     }
     const admin = await isAdmin(user);
     if (!admin) {
-      if (window.AIOU_AGENT_RUNNER) {
-        window.AIOU_AGENT_RUNNER.log({ agentName: 'RoleGuardAgent', action: 'guardAdminPage', userId: user.id, status: 'success', inputSummary: 'non-admin', outputSummary: 'redirect:dashboard' });
-      }
+      logGuard(user.id, 'non-admin', 'redirect:dashboard');
       window.location.replace('./dashboard.html');
       return null;
     }
-    if (window.AIOU_AGENT_RUNNER) {
-      window.AIOU_AGENT_RUNNER.log({ agentName: 'RoleGuardAgent', action: 'guardAdminPage', userId: user.id, status: 'success', inputSummary: 'admin', outputSummary: 'allow' });
-    }
+    logGuard(user.id, 'admin', 'allow');
     return user;
   }
 

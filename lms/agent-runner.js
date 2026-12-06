@@ -1,7 +1,7 @@
-// AgentRunner — lightweight client-side runner that records agent actions to
-// public.agent_logs (admin-only via RLS). Non-admin users silently no-op.
+// AgentRunner — records agent actions to public.agent_logs (admin-only via RLS).
+// Non-admin users are detected once per page load and then no-op.
 // Usage:
-//   await window.AIOU_AGENT_RUNNER.run('StudentOnboardingAgent', 'ensureProfile', async () => {...}, { userId, inputSummary });
+//   await window.AIOU_AGENT_RUNNER.run('Agent', 'action', async () => {...}, { userId, inputSummary });
 //   await window.AIOU_AGENT_RUNNER.log({ agentName, action, userId, status, ... });
 (function () {
   'use strict';
@@ -10,27 +10,37 @@
     return;
   }
 
+  let client = null;
+  let adminChecked = false;
+  let isAdminCached = false;
+
   function getClient() {
-    return window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    });
+    if (!client) {
+      client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
+        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+      });
+    }
+    return client;
   }
 
-  async function isAdmin(supabase) {
+  async function isAdmin() {
+    if (adminChecked) return isAdminCached;
+    const supabase = getClient();
     try {
       const { data, error } = await supabase.rpc('is_admin');
-      if (!error && typeof data === 'boolean') return data;
+      isAdminCached = !error && data === true;
     } catch (e) {
-      // fall through
+      isAdminCached = false;
     }
-    return false;
+    adminChecked = true;
+    return isAdminCached;
   }
 
   async function log(entry) {
     entry = entry || {};
     const supabase = getClient();
     try {
-      if (!(await isAdmin(supabase))) return;
+      if (!(await isAdmin())) return;
       await supabase.from('agent_logs').insert({
         user_id: entry.userId || null,
         agent_name: entry.agentName || 'unknown',
@@ -55,11 +65,8 @@
     let result = null;
     try {
       result = await fn();
-      if (typeof result === 'string') {
-        outputSummary = result;
-      } else if (result && typeof result === 'object' && result.summary) {
-        outputSummary = String(result.summary);
-      }
+      if (typeof result === 'string') outputSummary = result;
+      else if (result && result.summary) outputSummary = String(result.summary);
     } catch (e) {
       status = 'error';
       errorMessage = (e && e.message) ? e.message : String(e);
