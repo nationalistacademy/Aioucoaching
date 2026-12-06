@@ -121,3 +121,39 @@ The suite checks cross-student row isolation, self-enrollment attempts, forged q
 - [ ] Real-account LMS security E2E workflow passes with dedicated fixtures.
 - [ ] RLS and security-advisor checks are rerun after policy/schema changes.
 - [ ] No secrets are present in browser code or Git history.
+
+## 8. Official AIOU links in the dashboard
+
+`lms/aiou-links.js` is the single registry of the official AIOU pages the LMS links to: the assignment question-paper hub, both assignment-paper groups, the assignment covering form, the two workshop pages, quiz information, and AIOU's own LMS password reset. `lms/aiou-resources.js` renders them in the dashboard panel “Assignment papers, workshop & quiz links”.
+
+- The assignment-paper group is chosen from the student's confirmed `education_level`: SSC/HSSC/Arabic/NFE/French for Matric and Intermediate, Bachelor/ATTC/ADC/ADB/BS/BBA/B.Ed/Post Graduate for every level above them.
+- The workshop and quiz pages are marked “Aap ke liye” only for the `workshop-quiz-exam` pattern (BBA and above).
+- Every link opens on `aiou.edu.pk` / `amcr.aiou.edu.pk` in a new tab. Nothing is framed, mirrored or scraped: those hosts send no CORS headers and their framing policy blocks iframes on other sites, so a static page cannot read their content.
+- The availability badges read `lms/aiou-links-status.json`. `node automation/scripts/check-aiou-links.js --write` produces that file by fetching each page server-side; `.github/workflows/aiou-links.yml` re-runs it weekly and proposes the refreshed file as a pull request, and fails the run when a page stops responding.
+- `node automation/scripts/check-aiou-links.js` without flags is the read-only check and exits 1 on a broken link. A certificate warning is recorded as `warn`, not treated as a dead page.
+
+## 9. Creating student accounts from an AIOU students list
+
+`automation/scripts/import-lms-students.js` creates Supabase Auth users and `profiles` rows from a roster (the AIOU “Students List” export saved as CSV). It uses the Admin API rather than the public sign-up endpoint because the project has email confirmation enabled and no SMTP sender: a self sign-up cannot confirm itself and reaches Supabase's hourly email rate limit within a few attempts.
+
+Required environment, added under **Settings → Project settings → Secrets** — never committed, never pasted into a command:
+
+- `SUPABASE_SERVICE_ROLE_KEY` — server-side only; it must never reach browser code.
+- `LMS_STUDENT_EMAIL_DOMAIN` — the domain students log in with. Supabase rejects an identity on a domain that does not exist (`email_address_invalid`), so this must be a real, deliverable domain.
+- `SUPABASE_URL` — optional; defaults to the canonical project.
+
+```bash
+node automation/scripts/import-lms-students.js --file artifacts/lms-students-roster.csv --dry-run
+node automation/scripts/import-lms-students.js --file artifacts/lms-students-roster.csv --limit 5
+node automation/scripts/import-lms-students.js --file artifacts/lms-students-roster.csv
+```
+
+Behaviour:
+
+- The roll number becomes `profiles.student_id` and the email local part; the course code and region are kept in `user_metadata`.
+- Mobile numbers and addresses in the export are ignored and never uploaded.
+- Re-running is idempotent: an email that already exists is skipped, and only its profile is refreshed.
+- Passwords are random per student and written to `artifacts/lms-student-credentials-<date>.csv` (git-ignored, mode 600) instead of being printed. Hand each row to its student, then delete the file.
+- Rosters and credentials belong in `artifacts/`, which is git-ignored because it holds student personal data.
+
+**Status:** the importer and the roster extracted from the three supplied sheets (100 + 100 + 100 rows, 297 unique once duplicates were removed) are committed; no live account has been created, because `SUPABASE_SERVICE_ROLE_KEY` and a real `LMS_STUDENT_EMAIL_DOMAIN` are not configured. Do not report accounts as created until a real run is visible.

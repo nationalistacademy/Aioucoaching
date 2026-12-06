@@ -13,6 +13,25 @@
 .brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
 .profile{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{font-size:19px;margin:0 0 14px}.stack{display:grid;gap:10px}.record,.course,.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.record{display:flex;align-items:center;justify-content:space-between;gap:12px}.record b,.plan b{display:block}.record small,.plan small{display:block;margin-top:5px}.grade{border-radius:99px;background:var(--soft);color:#a74412;padding:6px 10px;font-size:12px;font-weight:800}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-code{font-size:12px;font-weight:900;color:#b94e18}.course h3{font-size:15px;margin:7px 0}.course p{font-size:13px;color:var(--muted);margin:0 0 8px}.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}.plan-status.done{background:#eaf8ef;color:var(--green)}.empty{padding:18px;border:1px dashed #d6dce5;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}.error{margin-top:14px;padding:13px 15px;background:#fff1f0;color:#a32620;border-radius:12px;font-size:13px;line-height:1.5}.error[hidden]{display:none}
 @media(max-width:780px){.shell{padding:13px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.panel{padding:16px}}
+.rsrc-intro{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted)}
+.rsrc-intro a{color:#b8470f;font-weight:700}
+.rsrc-grid{display:grid;gap:10px}
+.rsrc-group{grid-column:1/-1;margin:8px 0 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a5a12}
+.rsrc-card{display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.rsrc-card.is-recommended{border-color:#f3d7c5;background:var(--soft)}
+.rsrc-card h3{margin:0;font-size:15px;line-height:1.35}
+.rsrc-card h3 a{color:var(--text);text-decoration:none}
+.rsrc-card h3 a:hover{color:#b8470f;text-decoration:underline}
+.rsrc-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.rsrc-card small{font-size:11px;font-weight:700;color:#8a5a12}
+.rsrc-badge{justify-self:start;background:#fff;border:1px solid #f0c9b0;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:900;color:#a74412}
+.rsrc-note{font-size:11px;color:var(--muted)}
+.rsrc-status{justify-self:start;font-size:11px;font-weight:700;color:var(--muted)}
+.rsrc-status.is-ok{color:var(--green)}
+.rsrc-status.is-warn{color:#8a5a12}
+.rsrc-status.is-bad{color:#a32620}
+.rsrc-foot{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
+@media(min-width:860px){.rsrc-grid{grid-template-columns:1fr 1fr}}
 </style>
 <link rel="stylesheet" href="./glass-ui.css">
 <link rel="stylesheet" href="./dashboard-ui.css">
@@ -31,6 +50,7 @@
     <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
     <a href="#announcements"><span aria-hidden="true">◉</span>Announcements</a>
     <a href="./onboarding.html"><span aria-hidden="true">◎</span>Academic profile</a>
+    <a href="#aiou-resources"><span aria-hidden="true">↗</span>AIOU resources</a>
   </nav>
   <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
@@ -40,6 +60,7 @@
 <button class="logout" id="logout" type="button">Logout</button></header>
 <section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
 <section class="panel" id="academic-profile" style="margin-top:16px"><h2>Institution &amp; assessment</h2><div class="stack" id="educationProfile"><div class="empty">Loading your institution details…</div></div></section>
+<section class="panel" id="aiou-resources" style="margin-top:16px"><h2>Assignment papers, workshop &amp; quiz links</h2><div id="aiouResourcesBox"><div class="empty">AIOU links load ho rahe hain…</div></div><p class="rsrc-foot" id="aiouResourcesFoot"></p></section>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
 <div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
@@ -61,6 +82,8 @@
 <script src="./student-onboarding.js"></script>
 <script src="./education-data.js"></script>
 <script src="./education-profile.js"></script>
+<script src="./aiou-links.js"></script>
+<script src="./aiou-resources.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
 (async () => {
@@ -224,6 +247,7 @@ async function initializeDashboard() {
     document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
     document.getElementById('programme').textContent = profile?.programme || 'Programme not added yet';
     renderEducation(profile);
+    if (window.AIOU_RESOURCES) window.AIOU_RESOURCES.render(profile);
 
     // Inline editable values: click any .editable-value to edit and save to Supabase.
     const isPlaceholder = v => v === '' || v === '—' || v === 'Not linked yet' || v === 'Programme not added yet' || v === 'Student';

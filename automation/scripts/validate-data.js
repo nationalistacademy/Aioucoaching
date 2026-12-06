@@ -157,7 +157,56 @@ function validateEducationDirectory(){
   if(noSuggestions.length)warn(file,null,`levels with no registry programme group (free text only): ${noSuggestions.join(', ')}`);
   info.push(`education-data.js: ${levels.length} AIOU levels, ${boards.length} boards, ${unis.length} universities, ${cities.length} cities`);
 }
-validateProgrammes();validateTools();validateEducationDirectory();
+function validateAiouLinks(){
+  const file='lms/aiou-links.js',abs=path.join(REPO_ROOT,file);
+  if(!fs.existsSync(abs)){err(file,null,'file missing');return;}
+  let doc;try{delete require.cache[require.resolve(abs)];doc=require(abs);}catch(e){err(file,null,`cannot load: ${e.message}`);return;}
+  checkMeta(file,doc);
+  const categories=doc.categories;
+  if(!Array.isArray(categories)||!categories.length){err(file,null,'categories must be a non-empty array');return;}
+  const categoryIds=new Set();
+  categories.forEach((c,i)=>{
+    const label=nonEmpty(c&&c.id)?c.id:`#${i}`;
+    validId(file,label,c.id,categoryIds);
+    if(!nonEmpty(c.label))err(file,label,'label is required');
+  });
+  const links=doc.links;
+  if(!Array.isArray(links)||!links.length){err(file,null,'links must be a non-empty array');return;}
+  const levelIds=new Set((require(path.join(REPO_ROOT,'lms','education-data.js')).aiouLevels||[]).map(l=>l.id));
+  const patternIds=new Set((require(path.join(REPO_ROOT,'lms','education-data.js')).assessmentPatterns||[]).map(p=>p.id));
+  const seen=new Set();let assignmentPages=0;
+  links.forEach((link,i)=>{
+    const label=nonEmpty(link&&link.id)?link.id:`#${i}`;
+    validId(file,label,link.id,seen);
+    if(!nonEmpty(link.title))err(file,label,'title is required');
+    if(!nonEmpty(link.detail))err(file,label,'detail is required');
+    if(!categoryIds.has(link.category))err(file,label,'category must reference a declared category');
+    let url=null;
+    try{url=new URL(link.url);}catch{err(file,label,'url must be a valid absolute URL');}
+    if(url){
+      if(url.protocol!=='https:')err(file,label,'url must use HTTPS');
+      const host=url.hostname;
+      const official=host==='aiou.edu.pk'||host.endsWith('.aiou.edu.pk');
+      if(!official)err(file,label,`url host must be aiou.edu.pk or a subdomain: ${host}`);
+    }
+    if(!Array.isArray(link.levels))err(file,label,'levels must be an array (empty when not level-specific)');
+    else link.levels.forEach(levelId=>{if(!levelIds.has(levelId))err(file,label,`unknown level id: ${levelId}`);});
+    if(link.patternIds!==undefined){
+      if(!Array.isArray(link.patternIds))err(file,label,'patternIds must be an array when present');
+      else link.patternIds.forEach(patternId=>{if(!patternIds.has(patternId))err(file,label,`unknown assessment pattern id: ${patternId}`);});
+    }
+    if(link.category==='assignments'&&link.group)assignmentPages++;
+  });
+  if(assignmentPages<2)err(file,null,'expected both AIOU assignment-paper groups to be listed');
+  const levelCoverage=new Set();
+  links.forEach(link=>{(link.levels||[]).forEach(levelId=>levelCoverage.add(levelId));});
+  const uncovered=[...levelIds].filter(levelId=>!levelCoverage.has(levelId));
+  if(uncovered.length)warn(file,null,`no assignment page mapped for level(s): ${uncovered.join(', ')}`);
+  const statusFile=doc._meta&&doc._meta.statusFile;
+  if(!nonEmpty(statusFile))err(file,null,'_meta.statusFile is required');
+  info.push(`aiou-links.js: ${links.length} official AIOU link(s) in ${categories.length} categories`);
+}
+validateProgrammes();validateTools();validateEducationDirectory();validateAiouLinks();
 if(info.length){console.log('\nINFO');info.forEach(x=>console.log(`  ${x}`));}
 if(warnings.length){console.log('\nWARNINGS');warnings.forEach(x=>console.log(`  ! ${x}`));}
 if(errors.length){console.log('\nERRORS');errors.forEach(x=>console.log(`  x ${x}`));console.log(`\nFailed with ${errors.length} error(s).`);process.exit(1);}
