@@ -33,7 +33,7 @@ The programme-wise academic library is maintained separately from the LMS and in
 - Matric programme overview: [academic-library/programmes/matric/overview.html](academic-library/programmes/matric/overview.html)
 - Matric course and book guides: [academic-library/programmes/matric/](academic-library/programmes/matric/)
 
-The programme directory lists verified AIOU programme codes, titles, modes and entry summaries from the public prospectus and Autumn 2026 eligibility schedule. It deliberately excludes fee tables and does not reproduce textbooks, past papers, assignment solutions or paid material. `academic-library/programmes/programmes.json` is the data source; `node scripts/build-programmes.js` regenerates the level pages. Course codes and programme structures should always be checked against the current official AIOU prospectus and your admission record.
+The legacy programme hub and level pages remain as a static archive. Current programme data lives in `data/programmes.json` and is rendered by `automation/scripts/build-portal-programmes.js` into `site/portal/programmes.html`; the old duplicate registry and generator were removed after the main merge. Course codes and programme structures should always be checked against the current official AIOU prospectus and your admission record.
 
 ## Firebase starter
 The Firebase starter provides email/password Auth, profile documents, password reset, private uploads, notification reads and FCM token registration. Copy `firebase/config.example.js` to `firebase/config.js` and fill values from the actual Firebase project. The local config is ignored by Git. Push sending is implemented as a callable Cloud Function requiring the trusted `admin: true` custom claim and targeting one user per call; never put Admin SDK credentials in browser code.
@@ -52,7 +52,7 @@ The companion app is separate from Blogger and the Blogger XML must be uploaded 
 - Never commit service-account JSON, private keys, API secrets or Cloudflare tokens.
 
 ## Repo-wide linking
-`site-directory.html` lists every HTML file in the repository. Every standalone page carries a footer linking back to the directory, the Study App, the academic library, the programme directory and tools. Blogger body fragments (`p/`, `post/`, `posts/`, `geo/`, `workshop/` and the root home fragment) keep Blogger-safe absolute links instead of repository-relative ones. Run `npm run build:pages` after adding pages or changing `programmes.json`.
+`site-directory.html` lists every HTML file in the repository. Every standalone page carries a footer linking back to the directory, the Study App, the academic library, the programme directory and tools. Blogger body fragments (`p/`, `post/`, `posts/`, `geo/`, `workshop/` and the root home fragment) keep Blogger-safe absolute links instead of repository-relative ones. Run `npm run build:site-directory` after adding pages; programme and tool pages themselves are regenerated only through the `data/` → `automation/scripts/build-portal*.js` pipeline.
 
 ## QA
 Check GitHub Actions before claiming deployment or browser tests passed: [Browser QA](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/browser-qa.yml), [Pages deploy](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/deploy-pages.yml), [LMS security tests](https://github.com/nationalistacademy/AIOUN-Coaching/actions/workflows/lms-security-e2e.yml).
