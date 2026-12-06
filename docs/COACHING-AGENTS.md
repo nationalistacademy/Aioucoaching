@@ -1,361 +1,95 @@
-# AIOU Coaching — Multi-Agent Platform: Agent Registry
+# AIOU Coaching — Multi-Agent Platform: Decisions & Deltas
 
-**Status:** Documentation-only slice (Slice A). No code, migrations, or Supabase changes.
+**Status:** Documentation-only (Slice A). No code, migrations, or Supabase changes.
+**Authority:** Root `AGENTS.md` (AI-agent project rules) remains authoritative for how work is done in this repo. This file records **decisions and deltas** versus the master prompt, not a copy of it.
 **Canonical LMS project:** `ktmeipbspavgvgecqzwg` (see `docs/AI-DECISIONS-AND-STATUS.md`).
-**Mission context:** See root `AGENTS.md` (AI-agent project rules) and `AI-PROMPT.md`.
-**Business target:** 100 crore PKR valuation; AIOU + Pakistani + global universities; Matric → MPhil.
-
-> This file records the **agent definitions** for the planned multi-agent coaching
-> platform. It is the single source of truth for agent roles, permissions, and data
-> scope. Code scaffolding (Slice C) and DB schema (Slice B) come later and must
-> conform to these definitions. Academic integrity: AssignmentAgent produces
-> **outlines only**, never full answers.
+**Master prompt:** pasted by owner in chat (2026-12-06). Treat that message as the source spec; this file only records what we decided to do with it.
 
 ---
 
-## Architecture (monorepo target)
+## 1. Decisions made
 
-```
-aioucoaching/
-├── lms/          # Student-facing LMS (Supabase) — canonical project ktmeipbspavgvgecqzwg
-├── cms/          # Coaching Management System (admin/staff) — SEPARATE Supabase project
-├── ai-agents/    # Multi-agent orchestration (extend existing ai-agents/)
-├── dashboard/    # Unified dashboard (student + teacher + admin)
-├── auth/         # Role-based authentication
-├── api/          # Backend APIs
-├── frontend/     # Public + authenticated frontend
-├── data/         # Programme/course data (data/programmes.json)
-└── docs/         # Agent definitions & memory (this file)
-```
+1. **Agent registry lives in `docs/COACHING-AGENTS.md` (this file), not root `AGENTS.md`.**
+   Root `AGENTS.md` is the AI-agent project-rules file (Blogger/AdSense mission, security, academic integrity). Overwriting it would destroy those rules. The coaching-platform agent definitions are a separate concern and live here.
 
-## Roles (RBAC)
+2. **No code or schema work in Slice A.** Only documentation. Code scaffolding = Slice C, DB schema = Slice B, each a separate authorized step.
 
-`Student`, `Teacher`, `Content Manager`, `Admin`, `Super Admin`, `University Partner`.
+3. **Canonical LMS project is `ktmeipbspavgvgecqzwg`** (already decided; see `docs/AI-DECISIONS-AND-STATUS.md`). Any new agent that touches student data uses this project, never the legacy `tjfqkawhojobdartjoki`.
 
-Rules:
-- Roles enforced server-side via Supabase RLS + middleware (RoleGuardAgent).
-- Never client-side roles. No service-account keys in browser code.
-- Admin access via trusted server-side claims only.
+4. **College ERP/CMS stays separate.** Its Supabase project (`cms`) and schema under `cms/supabase/` must never be mixed into the LMS project or `/supabase/migrations` (root `AGENTS.md` rule).
 
-## Agent output contract
+5. **Academic integrity preserved.** AssignmentAgent produces **outlines only**, never full answers (HEC/AIOU rules; root `AGENTS.md` + `docs/ACADEMIC-INTEGRITY-AND-LEGAL-GUARDRAILS.md`).
 
-Every agent is documented as:
+6. **Admin access is server-side only.** Roles are enforced via Supabase RLS + middleware (RoleGuardAgent), never client-side claims. No service-account keys in browser code.
 
-```
-AGENT: [Name]
-ROLE: [Responsibility]
-INPUT: [Expected input schema]
-PROCESS: [Logic]
-OUTPUT: [Output schema]
-PERMISSIONS: [Which roles can access]
-DATABASE_ACCESS: [Which tables]
-API_ENDPOINT: [If applicable]
-```
+7. **Free-only.** No paid APIs/hosting/recurring costs without prior approval (root `AGENTS.md`). AI uses Gemini free tier with fallback; payments start with JazzCash/Easypaisa.
+
+8. **No AIOU affiliation claims.** Platform is independent (root `AGENTS.md`).
+
+9. **No production-impacting actions** (deploy, publish, DNS, auth config, data) without explicit owner authorization. Root `AGENTS.md`.
 
 ---
 
-## 🔐 AUTH & ACCESS AGENTS
+## 2. Deltas vs. the master prompt
 
-### AGENT: AuthAgent
-- ROLE: Login/signup (email, Google, phone), JWT/session management, 2FA, password reset.
-- INPUT: `{ email?, password?, provider?, phone? }`
-- PROCESS: Validate credentials → issue session/JWT → enforce server-side claims.
-- OUTPUT: `{ session, user, role, claims }`
-- PERMISSIONS: Public (signup), authenticated (rest).
-- DATABASE_ACCESS: `auth.users`, `profiles`.
-- API_ENDPOINT: `/api/auth/*`
-
-### AGENT: RoleGuardAgent
-- ROLE: Enforce RBAC across all routes; middleware-level checks before any data access; RLS policies; prevent privilege escalation.
-- INPUT: `{ request, requiredRole }`
-- PROCESS: Read claims from session → compare to required role → allow/deny.
-- OUTPUT: `{ allowed: boolean, reason? }`
-- PERMISSIONS: All (enforced on every request).
-- DATABASE_ACCESS: `profiles` (role column).
-- API_ENDPOINT: middleware (all routes).
+| Master prompt assumption | Actual repo state | Delta / decision |
+|---|---|---|
+| Create a new `AGENTS.md` with 26 agent definitions. | Root `AGENTS.md` already exists and is the AI-agent project-rules file (must not be overwritten). | Registry placed here (`docs/COACHING-AGENTS.md`) instead. Root stays authoritative. |
+| 26 agents to build. | `ai-agents/` already implements **5** agents (Notes, MCQ, Assignment Checker, WhatsApp Content, Admission Helper) as a Gemini-CLI wrapper. | 5 of 26 done (CLI form). The remaining 21 are web-platform agents (Auth, RoleGuard, Onboarding, StudyPlan, Tutor, Assignment, Quiz, Research, ExamPrep, Progress, Teacher, ContentCreator, LiveClass, AdminDashboard, ContentManager, Billing, Support, Analytics, Blogger, SEO, Social, Growth, Orchestrator, Memory, QA, DevOps). Scope them in Slices B/C, not all at once. |
+| Master prompt lists `ai-agents/` as "Multi-agent orchestration" with Gemini CLI. | `ai-agents/` is a Python CLI wrapping the official `gemini-api` executable (no direct SDK/HTTP). Model allowlist: `gemini-3.8-flash`, `gemini-3.5-flash-lite` only. | Keep this constraint. New web agents must not bypass the allowlist or call paid models. |
+| Monorepo folders `lms/`, `cms/`, `ai-agents/`, `dashboard/`, `auth/`, `api/`, `frontend/`, `data/`, `docs/`. | `lms/`, `cms/`, `ai-agents/`, `data/`, `docs/` exist. `dashboard/`, `auth/`, `api/`, `frontend/` do **not** exist yet. | Create only when a slice needs them (Slice C). Do not scaffold empty folders speculatively. |
+| Database schema list (users, universities, programmes, courses, enrollments, assignments, quizzes, subscriptions, payments, agent_logs, content, notifications). | LMS canonical project has 11 core tables + `private.quiz_question_keys` + `student_subscriptions` (applied 2026-12-06). Missing: universities, programmes, assignments, payments, agent_logs, content, notifications. | Slice B = migrations for the missing tables with RLS, adapted to existing schema. Do not duplicate existing tables. |
+| Auth roles: Student, Teacher, Content Manager, Admin, Super Admin, University Partner. | LMS auth uses Supabase email/password; roles stored in `profiles` (preference columns added 2026-12-06; richer role/programme columns **not** present in canonical project). | Role column gap is a Slice B item. Do not assume `profiles.role` exists today. |
+| Payments: JazzCash, Easypaisa, Stripe, bank transfer. | No payment integration exists yet. | Phase 3 (Weeks 9-12) per master prompt. Not in scope now. |
+| WhatsApp SupportAgent. | No WhatsApp integration exists yet. | Phase 3. |
+| Admin dashboard with revenue tracking. | No admin dashboard exists. | Phase 3. |
+| 100 crore PKR valuation / growth milestones. | Aspirational business target, not an engineering requirement. | No code changes needed; tracked in docs only. |
 
 ---
 
-## 🎓 STUDENT-SIDE AGENTS
+## 3. Existing ai-agents code (link, do not duplicate)
 
-### AGENT: StudentOnboardingAgent
-- ROLE: Collect university, programme, semester, course codes; AIOU-specific programme code, admission semester, mode; other universities via HEC list.
-- INPUT: `{ userId, university, programme, semester, courseCodes[], mode? }`
-- PROCESS: Validate against university/programme catalog → persist enrollment profile → trigger study plan.
-- OUTPUT: `{ profile, enrolledCourses[], learningPath }`
-- PERMISSIONS: Student (self).
-- DATABASE_ACCESS: `users`, `universities`, `programmes`, `courses`, `enrollments`.
-- API_ENDPOINT: `/api/onboarding`
+- `ai-agents/README.md` — install/run guide for the Gemini CLI toolkit.
+- `ai-agents/agents.py` — five agent workflows: `run_notes_agent`, `run_mcq_agent`, `run_assignment_checker`, `run_whatsapp_agent`, `run_admission_agent`.
+- `ai-agents/common.py` — env loading, safe filename, prompt loader, `call_gemini` (CLI subprocess wrapper, allowlisted models).
+- `ai-agents/main.py` — CLI orchestrator/router.
+- `ai-agents/test_agents.py` — helper tests (`_extract_json`, `ALLOWED_MODELS`, `safe_filename`).
+- `ai-agents/prompts/` — editable prompts for all five agents.
 
-### AGENT: StudyPlanAgent
-- ROLE: Generate weekly/daily study plans from university, programme level, course codes, credit hours, available hours; align with AIOU assignment deadlines & exam schedule.
-- INPUT: `{ userId, university, level, courses[], hoursPerWeek }`
-- PROCESS: Map courses → credit hours → distribute across weeks → align deadlines.
-- OUTPUT: `{ calendar[], reminders[] }`
-- PERMISSIONS: Student (self).
-- DATABASE_ACCESS: `courses`, `enrollments`, `assignments`.
-- API_ENDPOINT: `/api/study-plan`
+These 5 agents map to master-prompt agents roughly as:
+- Notes Agent → TutorAgent (partial, notes only)
+- MCQ Agent → QuizAgent (partial, MCQ generation only)
+- Assignment Checker → AssignmentAgent (feedback, not outline generation)
+- WhatsApp Content Agent → SocialMediaAgent (partial)
+- Admission Helper → SupportAgent (partial)
 
-### AGENT: TutorAgent
-- ROLE: Multi-lingual explanation (Urdu, English, Roman Urdu); subject experts; AIOU course-code queries; solved examples, past paper analysis.
-- INPUT: `{ userId, courseCode, question, language }`
-- PROCESS: Retrieve course context → generate explanation → QA check.
-- OUTPUT: `{ answer, examples[], references[] }`
-- PERMISSIONS: Student (self), Teacher.
-- DATABASE_ACCESS: `content`, `courses`.
-- API_ENDPOINT: `/api/tutor`
-
-### AGENT: AssignmentAgent
-- ROLE: Generate assignment **outlines only** (hints, references, structure); AIOU format checker; plagiarism-risk flagging. Never full answers (academic integrity).
-- INPUT: `{ userId, courseCode, assignmentPrompt }`
-- PROCESS: Analyse prompt → produce outline + references + format checklist → QA check.
-- OUTPUT: `{ outline, references[], formatChecklist, plagiarismRisk }`
-- PERMISSIONS: Student (self).
-- DATABASE_ACCESS: `assignments`, `courses`.
-- API_ENDPOINT: `/api/assignment`
-
-### AGENT: QuizAgent
-- ROLE: Auto-graded MCQs from course content; AIOU/other university past paper patterns; adaptive difficulty.
-- INPUT: `{ userId, courseCode, topic?, difficulty? }`
-- PROCESS: Generate MCQs → grade attempt → feedback.
-- OUTPUT: `{ quiz, attemptResult, feedback }`
-- PERMISSIONS: Student (self), Teacher.
-- DATABASE_ACCESS: `quizzes`, `quiz_questions`, `quiz_answers`, `quiz_attempts`.
-- API_ENDPOINT: `/api/quiz`
-
-### AGENT: ResearchAgent (MPhil/PhD)
-- ROLE: Literature review assistance, citation formatting (APA/MLA/Chicago), research methodology guidance, HEC thesis template compliance.
-- INPUT: `{ userId, topic, citationStyle }`
-- PROCESS: Gather sources → format citations → methodology guidance.
-- OUTPUT: `{ literatureReview, citations[], methodology }`
-- PERMISSIONS: Student (MPhil/PhD).
-- DATABASE_ACCESS: `content`.
-- API_ENDPOINT: `/api/research`
-
-### AGENT: ExamPrepAgent
-- ROLE: Past paper analysis (course-code-wise), topic prioritization (high-frequency), mock exams with timer, AIOU semester alignment.
-- INPUT: `{ userId, courseCode }`
-- PROCESS: Analyse past papers → prioritise topics → generate mock exam.
-- OUTPUT: `{ topicPriority[], mockExam }`
-- PERMISSIONS: Student (self).
-- DATABASE_ACCESS: `content`, `courses`.
-- API_ENDPOINT: `/api/exam-prep`
-
-### AGENT: ProgressAgent
-- ROLE: Track completion %, quiz scores, assignment deadlines; personalized nudges; parent/guardian dashboard (Matric/Inter).
-- INPUT: `{ userId }`
-- PROCESS: Aggregate progress → generate nudges → expose to parent view.
-- OUTPUT: `{ completionPct, scores[], deadlines[], nudges[] }`
-- PERMISSIONS: Student (self), Parent/Guardian (linked), Teacher.
-- DATABASE_ACCESS: `enrollments`, `lesson_progress`, `quiz_attempts`, `assignments`.
-- API_ENDPOINT: `/api/progress`
+They are **CLI drafting aids**, not the web-platform agents. Reuse their prompts/patterns when building Slice C; do not rewrite them.
 
 ---
 
-## 👨‍🏫 TEACHER-SIDE AGENTS
+## 4. What is deliberately NOT in this file
 
-### AGENT: TeacherAgent
-- ROLE: Class management, attendance, grading, upload course content, live class scheduling, student performance analytics, assignment review + feedback.
-- INPUT: `{ teacherId, action, payload }`
-- PROCESS: Authorize (Teacher role) → perform action → log.
-- OUTPUT: `{ result }`
-- PERMISSIONS: Teacher.
-- DATABASE_ACCESS: `courses`, `enrollments`, `assignments`, `content`.
-- API_ENDPOINT: `/api/teacher/*`
-
-### AGENT: ContentCreatorAgent
-- ROLE: Generate course notes, slides, video scripts; AIOU course-code content; multi-lingual; plagiarism-checked before publishing.
-- INPUT: `{ teacherId, courseCode, contentType, language }`
-- PROCESS: Generate draft → plagiarism check → QA check → publish workflow.
-- OUTPUT: `{ draft, plagiarismReport }`
-- PERMISSIONS: Teacher, Content Manager.
-- DATABASE_ACCESS: `content`, `courses`.
-- API_ENDPOINT: `/api/content`
-
-### AGENT: LiveClassAgent
-- ROLE: Google Meet/Zoom integration, recording + auto-transcript, attendance tracking, Q&A capture → knowledge base.
-- INPUT: `{ teacherId, classId, action }`
-- PROCESS: Schedule/join meeting → track attendance → store transcript.
-- OUTPUT: `{ meetingLink, attendance[], transcript }`
-- PERMISSIONS: Teacher, Student (join).
-- DATABASE_ACCESS: `content`.
-- API_ENDPOINT: `/api/live-class`
+- Full agent definitions (AGENT/ROLE/INPUT/PROCESS/OUTPUT/etc.) — those are in the master prompt message. This file records only decisions and deltas. If a definition changes, update the master prompt source and note the delta here.
+- Code, migrations, or Supabase changes (Slices B/C).
+- Business narrative (revenue, milestones) beyond the delta table.
 
 ---
 
-## 🛠️ ADMIN-SIDE AGENTS
+## 5. Next slices (owner to authorize)
 
-### AGENT: AdminDashboardAgent
-- ROLE: Revenue tracking (MRR, ARR, churn), enrollment analytics, teacher performance, content usage stats. Server-side only.
-- INPUT: `{ adminId, metric, range }`
-- PROCESS: Authorize (Admin/Super Admin) → aggregate → return.
-- OUTPUT: `{ metrics }`
-- PERMISSIONS: Admin, Super Admin.
-- DATABASE_ACCESS: `subscriptions`, `payments`, `enrollments`, `agent_logs`.
-- API_ENDPOINT: `/api/admin/dashboard`
+- **Slice B (database):** Supabase migrations for missing Phase 1 tables (universities, programmes, courses, enrollments, assignments, payments, agent_logs, content, notifications) with RLS, adapted to canonical project `ktmeipbspavgvgecqzwg`. One migration per step, RLS in same file, negative tests before next step.
+- **Slice C (code):** `auth/` + `ai-agents/` web agent scaffolding (AuthAgent, RoleGuardAgent, StudentOnboardingAgent) following root `AGENTS.md` rules.
+- **Slice D (dashboard):** minimal student dashboard on Slice B data.
 
-### AGENT: ContentManagerAgent
-- ROLE: Course catalog management (all Pakistani universities), AIOU programme codes (Matric → MPhil), HEC university list sync, content approval workflow.
-- INPUT: `{ managerId, action, payload }`
-- PROCESS: Authorize (Content Manager/Admin) → CRUD catalog → approval.
-- OUTPUT: `{ result }`
-- PERMISSIONS: Content Manager, Admin.
-- DATABASE_ACCESS: `universities`, `programmes`, `courses`, `content`.
-- API_ENDPOINT: `/api/content-manager/*`
-
-### AGENT: BillingAgent
-- ROLE: Subscription plans (monthly, semester, annual), payment integration (JazzCash, Easypaisa, Stripe, bank transfer), invoices, refunds, dunning, revenue reporting.
-- INPUT: `{ userId, plan, paymentMethod }`
-- PROCESS: Create subscription → process payment → record → invoice.
-- OUTPUT: `{ subscription, payment, invoice }`
-- PERMISSIONS: Student (self), Admin.
-- DATABASE_ACCESS: `subscriptions`, `payments`.
-- API_ENDPOINT: `/api/billing/*`
-
-### AGENT: SupportAgent
-- ROLE: AI chatbot (Urdu + English), escalation to human support, WhatsApp integration, ticket management.
-- INPUT: `{ userId, message, channel }`
-- PROCESS: Classify → respond or create ticket → escalate if needed.
-- OUTPUT: `{ reply, ticketId?, escalated }`
-- PERMISSIONS: Student, Teacher, Admin.
-- DATABASE_ACCESS: `notifications`.
-- API_ENDPOINT: `/api/support`
-
-### AGENT: AnalyticsAgent
-- ROLE: Student engagement metrics, course completion rates, revenue per user segment, retention cohorts, AI insights for business growth.
-- INPUT: `{ adminId, segment, range }`
-- PROCESS: Authorize → aggregate → insights.
-- OUTPUT: `{ metrics, insights[] }`
-- PERMISSIONS: Admin, Super Admin.
-- DATABASE_ACCESS: `agent_logs`, `enrollments`, `subscriptions`, `payments`.
-- API_ENDPOINT: `/api/analytics`
+**Immediate blocker unrelated to slices:** LMS auth test (sign-in + password recovery) still pending test credentials.
 
 ---
 
-## 🎨 MARKETING & GROWTH AGENTS
+## Notes / boundaries (inherited, do not relax)
 
-### AGENT: BloggerAgent
-- ROLE: SEO-optimized blog posts for AIOU + university students (exam tips, assignment guides, career advice); Blogger platform integration (repo already has `p/`, `post/`).
-- INPUT: `{ topic, keywords, language }`
-- PROCESS: Generate draft → QA check → save to `post/<topic>/post.html` (body fragment only).
-- OUTPUT: `{ postHtml, metadata }`
-- PERMISSIONS: Content Manager, Admin.
-- DATABASE_ACCESS: `content`.
-- API_ENDPOINT: n/a (file-based).
-
-### AGENT: SEOAgent
-- ROLE: Keyword research (AIOU Matric assignment, MPhil thesis, CSS prep), on-page SEO, schema markup (Course, EducationalOrganization).
-- INPUT: `{ url, content }`
-- PROCESS: Analyse → recommend keywords/meta/schema.
-- OUTPUT: `{ keywords[], meta, schemaJsonLd }`
-- PERMISSIONS: Content Manager, Admin.
-- DATABASE_ACCESS: none (content-level).
-- API_ENDPOINT: `/api/seo`
-
-### AGENT: SocialMediaAgent
-- ROLE: WhatsApp Channel, Facebook, Instagram, YouTube Shorts; auto-post course updates, success stories; Pakistani education hashtags.
-- INPUT: `{ content, platforms[] }`
-- PROCESS: Format per platform → schedule/post.
-- OUTPUT: `{ posts[] }`
-- PERMISSIONS: Content Manager, Admin.
-- DATABASE_ACCESS: none.
-- API_ENDPOINT: `/api/social`
-
-### AGENT: GrowthAgent
-- ROLE: Referral programs, student success stories (testimonials), university partnerships (B2B), ambassador programs.
-- INPUT: `{ adminId, action, payload }`
-- PROCESS: Authorize → manage program.
-- OUTPUT: `{ result }`
-- PERMISSIONS: Admin, Super Admin.
-- DATABASE_ACCESS: `users`, `subscriptions`.
-- API_ENDPOINT: `/api/growth/*`
-
----
-
-## 🤖 SYSTEM-LEVEL AGENTS
-
-### AGENT: OrchestratorAgent
-- ROLE: Route requests to correct sub-agent; maintain state across multi-step tasks; retries, fallbacks; log all agent interactions for audit.
-- INPUT: `{ request }`
-- PROCESS: Classify intent → dispatch → aggregate → log to agent_logs.
-- OUTPUT: `{ response, agentUsed, traceId }`
-- PERMISSIONS: All (routes internally).
-- DATABASE_ACCESS: `agent_logs`.
-- API_ENDPOINT: `/api/orchestrate`
-
-### AGENT: MemoryAgent
-- ROLE: Store conversation history per student; maintain learning context (weak topics, preferences); privacy-compliant.
-- INPUT: `{ userId, conversation }`
-- PROCESS: Persist → update learning context.
-- OUTPUT: `{ stored, context }`
-- PERMISSIONS: Student (self).
-- DATABASE_ACCESS: `profiles` (preferences), `agent_logs`.
-- API_ENDPOINT: `/api/memory`
-
-### AGENT: QAAgent
-- ROLE: Validate AI-generated content for accuracy; check against official AIOU syllabus; flag outdated info; ensure academic integrity.
-- INPUT: `{ content, courseCode? }`
-- PROCESS: Cross-check → score → flag issues.
-- OUTPUT: `{ score, issues[], approved }`
-- PERMISSIONS: All (gate for publishing).
-- DATABASE_ACCESS: `content`.
-- API_ENDPOINT: `/api/qa`
-
-### AGENT: DevOpsAgent
-- ROLE: Vercel/Netlify deployment, Supabase migrations, Firebase Cloud Functions, CI/CD via GitHub Actions, monitoring & alerting.
-- INPUT: `{ action, payload }`
-- PROCESS: Execute deploy/migration → report.
-- OUTPUT: `{ status, logs }`
-- PERMISSIONS: Super Admin.
-- DATABASE_ACCESS: none (infra).
-- API_ENDPOINT: n/a (CI/CD).
-
----
-
-## Agent orchestration workflows
-
-1. **New Student Onboarding:** `AuthAgent → StudentOnboardingAgent → StudyPlanAgent → ProgressAgent → NotificationAgent`
-2. **Assignment Help:** `AuthAgent → RoleGuardAgent → TutorAgent → AssignmentAgent → QAAgent → Student`
-3. **Exam Preparation:** `AuthAgent → ExamPrepAgent → QuizAgent → ProgressAgent → AnalyticsAgent`
-4. **Content Creation (Teacher):** `AuthAgent → RoleGuardAgent → ContentCreatorAgent → QAAgent → AdminDashboardAgent`
-5. **Business Analytics (Admin):** `AuthAgent → RoleGuardAgent → AdminDashboardAgent → AnalyticsAgent → GrowthAgent`
-
-## Database schema (Supabase, canonical project `ktmeipbspavgvgecqzwg`)
-
-Migrations needed (Slice B, not yet applied): `users`, `universities`, `programmes`, `courses`, `enrollments`, `assignments`, `quizzes`, `subscriptions`, `payments`, `agent_logs`, `content`, `notifications`.
-
-**Security:** RLS on ALL tables; admin access via trusted server-side claims only; never service-account keys in browser; never mix college-ERP schema with LMS (separate Supabase project `cms`).
-
-## Business model (100 crore PKR)
-
-Revenue streams: student subscriptions (Matric/Inter 500, BA/BSc 1000, MA/MSc 1500, MPhil 2500 PKR/month), university partnerships (B2B), premium add-ons, affiliate/referral.
-
-Growth milestones: Phase 1 (0-3m) AIOU Matric→Inter 1,000 students 1cr ARR; Phase 2 (3-6m) +5 universities 5,000 students 10cr; Phase 3 (6-12m) all Pakistan 20,000 students 50cr; Phase 4 (12-18m) global+MPhil 50,000 students 100cr.
-
-## Free-only implementation rules
-
-Hosting: Vercel (free) + Cloudflare (free). DB: Supabase (free → paid as scale). AI: Gemini API (free tier) with fallback. Storage: Supabase Storage. Email: Resend/Firebase. Payments: JazzCash/Easypaisa (lower fees). Monitoring: Vercel Analytics + Sentry (free).
-
-Never: hardcode API keys, expose admin creds in client code, skip RLS, bypass academic integrity (assignments = outlines only).
-
-## Implementation phases
-
-- Phase 1 (Weeks 1-4): Repo audit → align Supabase LMS; AuthAgent + RoleGuardAgent + student login; StudentOnboardingAgent (AIOU Matric→Inter); basic student dashboard.
-- Phase 2 (Weeks 5-8): TutorAgent + StudyPlanAgent + QuizAgent; AssignmentAgent (outline-only); Teacher dashboard + ContentCreatorAgent.
-- Phase 3 (Weeks 9-12): All Pakistani universities; Admin dashboard + BillingAgent + AnalyticsAgent; payment integration; WhatsApp SupportAgent.
-- Phase 4 (Weeks 13-16): MPhil/PhD (ResearchAgent); global universities; marketing agents; GrowthAgent + referrals.
-
-## Success criteria
-
-Student signs up, selects AIOU + programme (Matric→MPhil), gets personalized study plan; AI Tutor answers course-code questions in Urdu+English; Teacher creates content/manages classes/grades; Admin tracks revenue/enrollment/agent performance; JazzCash+Easypaisa payments working; all agents logged/auditable; RLS on every table; role-based dashboards; platform ready for 100cr scale.
-
----
-
-## Notes / boundaries
-
-- Do NOT claim AIOU affiliation (repo is independent).
-- Do NOT mix college-ERP schema with LMS (separate Supabase project `cms`).
-- AssignmentAgent = outline only (academic integrity, HEC/AIOU rules).
+- Do NOT claim AIOU affiliation.
+- Do NOT mix college-ERP schema with LMS.
+- AssignmentAgent = outline only.
 - Admin access server-side only.
 - Service-account keys never committed.
-- Root `AGENTS.md` remains the AI-agent project rules file; this file is the coaching-platform agent registry. Do not overwrite root `AGENTS.md`.
+- Root `AGENTS.md` remains authoritative for all work in this repo.
