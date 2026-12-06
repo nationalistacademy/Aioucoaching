@@ -64,6 +64,10 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-06 — Word export tests for studio, bulk downloader and PDF tools
+- Extended `tests/tool-exports.spec.js` with three specs that drive the real Word buttons: studio's assignment DOCX (student details plus draft), the bulk downloader's per-student DOCX inside the ZIP, and PDF tools' extracted-text DOCX. The PDF spec builds a real one-page PDF in the browser with pdf-lib, extracts its text through pdf.js, then exports it.
+- Verification: 8/8 export specs and 18 total Playwright tests passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.
+
 ### 2026-12-06 — vendor docx for the remaining three tools
 - `studio.html`, `bulk-downloader.html` and `pdf-tools.html` still loaded `docx` from `cdnjs.cloudflare.com/ajax/libs/docx/8.0.2/docx.min.js`, a URL that returns 404 (cdnjs hosts no `docx` library at all), so their Word buttons could only fail. They now load the committed `vendor/docx.min.js` and `vendor/FileSaver.min.js`, the same bundling the report tools and report engine use.
 - Verification: in a real Chromium session each page defined `window.docx`/`window.saveAs` with no page errors and `docx.Packer.toBlob()` produced a valid ~7 KB DOCX; full Playwright suite 15 passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.

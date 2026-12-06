@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 // These specs cover the export handlers that were repaired for inline-script
@@ -27,6 +29,26 @@ function assertMsWordDoc(download, filePath, expectedText) {
   expect(html).toContain(expectedText);
   expect(html.trimEnd().endsWith('</html>')).toBe(true);
   return html;
+}
+
+function zipEntryEndingWith(filePath, suffix) {
+  const entries = execFileSync('unzip', ['-Z1', filePath], { encoding: 'utf8' })
+    .split('\n').map(entry => entry.trim()).filter(Boolean);
+  const match = entries.find(entry => entry.endsWith(suffix));
+  expect(match, `no ${suffix} inside ${entries.join(', ')}`).toBeTruthy();
+  return match;
+}
+
+// The bulk downloader packs .docx files inside the ZIP, so the entry itself is a
+// second ZIP that has to be unpacked before reading word/document.xml.
+function documentXmlFromZipEntry(zipPath, entry) {
+  const tempFile = path.join(os.tmpdir(), `qa-docx-${Date.now()}-${Math.random().toString(16).slice(2)}.docx`);
+  fs.writeFileSync(tempFile, execFileSync('unzip', ['-p', zipPath, entry]));
+  try {
+    return execFileSync('unzip', ['-p', tempFile, 'word/document.xml'], { encoding: 'utf8' });
+  } finally {
+    fs.unlinkSync(tempFile);
+  }
 }
 
 function collectDialogs(page) {
@@ -153,6 +175,80 @@ test('guess paper exports editable Word file and PDF with the added question', a
   assertMsWordDoc(wordDownload, await wordDownload.path(), 'QA question marker for Word export');
 
   await expectPdfDownload(page, () => page.locator('#ag-bPdf').click());
+
+  expect(dialogs, dialogs.join('\n')).toEqual([]);
+});
+
+test('studio downloads a Word assignment with the draft and student details', async ({ page }) => {
+  const dialogs = collectDialogs(page);
+  await page.goto('/tools/studio.html');
+  await page.evaluate(() => window.AIOU_STUDIO_GO(4));
+  await page.locator('#sName').fill('QA Student');
+  await page.locator('#sRoll').fill('QA-1234');
+  await page.locator('#sCourse').fill('QA Export Course');
+  await page.locator('#sCode').fill('9999');
+  await page.locator('#sDraft').fill('QA studio draft marker line one.\n# QA studio heading\nQA studio draft marker line two.');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#btnDoc').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('QA_Student_9999_Assignment.docx');
+  const documentXml = assertDocx(download, await download.path());
+  expect(documentXml).toContain('QA studio draft marker line one.');
+  expect(documentXml).toContain('QA studio heading');
+  expect(documentXml).toContain('QA studio draft marker line two.');
+  expect(documentXml).toContain('QA Export Course');
+  expect(documentXml).toContain('QA-1234');
+  await expect(page.locator('#st4')).toContainText('Download ho gayi');
+
+  expect(dialogs, dialogs.join('\n')).toEqual([]);
+});
+
+test('bulk downloader packs per-student Word files into a ZIP', async ({ page }) => {
+  const dialogs = collectDialogs(page);
+  await page.goto('/tools/bulk-downloader.html');
+  await page.locator('.student-item .s-name').fill('QA Bulk Student');
+  await page.locator('.student-item .s-roll').fill('QA-777');
+  await page.locator('.student-item .s-course').fill('QA Bulk Course');
+  await page.locator('.student-item .s-text').fill('QA bulk assignment marker.\nSecond QA bulk line.');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#generateBtn').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('AIOU_Assignments_Batch.zip');
+  await expect(page.locator('#status')).toContainText('Successfully generated 1 files in ZIP');
+  const filePath = await download.path();
+  const entry = zipEntryEndingWith(filePath, '.docx');
+  expect(entry).toContain('qa_bulk_student');
+  const documentXml = documentXmlFromZipEntry(filePath, entry);
+  expect(documentXml).toContain('QA Bulk Student');
+  expect(documentXml).toContain('QA Bulk Course');
+  expect(documentXml).toContain('QA bulk assignment marker.');
+
+  expect(dialogs, dialogs.join('\n')).toEqual([]);
+});
+
+test('pdf tools converts extracted PDF text into a Word document', async ({ page }) => {
+  const dialogs = collectDialogs(page);
+  await page.goto('/tools/pdf-tools.html');
+  // Build a real one-page PDF in the browser so the extractor has selectable text.
+  const pdfBytes = await page.evaluate(async () => {
+    const pdf = await PDFLib.PDFDocument.create();
+    const font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+    const firstPage = pdf.addPage([595, 842]);
+    firstPage.drawText('QA extract marker for Word export', { x: 60, y: 760, size: 14, font });
+    return Array.from(await pdf.save());
+  });
+  await page.setInputFiles('#pdf', { name: 'qa.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdfBytes) });
+  await page.locator('#extract').click();
+  await expect(page.locator('#out')).toContainText('QA extract marker for Word export', { timeout: 20000 });
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#word').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('extracted-pdf-text.docx');
+  const documentXml = assertDocx(download, await download.path());
+  expect(documentXml).toContain('QA extract marker for Word export');
 
   expect(dialogs, dialogs.join('\n')).toEqual([]);
 });
