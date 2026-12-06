@@ -124,7 +124,7 @@ The suite checks cross-student row isolation, self-enrollment attempts, forged q
 
 ## 8. Official AIOU links in the dashboard
 
-`lms/aiou-links.js` is the single registry of the official AIOU pages the LMS links to: the assignment question-paper hub, both assignment-paper groups, the assignment covering form, the two workshop pages, quiz information, and AIOU's own LMS password reset. `lms/aiou-resources.js` renders them in the dashboard panel “Assignment papers, workshop & quiz links”.
+`lms/aiou-links.js` is the single registry of the official AIOU pages the LMS links to: the assignment question-paper hub, both assignment-paper groups, the assignment covering form, the two workshop pages, quiz information, the AIOU admission/enrollment portal, and AIOU's own LMS password reset. `lms/aiou-resources.js` renders them in the dashboard panel “Assignment papers, workshop & quiz links”.
 
 - The assignment-paper group is chosen from the student's confirmed `education_level`: SSC/HSSC/Arabic/NFE/French for Matric and Intermediate, Bachelor/ATTC/ADC/ADB/BS/BBA/B.Ed/Post Graduate for every level above them.
 - The workshop and quiz pages are marked “Aap ke liye” only for the `workshop-quiz-exam` pattern (BBA and above).

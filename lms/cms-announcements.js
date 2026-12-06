@@ -2,6 +2,15 @@
 (() => {
   const list = document.getElementById('cmsAnnouncementsList');
   if (!list || !window.AIOU_CMS_ANNOUNCEMENTS_URL || !window.AIOU_CMS_ANNOUNCEMENTS_KEY) return;
+
+  // No request is made while the feed is disabled: querying a relation the CMS
+  // project does not have yet only produces a 404 in every student's console.
+  // The panel is hidden instead of shown empty.
+  if (!window.AIOU_CMS_ANNOUNCEMENTS_ENABLED) {
+    const panel = document.getElementById('announcements');
+    if (panel) panel.style.display = 'none';
+    return;
+  }
   // Reuse the SDK booted by supabase-config.js (it has a CDN fallback), so this
   // feed does not depend on the CDN's browser global existing.
   let client = null;

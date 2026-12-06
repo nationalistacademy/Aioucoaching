@@ -29,7 +29,8 @@
       'Assignment question papers are published in two groups: SSC/HSSC/Arabic/NFE/French, and Bachelor/ATTC/ADC/ADB/BS/BBA/B.Ed/Post Graduate.',
       'Pages are opened in a new tab, not embedded: aiou.edu.pk sends no CORS headers and its framing policy blocks iframes in other sites.',
       'Availability status is produced by automation/scripts/check-aiou-links.js, which fetches the pages server-side and writes aiou-links-status.json.',
-      'No student data is ever sent to AIOU by these links; a student opens a public page in their own browser.'
+      'No student data is ever sent to AIOU by these links; a student opens a public page in their own browser.',
+      'The LMS never stores or asks for AIOU portal credentials: the admission and password-reset pages are opened by the student in their own session.'
     ]
   };
 
@@ -109,6 +110,15 @@
       url: 'https://www.aiou.edu.pk/quiz-info',
       levels: [],
       patternIds: ['workshop-quiz-exam']
+    },
+    {
+      id: 'admission-portal',
+      category: 'account',
+      title: 'AIOU admission / enrollment portal',
+      detail: 'AIOU ka admission portal (enrollment.aiou.edu.pk): admission status, roll number aur student login.',
+      url: 'https://enrollment.aiou.edu.pk/',
+      levels: [],
+      external: true
     },
     {
       id: 'lms-password-reset',

@@ -89,4 +89,4 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
           firebase deploy --project aioucoaching --only hosting,functions,firestore:rules,firestore:indexes --non-interactive
       - name: Report deployed Hosting URL
-        run: echo "Firebase Hosting default URL: https://aioucoaching.web.app"
+        run: 'echo "Firebase Hosting default URL: https://aioucoaching.web.app"'
