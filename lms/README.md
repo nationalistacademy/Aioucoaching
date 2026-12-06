@@ -130,6 +130,7 @@ The suite checks cross-student row isolation, self-enrollment attempts, forged q
 - The workshop and quiz pages are marked “Aap ke liye” only for the `workshop-quiz-exam` pattern (BBA and above).
 - Every link opens on `aiou.edu.pk` / `amcr.aiou.edu.pk` in a new tab. Nothing is framed, mirrored or scraped: those hosts send no CORS headers and their framing policy blocks iframes on other sites, so a static page cannot read their content.
 - The availability badges read `lms/aiou-links-status.json`. `node automation/scripts/check-aiou-links.js --write` refreshes that file by fetching each page server-side; `.github/workflows/aiou-links.yml` runs the same fetch weekly as a **read-only** check, reports every link's state in the run summary and fails the run when a page stops responding. The workflow never writes, commits or opens a pull request, so the committed status file only changes through a deliberate `--write` run.
+- Because that file can age, the panel refuses to present old badges as current: once `checkedAt` is more than 21 days old (or missing) it shows a warning above the cards and marks the footer, instead of quietly implying the pages were just verified.
 - `node automation/scripts/check-aiou-links.js` without flags is the read-only check and exits 1 on a broken link. A certificate warning is recorded as `warn`, not treated as a dead page.
 
 ## 9. Creating student accounts from an AIOU students list

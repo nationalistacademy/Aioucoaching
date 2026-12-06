@@ -12,6 +12,12 @@
   var STORE = window.AIOU_EDUCATION_PROFILE || null;
   var statusPromise = null;
 
+  // The weekly workflow only checks the pages; it does not rewrite the status
+  // file. So the badges can quietly age, and an old "reachable" badge would
+  // claim more than it knows. Past this age the panel says so explicitly.
+  var STALE_DAYS = 21;
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
   function esc(value) {
     return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (char) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
@@ -63,6 +69,14 @@
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  // Whole days since the status file was produced, or null when it has no
+  // usable date.
+  function ageInDays(iso) {
+    var time = iso ? Date.parse(iso) : NaN;
+    if (Number.isNaN(time)) return null;
+    return Math.max(0, Math.floor((Date.now() - time) / DAY_MS));
+  }
+
   function statusChip(entry) {
     if (!entry) return '<span class="rsrc-status">Status check nahi hua</span>';
     var checked = formatDate(entry.checkedAt);
@@ -79,7 +93,8 @@
     if (link.fileType) meta.push(link.fileType);
     if (link.external) meta.push(new URL(link.url).hostname);
     var parts = [
-      '<article class="' + classes + '">',
+      '<article class="' + classes + '" data-link-id="' + esc(link.id) + '"' +
+        (relevance.recommended ? ' data-recommended="true"' : '') + '>',
       '<h3><a href="' + esc(link.url) + '" target="_blank" rel="noopener noreferrer">' + esc(link.title) + ' ↗</a></h3>',
       '<p>' + esc(link.detail) + '</p>'
     ];
@@ -120,7 +135,10 @@
 
     loadStatus().then(function (status) {
       if (!status || !status.links) {
-        if (foot) foot.textContent = 'Links ka availability status abhi available nahi — page khud AIOU par khulta hai.';
+        if (foot) {
+          foot.textContent = 'Links ka availability status available nahi (status file nahi mili) — har link khud AIOU par khulta hai.';
+          foot.classList.add('is-stale');
+        }
         return;
       }
       var cards = box.querySelectorAll('.rsrc-card');
@@ -132,14 +150,27 @@
         var chip = holder.firstChild;
         if (chip) article.appendChild(chip);
       });
+
+      var checked = formatDate(status.checkedAt);
+      var age = ageInDays(status.checkedAt);
+      var stale = age === null || age > STALE_DAYS;
+      if (stale) {
+        var warning = document.createElement('p');
+        warning.className = 'rsrc-stale';
+        warning.setAttribute('role', 'status');
+        warning.textContent = 'Yeh availability status purana hai' +
+          (checked ? ' (aakhri check ' + checked + (age === null ? '' : ', ' + age + ' din pehle') + ')' : '') +
+          ' — is liye "reachable" badge ko current hone ka yaqeen na samjhein; link khud AIOU par kholein.';
+        box.insertBefore(warning, box.firstChild);
+      }
       if (foot) {
-        var checked = formatDate(status.checkedAt);
-        foot.textContent = checked
-          ? 'Link status AIOU pages se server-side check hua: ' + checked + ' (weekly automation).'
-          : 'Link status check ho chuka hai, lekin date missing hai.';
+        foot.classList.toggle('is-stale', stale);
+        foot.textContent = stale
+          ? 'Link status outdated hai. Refresh karne ke liye `node automation/scripts/check-aiou-links.js --write` chalayein (weekly workflow sirf check karta hai, likhta nahi).'
+          : 'Link status AIOU pages se server-side check hua: ' + checked + ' (weekly automation).';
       }
     });
   }
 
-  window.AIOU_RESOURCES = { render: render, mergedProfile: mergedProfile, formatDate: formatDate };
+  window.AIOU_RESOURCES = { render: render, mergedProfile: mergedProfile, formatDate: formatDate, ageInDays: ageInDays, staleDays: STALE_DAYS };
 })();
