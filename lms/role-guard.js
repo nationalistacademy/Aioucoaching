@@ -46,7 +46,6 @@
   async function guardAdminPage() {
     const user = await getSessionUser();
     if (!user) {
-      logGuard(null, 'no-session', 'redirect:signin');
       window.location.replace('./signin-signup.html');
       return null;
     }

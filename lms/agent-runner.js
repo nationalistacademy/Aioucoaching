@@ -1,5 +1,6 @@
-// AgentRunner — records agent actions to public.agent_logs (admin-only via RLS).
-// Non-admin users are detected once per page load and then no-op.
+// AgentRunner — records agent actions to public.agent_logs.
+// RLS allows each user to insert/select their own rows (admins keep full
+// access via agent_logs_admin_all), so no client-side admin gate is needed.
 // Usage:
 //   await window.AIOU_AGENT_RUNNER.run('Agent', 'action', async () => {...}, { userId, inputSummary });
 //   await window.AIOU_AGENT_RUNNER.log({ agentName, action, userId, status, ... });
@@ -11,9 +12,6 @@
   }
 
   let client = null;
-  let adminChecked = false;
-  let isAdminCached = false;
-
   function getClient() {
     if (!client) {
       client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
@@ -23,26 +21,13 @@
     return client;
   }
 
-  async function isAdmin() {
-    if (adminChecked) return isAdminCached;
-    const supabase = getClient();
-    try {
-      const { data, error } = await supabase.rpc('is_admin');
-      isAdminCached = !error && data === true;
-    } catch (e) {
-      isAdminCached = false;
-    }
-    adminChecked = true;
-    return isAdminCached;
-  }
-
   async function log(entry) {
     entry = entry || {};
+    if (!entry.userId) return; // RLS requires an owner; skip anonymous attempts.
     const supabase = getClient();
     try {
-      if (!(await isAdmin())) return;
       await supabase.from('agent_logs').insert({
-        user_id: entry.userId || null,
+        user_id: entry.userId,
         agent_name: entry.agentName || 'unknown',
         action: entry.action || 'run',
         input_summary: entry.inputSummary || null,
