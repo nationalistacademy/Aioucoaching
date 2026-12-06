@@ -64,6 +64,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-06 — vendor docx for the remaining three tools
+- `studio.html`, `bulk-downloader.html` and `pdf-tools.html` still loaded `docx` from `cdnjs.cloudflare.com/ajax/libs/docx/8.0.2/docx.min.js`, a URL that returns 404 (cdnjs hosts no `docx` library at all), so their Word buttons could only fail. They now load the committed `vendor/docx.min.js` and `vendor/FileSaver.min.js`, the same bundling the report tools and report engine use.
+- Verification: in a real Chromium session each page defined `window.docx`/`window.saveAs` with no page errors and `docx.Packer.toBlob()` produced a valid ~7 KB DOCX; full Playwright suite 15 passed (4 LMS real-account checks skipped); `npm run check:inline-scripts` exit 0.
+- Recorded for accuracy: the `17d0865` push intended for the chat branch also fast-forwarded `main` from `fdb52ac` to `17d0865`, which GitHub recorded as PR #51 being merged. No revert was made; main already failed the same deployment workflows (`firebase-lms-deploy`, Azure Function App, Cloudflare Workers) at `fdb52ac`, so the push introduced no new deployment failure.
+
 ### 2026-12-06 — export regression tests for the repaired tools
 - Added `tests/tool-exports.spec.js`, which drives the real export buttons of the five tools repaired by the inline-script fix: `academic-report-generator` and `report-builder` (DOCX plus print-to-PDF popup), `guess-paper` and `bs-bba-guess-paper` (Word `.doc` plus PDF), and `assignment-writer` (editable HTML download — the export that tool actually has). Each spec asserts the downloaded file's bytes (`word/document.xml` inside the ZIP, `%PDF` header, UTF-8 BOM before the Word HTML) and that no alert dialog appears.
 - The new specs exposed a live regression: `academic-report-generator` and `report-builder` loaded `docx` 8.0.2 from cdnjs, but cdnjs does not host a `docx` library at all, so the script 404'd and Word export only raised the "Word library load nahi hui" alert. Both pages now load the committed `vendor/docx.min.js` and `vendor/FileSaver.min.js`, the same bundling the report engine already uses.
