@@ -26,7 +26,12 @@
         console.warn('StudentOnboarding: profile lookup failed', selErr);
         return null;
       }
-      if (existing) return existing;
+      if (existing) {
+        if (window.AIOU_AGENT_RUNNER) {
+          window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'success', inputSummary: 'existing', outputSummary: 'found' });
+        }
+        return existing;
+      }
 
       const fullName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
       const { data: created, error: insErr } = await supabase
@@ -38,10 +43,19 @@
         // Race: another tab may have created it; re-check.
         if (insErr.code === '23505') {
           const { data: again } = await supabase.from('profiles').select('id').eq('id', user.id).maybeSingle();
+          if (window.AIOU_AGENT_RUNNER) {
+            window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'success', inputSummary: 'race', outputSummary: 'found-after-conflict' });
+          }
           return again || null;
         }
         console.warn('StudentOnboarding: profile insert failed', insErr);
+        if (window.AIOU_AGENT_RUNNER) {
+          window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'error', inputSummary: 'insert', errorMessage: insErr.message, outputSummary: null });
+        }
         return null;
+      }
+      if (window.AIOU_AGENT_RUNNER) {
+        window.AIOU_AGENT_RUNNER.log({ agentName: 'StudentOnboardingAgent', action: 'ensureProfile', userId: user.id, status: 'success', inputSummary: 'insert', outputSummary: 'created' });
       }
       return created;
     } catch (e) {
