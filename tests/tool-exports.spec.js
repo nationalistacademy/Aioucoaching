@@ -123,6 +123,7 @@ test('capstone report builder exports Word and print-to-PDF from generated outli
   await expect(page.locator('#sectionOut')).toContainText('QA outline marker line two');
 
   const word = await downloadFrom(page, () => page.locator('#word').click());
+  expect(word.suggestedFilename()).toBe('Internship-report-export-QA.docx');
   expect(await docxXml(word)).toContain('QA outline marker line one');
 
   const popup = await printPopup(page, context, () => page.locator('#pdf').click());
@@ -131,12 +132,16 @@ test('capstone report builder exports Word and print-to-PDF from generated outli
 
 test('assignment writer downloads a standalone editable HTML file', async ({ page }) => {
   await page.goto('/tools/assignment-writer.html');
-  await page.locator('#output').fill('QA assignment body text.');
+  await page.locator('#output').evaluate(el => {
+    el.innerHTML = '<h2>QA assignment heading</h2><p>QA assignment body text.</p><table><tr><th>Concept</th><td>Scarcity</td></tr></table>';
+  });
   const download = await downloadFrom(page, () => page.getByRole('button', { name: /Download Editable HTML/i }).click());
   expect(download.suggestedFilename()).toBe('AIOU-assignment.html');
   const html = fs.readFileSync(await download.path(), 'utf8');
   expect(html.startsWith('<!doctype html>')).toBe(true);
+  expect(html).toContain('QA assignment heading');
   expect(html).toContain('QA assignment body text.');
+  expect(html).toContain('<td>Scarcity</td>');
   expect(html.trimEnd().endsWith('</html>')).toBe(true);
 });
 
@@ -240,6 +245,23 @@ test('assignment cover sheet exports PDF, JPEG and PNG', async ({ page }) => {
   expect(jpg.suggestedFilename()).toBe('AIOU_QA_Cover_Student_9002.jpg');
   const png = await imageDownload(page, () => page.locator('#b-png').click(), 'png');
   expect(png.suggestedFilename()).toBe('AIOU_QA_Cover_Student_9002.png');
+});
+
+test('image tools converts an uploaded image and downloads it', async ({ page }) => {
+  await page.goto('/tools/image-tools.html');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+  await page.setInputFiles('#file', { name: 'qa.png', mimeType: 'image/png', buffer: png });
+  await page.locator('#preview').waitFor({ state: 'visible' });
+  const download = await imageDownload(page, () => page.locator('#convert').click(), 'jpg');
+  expect(download.suggestedFilename()).toMatch(/^aiou-image-\d+\.jpg$/);
+});
+
+test('pdf tools converts uploaded images into a PDF', async ({ page }) => {
+  await page.goto('/tools/pdf-tools.html');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+  await page.setInputFiles('#imgs', { name: 'qa.png', mimeType: 'image/png', buffer: png });
+  const download = await pdfDownload(page, () => page.locator('#makePdf').click());
+  expect(download.suggestedFilename()).toMatch(/^aiou-images-\d+\.pdf$/);
 });
 
 test('BS/BBA guess paper exports editable Word file and PDF', async ({ page }) => {
