@@ -2,15 +2,24 @@
 -- fields (inline edits in the LMS dashboard), while admins retain full access.
 -- Uses public.is_admin() (private.is_admin() does not exist) and does NOT
 -- reference profiles.role (role lives in the JWT app_metadata, not this table).
+--
+-- The editable set is limited to columns that exist on public.profiles:
+--   id, full_name, avatar_url, created_at, updated_at, theme,
+--   notify_email, notify_sms, notify_app, student_id, programme
+-- There is no phone/postal/guardian/NIC column on this table.
 
 begin;
 
 -- Table-level privileges for the editable columns (additive, idempotent).
 grant select on table public.profiles to authenticated;
+
+-- Replace the earlier blanket table-level UPDATE grant with column-scoped
+-- grants, so a student cannot write id/created_at (or anything added later
+-- without an explicit grant).
+revoke update on table public.profiles from authenticated;
 grant update (
-  full_name, student_id, programme, phone_number, postal_address,
-  guardian_name, guardian_phone, guardian_relation, nic_number,
-  avatar_path, theme, notify_email, notify_sms, notify_app, updated_at
+  full_name, avatar_url, theme, notify_email, notify_sms, notify_app,
+  student_id, programme, updated_at
 ) on table public.profiles to authenticated;
 
 -- Replace any prior update policy with an owner-or-admin one.
