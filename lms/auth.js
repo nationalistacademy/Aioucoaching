@@ -1,4 +1,8 @@
 (async () => {
+  // Set synchronously, before any await: this page's own script has run. The
+  // watchdog only catches a rejected/blocked script, not a slow SDK load.
+  window.AIOU_PAGE_READY = true;
+
   const $ = (id) => document.getElementById(id);
   const notice = $('notice');
   const loginForm = $('loginForm');
@@ -227,6 +231,4 @@
       link.textContent = 'Forgot password?';
     }
   });
-
-  window.AIOU_PAGE_READY = true;
 })();

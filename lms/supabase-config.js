@@ -19,7 +19,7 @@ window.AIOU_SUPABASE_ERROR = null;
 (function () {
   'use strict';
 
-  var ES_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  var ES_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
   var CLIENT_OPTIONS = {
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
   };

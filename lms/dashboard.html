@@ -52,7 +52,7 @@
 <section class="panel" id="course-catalog" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
 </div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="./supabase-config.js"></script>
 <script src="./agent-runner.js"></script>
 <script src="./role-guard.js"></script>
@@ -60,6 +60,9 @@
 <script src="./cms-announcements-config.js"></script>
 <script>
 (async () => {
+  // Set synchronously, before any await: this page's own script has run. The
+  // watchdog only catches a rejected/blocked script, not a slow SDK load.
+  window.AIOU_PAGE_READY = true;
   // Shared Supabase client; supabase-config.js creates it (with a CDN fallback).
   const supabaseClient = await window.AIOU_SUPABASE_READY;
 const app = document.getElementById('app');
@@ -256,9 +259,6 @@ logoutButton.addEventListener('click', async () => {
   }
 });
 initializeDashboard();
-
-  // Tells the supabase-config.js watchdog that this page's script actually ran.
-  window.AIOU_PAGE_READY = true;
 })();
 </script>
 <script src="./cms-announcements.js"></script>
