@@ -33,7 +33,8 @@
       'Institution and board names are a curated starter list, not an exhaustive or officially verified register; students can type their own institution.',
       'The AIOU assessment rule (matric to 14 years = assignments + exams; BBA and above = workshop + quiz + exam) is the owner-stated rule and still needs verification against the current AIOU prospectus.',
       'Board and university entries list a home institution only; they do not imply any partnership with AIOU Coaching.',
-      'No third-party student portal is scraped, embedded or auto-filled: AIOU portal details are confirmed by the student.'
+      'No third-party student portal is scraped, embedded or auto-filled: AIOU portal details are confirmed by the student.',
+      'Programme suggestions come from the existing registry in data/programmes.json, generated into lms/programmes-registry.js; this file only maps each wizard level to registry level groups.'
     ]
   };
 
@@ -71,7 +72,7 @@
       name: 'Matric (SSC)',
       yearsOfEducation: 10,
       patternId: 'assignments-exams',
-      programmes: ['Matric (General)', 'Matric (Science)'],
+      programmeLevels: ['Matric'],
       note: 'AIOU distance Matric; books + assignments + final exams.'
     },
     {
@@ -79,7 +80,7 @@
       name: 'Intermediate (HSSC)',
       yearsOfEducation: 12,
       patternId: 'assignments-exams',
-      programmes: ['FA (Arts/Humanities)', 'I.Com'],
+      programmeLevels: ['Intermediate'],
       note: 'FA / I.Com; books + assignments + final exams.'
     },
     {
@@ -87,7 +88,7 @@
       name: 'Associate Degree (2 years)',
       yearsOfEducation: 14,
       patternId: 'assignments-exams',
-      programmes: ['Associate Degree in Arts (ADA)', 'Associate Degree in Science (ADS)', 'Associate Degree in Commerce (ADC)'],
+      programmeLevels: ['Associate Degree'],
       note: '14 years of education tak assignments + exams ka same pattern.'
     },
     {
@@ -95,7 +96,7 @@
       name: 'Bachelor / BA-BSc (14 years)',
       yearsOfEducation: 14,
       patternId: 'assignments-exams',
-      programmes: ['BA (General)', 'BSc', 'B.Com'],
+      programmeLevels: ['Bachelor'],
       note: '2-year bachelor after Intermediate; assignments + final exams.'
     },
     {
@@ -103,7 +104,7 @@
       name: 'BS / 4-year Bachelor (16 years)',
       yearsOfEducation: 16,
       patternId: 'assignments-exams',
-      programmes: ['BS (various disciplines)', 'BS Computer Science', 'BS Education'],
+      programmeLevels: ['Bachelor'],
       note: 'AIOU BS programmes bhi assignments + final exams par chalte hain.'
     },
     {
@@ -111,7 +112,7 @@
       name: 'B.Ed (Teacher Education)',
       yearsOfEducation: 16,
       patternId: 'assignments-exams',
-      programmes: ['B.Ed (4 years)', 'B.Ed (2.5 years)', 'B.Ed (1.5 years)'],
+      programmeLevels: ['B.Ed'],
       note: 'Teacher-education ladder; assignments + final exams.'
     },
     {
@@ -119,7 +120,7 @@
       name: 'Master (MA / MSc / M.Com)',
       yearsOfEducation: 16,
       patternId: 'assignments-exams',
-      programmes: ['MA (various subjects)', 'MSc (various subjects)', 'M.Com'],
+      programmeLevels: ['Master'],
       note: 'MBA is different: workshop + quiz + exam.'
     },
     {
@@ -127,7 +128,7 @@
       name: 'BBA (4 years)',
       yearsOfEducation: 16,
       patternId: 'workshop-quiz-exam',
-      programmes: ['BBA (4 years)', 'BBA (2.5 years)', 'BBA (Honours)'],
+      programmeLevels: ['Bachelor'],
       note: 'BBA se workshop, quiz aur exam wala pattern shuru hota hai.'
     },
     {
@@ -135,7 +136,7 @@
       name: 'MBA',
       yearsOfEducation: 18,
       patternId: 'workshop-quiz-exam',
-      programmes: ['MBA (2 years)', 'MBA (1.5 years)', 'MBA (Executive)'],
+      programmeLevels: ['Master'],
       note: 'Workshop + workshop quiz + final exam.'
     },
     {
@@ -143,7 +144,7 @@
       name: 'MS / MPhil',
       yearsOfEducation: 18,
       patternId: 'workshop-quiz-exam',
-      programmes: ['MS (various disciplines)', 'MPhil (various subjects)'],
+      programmeLevels: ['MPhil'],
       note: 'Course work ke sath workshop, quiz aur exam; research thesis alag.'
     },
     {
@@ -151,7 +152,7 @@
       name: 'PhD',
       yearsOfEducation: 20,
       patternId: 'workshop-quiz-exam',
-      programmes: ['PhD (various disciplines)'],
+      programmeLevels: ['PhD'],
       note: 'Course work, workshop/quiz aur comprehensive exam; thesis alag.'
     },
     {
@@ -159,7 +160,7 @@
       name: 'Diploma / PGD / Certificate',
       yearsOfEducation: 14,
       patternId: 'assignments-exams',
-      programmes: ['Diploma', 'Postgraduate Diploma (PGD)', 'Certificate course'],
+      programmeLevels: ['Certificate / Diploma', 'Short Course'],
       note: 'Programme ke hisaab se workshop ho sakta hai; department se confirm karein.'
     }
   ];

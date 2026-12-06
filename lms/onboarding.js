@@ -8,6 +8,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var EDU = window.AIOU_EDUCATION || null;
+  var REGISTRY = window.AIOU_PROGRAMMES || null;
   var STORE = window.AIOU_EDUCATION_PROFILE || null;
   var form = $('profileForm');
   var statusBox = $('status');
@@ -126,9 +127,17 @@
     }), 'Select level');
   }
 
+  // Suggestions come from the single programme registry
+  // (data/programmes.json -> lms/programmes-registry.js), filtered by the
+  // registry level groups this wizard level maps to.
   function refreshProgrammeSuggestions() {
     var level = levelById($('level').value);
-    fillDatalist($('programmeOptions'), level ? level.programmes : []);
+    var groups = level && Array.isArray(level.programmeLevels) ? level.programmeLevels : [];
+    var entries = REGISTRY && Array.isArray(REGISTRY.programmes) ? REGISTRY.programmes : [];
+    var names = entries
+      .filter(function (entry) { return groups.indexOf(entry.level) !== -1; })
+      .map(function (entry) { return entry.name; });
+    fillDatalist($('programmeOptions'), names);
   }
 
   function showStep(index) {

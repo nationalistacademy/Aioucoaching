@@ -126,7 +126,8 @@ function validateEducationDirectory(){
     if(typeof l.yearsOfEducation!=='number'||l.yearsOfEducation<10)err(file,label,'yearsOfEducation must be a number >= 10');
     if(!patternIds.has(l.patternId))err(file,label,'patternId must reference an assessment pattern');
     else usedPatterns.add(l.patternId);
-    if(!Array.isArray(l.programmes)||!l.programmes.length||!l.programmes.every(nonEmpty))err(file,label,'programmes must be a non-empty list of names');
+    if(!Array.isArray(l.programmeLevels))err(file,label,'programmeLevels must be an array of registry level groups');
+    else if(!l.programmeLevels.every(v=>PROGRAMME_LEVELS.has(v)))err(file,label,'programmeLevels must reference data/programmes.json levels');
   });
   if(!usedPatterns.has('assignments-exams'))err(file,null,'no level uses the assignments-exams pattern');
   if(!usedPatterns.has('workshop-quiz-exam'))err(file,null,'no level uses the workshop-quiz-exam pattern (BBA+)');
@@ -152,6 +153,8 @@ function validateEducationDirectory(){
   const cities=doc.cities||[];
   if(!Array.isArray(cities)||!cities.length)err(file,null,'cities must be a non-empty array');
   else if(new Set(cities).size!==cities.length)err(file,null,'cities must not contain duplicates');
+  const noSuggestions=levels.filter(l=>Array.isArray(l.programmeLevels)&&!l.programmeLevels.length).map(l=>l.id);
+  if(noSuggestions.length)warn(file,null,`levels with no registry programme group (free text only): ${noSuggestions.join(', ')}`);
   info.push(`education-data.js: ${levels.length} AIOU levels, ${boards.length} boards, ${unis.length} universities, ${cities.length} cities`);
 }
 validateProgrammes();validateTools();validateEducationDirectory();
