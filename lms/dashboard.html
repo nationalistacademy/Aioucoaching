@@ -30,6 +30,7 @@
     <a href="#study-planner"><span aria-hidden="true">◷</span>Study planner</a>
     <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
     <a href="#announcements"><span aria-hidden="true">◉</span>Announcements</a>
+    <a href="./onboarding.html"><span aria-hidden="true">◎</span>Academic profile</a>
   </nav>
   <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
@@ -38,6 +39,7 @@
 <header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Welcome back, <span id="studentName" class="editable-value" title="Click to edit your name">Student</span></h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId" class="editable-value" title="Click to edit">—</b></span><span>Programme: <b id="programme" class="editable-value" title="Click to edit">—</b></span></div></div><a id="adminLink" href="./admin.html" hidden style="display:none;border:0;border-radius:12px;padding:12px 18px;background:#171717;color:#fff;font-weight:800;text-decoration:none">Admin</a>
 <button class="logout" id="logout" type="button">Logout</button></header>
 <section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
+<section class="panel" id="academic-profile" style="margin-top:16px"><h2>Institution &amp; assessment</h2><div class="stack" id="educationProfile"><div class="empty">Loading your institution details…</div></div></section>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
 <div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
@@ -57,6 +59,8 @@
 <script src="./agent-runner.js"></script>
 <script src="./role-guard.js"></script>
 <script src="./student-onboarding.js"></script>
+<script src="./education-data.js"></script>
+<script src="./education-profile.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
 (async () => {
@@ -117,6 +121,65 @@ function renderPlans(plans) {
   ).join('');
 }
 
+function renderEducation(profile) {
+  const box = document.getElementById('educationProfile');
+  if (!box) return;
+  const edu = window.AIOU_EDUCATION;
+  const store = window.AIOU_EDUCATION_PROFILE;
+  const local = store && window.AIOU_CURRENT_USER ? store.read(window.AIOU_CURRENT_USER.id) : {};
+  const data = Object.assign({}, local || {});
+  Object.keys(profile || {}).forEach(key => {
+    const value = profile[key];
+    if (value !== null && value !== undefined && value !== '') data[key] = value;
+  });
+  if (!edu) {
+    box.innerHTML = '<div class="empty">Education directory load nahi hui.</div>';
+    return;
+  }
+  const level = (edu.aiouLevels || []).find(item => item.id === data.education_level);
+  const pattern = (edu.assessmentPatterns || []).find(item => item.id === data.assessment_pattern);
+  if (!data.institution_name && !level) {
+    box.innerHTML = '<div class="empty">Institution, board aur programme abhi confirm nahi hua. <a href="./onboarding.html">Academic profile complete karein</a> taake sahi assessment pattern aur timely reminders mil sakein.</div>';
+    return;
+  }
+  const rows = [
+    ['Institution', data.institution_name],
+    ['Board / affiliation', data.board_name],
+    ['Level', level ? level.name : ''],
+    ['Assessment', pattern ? pattern.label : ''],
+    ['AIOU student ID', data.student_id],
+    ['Semester', data.semester_label],
+    ['Tutor', data.tutor_name]
+  ].filter(row => row[1]);
+  box.innerHTML = rows.map(row =>
+    '<article class="record ui-card"><div><b>' + esc(row[0]) + '</b><small>' + esc(row[1]) + '</small></div></article>'
+  ).join('') || '<div class="empty">Details save nahi hui.</div>';
+  if (pattern) {
+    const note = document.createElement('p');
+    note.style.cssText = 'margin:0;font-size:12px;line-height:1.6;color:var(--muted)';
+    note.textContent = pattern.detail;
+    box.appendChild(note);
+  }
+  if (data.aiou_portal_url) {
+    let href = null;
+    try {
+      const url = new URL(data.aiou_portal_url);
+      if (url.protocol === 'https:' || url.protocol === 'http:') href = url.href;
+    } catch (error) { href = null; }
+    if (href) {
+      const line = document.createElement('p');
+      line.style.cssText = 'margin:0;font-size:12px';
+      const link = document.createElement('a');
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'AIOU portal link';
+      line.appendChild(link);
+      box.appendChild(line);
+    }
+  }
+}
+
 async function initializeDashboard() {
   const loading = document.getElementById('loadingState');
   try {
@@ -133,7 +196,7 @@ async function initializeDashboard() {
     window.AIOU_CURRENT_USER = user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
-      supabaseClient.from('profiles').select('full_name,student_id,programme').eq('id', user.id).maybeSingle(),
+      supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       supabaseClient.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabaseClient.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabaseClient.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
@@ -160,6 +223,7 @@ async function initializeDashboard() {
     document.getElementById('email').textContent = user.email || '';
     document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
     document.getElementById('programme').textContent = profile?.programme || 'Programme not added yet';
+    renderEducation(profile);
 
     // Inline editable values: click any .editable-value to edit and save to Supabase.
     const isPlaceholder = v => v === '' || v === '—' || v === 'Not linked yet' || v === 'Programme not added yet' || v === 'Student';

@@ -102,7 +102,59 @@ function validateTools(){
   });
   if(missing.length){info.push(`tools.json: ${missing.length} unverified path(s) not found in repository:`);missing.forEach(p=>info.push(`  - ${p}`));}
 }
-validateProgrammes();validateTools();
+function validateEducationDirectory(){
+  const file='lms/education-data.js',abs=path.join(REPO_ROOT,file);
+  if(!fs.existsSync(abs)){err(file,null,'file missing');return;}
+  let doc;try{delete require.cache[require.resolve(abs)];doc=require(abs);}catch(e){err(file,null,`cannot load: ${e.message}`);return;}
+  checkMeta(file,doc);
+  const patterns=doc.assessmentPatterns;
+  if(!Array.isArray(patterns)||!patterns.length){err(file,null,'assessmentPatterns must be a non-empty array');return;}
+  const patternIds=new Set();
+  patterns.forEach((p,i)=>{
+    const label=nonEmpty(p&&p.id)?p.id:`#${i}`;
+    validId(file,label,p.id,patternIds);
+    if(!nonEmpty(p.label))err(file,label,'label is required');
+    if(!nonEmpty(p.detail))err(file,label,'detail is required');
+    if(!nonEmpty(p.badge))err(file,label,'badge is required');
+  });
+  const levels=doc.aiouLevels,usedPatterns=new Set(),levelIds=new Set();
+  if(!Array.isArray(levels)||!levels.length){err(file,null,'aiouLevels must be a non-empty array');return;}
+  levels.forEach((l,i)=>{
+    const label=nonEmpty(l&&l.id)?l.id:`#${i}`;
+    validId(file,label,l.id,levelIds);
+    if(!nonEmpty(l.name))err(file,label,'name is required');
+    if(typeof l.yearsOfEducation!=='number'||l.yearsOfEducation<10)err(file,label,'yearsOfEducation must be a number >= 10');
+    if(!patternIds.has(l.patternId))err(file,label,'patternId must reference an assessment pattern');
+    else usedPatterns.add(l.patternId);
+    if(!Array.isArray(l.programmes)||!l.programmes.length||!l.programmes.every(nonEmpty))err(file,label,'programmes must be a non-empty list of names');
+  });
+  if(!usedPatterns.has('assignments-exams'))err(file,null,'no level uses the assignments-exams pattern');
+  if(!usedPatterns.has('workshop-quiz-exam'))err(file,null,'no level uses the workshop-quiz-exam pattern (BBA+)');
+  const types=doc.institutionTypes;
+  if(!Array.isArray(types)||!types.length)err(file,null,'institutionTypes must be a non-empty array');
+  const boardKinds=new Set(['school','intermediate','technical','distance']);
+  const boards=doc.boards||[],boardIds=new Set();
+  boards.forEach((b,i)=>{
+    const label=nonEmpty(b&&b.id)?b.id:`#${i}`;
+    validId(file,label,b.id,boardIds);
+    if(!nonEmpty(b.name))err(file,label,'name is required');
+    if(!boardKinds.has(b.kind))err(file,label,'kind must be school, intermediate, technical or distance');
+    if(!nonEmpty(b.province)||!nonEmpty(b.city))err(file,label,'province and city are required');
+  });
+  const unis=doc.universities||[],uniIds=new Set();
+  unis.forEach((u,i)=>{
+    const label=nonEmpty(u&&u.id)?u.id:`#${i}`;
+    validId(file,label,u.id,uniIds);
+    if(!nonEmpty(u.name))err(file,label,'name is required');
+    if(!nonEmpty(u.city)||!nonEmpty(u.province))err(file,label,'city and province are required');
+    if(!['public','private'].includes(u.sector))err(file,label,'sector must be public or private');
+  });
+  const cities=doc.cities||[];
+  if(!Array.isArray(cities)||!cities.length)err(file,null,'cities must be a non-empty array');
+  else if(new Set(cities).size!==cities.length)err(file,null,'cities must not contain duplicates');
+  info.push(`education-data.js: ${levels.length} AIOU levels, ${boards.length} boards, ${unis.length} universities, ${cities.length} cities`);
+}
+validateProgrammes();validateTools();validateEducationDirectory();
 if(info.length){console.log('\nINFO');info.forEach(x=>console.log(`  ${x}`));}
 if(warnings.length){console.log('\nWARNINGS');warnings.forEach(x=>console.log(`  ! ${x}`));}
 if(errors.length){console.log('\nERRORS');errors.forEach(x=>console.log(`  x ${x}`));console.log(`\nFailed with ${errors.length} error(s).`);process.exit(1);}

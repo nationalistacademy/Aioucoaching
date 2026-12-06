@@ -26,7 +26,8 @@ const PAGES = [
   'quiz.html',
   'quiz-result.html',
   'reset-password.html',
-  'signin-signup.html'
+  'signin-signup.html',
+  'onboarding.html'
 ];
 
 const PINNED_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';

@@ -9,6 +9,9 @@
   const signupForm = $('signupForm');
   let supabaseClient;
   let redirecting = false;
+  // Suppresses the SIGNED_IN redirect while signUp() is still in flight, so a
+  // brand-new account lands on the academic-profile wizard, not the dashboard.
+  let signingUp = false;
 
   function showMessage(text, success = false) {
     notice.textContent = text;
@@ -115,7 +118,7 @@
   // existing session on page load, but only after ensureProfile has run so the
   // profile row exists before the dashboard loads.
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && !redirecting) {
+    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && !redirecting && !signingUp) {
       try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(session.user); } catch (e) { /* non-blocking */ }
       goToDashboard();
     }
@@ -180,6 +183,7 @@
       return;
     }
 
+    signingUp = true;
     setBusy(button, true, 'Create Account');
     try {
       const emailRedirectTo = new URL('./dashboard.html', window.location.href).href;
@@ -193,17 +197,21 @@
       });
       if (error) throw error;
       if (data?.session) {
-        showMessage('Account create ho gaya. Dashboard khul raha hai…', true);
+        showMessage('Account create ho gaya. Apni institution aur board confirm karein…', true);
         if (!redirecting) {
           try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
         }
-        goToDashboard();
+        if (!redirecting) {
+          redirecting = true;
+          window.location.replace(new URL('./onboarding.html', window.location.href).href);
+        }
       } else {
         showMessage('Account request submit ho gayi. Apne email inbox/Spam folder se confirmation link open karein, phir sign in karein.', true);
       }
     } catch (error) {
       showMessage(friendlyError(error));
     } finally {
+      signingUp = false;
       if (!redirecting) setBusy(button, false, 'Create Account');
     }
   });
