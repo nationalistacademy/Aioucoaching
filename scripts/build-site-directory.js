@@ -131,7 +131,8 @@ for (const item of items) {
   if (html.includes('data-aiou-footer') || html.includes('site-directory.html')) continue;
   const depth = item.rel.split('/').length - 1;
   const prefix = '../'.repeat(depth);
-  html = html.replace(/<\/body>/i, `${footerFor(prefix)}\n</body>`);
+  const bodyClose = html.toLowerCase().lastIndexOf('</body>');
+  if (bodyClose !== -1) html = html.slice(0, bodyClose) + `${footerFor(prefix)}\n` + html.slice(bodyClose);
   fs.writeFileSync(file, html);
   injected++;
 }
