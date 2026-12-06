@@ -4,17 +4,16 @@
 (function () {
   'use strict';
 
-  if (!window.supabase || !window.AIOU_SUPABASE_URL || !window.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+  if (!window.AIOU_SUPABASE_URL || !window.AIOU_SUPABASE_PUBLISHABLE_KEY || !window.AIOU_SUPABASE_READY) {
     return;
   }
 
-  function getClient() {
+  // Shared client from supabase-config.js (it owns the CDN fallback).
+  let sharedClient = null;
+  async function getClient() {
     if (window.AIOU_SUPABASE) return window.AIOU_SUPABASE;
-    const client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    });
-    window.AIOU_SUPABASE = client;
-    return client;
+    if (!sharedClient) sharedClient = await window.AIOU_SUPABASE_READY;
+    return sharedClient;
   }
 
   function logResult(user, status, inputSummary, outputSummary, errorMessage) {
@@ -33,7 +32,7 @@
 
   async function ensureProfile(user) {
     if (!user || !user.id) return null;
-    const supabase = getClient();
+    const supabase = await getClient();
     try {
       const { data: existing, error: selErr } = await supabase
         .from('profiles')

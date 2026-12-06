@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const $ = (id) => document.getElementById(id);
   const notice = $('notice');
   const loginForm = $('loginForm');
@@ -77,28 +77,27 @@
     };
   });
 
-  if (!window.supabase?.createClient ||
-      !window.AIOU_SUPABASE_URL ||
-      !window.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+  function disableForms() {
     showMessage('Login service load nahi ho saki. Page refresh karein; agar masla rahe to site administrator ko batayein.');
     loginForm.querySelector('button[type="submit"]').disabled = true;
     signupForm.querySelector('button[type="submit"]').disabled = true;
+  }
+
+  if (!window.AIOU_SUPABASE_URL ||
+      !window.AIOU_SUPABASE_PUBLISHABLE_KEY ||
+      !window.AIOU_SUPABASE_READY) {
+    disableForms();
     return;
   }
 
   try {
-    if (window.AIOU_SUPABASE) {
-      supabaseClient = window.AIOU_SUPABASE;
-    } else {
-      supabaseClient = window.supabase.createClient(
-        window.AIOU_SUPABASE_URL,
-        window.AIOU_SUPABASE_PUBLISHABLE_KEY,
-        { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
-      );
-      window.AIOU_SUPABASE = supabaseClient;
-    }
+    // One shared client, created by supabase-config.js (it owns the CDN fallback).
+    supabaseClient = await window.AIOU_SUPABASE_READY;
   } catch (error) {
-    showMessage(friendlyError(error));
+    supabaseClient = null;
+  }
+  if (!supabaseClient) {
+    disableForms();
     return;
   }
 
@@ -228,4 +227,6 @@
       link.textContent = 'Forgot password?';
     }
   });
+
+  window.AIOU_PAGE_READY = true;
 })();

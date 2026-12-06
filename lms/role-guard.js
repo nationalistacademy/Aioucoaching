@@ -4,22 +4,17 @@
 (function () {
   'use strict';
 
-  if (!window.supabase || !window.AIOU_SUPABASE_URL || !window.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+  if (!window.AIOU_SUPABASE_URL || !window.AIOU_SUPABASE_PUBLISHABLE_KEY || !window.AIOU_SUPABASE_READY) {
     // Config not loaded yet; caller must ensure supabase-config.js runs first.
     return;
   }
 
-  // Prefer the shared client created by supabase-config.js; fall back to a
-  // lazily-created one so this module still works if config runs later.
+  // Use the single shared client created by supabase-config.js (which owns the
+  // CDN fallback); no module creates its own client any more.
   let client = null;
-  function getClient() {
+  async function getClient() {
     if (window.AIOU_SUPABASE) return window.AIOU_SUPABASE;
-    if (!client) {
-      client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-      });
-      window.AIOU_SUPABASE = client;
-    }
+    if (!client) client = await window.AIOU_SUPABASE_READY;
     return client;
   }
 
@@ -32,7 +27,7 @@
     if (userPromise) return userPromise;
     userPromise = (async () => {
       try {
-        const supabase = getClient();
+        const supabase = await getClient();
         const { data, error } = await supabase.auth.getUser();
         if (error || !data || !data.user) return null;
         cachedUser = data.user;
@@ -55,7 +50,7 @@
     if (adminCache.has(user.id)) return adminCache.get(user.id);
     let result = false;
     try {
-      const supabase = getClient();
+      const supabase = await getClient();
       const { data, error } = await supabase.rpc('is_admin');
       if (!error && typeof data === 'boolean') result = data;
       else {

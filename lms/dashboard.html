@@ -59,7 +59,9 @@
 <script src="./student-onboarding.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
-const supabaseClient = window.AIOU_SUPABASE;
+(async () => {
+  // Shared Supabase client; supabase-config.js creates it (with a CDN fallback).
+  const supabaseClient = await window.AIOU_SUPABASE_READY;
 const app = document.getElementById('app');
 const errorBox = document.getElementById('error');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -254,6 +256,10 @@ logoutButton.addEventListener('click', async () => {
   }
 });
 initializeDashboard();
+
+  // Tells the supabase-config.js watchdog that this page's script actually ran.
+  window.AIOU_PAGE_READY = true;
+})();
 </script>
 <script src="./cms-announcements.js"></script>
 <script>

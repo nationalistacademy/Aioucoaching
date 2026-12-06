@@ -7,26 +7,22 @@
 (function () {
   'use strict';
 
-  if (!window.supabase || !window.AIOU_SUPABASE_URL || !window.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+  if (!window.AIOU_SUPABASE_URL || !window.AIOU_SUPABASE_PUBLISHABLE_KEY || !window.AIOU_SUPABASE_READY) {
     return;
   }
 
+  // Shared client from supabase-config.js (it owns the CDN fallback).
   let client = null;
-  function getClient() {
+  async function getClient() {
     if (window.AIOU_SUPABASE) return window.AIOU_SUPABASE;
-    if (!client) {
-      client = window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-        auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-      });
-      window.AIOU_SUPABASE = client;
-    }
+    if (!client) client = await window.AIOU_SUPABASE_READY;
     return client;
   }
 
   async function log(entry) {
     entry = entry || {};
     if (!entry.userId) return; // RLS requires an owner; skip anonymous attempts.
-    const supabase = getClient();
+    const supabase = await getClient();
     try {
       await supabase.from('agent_logs').insert({
         user_id: entry.userId,
