@@ -42,16 +42,16 @@ h1{margin:0 0 8px;font-size:28px} .sub{color:#5f5f5f;margin:0 0 24px}
 const demo = document.getElementById('demoEdit');
 demo.addEventListener('click', () => {
   if (demo.querySelector('input')) return;
+  const prev = demo.textContent;
   const input = document.createElement('input');
   input.className = 'inline-edit-input';
-  input.value = demo.textContent;
+  input.value = prev;
   demo.textContent = '';
   demo.appendChild(input);
   input.focus(); input.select();
   const finish = () => { demo.textContent = input.value.trim() || '—'; };
   input.addEventListener('blur', finish);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = demo.dataset.prev || demo.textContent; input.blur(); } });
-  demo.dataset.prev = demo.textContent;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); if (e.key === 'Escape') { input.value = prev; input.blur(); } });
 });
 </script>
 </body>
