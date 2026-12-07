@@ -183,6 +183,7 @@ select option { background: #1e293b; color: #fff; }
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body>
 
@@ -191,13 +192,13 @@ select option { background: #1e293b; color: #fff; }
 <div class="blob blob-3"></div>
 
 <div class="wrap">
-  <h1>🛡️ AI Humanizer</h1>
+  <h1><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AI Humanizer</h1>
   <p class="sub">Bypass Turnitin & GPTZero. Make AI text 100% Human & Plagiarism-Free.</p>
 
   <div class="grid">
     <!-- Input Section -->
     <div class="glass-card">
-      <h2>📥 Paste AI-Generated Text</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Paste AI-Generated Text</h2>
       
       <label>Select Humanizing Level</label>
       <select id="humanLevel">
@@ -210,7 +211,7 @@ select option { background: #1e293b; color: #fff; }
       <textarea id="inputText" placeholder="Paste your AI-generated assignment here..."></textarea>
 
       <button class="btn" id="generateBtn" onclick="humanizeText()">
-        <span>✨</span> Humanize Text
+        <span><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span> Humanize Text
       </button>
       
       <div class="progress-bar" id="progressBar">
@@ -221,16 +222,16 @@ select option { background: #1e293b; color: #fff; }
 
     <!-- Output Section -->
     <div class="glass-card" style="border-left: 4px solid #a855f7;">
-      <h2>📄 Humanized & Bypassed Text</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Humanized & Bypassed Text</h2>
       <div class="output-box" id="output">
         <div style="text-align: center; color: #64748b; margin-top: 70px;">
-          <span style="font-size: 3rem;">🪄</span><br><br>
+          <span style="font-size: 3rem;"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span><br><br>
           Paste AI text and click Humanize<br>to bypass AI detectors.
         </div>
       </div>
       
       <button class="btn btn-copy" id="copyBtn" onclick="copyToClipboard()" style="display: none;">
-        <span>📋</span> Copy Humanized Text
+        <span><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span> Copy Humanized Text
       </button>
     </div>
   </div>

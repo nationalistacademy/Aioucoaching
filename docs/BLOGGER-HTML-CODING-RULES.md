@@ -43,7 +43,23 @@ The repository path is a source-management convention. It does not create, publi
 - Structured data is optional. It must validate, reflect visible content and avoid duplicating theme output.
 - Do not promise AdSense approval, first-page ranking, marks, admission or results.
 
-## 5. Mandatory pre-publish checklist
+## 5. Glass surfaces and icons
+
+All HTML in this repository carries a glassmorphism surface layer, and UI icons are the site favicon rather than emoji.
+
+- **Blogger page/post fragments** (`p/`, `post/`, `theme/home.html`, root `index.html`) receive `<style id="aiou-glass">` from [scripts/apply-glass.py](../scripts/apply-glass.py). The block is generated from [css/glass-fragment.css](../css/glass-fragment.css) and every selector is prefixed with the fragment's own root (`#fq-top`, `.hiw`, `.aio-post-content`, …) so nothing leaks into the theme. Do not paste the unscoped sheet into a fragment.
+- **Full documents** (`tools/`, `lms/`, `cms/`, `ui/`, `academic-library/`, …) link [css/glass.css](../css/glass.css) in their `<head>`.
+- The Blogger theme itself gets a small glass block inside `<b:skin>`; theme-level surfaces must stay in the theme, not in page fragments.
+- Only surface, border, blur and depth change. Layout, spacing, typography, colour tokens and behaviour stay with each page or the theme. Dark mode and the `prefers-reduced-motion` / no-`backdrop-filter` fallbacks are part of both sheets.
+- **No emoji as UI icons.** Use `<img class="ico" src="…" alt="" aria-hidden="true">`; [scripts/apply-icons.py](../scripts/apply-icons.py) converts leftover emoji and the old geometric glyphs and leaves arrows and ordinary punctuation alone. Icons need an empty `alt` because the adjacent text already names the action.
+- Both scripts are idempotent and support `--check` for review:
+
+```bash
+python3 scripts/apply-glass.py --check
+python3 scripts/apply-icons.py --check
+```
+
+## 6. Mandatory pre-publish checklist
 - [ ] File is in the correct `p/` or `post/` location and its filename/slug is correct.
 - [ ] No unresolved `YOUR_NAME`, `YOUR_EMAIL`, `TODO`, `example.com`, dummy links or sample values.
 - [ ] No unsupported claims, fake credentials, fabricated references or misleading promises.

@@ -15,6 +15,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
@@ -31,28 +32,28 @@
 <section id="s1">
   <div class="panel">
     <div class="sec-head">
-      <h2>🔀 Worker IDs (multiple IDs)</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Worker IDs (multiple IDs)</h2>
       <span class="pill" id="idSummary">Koi ID nahi</span>
     </div>
     <p class="muted">Har ID = ek Cloudflare Worker URL + uska Auth token + model. Aap kai IDs rakh sakte hain:
       apne, dost ke, ya backup keys. Ek prompt sab ko jayega aur jawab sath dikhega.</p>
     <div id="idList"></div>
     <div class="row">
-      <div><button class="btn pk" id="btnAddId" type="button">➕ Naya ID add karein</button></div>
-      <div><button class="btn ghost" id="btnPingAll" type="button">🔌 Sab IDs test karein</button></div>
+      <div><button class="btn pk" id="btnAddId" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Naya ID add karein</button></div>
+      <div><button class="btn ghost" id="btnPingAll" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Sab IDs test karein</button></div>
     </div>
     <div class="row">
-      <div><button class="btn ghost sm" id="btnExportIds" type="button">⬇️ IDs export (JSON)</button></div>
-      <div><button class="btn ghost sm" id="btnImportIds" type="button">⬆️ IDs import</button></div>
-      <div><button class="btn ghost sm" id="btnClearIds" type="button">🗑️ List khaali karein</button></div>
+      <div><button class="btn ghost sm" id="btnExportIds" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">IDs export (JSON)</button></div>
+      <div><button class="btn ghost sm" id="btnImportIds" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">IDs import</button></div>
+      <div><button class="btn ghost sm" id="btnClearIds" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">List khaali karein</button></div>
     </div>
     <input type="file" id="importFile" accept=".json,application/json" class="hid">
-    <div class="ib">🔐 Token sirf aap ke browser (localStorage) me rehta hai aur seedha aap ke Worker ko jata hai.
+    <div class="ib"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Token sirf aap ke browser (localStorage) me rehta hai aur seedha aap ke Worker ko jata hai.
       DeepSeek API key kabhi page par nahi aati — wo Cloudflare Worker ke secret me hoti hai.</div>
   </div>
 
   <div class="panel">
-    <h2>✉️ Prompt — sab IDs ko bhejein</h2>
+    <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Prompt — sab IDs ko bhejein</h2>
     <label class="lab" for="userPrompt">Aap ka sawal / task</label>
     <textarea id="userPrompt" style="min-height:150px" placeholder="Assignment ka sawal, topic ya instruction yahan likhein..."></textarea>
     <div class="row">
@@ -64,20 +65,20 @@
         <div style="padding-top:9px"><input id="jsonMode" type="checkbox"> <span class="muted">valid JSON mangwayein</span></div></div>
     </div>
     <details>
-      <summary>⚙️ System prompt (AI ka behaviour)</summary>
+      <summary><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">System prompt (AI ka behaviour)</summary>
       <textarea id="sysPrompt" style="min-height:120px"></textarea>
     </details>
     <div class="grid2">
-      <button class="btn" id="btnRunAll" type="button">🚀 Sab IDs ko bhejein</button>
-      <button class="btn g" id="btnRunFirst" type="button">🛟 Fallback (pehla kaam wala)</button>
+      <button class="btn" id="btnRunAll" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Sab IDs ko bhejein</button>
+      <button class="btn g" id="btnRunFirst" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Fallback (pehla kaam wala)</button>
     </div>
     <div class="stt hid" id="runStatus"></div>
   </div>
 
   <div class="panel">
-    <div class="sec-head"><h2>📊 Jawab (side by side)</h2><span class="count" id="resultCount"></span></div>
+    <div class="sec-head"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Jawab (side by side)</h2><span class="count" id="resultCount"></span></div>
     <div class="res-grid" id="results">
-      <div class="empty">"Sab IDs ko bhejein" dabayein — har ID ka jawab apne card me yahan aayega. ⭐ se best jawab mark karein aur ⤵ se draft me daal dein.</div>
+      <div class="empty">"Sab IDs ko bhejein" dabayein — har ID ka jawab apne card me yahan aayega. <img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">se best jawab mark karein aur ⤵ se draft me daal dein.</div>
     </div>
   </div>
 </section>
@@ -87,36 +88,36 @@
   <div class="panel">
     <!-- 2. study helper -->
     <section id="s2">
-      <h2>🧠 Study Helper</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Study Helper</h2>
       <p class="muted">AI aap ko samjhata hai, outline banata hai aur aap ke apne draft par feedback deta hai.
         Final answer aap khud likhte hain.</p>
       <div class="grid2">
-        <button class="btn pk" id="bOutline" type="button">🗂️ Outline &amp; Key Points</button>
-        <button class="btn pk" id="bExplain" type="button">💡 Concepts Samjhao</button>
+        <button class="btn pk" id="bOutline" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Outline &amp; Key Points</button>
+        <button class="btn pk" id="bExplain" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Concepts Samjhao</button>
       </div>
       <div class="grid2">
-        <button class="btn g" id="bFeedback" type="button">🔎 Draft Par Feedback</button>
-        <button class="btn g" id="bRefs" type="button">📚 Reference Ideas</button>
+        <button class="btn g" id="bFeedback" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Draft Par Feedback</button>
+        <button class="btn g" id="bRefs" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Reference Ideas</button>
       </div>
       <div class="stt hid" id="st2"></div>
-      <div class="ib">⚠️ AI ke diye hue references/facts ghalat ho sakte hain — submit karne se pehle book ya official
+      <div class="ib"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AI ke diye hue references/facts ghalat ho sakte hain — submit karne se pehle book ya official
         source se check karein. Apni university ki academic integrity policy follow karein.</div>
-      <button class="btn ghost" type="button" onclick="AIOU_STUDIO_GO(4)">Assignment section ➔</button>
+      <button class="btn ghost" type="button" onclick="AIOU_STUDIO_GO(4)">Assignment section <img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></button>
     </section>
 
     <!-- 3. diagram -->
     <section id="s3" class="hid">
-      <h2>🎨 Diagram Generator</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Diagram Generator</h2>
       <p class="muted">Topic likhein — AI Mermaid flowchart banata hai, jo Word file me asli image ban kar lagta hai.</p>
       <label class="lab" for="dTopic">Diagram topic</label>
       <input id="dTopic" placeholder="Water cycle / Demand &amp; Supply / Research process">
-      <button class="btn pk" id="btnDiag" type="button">🖌️ Diagram banayein</button>
+      <button class="btn pk" id="btnDiag" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Diagram banayein</button>
       <div class="stt hid" id="st3"></div>
     </section>
 
     <!-- 4. assignment -->
     <section id="s4" class="hid">
-      <h2>📥 Assignment Builder</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Assignment Builder</h2>
       <p class="muted">Details bharein, apna draft likhein aur Word file (front page + answers + diagram + references) download karein.</p>
       <label class="lab" for="sName">Student name</label>
       <input id="sName" placeholder="Ali Khan">
@@ -130,36 +131,36 @@
       </div>
       <label class="lab" for="sQ">Assignment questions</label>
       <textarea id="sQ" placeholder="AIOU portal se questions paste karein..."></textarea>
-      <label class="lab" for="sDraft">✍️ Mera draft (apne alfaz me) — <span id="wc">0 words</span></label>
+      <label class="lab" for="sDraft"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Mera draft (apne alfaz me) — <span id="wc">0 words</span></label>
       <textarea id="sDraft" style="min-height:190px" placeholder="Yahan apna jawab likhein. Heading ke liye line ke shuru me # lagayein."></textarea>
       <label class="lab" for="sRefs">References (APA — khud verify karein)</label>
       <textarea id="sRefs" style="min-height:70px" placeholder="Author, A. (Year). Title. Publisher."></textarea>
-      <button class="btn g" id="btnDoc" type="button">📄 Download as MS Word (.docx)</button>
+      <button class="btn g" id="btnDoc" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Download as MS Word (.docx)</button>
       <div class="stt hid" id="st4"></div>
     </section>
   </div>
 
   <div class="panel">
     <div class="tabs">
-      <div class="tab active">🤖 AI Guidance</div>
-      <div class="tab">🖼️ Diagram</div>
+      <div class="tab active"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AI Guidance</div>
+      <div class="tab"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Diagram</div>
     </div>
     <div id="p0">
       <div class="out" id="guide">AI ki madad yahan dikhegi. Outline, concepts, feedback ya reference ideas chunein.</div>
       <div class="count" id="guideMeta" style="margin-top:6px"></div>
       <div class="grid2">
-        <button class="btn ghost sm" id="btnGuideCopy" type="button">📋 Copy</button>
+        <button class="btn ghost sm" id="btnGuideCopy" type="button"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Copy</button>
         <button class="btn ghost sm" id="btnGuideDraft" type="button">⤵ Draft me daalein</button>
       </div>
     </div>
-    <div id="p1" class="hid"><div id="dArea">📊 Diagram yahan dikhega.</div></div>
+    <div id="p1" class="hid"><div id="dArea"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Diagram yahan dikhega.</div></div>
   </div>
 </div>
 
 <!-- ======================= 5. ALL TOOLS ======================= -->
 <section id="s5" class="hid">
   <div class="panel">
-    <h2>🧰 Saare Tools (isi repo se)</h2>
+    <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Saare Tools (isi repo se)</h2>
     <p class="muted">Neeche diya har tool is repository me mojood hai — filter se apna tool chunein aur khol lein.</p>
     <div id="hub"></div>
   </div>

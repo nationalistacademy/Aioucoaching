@@ -1,0 +1,185 @@
+/* AIOU Coaching — shared glassmorphism layer.
+ *
+ * Loaded by the standalone pages (tools/, ui/, firebase/, academic-library/),
+ * the management system (cms/) and the student LMS (lms/). Blogger page and
+ * post fragments get the scoped equivalent from css/glass-fragment.css through
+ * scripts/apply-glass.py, because those fragments must not restyle the theme.
+ *
+ * Only translucent surfaces, borders, blur and depth live here. Layout, type,
+ * colours and behaviour stay in each page's own stylesheet.
+ */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-bg-strong: rgba(255, 255, 255, .8);
+  --glass-line: rgba(255, 255, 255, .72);
+  --glass-line-soft: rgba(23, 32, 51, .08);
+  --glass-ink: #172033;
+  --glass-muted: #5d6a82;
+  --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
+  --glass-blur: 16px;
+  --glass-saturate: 150%;
+  --glass-radius: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-bg: rgba(24, 32, 50, .55);
+    --glass-bg-strong: rgba(24, 32, 50, .82);
+    --glass-line: rgba(255, 255, 255, .16);
+    --glass-line-soft: rgba(255, 255, 255, .07);
+    --glass-ink: #eef2fa;
+    --glass-muted: #a8b3c7;
+    --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .65);
+    --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .7);
+  }
+}
+
+/* Ambient colour behind the translucent surfaces so the blur has something
+   to refract. Fixed and non-interactive, so it never blocks a tap or scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 34rem at 8% -6%, rgba(49, 94, 251, .16), transparent 62%),
+    radial-gradient(38rem 30rem at 96% 4%, rgba(32, 184, 166, .16), transparent 60%),
+    radial-gradient(42rem 34rem at 60% 106%, rgba(246, 121, 56, .14), transparent 62%);
+}
+
+/* ---------- Surfaces ---------- */
+
+.glass,
+.card,
+.panel,
+.stat,
+.tile,
+.box,
+.lms-card,
+.lms-panel,
+.lms-welcome,
+.aio-card,
+.course,
+.record,
+.plan,
+.item,
+.q,
+.lesson,
+.lms-question,
+details,
+table {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius);
+}
+
+.card:hover,
+.tile:hover,
+.lms-card:hover,
+.aio-card:hover,
+.course:hover,
+.items .item:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.glass-strong { background: var(--glass-bg-strong); }
+
+/* Inner sub-panels stay flat so stacked cards do not double-blur. */
+.glass .card,
+.glass .panel,
+.lms-panel .card,
+.lms-panel .panel,
+.panel .panel,
+.card .card,
+.panel .card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-bg-strong);
+  box-shadow: none;
+}
+
+.glass-pill,
+.lms-pill,
+.live-pill {
+  background: rgba(255, 255, 255, .6);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid var(--glass-line);
+}
+
+/* Tables keep a readable surface even inside a glass panel. */
+table { background: transparent; box-shadow: none; }
+thead th { background: rgba(255, 255, 255, .45); }
+
+@media (prefers-color-scheme: dark) {
+  thead th { background: rgba(255, 255, 255, .06); }
+}
+
+/* ---------- Fallback ---------- */
+
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  .glass,
+  .card,
+  .panel,
+  .stat,
+  .tile,
+  .box,
+  .lms-card,
+  .lms-panel,
+  .lms-welcome,
+  .aio-card,
+  .course,
+  .record,
+  .plan,
+  .item,
+  .q,
+  .lesson,
+  .lms-question,
+  details {
+    background: var(--glass-bg-strong);
+  }
+}
+
+/* ---------- Icons (favicon instead of emoji) ---------- */
+
+.ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  flex: none;
+  opacity: .9;
+  margin-inline-end: .35em;
+}
+
+/* Blogger dark theme and content backgrounds can hide a dark favicon. */
+@media (prefers-color-scheme: dark) {
+  .ico { filter: brightness(0) invert(1); }
+}
+
+.ico-sm { width: 1em; height: 1em; }
+
+/* ---------- Motion and small screens ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .tile,
+  .lms-card,
+  .aio-card,
+  .course {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  :root { --glass-blur: 10px; --glass-radius: 16px; }
+  body::before { opacity: .8; }
+}

@@ -1,0 +1,99 @@
+/* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
+ * `__ROOT__` is replaced with the fragment's own root selector by
+ * scripts/apply-glass.py so nothing here leaves the page's own scope.
+ */
+
+__ROOT__ {
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-bg-strong: rgba(255, 255, 255, .84);
+  --glass-line: rgba(255, 255, 255, .72);
+  --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
+  --glass-blur: 16px;
+  --glass-radius: 20px;
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .14), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .14), transparent 60%),
+    radial-gradient(32rem 24rem at 62% 104%, rgba(246, 121, 56, .12), transparent 62%);
+  border-radius: 24px;
+}
+
+/* Translucent surfaces: existing cards, panels and boxes keep their layout,
+   padding and colours; only the surface, border, blur and depth change. */
+__ROOT__ [class*="card"],
+__ROOT__ .panel,
+__ROOT__ .box,
+__ROOT__ .stat,
+__ROOT__ .tile,
+__ROOT__ details,
+__ROOT__ table {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius);
+}
+
+__ROOT__ [class*="card"]:hover,
+__ROOT__ .tile:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Nested surfaces stay flat so stacked cards do not blur twice. */
+__ROOT__ [class*="card"] [class*="card"],
+__ROOT__ .panel .panel,
+__ROOT__ .panel [class*="card"],
+__ROOT__ [class*="card"] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-bg-strong);
+  box-shadow: none;
+}
+
+__ROOT__ thead th { background-color: rgba(255, 255, 255, .45); }
+__ROOT__ table { background-color: transparent; box-shadow: none; }
+
+/* Favicon icon used instead of emoji. */
+__ROOT__ .ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  opacity: .9;
+  margin-inline-end: .35em;
+}
+
+@media (prefers-color-scheme: dark) {
+  __ROOT__ .ico { filter: brightness(0) invert(1); }
+}
+
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  __ROOT__ [class*="card"],
+  __ROOT__ .panel,
+  __ROOT__ .box,
+  __ROOT__ .stat,
+  __ROOT__ .tile,
+  __ROOT__ details {
+    background-color: var(--glass-bg-strong);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  __ROOT__ {
+    --glass-bg: rgba(24, 32, 50, .55);
+    --glass-bg-strong: rgba(24, 32, 50, .86);
+    --glass-line: rgba(255, 255, 255, .16);
+  }
+
+  __ROOT__ thead th { background-color: rgba(255, 255, 255, .06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  __ROOT__ [class*="card"] { transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  __ROOT__ { --glass-blur: 10px; --glass-radius: 16px; }
+}

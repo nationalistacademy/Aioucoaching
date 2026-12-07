@@ -1303,6 +1303,25 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 
 /*Your custom CSS is here*/
 
+
+/* ---------- Glassmorphism pass: translucent surfaces + favicon icons ---------- */
+:root{--glass-blur:18px}
+:where(.post-outer,.post-body>section,.post-body>.card,.post-body>.panel,.sidebar .widget,.entry-text details,.entry-text table){
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(150%);
+  backdrop-filter:blur(var(--glass-blur)) saturate(150%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow)
+}
+.ico{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.18em;object-fit:contain;margin-inline-end:.35em;opacity:.9}
+.dark-mode .ico{filter:brightness(0) invert(1)}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){
+  :where(.post-outer,.post-body>section,.post-body>.card,.post-body>.panel,.sidebar .widget,.entry-text details){
+    background:var(--glass-bg-strong)
+  }
+}
+@media(max-width:640px){:root{--glass-blur:10px}}
+@media(prefers-reduced-motion:reduce){.post-outer{transition:none!important}}
+
 ]]></b:skin>
 </b:if>
 <b:if cond='data:view.isLayoutMode'>

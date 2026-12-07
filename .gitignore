@@ -47,3 +47,7 @@ cms/supabase-config.local.js
 cms/supabase/.temp/
 cms/supabase/.branches/
 cms/supabase/.env
+
+# Python bytecode
+__pycache__/
+*.pyc

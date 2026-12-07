@@ -119,7 +119,7 @@
           <button type="button" data-cmd="insertUnorderedList" title="Bullet list">• List</button>
           <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
           <button type="button" data-cmd="formatBlock" data-value="h3" title="Heading">Heading</button>
-          <button type="button" id="sab-insert-table" title="Insert table">▦ Table</button>
+          <button type="button" id="sab-insert-table" title="Insert table"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Table</button>
           <button type="button" id="sab-insert-math" title="Insert maths/equation">∑ Math</button>
           <button type="button" data-cmd="removeFormat" title="Clear inline formatting">Clear</button>
         </div>
@@ -435,7 +435,9 @@
     });
     var refs = cur().refs.split('\n').filter(function (x) { return x.trim(); });
     if (refs.length) { h += '<p><b>References</b></p>'; refs.forEach(function (r) { h += '<p>' + esc(r) + '</p>'; }); }
-    var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><link rel="stylesheet" href="../css/neumorphic-tools.css"><meta charset="utf-8"><title>Assignment</title><style>body{font-family:"Times New Roman",serif;font-size:12pt}</style></head><body>' + h + '</body></html>';
+    var doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><link rel="stylesheet" href="../css/neumorphic-tools.css"><meta charset="utf-8"><title>Assignment</title><style>body{font-family:"Times New Roman",serif;font-size:12pt}</style>
+<link rel="stylesheet" href="../css/glass.css">
+</head><body>' + h + '</body></html>';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff', doc], { type: 'application/msword;charset=utf-8' }));
     a.download = 'Assignment_' + S.cur + '.doc'; document.body.appendChild(a); a.click(); document.body.removeChild(a);

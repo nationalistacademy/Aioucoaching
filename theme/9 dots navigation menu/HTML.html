@@ -6,6 +6,107 @@
     </button>
 
     <div class="navigation">
+<style id="aiou-glass">
+/* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
+ * `.navigation` is replaced with the fragment's own root selector by
+ * scripts/apply-glass.py so nothing here leaves the page's own scope.
+ */
+
+.navigation {
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-bg-strong: rgba(255, 255, 255, .84);
+  --glass-line: rgba(255, 255, 255, .72);
+  --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
+  --glass-blur: 16px;
+  --glass-radius: 20px;
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .14), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .14), transparent 60%),
+    radial-gradient(32rem 24rem at 62% 104%, rgba(246, 121, 56, .12), transparent 62%);
+  border-radius: 24px;
+}
+
+/* Translucent surfaces: existing cards, panels and boxes keep their layout,
+   padding and colours; only the surface, border, blur and depth change. */
+.navigation [class*="card"],
+.navigation .panel,
+.navigation .box,
+.navigation .stat,
+.navigation .tile,
+.navigation details,
+.navigation table {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius);
+}
+
+.navigation [class*="card"]:hover,
+.navigation .tile:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Nested surfaces stay flat so stacked cards do not blur twice. */
+.navigation [class*="card"] [class*="card"],
+.navigation .panel .panel,
+.navigation .panel [class*="card"],
+.navigation [class*="card"] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-bg-strong);
+  box-shadow: none;
+}
+
+.navigation thead th { background-color: rgba(255, 255, 255, .45); }
+.navigation table { background-color: transparent; box-shadow: none; }
+
+/* Favicon icon used instead of emoji. */
+.navigation .ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  opacity: .9;
+  margin-inline-end: .35em;
+}
+
+@media (prefers-color-scheme: dark) {
+  .navigation .ico { filter: brightness(0) invert(1); }
+}
+
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  .navigation [class*="card"],
+  .navigation .panel,
+  .navigation .box,
+  .navigation .stat,
+  .navigation .tile,
+  .navigation details {
+    background-color: var(--glass-bg-strong);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .navigation {
+    --glass-bg: rgba(24, 32, 50, .55);
+    --glass-bg-strong: rgba(24, 32, 50, .86);
+    --glass-line: rgba(255, 255, 255, .16);
+  }
+
+  .navigation thead th { background-color: rgba(255, 255, 255, .06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation [class*="card"] { transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  .navigation { --glass-blur: 10px; --glass-radius: 16px; }
+}
+</style>
         <div class="menu-toggle" id="btn">
             <span></span><span></span><span></span>
             <span></span><span></span><span></span>
