@@ -20,6 +20,7 @@ This folder contains **Blogger Page body HTML**. Its file names are intentionall
 | `dmca.html` | Copyright notice contact instructions |
 | `aiou-tool-kit.html` | Tool directory page |
 | `tools.html` | All tools directory page |
+| `programmes.html` | Frozen legacy searchable AIOU programme directory (Matric → PhD). Its generator and duplicate registry were removed; current programme information is at `site/portal/programmes.html` |
 | `student-login.html` | Supabase-backed student portal page fragment (Phase 1; email or roll-number login) |
 | `tool-template.html` | Reusable tool-page body starter; not a live page by itself |
 
@@ -34,7 +35,7 @@ This folder contains **Blogger Page body HTML**. Its file names are intentionall
 
 ## Strict theme-compatibility rules
 
-The shared theme is [`../theme/aioucoahing.xml`](../theme/aioucoahing.xml). It is a JetTheme 2.9-derived Blogger XML theme with an existing content wrapper (`.entry-text`, `#page-content`) and shared style tokens. The page file is a **body fragment**, not a full HTML document.
+The shared theme is [`../theme/aioucoaching.xml`](../theme/aioucoaching.xml). It is a JetTheme 2.9-derived Blogger XML theme with an existing content wrapper (`.entry-text`, `#page-content`) and shared style tokens. The page file is a **body fragment**, not a full HTML document.
 
 - Never add document-level `<html>`, `<head>`, or `<body>` wrappers.
 - Do not replace, duplicate, or edit the Blogger theme from a page-body file.

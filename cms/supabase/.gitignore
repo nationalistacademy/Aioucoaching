@@ -1,0 +1,6 @@
+# Created for the CMS Supabase project. Link state and local env files stay
+# out of git: they are machine-specific and may hold credentials.
+.temp
+.branches
+.env
+.env.*

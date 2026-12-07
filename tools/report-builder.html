@@ -6,8 +6,8 @@
 <title>AIOU Coaching — Capstone, Internship & Thesis Builder</title>
 <meta name="description" content="AIOU Capstone, Internship Report aur Thesis planning/builder. Program-specific structure, AI-assisted drafting, Word aur PDF export.">
 <link rel="stylesheet" href="../css/theme.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.0.2/docx.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="../vendor/docx.min.js"></script>
+<script src="../vendor/FileSaver.min.js"></script>
 <style>
 .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.formgrid .full{grid-column:1/-1}.check{display:flex;gap:8px;align-items:flex-start}.check input{width:auto;margin-top:5px}.out{white-space:pre-wrap;line-height:1.7;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:180px}.toolbar{display:flex;flex-wrap:wrap;gap:10px}.small{font-size:.86rem}.warn{border-left:4px solid #e8b949}.ok{border-left:4px solid #54c78a}@media(max-width:700px){.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}}
 </style>
@@ -53,4 +53,8 @@ $('word').onclick=function(){var text=(lastOutline+'\n\n'+lastSection).trim();if
 $('pdf').onclick=function(){var m=meta(),body=(lastOutline+'\n\n'+lastSection).trim();if(!body){alert('Pehle content generate karein.');return}var w=window.open('','_blank');w.document.write('<!doctype html><html><head><title>AIOU Report</title><style>@page{size:A4;margin:25mm}body{font-family:"Times New Roman",serif;line-height:1.6}h1{font-size:22px}pre{white-space:pre-wrap;font:14pt/1.6 "Times New Roman",serif}</style></head><body><h1>'+m.topic.replace(/</g,'&lt;')+'</h1><pre>'+body.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><script>setTimeout(function(){print()},300)<\\/script></body></html>');w.document.close()};
 })();
 </script><script src="../js/pwa.js" defer></script>
+<footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
+<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
+<p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
+</footer>
 </body></html>

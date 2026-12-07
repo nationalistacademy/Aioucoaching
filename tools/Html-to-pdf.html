@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIOU-Coaching | HTML to PDF &amp; DOCX Converter</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+<style>
+  :root {
+    --brand: #0f3d6e;
+    --brand-light: #1a5a9e;
+    --accent: #e8a020;
+    --accent-light: #f5c45a;
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #cbd5e1;
+    --success: #16a34a;
+    --shadow: 0 4px 24px rgba(15, 61, 110, 0.10);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ============ HEADER ============ */
+  .app-header {
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-light) 100%);
+    color: #fff;
+    padding: 0 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--brand);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .logo-text h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+  }
+
+  .logo-text span {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .btn-accent {
+    background: var(--accent);
+    color: var(--brand);
+    box-shadow: 0 2px 8px rgba(232, 160, 32, 0.35);
+  }
+  .btn-accent:hover { background: var(--accent-light); transform: translateY(-1px); }
+
+  .btn-outline-light {
+    background: transparent;
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.4);
+  }
+  .btn-outline-light:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+  }
+  .btn-success:hover { background: #15803d; transform: translateY(-1px); }
+
+  /* ============ LAYOUT ============ */
+  .app-main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .app-main { grid-template-columns: 1fr; }
+  }
+
+  /* ============ EDITOR PANEL ============ */
+  .editor-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+  }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title svg { width: 20px; height: 20px; }
+
+  .editor-tabs {
+    display: flex;
+    gap: 4px;
+    background: #e2e8f0;
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .tab-btn {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--brand);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  .editor-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tab-content { display: none; flex: 1; }
+  .tab-content.active { display: flex; flex-direction: column; }
+
+  /* HTML textarea */
+  #htmlInput {
+    flex: 1;
+    width: 100%;
+    min-height: 480px;
+    padding: 20px;
+    border: none;
+    outline: none;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    color: #1e293b;
+    background: #fafbfc;
+  }
+
+  #htmlInput:focus { background: #fff; }
+
+  /* WYSIWYG preview */
+  .preview-area {
+    flex: 1;
+    min-height: 480px;
+    padding: 24px 32px;
+    overflow-y: auto;
+    background: #fff;
+    border: none;
+    outline: none;
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #1e293b;
+  }
+
+  .preview-area h1 { font-family: 'Inter', sans-serif; font-size: 26px; color: var(--brand); margin: 0 0 6px; }
+  .preview-area h2 { font-family: 'Inter', sans-serif; font-size: 20px; color: var(--brand); margin: 20px 0 8px; border-bottom: 2px solid var(--border); padding-bottom: 4px; }
+  .preview-area h3 { font-family: 'Inter', sans-serif; font-size: 16px; color: var(--brand-light); margin: 16px 0 6px; }
+  .preview-area p { margin: 0 0 10px; }
+  .preview-area ul, .preview-area ol { margin: 6px 0 12px 22px; }
+  .preview-area li { margin-bottom: 4px; }
+  .preview-area table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; }
+  .preview-area th, .preview-area td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: left; }
+  .preview-area th { background: #e2e8f0; color: var(--brand); font-weight: 700; }
+  .preview-area tr:nth-child(even) td { background: #f8fafc; }
+  .preview-area img { max-width: 100%; height: auto; border-radius: 8px; }
+  .preview-area blockquote { border-left: 4px solid var(--accent); margin: 12px 0; padding: 8px 16px; background: #fffbeb; color: #92400e; }
+  .preview-area code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+  .preview-area pre { background: #1e293b; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  .preview-area pre code { background: transparent; color: inherit; padding: 0; }
+
+  /* Editor footer bar */
+  .editor-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+  }
+
+  .stats {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 16px;
+  }
+  .stats span strong { color: var(--brand); }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 88px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 14px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-header svg { width: 18px; height: 18px; }
+
+  .card-body { padding: 18px 20px; }
+
+  /* Settings groups */
+  .setting-group { margin-bottom: 18px; }
+  .setting-group:last-child { margin-bottom: 0; }
+
+  .setting-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-row label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .setting-row .hint {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+
+  /* Inputs */
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+    color: var(--text);
+    background: #fff;
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: var(--brand-light);
+    box-shadow: 0 0 0 3px rgba(26, 90, 158, 0.12);
+  }
+
+  input[type="color"] {
+    width: 40px;
+    height: 30px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 2px;
+    background: #fff;
+  }
+
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .range-row input[type="range"] { flex: 1; accent-color: var(--brand); }
+  .range-row .range-val {
+    min-width: 40px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  /* Toggle switch */
+  .switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 22px;
+    transition: 0.2s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .switch input:checked + .slider { background: var(--brand); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+
+  /* Export buttons */
+  .export-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .export-btn:last-child { margin-bottom: 0; }
+  .export-btn svg { width: 20px; height: 20px; }
+
+  .export-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .export-pdf {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.3);
+  }
+  .export-pdf:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4); }
+
+  .export-docx {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+  }
+  .export-docx:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4); }
+
+  /* Progress bar */
+  .progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: rgba(255,255,255,0.5);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: #1e293b;
+    color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    font-size: 13.5px;
+    font-weight: 500;
+    animation: slideIn 0.3s ease;
+    max-width: 360px;
+  }
+  .toast.success { background: #14532d; border-left: 4px solid var(--success); }
+  .toast.error { background: #7f1d1d; border-left: 4px solid #ef4444; }
+  .toast.info { background: #1e3a5f; border-left: 4px solid var(--brand-light); }
+
+  @keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(120%); opacity: 0; }
+  }
+
+  .toast.hide { animation: slideOut 0.3s ease forwards; }
+
+  /* Loading spinner */
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .app-header { padding: 0 14px; }
+    .header-inner { height: auto; padding: 12px 0; }
+    .header-actions { width: 100%; }
+    .header-actions .btn { flex: 1; justify-content: center; }
+    .app-main { padding: 14px 12px 30px; }
+    .editor-footer { flex-direction: column; align-items: flex-start; }
+    .preview-area { padding: 16px; }
+  }
+
+  /* Print styles */
+  @media print {
+    .app-header, .sidebar, .editor-footer, .panel-header, .toast-container { display: none !important; }
+    .app-main { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+    .editor-panel { box-shadow: none; border-radius: 0; }
+    .preview-area { min-height: auto; padding: 0; }
+    #htmlInput { display: none; }
+  }
+</style>
+<link rel="stylesheet" href="../css/glass.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-icon">A</div>
+      <div class="logo-text">
+        <h1>AIOU-Coaching</h1>
+        <span>Professional Converter</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline-light" id="loadSampleBtn" title="Load sample content">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Load Sample
+      </button>
+      <button class="btn btn-accent" id="clearBtn" title="Clear editor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Clear
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main class="app-main">
+
+  <!-- Editor Panel -->
+  <section class="editor-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Content Editor
+      </div>
+      <div class="editor-tabs">
+        <button class="tab-btn active" data-tab="preview">Preview</button>
+        <button class="tab-btn" data-tab="html">HTML</button>
+      </div>
+    </div>
+
+    <div class="editor-body">
+      <!-- Preview tab -->
+      <div class="tab-content active" id="tab-preview">
+        <div class="preview-area" id="previewArea" contenteditable="true" spellcheck="false">
+          <h1>Welcome to AIOU-Coaching Converter</h1>
+          <p>This professional tool lets you convert rich HTML content into <strong>PDF</strong> and <strong>Microsoft Word (DOCX)</strong> documents with a single click.</p>
+          <h2>How to use</h2>
+          <ol>
+            <li>Type or paste your content directly into this editable preview area, or switch to the <strong>HTML</strong> tab to paste raw markup.</li>
+            <li>Adjust page settings and metadata in the right-hand panel.</li>
+            <li>Click <strong>Export as PDF</strong> or <strong>Export as DOCX</strong> to download your document.</li>
+          </ol>
+          <h2>Formatting support</h2>
+          <p>The converter handles headings, paragraphs, lists, tables, images, blockquotes, and code blocks. Try it out by replacing this sample content with your own!</p>
+          <table>
+            <thead><tr><th>Feature</th><th>PDF</th><th>DOCX</th></tr></thead>
+            <tbody>
+              <tr><td>Text &amp; headings</td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td></tr>
+              <tr><td>Tables</td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td></tr>
+              <tr><td>Images</td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td></tr>
+              <tr><td>Lists</td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td><td><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></td></tr>
+            </tbody>
+          </table>
+          <blockquote>Tip: Use the HTML tab for precise control over the final markup.</blockquote>
+        </div>
+      </div>
+
+      <!-- HTML tab -->
+      <div class="tab-content" id="tab-html">
+        <textarea id="htmlInput" spellcheck="false" placeholder="Paste or write your HTML markup here..."></textarea>
+      </div>
+    </div>
+
+    <div class="editor-footer">
+      <div class="stats" id="stats">
+        <span>Words: <strong id="wordCount">0</strong></span>
+        <span>Characters: <strong id="charCount">0</strong></span>
+      </div>
+      <span style="font-size:12px;color:var(--text-muted);">Live editing enabled</span>
+    </div>
+  </section>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Export Card -->
+    <div class="card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Document
+      </div>
+      <div class="card-body">
+        <button class="export-btn export-pdf" id="exportPdfBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export as PDF
+          <div class="progress-bar" id="pdfProgress"></div>
+        </button>
+        <button class="export-btn export-docx" id="exportDocxBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Export as DOCX
+          <div class="progress-bar" id="docxProgress"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Page Settings -->
+    <div class="card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Page Settings
+      </div>
+      <div class="card-body">
+        <div class="setting-group">
+          <div class="setting-row">
+            <label>Page Size</label>
+            <select id="pageSize" style="width:130px;">
+              <option value="a4">A4</option>
+              <option value="letter">Letter</option>
+              <option value="legal">Legal</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label>Orientation</label>
+            <select id="orientation" style="width:130px;">
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label>Font Family</label>
+            <select id="fontFamily" style="width:130px;">
+              <option value="Inter, sans-serif">Inter</option>
+              <option value="Merriweather, serif">Merriweather</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="'Times New Roman', serif">Times New Roman</option>
+              <option value="Arial, sans-serif">Arial</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label>Font Size</label>
+            <div class="range-row" style="width:130px;">
+              <input type="range" id="fontSize" min="10" max="18" value="13">
+              <span class="range-val" id="fontSizeVal">13px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Margins (mm)</label>
+          <div class="setting-row">
+            <label>Top</label>
+            <input type="number" id="marginTop" value="20" min="0" max="50" style="width:70px;">
+          </div>
+          <div class="setting-row">
+            <label>Bottom</label>
+            <input type="number" id="marginBottom" value="20" min="0" max="50" style="width:70px;">
+          </div>
+          <div class="setting-row">
+            <label>Left</label>
+            <input type="number" id="marginLeft" value="18" min="0" max="50" style="width:70px;">
+          </div>
+          <div class="setting-row">
+            <label>Right</label>
+            <input type="number" id="marginRight" value="18" min="0" max="50" style="width:70px;">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label>Include Header/Footer
+            <span class="hint">Adds page title &amp; page numbers</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="includeHeader" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Document Metadata -->
+    <div class="card">
+      <div class="card-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Document Info
+      </div>
+      <div class="card-body">
+        <div class="setting-group">
+          <label class="setting-label">Document Title</label>
+          <input type="text" id="docTitle" value="AIOU-Coaching Document" placeholder="Enter title">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Author</label>
+          <input type="text" id="docAuthor" value="AIOU-Coaching" placeholder="Enter author">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">File Name</label>
+          <input type="text" id="fileName" value="aiou-document" placeholder="Enter file name">
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   AIOU-Coaching — HTML to PDF & DOCX Converter
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  /* ---------- DOM References ---------- */
+  const previewArea   = document.getElementById('previewArea');
+  const htmlInput     = document.getElementById('htmlInput');
+  const wordCountEl   = document.getElementById('wordCount');
+  const charCountEl   = document.getElementById('charCount');
+  const exportPdfBtn  = document.getElementById('exportPdfBtn');
+  const exportDocxBtn = document.getElementById('exportDocxBtn');
+  const pdfProgress   = document.getElementById('pdfProgress');
+  const docxProgress  = document.getElementById('docxProgress');
+  const toastContainer= document.getElementById('toastContainer');
+
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  const pageSize    = document.getElementById('pageSize');
+  const orientation = document.getElementById('orientation');
+  const fontFamily  = document.getElementById('fontFamily');
+  const fontSize    = document.getElementById('fontSize');
+  const fontSizeVal = document.getElementById('fontSizeVal');
+  const includeHeader = document.getElementById('includeHeader');
+
+  const marginTop    = document.getElementById('marginTop');
+  const marginBottom = document.getElementById('marginBottom');
+  const marginLeft   = document.getElementById('marginLeft');
+  const marginRight  = document.getElementById('marginRight');
+
+  const docTitle  = document.getElementById('docTitle');
+  const docAuthor = document.getElementById('docAuthor');
+  const fileName  = document.getElementById('fileName');
+
+  /* ---------- State ---------- */
+  let activeTab = 'preview';
+  let isExporting = false;
+
+  /* ---------- Initialisation ---------- */
+  function init() {
+    // Sync HTML textarea with preview content
+    htmlInput.value = previewArea.innerHTML;
+
+    // Update stats
+    updateStats();
+
+    // Bind events
+    bindTabEvents();
+    bindEditorEvents();
+    bindSettingsEvents();
+    bindExportEvents();
+    bindHeaderEvents();
+  }
+
+  /* ---------- Tabs ---------- */
+  function bindTabEvents() {
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        if (tab === activeTab) return;
+
+        // Sync content between tabs
+        if (activeTab === 'preview') {
+          htmlInput.value = previewArea.innerHTML;
+        } else {
+          previewArea.innerHTML = htmlInput.value || '<p>Start typing your content...</p>';
+        }
+
+        activeTab = tab;
+
+        tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        tabContents.forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
+
+        if (tab === 'html') {
+          htmlInput.focus();
+          htmlInput.style.height = 'auto';
+          htmlInput.style.height = htmlInput.scrollHeight + 'px';
+        }
+
+        updateStats();
+      });
+    });
+  }
+
+  /* ---------- Editor Events ---------- */
+  function bindEditorEvents() {
+    // Preview editing -> sync to textarea
+    previewArea.addEventListener('input', () => {
+      htmlInput.value = previewArea.innerHTML;
+      updateStats();
+    });
+
+    // HTML editing -> sync to preview (debounced)
+    let htmlDebounce;
+    htmlInput.addEventListener('input', () => {
+      clearTimeout(htmlDebounce);
+      htmlDebounce = setTimeout(() => {
+        previewArea.innerHTML = htmlInput.value;
+        updateStats();
+      }, 250);
+    });
+
+    // Paste handling in preview (clean paste)
+    previewArea.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const text = e.clipboardData.getData('text/plain');
+      document.execCommand('insertText', false, text);
+    });
+  }
+
+  /* ---------- Settings Events ---------- */
+  function bindSettingsEvents() {
+    // Font size live label
+    fontSize.addEventListener('input', () => {
+      fontSizeVal.textContent = fontSize.value + 'px';
+      applyPreviewStyles();
+    });
+
+    // Apply styles on any setting change
+    [pageSize, orientation, fontFamily, includeHeader].forEach(el => {
+      el.addEventListener('change', applyPreviewStyles);
+    });
+
+    [marginTop, marginBottom, marginLeft, marginRight].forEach(el => {
+      el.addEventListener('input', applyPreviewStyles);
+    });
+
+    // Initial preview style
+    applyPreviewStyles();
+  }
+
+  function applyPreviewStyles() {
+    // Apply font to preview
+    previewArea.style.fontFamily = fontFamily.value;
+    previewArea.style.fontSize = fontSize.value + 'px';
+
+    // Add visual margin indication (scaled)
+    const scale = 0.5;
+    previewArea.style.padding =
+      (parseFloat(marginTop.value) * scale + 12) + 'px ' +
+      (parseFloat(marginRight.value) * scale + 12) + 'px ' +
+      (parseFloat(marginBottom.value) * scale + 12) + 'px ' +
+      (parseFloat(marginLeft.value) * scale + 12) + 'px';
+  }
+
+  /* ---------- Header Buttons ---------- */
+  function bindHeaderEvents() {
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSample);
+    document.getElementById('clearBtn').addEventListener('click', clearEditor);
+  }
+
+  function loadSample() {
+    previewArea.innerHTML = `
+      <h1>AIOU-Coaching Sample Document</h1>
+      <p><em>Generated on ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</em></p>
+      <p>This is a professionally formatted sample document created with the <strong>AIOU-Coaching HTML to PDF &amp; DOCX Converter</strong>. You can edit this content directly in the preview area, or switch to the HTML tab for precise markup control.</p>
+
+      <h2>1. Introduction</h2>
+      <p>Allama Iqbal Open University (AIOU) coaching materials require clear, structured presentation. This converter ensures your study notes, assignments, and reference materials look polished in both digital and printed formats.</p>
+
+      <h2>2. Key Features</h2>
+      <ul>
+        <li><strong>Real-time preview</strong> — see changes as you type.</li>
+        <li><strong>PDF export</strong> — print-ready A4, Letter, or Legal documents.</li>
+        <li><strong>DOCX export</strong> — fully editable Microsoft Word files.</li>
+        <li><strong>Customisable styling</strong> — fonts, margins, and page orientation.</li>
+      </ul>
+
+      <h2>3. Sample Table</h2>
+      <table>
+        <thead>
+          <tr><th>Course Code</th><th>Course Title</th><th>Credit Hours</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>EDU-101</td><td>Foundations of Education</td><td>3</td></tr>
+          <tr><td>EDU-205</td><td>Educational Psychology</td><td>3</td></tr>
+          <tr><td>EDU-310</td><td>Curriculum Development</td><td>3</td></tr>
+          <tr><td>EDU-420</td><td>Research Methods in Education</td><td>3</td></tr>
+        </tbody>
+      </table>
+
+      <h2>4. Blockquote</h2>
+      <blockquote>"Education is the most powerful weapon which you can use to change the world." — Nelson Mandela</blockquote>
+
+      <h2>5. Code Example</h2>
+      <pre><code>function greet(name) {
+  return "Hello, " + name + "!";
+}</code></pre>
+
+      <h2>6. Conclusion</h2>
+      <p>Use the export buttons on the right to download this document in your preferred format. Happy coaching!</p>
+    `;
+    htmlInput.value = previewArea.innerHTML;
+    updateStats();
+    showToast('Sample content loaded', 'info');
+  }
+
+  function clearEditor() {
+    if (!confirm('Clear all content? This cannot be undone.')) return;
+    previewArea.innerHTML = '<p>Start typing your content here...</p>';
+    htmlInput.value = '<p>Start typing your content here...</p>';
+    updateStats();
+    showToast('Editor cleared', 'info');
+  }
+
+  /* ---------- Stats ---------- */
+  function updateStats() {
+    const text = (activeTab === 'preview')
+      ? previewArea.innerText
+      : htmlInput.value.replace(/<[^>]*>/g, ' ');
+
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const chars = text.length;
+
+    wordCountEl.textContent = words.toLocaleString();
+    charCountEl.textContent = chars.toLocaleString();
+  }
+
+  /* ---------- Export Events ---------- */
+  function bindExportEvents() {
+    exportPdfBtn.addEventListener('click', exportToPDF);
+    exportDocxBtn.addEventListener('click', exportToDOCX);
+  }
+
+  /* ---------- Get current content ---------- */
+  function getContentHTML() {
+    // Ensure preview and textarea are synced
+    if (activeTab === 'html') {
+      previewArea.innerHTML = htmlInput.value;
+    } else {
+      htmlInput.value = previewArea.innerHTML;
+    }
+    return previewArea.innerHTML;
+  }
+
+  /* ---------- Build styled wrapper for PDF ---------- */
+  function buildPrintDocument() {
+    const content = getContentHTML();
+    const pw = { a4: [210, 297], letter: [216, 279], legal: [216, 356] }[pageSize.value];
+    const isLandscape = orientation.value === 'landscape';
+    const pageW = isLandscape ? pw[1] : pw[0];
+    const pageH = isLandscape ? pw[0] : pw[1];
+
+    const headerFooter = includeHeader.checked ? `
+      <div class="print-header">${escapeHTML(docTitle.value || 'AIOU-Coaching Document')}</div>
+      <div class="print-footer">
+        <span>${escapeHTML(docAuthor.value || 'AIOU-Coaching')}</span>
+        <span>Page <span class="page-num"></span></span>
+      </div>
+    ` : '';
+
+    return `
+      <div class="print-doc" style="
+        width: ${pageW}mm;
+        min-height: ${pageH}mm;
+        padding: ${marginTop.value}mm ${marginRight.value}mm ${marginBottom.value}mm ${marginLeft.value}mm;
+        box-sizing: border-box;
+        font-family: ${fontFamily.value};
+        font-size: ${fontSize.value}px;
+        line-height: 1.6;
+        color: #1e293b;
+        position: relative;
+      ">
+        <style>
+          .print-doc h1 { font-size: 1.9em; color: #0f3d6e; margin: 0 0 0.4em; line-height: 1.2; }
+          .print-doc h2 { font-size: 1.4em; color: #0f3d6e; margin: 1em 0 0.4em; border-bottom: 2px solid #cbd5e1; padding-bottom: 4px; }
+          .print-doc h3 { font-size: 1.15em; color: #1a5a9e; margin: 0.9em 0 0.3em; }
+          .print-doc p { margin: 0 0 0.6em; }
+          .print-doc ul, .print-doc ol { margin: 0.3em 0 0.7em 1.4em; }
+          .print-doc li { margin-bottom: 0.2em; }
+          .print-doc table { border-collapse: collapse; width: 100%; margin: 0.6em 0; font-size: 0.92em; }
+          .print-doc th, .print-doc td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: left; }
+          .print-doc th { background: #e2e8f0; color: #0f3d6e; font-weight: 700; }
+          .print-doc tr:nth-child(even) td { background: #f8fafc; }
+          .print-doc img { max-width: 100%; height: auto; border-radius: 6px; }
+          .print-doc blockquote { border-left: 4px solid #e8a020; margin: 0.8em 0; padding: 8px 16px; background: #fffbeb; color: #92400e; }
+          .print-doc code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+          .print-doc pre { background: #1e293b; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.88em; }
+          .print-doc pre code { background: transparent; color: inherit; padding: 0; }
+          .print-doc hr { border: none; border-top: 1px solid #cbd5e1; margin: 1em 0; }
+          .print-doc a { color: #1a5a9e; text-decoration: underline; }
+          .print-doc .print-header { font-size: 0.8em; color: #64748b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 16px; font-family: Inter, sans-serif; font-weight: 600; letter-spacing: 0.3px; }
+          .print-doc .print-footer { position: absolute; bottom: ${marginBottom.value}mm; left: ${marginLeft.value}mm; right: ${marginRight.value}mm; display: flex; justify-content: space-between; font-size: 0.78em; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 6px; font-family: Inter, sans-serif; }
+          .print-doc .page-break { page-break-after: always; }
+        </style>
+        ${headerFooter}
+        ${content}
+        ${headerFooter ? '<div style="height:24px;"></div>' : ''}
+      </div>
+    `;
+  }
+
+  /* ---------- PDF Export ---------- */
+  function exportToPDF() {
+    if (isExporting) return;
+
+    const content = getContentHTML();
+    if (!content || !content.replace(/<[^>]*>/g, '').trim()) {
+      showToast('Nothing to export — the document is empty.', 'error');
+      return;
+    }
+
+    isExporting = true;
+    setExportingState(exportPdfBtn, true);
+    pdfProgress.style.width = '0%';
+
+    const html = buildPrintDocument();
+    const name = sanitizeFileName(fileName.value || 'aiou-document');
+
+    // Create a hidden container for the print document
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'absolute';
+    wrapper.style.left = '-9999px';
+    wrapper.style.top = '0';
+    wrapper.innerHTML = html;
+    document.body.appendChild(wrapper);
+
+    // Page dimensions for html2pdf
+    const pw = { a4: [210, 297], letter: [216, 279], legal: [216, 356] }[pageSize.value];
+    const isLandscape = orientation.value === 'landscape';
+    const pageW = isLandscape ? pw[1] : pw[0];
+    const pageH = isLandscape ? pw[0] : pw[1];
+
+    const opt = {
+      margin: 0,
+      filename: name + '.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        windowWidth: pageW * 3.7795
+      },
+      jsPDF: {
+        unit: 'mm',
+        format: [pageW, pageH],
+        orientation: orientation.value,
+        compress: true
+      },
+      pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    // Progress simulation
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+      progress = Math.min(progress + 8, 90);
+      pdfProgress.style.width = progress + '%';
+    }, 120);
+
+    html2pdf().set(opt).from(wrapper.firstElementChild).save()
+      .then(() => {
+        clearInterval(progressInterval);
+        pdfProgress.style.width = '100%';
+        showToast('PDF exported successfully!', 'success');
+        setTimeout(() => { pdfProgress.style.width = '0%'; }, 1200);
+      })
+      .catch((err) => {
+        clearInterval(progressInterval);
+        pdfProgress.style.width = '0%';
+        console.error('PDF export error:', err);
+        showToast('PDF export failed. Please try again.', 'error');
+      })
+      .finally(() => {
+        document.body.removeChild(wrapper);
+        isExporting = false;
+        setExportingState(exportPdfBtn, false);
+      });
+  }
+
+  /* ---------- DOCX Export ---------- */
+  function exportToDOCX() {
+    if (isExporting) return;
+
+    const content = getContentHTML();
+    if (!content || !content.replace(/<[^>]*>/g, '').trim()) {
+      showToast('Nothing to export — the document is empty.', 'error');
+      return;
+    }
+
+    isExporting = true;
+    setExportingState(exportDocxBtn, true);
+    docxProgress.style.width = '30%';
+
+    try {
+      const {
+        Document, Packer, Paragraph, TextRun, HeadingLevel,
+        Table, TableRow, TableCell, WidthType, AlignmentType,
+        ImageRun, BorderStyle, ShadingType, PageOrientation
+      } = docx;
+
+      // Convert HTML to DOCX elements
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(
+        `<div>${content}</div>`,
+        'text/html'
+      );
+      const root = doc.body.firstElementChild;
+
+      const children = [];
+      const pageW = { a4: 11906, letter: 12240, legal: 12240 }[pageSize.value];
+      const pageH = { a4: 16838, letter: 15840, legal: 20160 }[pageSize.value];
+
+      // Parse child nodes recursively
+      parseNodes(root, children, 0);
+
+      if (children.length === 0) {
+        children.push(new Paragraph({ children: [new TextRun('Empty document')] }));
+      }
+
+      const docFile = new Document({
+        creator: docAuthor.value || 'AIOU-Coaching',
+        title: docTitle.value || 'AIOU-Coaching Document',
+        description: 'Generated by AIOU-Coaching Converter',
+        sections: [{
+          properties: {
+            page: {
+              size: {
+                width: pageW,
+                height: pageH,
+                orientation: orientation.value === 'landscape'
+                  ? PageOrientation.LANDSCAPE
+                  : PageOrientation.PORTRAIT
+              },
+              margin: {
+                top: mmToTwip(marginTop.value),
+                right: mmToTwip(marginRight.value),
+                bottom: mmToTwip(marginBottom.value),
+                left: mmToTwip(marginLeft.value)
+              }
+            }
+          },
+          headers: includeHeader.checked ? {
+            default: new docx.Header({
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: docTitle.value || 'AIOU-Coaching Document',
+                      size: 18,
+                      color: '64748B',
+                      font: 'Inter'
+                    })
+                  ],
+                  border: {
+                    bottom: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1', space: 4 }
+                  }
+                })
+              ]
+            })
+          } : undefined,
+          footers: includeHeader.checked ? {
+            default: new docx.Footer({
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({ text: docAuthor.value || 'AIOU-Coaching', size: 16, color: '64748B', font: 'Inter' }),
+                    new TextRun({ text: '    |    Page ', size: 16, color: '64748B', font: 'Inter' }),
+                    new TextRun({ children: [docx.PageNumber.CURRENT], size: 16, color: '64748B', font: 'Inter' })
+                  ],
+                  border: { top: { style: BorderStyle.SINGLE, size: 4, color: 'CBD5E1', space: 4 } }
+                })
+              ]
+            })
+          } : undefined,
+          children: children
+        }]
+      });
+
+      docxProgress.style.width = '70%';
+
+      Packer.toBlob(docFile).then(blob => {
+        const name = sanitizeFileName(fileName.value || 'aiou-document');
+        saveAs(blob, name + '.docx');
+        docxProgress.style.width = '100%';
+        showToast('DOCX exported successfully!', 'success');
+        setTimeout(() => { docxProgress.style.width = '0%'; }, 1200);
+      }).catch(err => {
+        console.error('DOCX export error:', err);
+        docxProgress.style.width = '0%';
+        showToast('DOCX export failed. Please try again.', 'error');
+      }).finally(() => {
+        isExporting = false;
+        setExportingState(exportDocxBtn, false);
+      });
+
+    } catch (err) {
+      console.error('DOCX build error:', err);
+      docxProgress.style.width = '0%';
+      showToast('DOCX export failed: ' + err.message, 'error');
+      isExporting = false;
+      setExportingState(exportDocxBtn, false);
+    }
+  }
+
+  /* ---------- HTML -> DOCX Node Parser ---------- */
+  function parseNodes(parent, output, indentLevel) {
+    const { Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell,
+            WidthType, AlignmentType, BorderStyle, ShadingType } = docx;
+
+    Array.from(parent.childNodes).forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent;
+        if (text.trim()) {
+          output.push(new Paragraph({
+            children: [new TextRun({ text: text.replace(/\s+/g, ' '), size: 24, font: 'Arial' })],
+            spacing: { after: 120 }
+          }));
+        }
+        return;
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = node.tagName.toLowerCase();
+
+      switch (tag) {
+        case 'h1': {
+          output.push(new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            children: [new TextRun({
+              text: node.innerText,
+              bold: true,
+              size: 48,
+              color: '0F3D6E',
+              font: 'Arial'
+            })],
+            spacing: { after: 160, before: 0 }
+          }));
+          break;
+        }
+        case 'h2': {
+          output.push(new Paragraph({
+            heading: HeadingLevel.HEADING_2,
+            children: [new TextRun({
+              text: node.innerText,
+              bold: true,
+              size: 36,
+              color: '0F3D6E',
+              font: 'Arial'
+            })],
+            spacing: { after: 120, before: 200 },
+            border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1', space: 4 } }
+          }));
+          break;
+        }
+        case 'h3': {
+          output.push(new Paragraph({
+            heading: HeadingLevel.HEADING_3,
+            children: [new TextRun({
+              text: node.innerText,
+              bold: true,
+              size: 28,
+              color: '1A5A9E',
+              font: 'Arial'
+            })],
+            spacing: { after: 100, before: 160 }
+          }));
+          break;
+        }
+        case 'h4':
+        case 'h5':
+        case 'h6': {
+          output.push(new Paragraph({
+            children: [new TextRun({
+              text: node.innerText,
+              bold: true,
+              size: 24,
+              color: '1A5A9E',
+              font: 'Arial'
+            })],
+            spacing: { after: 80, before: 120 }
+          }));
+          break;
+        }
+        case 'p': {
+          if (node.querySelector('img')) {
+            node.querySelectorAll('img').forEach(img => {
+              addImageToDocx(img, output);
+            });
+            const remaining = Array.from(node.childNodes).filter(n => n.nodeName.toLowerCase() !== 'img');
+            if (remaining.some(n => n.textContent.trim())) {
+              output.push(new Paragraph({
+                children: buildRuns(remaining),
+                spacing: { after: 120 }
+              }));
+            }
+          } else {
+            output.push(new Paragraph({
+              children: buildRuns(node.childNodes),
+              spacing: { after: 120 }
+            }));
+          }
+          break;
+        }
+        case 'ul':
+        case 'ol': {
+          const items = Array.from(node.querySelectorAll(':scope > li'));
+          const isOrdered = tag === 'ol';
+          items.forEach((li, idx) => {
+            output.push(new Paragraph({
+              children: buildRuns(li.childNodes),
+              bullet: isOrdered ? undefined : { level: indentLevel },
+              numbering: isOrdered ? {
+                reference: 'ordered-list',
+                level: indentLevel
+              } : undefined,
+              spacing: { after: 60 },
+              indent: { left: 720 + (indentLevel * 360) }
+            }));
+          });
+          break;
+        }
+        case 'li': {
+          // Handled by ul/ol
+          break;
+        }
+        case 'table': {
+          addTableToDocx(node, output);
+          break;
+        }
+        case 'blockquote': {
+          const runs = buildRuns(node.childNodes);
+          output.push(new Paragraph({
+            children: runs,
+            indent: { left: 720 },
+            border: {
+              left: { style: BorderStyle.SINGLE, size: 18, color: 'E8A020', space: 10 }
+            },
+            shading: { type: ShadingType.CLEAR, fill: 'FFFBEB' },
+            spacing: { before: 120, after: 120 }
+          }));
+          break;
+        }
+        case 'pre': {
+          const codeText = node.innerText;
+          codeText.split('\n').forEach((line, i) => {
+            output.push(new Paragraph({
+              children: [new TextRun({
+                text: line || ' ',
+                font: 'Courier New',
+                size: 20,
+                color: 'E2E8F0'
+              })],
+              shading: { type: ShadingType.CLEAR, fill: '1E293B' },
+              spacing: { after: 0, line: 240 }
+            }));
+          });
+          break;
+        }
+        case 'hr': {
+          output.push(new Paragraph({
+            border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CBD5E1', space: 1 } },
+            spacing: { after: 200 }
+          }));
+          break;
+        }
+        case 'br': {
+          output.push(new Paragraph({ children: [new TextRun({ text: '', break: 1 })], spacing: { after: 0 } }));
+          break;
+        }
+        case 'div':
+        case 'section':
+        case 'article': {
+          parseNodes(node, output, indentLevel);
+          break;
+        }
+        default: {
+          // For unknown elements, try to extract text
+          if (node.innerText && node.innerText.trim()) {
+            output.push(new Paragraph({
+              children: buildRuns(node.childNodes),
+              spacing: { after: 100 }
+            }));
+          }
+        }
+      }
+    });
+  }
+
+  /* ---------- Build TextRuns from child nodes (inline formatting) ---------- */
+  function buildRuns(childNodes) {
+    const { TextRun } = docx;
+    const runs = [];
+
+    function walk(nodes, inherited = {}) {
+      Array.from(nodes).forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent;
+          if (text) {
+            runs.push(new TextRun({
+              text: text,
+              bold: inherited.bold || false,
+              italics: inherited.italics || false,
+              underline: inherited.underline ? {} : undefined,
+              strike: inherited.strike || false,
+              size: inherited.size || 24,
+              color: inherited.color || '1E293B',
+              font: inherited.font || 'Arial'
+            }));
+          }
+          return;
+        }
+
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const tag = node.tagName.toLowerCase();
+
+        const style = { ...inherited };
+        if (tag === 'strong' || tag === 'b') style.bold = true;
+        if (tag === 'em' || tag === 'i') style.italics = true;
+        if (tag === 'u') style.underline = true;
+        if (tag === 's' || tag === 'del' || tag === 'strike') style.strike = true;
+        if (tag === 'code') { style.font = 'Courier New'; style.size = 20; }
+        if (tag === 'mark') { style.color = '92400E'; }
+        if (tag === 'a') { style.color = '1A5A9E'; style.underline = true; }
+        if (tag === 'br') {
+          runs.push(new TextRun({ text: '', break: 1 }));
+          return;
+        }
+
+        if (node.childNodes.length) {
+          walk(node.childNodes, style);
+        } else if (node.textContent) {
+          runs.push(new TextRun({
+            text: node.textContent,
+            bold: style.bold || false,
+            italics: style.italics || false,
+            size: style.size || 24,
+            color: style.color || '1E293B',
+            font: style.font || 'Arial'
+          }));
+        }
+      });
+    }
+
+    walk(childNodes);
+    return runs.length ? runs : [new TextRun({ text: '' })];
+  }
+
+  /* ---------- Add Image to DOCX ---------- */
+  function addImageToDocx(imgEl, output) {
+    try {
+      const src = imgEl.src || '';
+      if (!src) return;
+
+      // Only handle data URIs or same-origin for safety
+      if (src.startsWith('data:image')) {
+        const { Paragraph, ImageRun } = docx;
+        const parts = src.split(',');
+        const mimeMatch = parts[0].match(/data:image\/(\w+)/);
+        const ext = mimeMatch ? mimeMatch[1] : 'png';
+        const binary = atob(parts[1]);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+        const width = imgEl.naturalWidth || imgEl.width || 400;
+        const height = imgEl.naturalHeight || imgEl.height || 300;
+        const maxWidth = 500;
+        const ratio = width > maxWidth ? maxWidth / width : 1;
+
+        output.push(new Paragraph({
+          children: [
+            new ImageRun({
+              data: bytes,
+              transformation: {
+                width: Math.round(width * ratio),
+                height: Math.round(height * ratio)
+              }
+            })
+          ],
+          alignment: 'center',
+          spacing: { after: 160 }
+        }));
+      }
+    } catch (e) {
+      console.warn('Could not embed image:', e);
+    }
+  }
+
+  /* ---------- Add Table to DOCX ---------- */
+  function addTableToDocx(tableEl, output) {
+    const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, BorderStyle, ShadingType } = docx;
+
+    const rows = Array.from(tableEl.querySelectorAll('tr'));
+    if (!rows.length) return;
+
+    const docRows = rows.map((row, rowIdx) => {
+      const cells = Array.from(row.querySelectorAll('th, td'));
+      const docCells = cells.map(cell => {
+        const isHeader = cell.tagName.toLowerCase() === 'th';
+        return new TableCell({
+          children: [new Paragraph({
+            children: buildRuns(cell.childNodes),
+            spacing: { after: 0 }
+          })],
+          shading: isHeader
+            ? { type: ShadingType.CLEAR, fill: 'E2E8F0' }
+            : undefined,
+          margins: { top: 80, bottom: 80, left: 120, right: 120 }
+        });
+      });
+      return new TableRow({ children: docCells });
+    });
+
+    output.push(new Table({
+      rows: docRows,
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: {
+        top:    { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+        bottom: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+        left:   { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+        right:  { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+        insideHorizontal: { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' },
+        insideVertical:   { style: BorderStyle.SINGLE, size: 4, color: '94A3B8' }
+      }
+    }));
+
+    // Spacer after table
+    output.push(new Paragraph({ children: [new TextRun({ text: '' })], spacing: { after: 160 } }));
+  }
+
+  /* ---------- Helpers ---------- */
+  function mmToTwip(mm) {
+    return Math.round(parseFloat(mm) * 56.6929);
+  }
+
+  function sanitizeFileName(name) {
+    return name.replace(/[^a-z0-9_\-]/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'document';
+  }
+
+  function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function setExportingState(btn, loading) {
+    if (loading) {
+      btn.disabled = true;
+      const original = btn.innerHTML;
+      btn.dataset.original = original;
+      btn.innerHTML = '<div class="spinner"></div> Preparing...';
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.original) {
+        btn.innerHTML = btn.dataset.original;
+        delete btn.dataset.original;
+      }
+    }
+  }
+
+  /* ---------- Toast ---------- */
+  function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+
+    const icons = {
+      success: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      error:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      info:    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+
+    toast.innerHTML = (icons[type] || '') + '<span>' + message + '</span>';
+    toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('hide');
+      setTimeout(() => toast.remove(), 350);
+    }, 3500);
+  }
+
+  /* ---------- Start ---------- */
+  document.addEventListener('DOMContentLoaded', init);
+
+})();
+</script>
+</body>
+</html>

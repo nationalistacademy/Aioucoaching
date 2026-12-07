@@ -106,16 +106,30 @@ def scoped_block(selector: str) -> str:
     return f'<style id="{MARKER_ID}">\n{body}\n</style>'
 
 
+# A document also contains ``</head>`` inside scripts that build exported Word
+# files as strings; inserting there breaks the string literal.
+SCRIPT_OR_STYLE = re.compile(r"<(script|style)\b.*?</\1>", re.S | re.I)
+
+
+def head_close(html: str) -> re.Match[str] | None:
+    """The real closing head tag, ignoring any inside a script or style block."""
+    spans = [(m.start(), m.end()) for m in SCRIPT_OR_STYLE.finditer(html)]
+    for match in re.finditer(r"</head>", html, re.I):
+        if not any(start <= match.start() < end for start, end in spans):
+            return match
+    return None
+
+
 def inject_document(path: pathlib.Path, html: str) -> str:
     if 'id="aiou-glass"' in html or "css/glass.css" in html:
         return html
     href = relative_to_root(path)
     link = f'<link rel="stylesheet" href="{href}">'
-    head_close = re.search(r"</head>", html, re.I)
-    if not head_close:
+    match = head_close(html)
+    if not match:
         return html
-    insert_at = html[: head_close.start()].rstrip()
-    return f"{insert_at}\n{link}\n" + html[head_close.start():]
+    insert_at = html[: match.start()].rstrip()
+    return f"{insert_at}\n{link}\n" + html[match.start():]
 
 
 def root_tag_pattern(selector: str) -> re.Pattern[str] | None:
@@ -172,7 +186,7 @@ def main() -> int:
         original = path.read_text(encoding="utf-8")
         updated = (
             inject_document(path, original)
-            if re.search(r"</head>", original, re.I)
+            if head_close(original)
             else inject_fragment(original, path)
         )
         if updated == original:

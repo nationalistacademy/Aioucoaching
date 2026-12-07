@@ -27,6 +27,7 @@ The immediate top-level mission is to make the existing public Blogger site genu
 - Keep changes scoped. Avoid broad rewrites, unrelated refactors, or replacing working components just because another stack is preferred.
 - Do not merge PRs, deploy, publish Blogger XML, change DNS, Cloudflare routes/workers, Firebase/Supabase configuration, production data, authentication, enrollment, quizzes, scores, or student records without explicit authorization.
 - Cloudflare work is currently paused. Do not resume it unless the owner explicitly reopens it.
+- The college-management (ERP/CMS) system is a **separate product with its own Supabase project** (`cms`), documented in `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` and `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md`, with schema files only under `cms/supabase/`. Never add its tables, policies, functions or migrations to the AIOU LMS project or to `/supabase/migrations`. Apply a CMS migration only when the owner asks for that specific step, one step per migration, with RLS in the same file and negative tests before the next step. Never commit its keys, service-role token or database password, and never put a service-role key in a browser/Vercel client environment.
 - No paid APIs, paid hosting, or new recurring costs without prior approval. Prefer free/local/browser-native solutions.
 - Never claim a test, audit, deployment, or live change succeeded unless its result was actually observed. Report what was and was not verified.
 - Preserve existing working behaviour. Add tests and document rollback/impact for risky changes.
@@ -46,7 +47,7 @@ The immediate top-level mission is to make the existing public Blogger site genu
 - Canonical Blogger Page body HTML lives in repository-root `p/`; filenames match Blogger slugs, e.g. `p/tool.html` maps to `/p/tool.html` after manual publication.
 - Canonical Blogger Post body HTML lives in repository-root `post/`; use `post/<topic>/post.html` for individual post sources. Blogger controls the public permalink.
 - Standalone app documents stay in `tools/`; do not move them into `p/` merely because they are `.html` files.
-- Before writing Blogger HTML, read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`. Match the current `theme/aioucoahing.xml` and create body fragments only, not full documents.
+- Before writing Blogger HTML, read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`. Match the current `theme/aioucoaching.xml` and create body fragments only, not full documents.
 - Do not publish or update live Blogger pages/posts or upload theme XML without explicit approval. Repository commits do not publish Blogger content.
 
 ## Engineering expectations

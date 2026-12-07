@@ -10,6 +10,8 @@
 - **Main goal:** Free, useful, mobile-first student tools that help learners understand, practise, improve their own writing, and prepare study documents.
 - **Priority now:** Existing student-facing tools and AI Content Studio.
 - **Not the priority now:** LMS expansion, auth/quiz work, infrastructure projects.
+- **College management (ERP) blueprint:** `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` — planning only (people/ID cards, attendance, fees, approvals). No schema or code exists. It is not the AIOU LMS; never add its tables to the LMS Supabase project.
+- **ERP schema spec (draft):** `docs/COLLEGE-MANAGEMENT-SYSTEM-SCHEMA-SPEC.md` — gap 1–4 answers plus types, constraints, indexes, FKs and RLS per table. Plan defaults adopted 2026-11-29. The separate `cms` Supabase project exists; migrations 1–6 are applied there (2026-11-29) and RLS/grants were verified live. Migration 6 adds typed, effective-dated policy settings (`setting_definitions`, `setting_values`), `private.set_policy_setting()` (admin/principal only), typed policy resolvers, the `Asia/Karachi` `business_date()` helper and `current_policy_settings`; the gate scan now reads its rate limit and duplicate window from policy. Migration 4 adds attendance (`id_cards`, `attendance_devices`, `attendance_gate_events`, `attendance_daily`, `attendance_class_records`) and `private.rebuild_attendance_daily()`; migration 5 (`20261129160000_attendance_scan_and_summary.sql`) completes attendance with `private.record_gate_scan()` (device token + active card + automatic approval + rate limit + duplicate suppression), its public scanner wrapper and the `security_invoker` `attendance_class_summary` view. Migration 2 adds `people`, `profiles`, `person_roles`, `parent_student_links` and the RLS helpers; migration 3 adds the academic structure (`academic_sessions`, `classes`, `sections`, `subjects`, `class_subjects`, `timetable_slots`, `enrollments`), `student_profiles`/`staff_profiles` and `teaches_subject`/`teaches_student`/`can_view_person`, with `people` SELECT now routed through `can_view_person`. Target only that project, never the LMS one.
 - **Paused:** Cloudflare changes.
 - **No-go without explicit permission:** production deploys, merges to main, DNS, Cloudflare, Blogger live edits, Firebase/Supabase production config, student records, auth, enrollment, scores.
 - **Cost:** No paid APIs/services or recurring costs without approval.
@@ -25,7 +27,7 @@
 - Blogger Page HTML body fragments: repository-root `p/<exact-slug>.html` → Blogger `/p/<exact-slug>.html` after manual publishing.
 - Blogger Post HTML sources: repository-root `post/<topic>/post.html`; Blogger controls the public permalink.
 - Standalone web-app HTML stays in `tools/`.
-- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/aioucoahing.xml` before writing page/post code.
+- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/aioucoaching.xml` before writing page/post code.
 - Write fragments only (no html/head/body wrappers); scope CSS; preserve theme tokens, dark mode, responsive layout, accessibility and RTL/LTR.
 - A repo commit does not publish Blogger. Never publish or upload XML without explicit owner approval.
 

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AIOU Coaching — Study App</title>
+<meta name="description" content="A free study app for AIOU students: assignment and report tools, guess papers, cover pages and an academic library from Matric to PhD.">
+<meta name="theme-color" content="#17151a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study App">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="../css/glass.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="AIOU Coaching study app home">
+    <span class="brand-mark">AIOU</span>
+    <span class="brand-name">Coaching <em>Study app</em></span>
+  </a>
+  <div class="top-actions">
+    <span id="net" class="net" role="status" aria-live="polite"></span>
+    <button id="install" class="install" type="button" hidden>Install app</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="App sections">
+  <a href="#home" data-view="home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="#tools" data-view="tools">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg>
+    <span>Tools</span>
+  </a>
+  <a href="#library" data-view="library">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v16H4z"/><path d="M10 4h5v16h-5z"/><path d="M16 5.5 21 4l2 14.5-5 1.5z"/></svg>
+    <span>Library</span>
+  </a>
+  <a href="#saved" data-view="saved">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.2L6 21z"/></svg>
+    <span>Saved</span>
+  </a>
+</nav>
+
+<main id="main">
+
+  <section class="view" data-panel="home" id="home" aria-labelledby="home-title">
+    <div class="hero">
+      <p class="hero-date" id="today"></p>
+      <h1 id="home-title">Aaj ka study plan</h1>
+      <p class="hero-copy">Assignments, reports, guess papers aur library — sab kuch ek jagah, bina login.</p>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="home-search" type="search" placeholder="Tool ya subject dhoondein…" autocomplete="off" aria-label="Search tools">
+      </label>
+    </div>
+
+    <section class="block" aria-labelledby="quick-title">
+      <div class="block-head">
+        <h2 id="quick-title">Foran shuru karein</h2>
+        <a class="text-link" href="#tools">All tools</a>
+      </div>
+      <div class="quick" id="quick"></div>
+    </section>
+
+    <section class="block" aria-labelledby="recent-title" id="recent-block" hidden>
+      <div class="block-head">
+        <h2 id="recent-title">Pick up where you left</h2>
+        <button class="text-link" type="button" id="clear-recent">Clear</button>
+      </div>
+      <div class="recent" id="recent"></div>
+    </section>
+
+    <section class="block" aria-labelledby="tools-preview-title">
+      <div class="block-head">
+        <h2 id="tools-preview-title">Study tools</h2>
+        <a class="text-link" href="#tools">See all 20</a>
+      </div>
+      <div class="tool-grid" id="tools-preview"></div>
+    </section>
+
+    <section class="block" aria-labelledby="library-preview-title">
+      <div class="block-head">
+        <h2 id="library-preview-title">Academic library</h2>
+        <a class="text-link" href="#library">Matric to PhD</a>
+      </div>
+      <div class="lib-grid" id="library-preview"></div>
+    </section>
+
+    <section class="block" aria-labelledby="portal-title">
+      <div class="block-head">
+        <h2 id="portal-title">Portals</h2>
+      </div>
+      <div class="portal-list" id="portals"></div>
+    </section>
+
+    <p class="trust-note">Independent study support. AIOU Coaching is not affiliated with or endorsed by Allama Iqbal Open University. Always verify course codes, dates and policies on official AIOU sources.</p>
+  </section>
+
+  <section class="view" data-panel="tools" id="tools" aria-labelledby="tools-title" hidden>
+    <div class="page-head">
+      <h1 id="tools-title">All tools</h1>
+      <p>Browser mein chalne wale free tools — koi account nahi.</p>
+    </div>
+    <label class="search search-light">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="tool-search" type="search" placeholder="Search by name or tag…" autocomplete="off" aria-label="Search all tools">
+    </label>
+    <div class="chips" id="group-chips" role="group" aria-label="Filter tools"></div>
+    <p class="count" id="tool-count" aria-live="polite"></p>
+    <div class="tool-grid" id="tools-all"></div>
+  </section>
+
+  <section class="view" data-panel="library" id="library" aria-labelledby="library-title" hidden>
+    <div class="page-head">
+      <h1 id="library-title">Academic library</h1>
+      <p>Programme-wise study guidance, course-code navigation aur official book links.</p>
+    </div>
+    <div class="lib-grid" id="library-all"></div>
+    <div class="callout">
+      <b>Official source check</b>
+      <p>Course codes aur programme structure har semester badal sakte hain. Apna active prospectus aur AIOU Soft Books portal zaroor verify karein.</p>
+      <a class="btn ghost" href="https://www.aiou.edu.pk/prospectus" target="_blank" rel="noopener">Open AIOU prospectus</a>
+    </div>
+  </section>
+
+  <section class="view" data-panel="saved" id="saved" aria-labelledby="saved-title" hidden>
+    <div class="page-head">
+      <h1 id="saved-title">Saved</h1>
+      <p>Starred tools aur recently opened pages — sirf is browser mein.</p>
+    </div>
+    <section class="block" aria-labelledby="fav-title">
+      <div class="block-head"><h2 id="fav-title">Starred</h2></div>
+      <div class="tool-grid" id="saved-favorites"></div>
+      <p class="empty" id="fav-empty">Abhi kuch starred nahi. Kisi tool par star dabayein.</p>
+    </section>
+    <section class="block" aria-labelledby="recent-all-title">
+      <div class="block-head">
+        <h2 id="recent-all-title">Recently opened</h2>
+        <button class="text-link" type="button" id="clear-recent-2">Clear</button>
+      </div>
+      <div class="recent" id="saved-recent"></div>
+      <p class="empty" id="recent-empty">Abhi koi page nahi khola.</p>
+    </section>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <p>AIOU Coaching · Independent study support</p>
+  <p><a href="../academic-library/index.html">Library</a> · <a href="../lms/signin-signup.html">LMS</a> · <a href="https://aioucoaching.blogspot.com/p/privacy.html">Privacy</a> · <a href="https://aioucoaching.blogspot.com/p/contact.html">Contact</a></p>
+</footer>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+<footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
+<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
+<p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
+</footer>
+</body>
+</html>

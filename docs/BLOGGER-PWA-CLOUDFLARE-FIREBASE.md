@@ -1,13 +1,13 @@
 # Blogger PWA, Cloudflare and Firebase setup
 
 ## Repository changes
-- `theme/aioucoahing.xml` has a responsive PWA/Firebase gadget for Blogger Layout.
+- `theme/aioucoaching.xml` has a responsive PWA/Firebase gadget for Blogger Layout.
 - `firebase/` contains a separate Firebase account/files/notifications starter.
 - Root `firestore.rules` and `storage.rules` are deny-by-default starter rules.
 - `firebase/config.example.js` has empty placeholders. No Firebase project credentials were found or invented.
 
 ## Blogger layout
-1. Back up Blogger Theme, then upload `theme/aioucoahing.xml` through Blogger → Theme → Restore/Upload.
+1. Back up Blogger Theme, then upload `theme/aioucoaching.xml` through Blogger → Theme → Restore/Upload.
 2. Open Blogger → Layout and locate **PWA Install and Firebase**.
 3. Save and check mobile/desktop. Repository changes do not automatically update Blogger.
 

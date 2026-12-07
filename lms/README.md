@@ -50,6 +50,10 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 
 The last recorded security-advisor review reported no security warnings and one intentional informational item for the private answer-key table. Re-run the advisor after future schema or policy changes; do not assume that old results certify future changes.
 
+**Verify the project before running anything.** This guide names project `ktmeipbspavgvgecqzwg` (also the URL in `lms/supabase-config.js`), while the Phase 1 migration header records `tjfqkawhojobdartjoki` as the project it was applied to. Only one of these can be the live LMS database — confirm which project the deployed site actually points at before applying migrations, changing Auth URLs or running the security E2E suite.
+
+The college-management (ERP) blueprint in `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` is a separate system. Do not add its tables, policies or migrations to the LMS project.
+
 ## 4. GitHub Pages deployment
 
 A deployment workflow is defined in [deploy-pages.yml](../.github/workflows/deploy-pages.yml). It is intended to deploy only after Browser QA succeeds on `main`.

@@ -56,6 +56,117 @@
 @media print{body *{visibility:hidden}#ag-paper,#ag-paper *{visibility:visible}#ag-paper{position:absolute;left:0;top:0;box-shadow:none;zoom:1!important}#ag-paper .ctl{display:none}}
 </style>
 <div class="ag-wrap ur" id="ag-main">
+<style id="aiou-glass">
+/* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
+ * The root selector on each line below is substituted by
+ * scripts/apply-glass.py, so nothing here leaves the page's own scope.
+ *
+ * Only cards and collapsible FAQ items become translucent surfaces. Tables are
+ * left alone: a radius on a collapsed table clips its grid, and the theme's own
+ * table frame already gives it a surface. Loose `.item`/`.q` classes are not
+ * matched either, because they mean a list row or a quiz option on the pages
+ * that use them.
+ */
+
+#ag-main {
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-bg-strong: rgba(255, 255, 255, .84);
+  --glass-line: rgba(255, 255, 255, .72);
+  --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
+  --glass-blur: 16px;
+  --glass-radius: 20px;
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .14), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .14), transparent 60%),
+    radial-gradient(32rem 24rem at 62% 104%, rgba(246, 121, 56, .12), transparent 62%);
+  border-radius: 24px;
+}
+
+/* Translucent surfaces: existing cards keep their layout, padding and colours;
+   only the surface, border, blur and depth change. */
+#ag-main [class~="card"],
+#ag-main [class$="-card"],
+#ag-main [class*="-card "],
+#ag-main .panel,
+#ag-main .stat,
+#ag-main details[class] {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius);
+}
+
+#ag-main [class~="card"]:hover,
+#ag-main [class$="-card"]:hover,
+#ag-main [class*="-card "]:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Nested surfaces stay flat so stacked cards do not blur twice. */
+#ag-main [class~="card"] [class~="card"],
+#ag-main [class~="card"] [class$="-card"],
+#ag-main [class$="-card"] [class~="card"],
+#ag-main [class$="-card"] [class$="-card"],
+#ag-main .panel .panel,
+#ag-main .panel [class~="card"],
+#ag-main [class~="card"] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-bg-strong);
+  box-shadow: none;
+}
+
+/* Favicon icon used instead of emoji. */
+#ag-main .ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  opacity: .9;
+  margin-inline-end: .35em;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  #ag-main [class~="card"],
+  #ag-main [class$="-card"],
+  #ag-main [class*="-card "],
+  #ag-main .panel,
+  #ag-main .stat,
+  #ag-main details[class] {
+    background-color: var(--glass-bg-strong);
+  }
+}
+
+/* Dark mode follows the theme's .dark-mode class only. The theme toggles that
+   class and has no prefers-color-scheme rules, so a media query here would
+   darken the cards of a visitor who reads the light theme. */
+.dark-mode #ag-main {
+  --glass-bg: rgba(24, 32, 50, .55);
+  --glass-bg-strong: rgba(24, 32, 50, .86);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .6);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .65);
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .22), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .18), transparent 60%);
+}
+
+.dark-mode #ag-main .ico { filter: brightness(0) invert(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  #ag-main [class~="card"],
+  #ag-main [class$="-card"],
+  #ag-main details[class] { transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  #ag-main { --glass-blur: 10px; --glass-radius: 16px; }
+}
+</style>
 <div id="ag-loader"></div><div id="ag-toast"></div>
 <div class="ag-box">
  <div class="ag-row">
@@ -268,14 +379,7 @@ $('bWord').onclick=function(){
   var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><link rel="stylesheet" href="../css/neumorphic-tools.css"><meta charset="utf-8"><title>AIOU Paper</title><style>'
   +'body{font-family:Times New Roman,serif;direction:'+(ur?'rtl':'ltr')+';text-align:'+(ur?'right':'left')+'}'
   +'.ag-hd{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid black;padding:8px}th{background:#f2f2f2}'
-  +'.cn,.cm{text-align:center}.ag-note{text-align:center;font-weight:bold}.qx{font-family:'+qf+';font-size:15pt}</style><meta name="theme-color" content="#f67938">
-<meta name="application-name" content="AIOU Coaching">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../css/brand.css">
-<link rel="stylesheet" href="../css/glass.css">
-</head><body>'+c.innerHTML+'<script src="../js/pwa.js" defer></script>
-</body></html>';
+  +'.cn,.cm{text-align:center}.ag-note{text-align:center;font-weight:bold}.qx{font-family:'+qf+';font-size:15pt}</style></head><body>'+c.innerHTML+'<script src="../js/pwa.js" defer><\/script></body></html>';
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'}));
   a.download='AIOU_Paper.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);

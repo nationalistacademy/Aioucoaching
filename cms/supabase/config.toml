@@ -1,0 +1,7 @@
+# Supabase CLI configuration for the College Management System (CMS).
+#
+# The CMS is a separate product with its own Supabase project (project name
+# "cms"); it is NOT the AIOU Coaching LMS project. Migrations here are applied
+# only to this project, with `supabase db push` run from `cms/`.
+
+project_id = "rumigitmputjpemgwpza"
