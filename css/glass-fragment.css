@@ -1,6 +1,6 @@
 /* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
- * `__ROOT__` is replaced with the fragment's own root selector by
- * scripts/apply-glass.py so nothing here leaves the page's own scope.
+ * The root selector on each line below is substituted by
+ * scripts/apply-glass.py, so nothing here leaves the page's own scope.
  *
  * Only cards and collapsible FAQ items become translucent surfaces. Tables are
  * left alone: a radius on a collapsed table clips its grid, and the theme's own
@@ -30,9 +30,7 @@ __ROOT__ [class~="card"],
 __ROOT__ [class$="-card"],
 __ROOT__ [class*="-card "],
 __ROOT__ .panel,
-__ROOT__ .box,
 __ROOT__ .stat,
-__ROOT__ .tile,
 __ROOT__ details[class] {
   background-color: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
@@ -44,8 +42,7 @@ __ROOT__ details[class] {
 
 __ROOT__ [class~="card"]:hover,
 __ROOT__ [class$="-card"]:hover,
-__ROOT__ [class*="-card "]:hover,
-__ROOT__ .tile:hover {
+__ROOT__ [class*="-card "]:hover {
   box-shadow: var(--glass-shadow-hover);
 }
 
@@ -74,33 +71,20 @@ __ROOT__ .ico {
   margin-inline-end: .35em;
 }
 
-@media (prefers-color-scheme: dark) {
-  __ROOT__ .ico { filter: brightness(0) invert(1); }
-}
-
 @supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
   __ROOT__ [class~="card"],
   __ROOT__ [class$="-card"],
   __ROOT__ [class*="-card "],
   __ROOT__ .panel,
-  __ROOT__ .box,
   __ROOT__ .stat,
-  __ROOT__ .tile,
   __ROOT__ details[class] {
     background-color: var(--glass-bg-strong);
   }
 }
 
-/* Dark mode follows the theme's .dark-mode class as well as the media query,
-   because the Blogger theme toggles the class and leaves the media query alone. */
-@media (prefers-color-scheme: dark) {
-  __ROOT__ {
-    --glass-bg: rgba(24, 32, 50, .55);
-    --glass-bg-strong: rgba(24, 32, 50, .86);
-    --glass-line: rgba(255, 255, 255, .16);
-  }
-}
-
+/* Dark mode follows the theme's .dark-mode class only. The theme toggles that
+   class and has no prefers-color-scheme rules, so a media query here would
+   darken the cards of a visitor who reads the light theme. */
 .dark-mode __ROOT__ {
   --glass-bg: rgba(24, 32, 50, .55);
   --glass-bg-strong: rgba(24, 32, 50, .86);

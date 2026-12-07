@@ -13,9 +13,6 @@
   --glass-bg: rgba(255, 255, 255, .58);
   --glass-bg-strong: rgba(255, 255, 255, .8);
   --glass-line: rgba(255, 255, 255, .72);
-  --glass-line-soft: rgba(23, 32, 51, .08);
-  --glass-ink: #172033;
-  --glass-muted: #5d6a82;
   --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
   --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
   --glass-blur: 16px;
@@ -23,28 +20,13 @@
   --glass-radius: 20px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --glass-bg: rgba(24, 32, 50, .55);
-    --glass-bg-strong: rgba(24, 32, 50, .82);
-    --glass-line: rgba(255, 255, 255, .16);
-    --glass-line-soft: rgba(255, 255, 255, .07);
-    --glass-ink: #eef2fa;
-    --glass-muted: #a8b3c7;
-    --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .65);
-    --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .7);
-  }
-}
-
-/* The Blogger theme switches dark mode with a .dark-mode class, not with the
-   media query, so follow the class as well. */
+/* The Blogger theme switches dark mode with a .dark-mode class and has no
+   prefers-color-scheme rules. Following the class only keeps the light-only
+   pages (CMS, LMS, portal) light for a visitor whose OS is in dark mode. */
 .dark-mode {
   --glass-bg: rgba(24, 32, 50, .55);
   --glass-bg-strong: rgba(24, 32, 50, .82);
   --glass-line: rgba(255, 255, 255, .16);
-  --glass-line-soft: rgba(255, 255, 255, .07);
-  --glass-ink: #eef2fa;
-  --glass-muted: #a8b3c7;
   --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .65);
   --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .7);
 }
@@ -68,17 +50,13 @@ body {
 .card,
 .panel,
 .stat,
-.tile,
-.box,
 .lms-card,
 .lms-panel,
-.lms-welcome,
 .aio-card,
 .course,
 .record,
 .plan,
 .lesson,
-.lms-question,
 .login,
 details[class] {
   background: var(--glass-bg);
@@ -90,14 +68,11 @@ details[class] {
 }
 
 .card:hover,
-.tile:hover,
 .lms-card:hover,
 .aio-card:hover,
 .course:hover {
   box-shadow: var(--glass-shadow-hover);
 }
-
-.glass-strong { background: var(--glass-bg-strong); }
 
 /* Inner sub-panels stay flat so stacked cards do not double-blur. */
 .glass .card,
@@ -113,17 +88,8 @@ details[class] {
   box-shadow: none;
 }
 
-.glass-pill,
-.lms-pill,
-.live-pill {
-  background: rgba(255, 255, 255, .6);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  backdrop-filter: blur(10px) saturate(140%);
-  border: 1px solid var(--glass-line);
-}
-
-/* Tables are left to each page. A radius on a collapsed table clips its own
-   grid and fights the .table-wrap frame that the CMS already draws. */
+/* Tables and pills are left to each page: a radius on a collapsed table clips
+   its own grid, and the theme or page already frames both. */
 
 /* ---------- Fallback ---------- */
 
@@ -132,17 +98,13 @@ details[class] {
   .card,
   .panel,
   .stat,
-  .tile,
-  .box,
   .lms-card,
   .lms-panel,
-  .lms-welcome,
   .aio-card,
   .course,
   .record,
   .plan,
   .lesson,
-  .lms-question,
   .login,
   details[class] {
     background: var(--glass-bg-strong);
@@ -162,20 +124,13 @@ details[class] {
   margin-inline-end: .35em;
 }
 
-/* Blogger dark theme and content backgrounds can hide a dark favicon. */
-@media (prefers-color-scheme: dark) {
-  .ico { filter: brightness(0) invert(1); }
-}
-
+/* A dark favicon disappears on the theme's dark background. */
 .dark-mode .ico { filter: brightness(0) invert(1); }
-
-.ico-sm { width: 1em; height: 1em; }
 
 /* ---------- Motion and small screens ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .tile,
   .lms-card,
   .aio-card,
   .course {

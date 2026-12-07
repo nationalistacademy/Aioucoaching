@@ -61,7 +61,12 @@ WRAP_CLASS = "aio-glass"
 def html_files() -> list[pathlib.Path]:
     files = []
     for path in sorted(ROOT.rglob("*.html")):
-        if any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts):
+        rel = path.relative_to(ROOT)
+        if any(part in SKIP_DIRS for part in rel.parts):
+            continue
+        # theme/<snippet>/HTML.html files are third-party demo snippets kept for
+        # reference; they are not AIOU Coaching pages and must stay untouched.
+        if len(rel.parts) > 2 and rel.parts[0] == "theme":
             continue
         files.append(path)
     return files

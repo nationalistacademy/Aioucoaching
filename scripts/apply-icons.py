@@ -51,6 +51,10 @@ def html_files() -> list[pathlib.Path]:
         parts = path.relative_to(ROOT).parts
         if any(part in SKIP_DIRS for part in parts):
             continue
+        # theme/<snippet>/HTML.html files are third-party demo snippets kept for
+        # reference; they are not AIOU Coaching pages and must stay untouched.
+        if len(parts) > 2 and parts[0] == "theme":
+            continue
         out.append(path)
     return out
 

@@ -638,16 +638,19 @@ input:focus-visible {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
-  /* minmax(0, 1fr) keeps the nowrap nav row from widening the single column. */
-  .lms-shell { grid-template-columns: minmax(0, 1fr); }
+  /* minmax(0, 1fr) keeps the nav row from widening the single column, and
+     align-content keeps the stretched rows from pushing a short page down. */
+  .lms-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .lms-sidebar {
     position: static;
     min-height: 0;
     padding: 14px 16px;
     gap: 12px;
   }
-  .lms-nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
-  .lms-nav-group { display: flex; gap: 6px; align-items: center; }
+  /* Wrap instead of scrolling sideways: a hidden scrollbar left the last
+     destinations off screen with nothing to show they existed. */
+  .lms-nav { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; }
+  .lms-nav-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .lms-nav-label { display: none; }
   .lms-nav a { white-space: nowrap; padding: 9px 12px; }
   .lms-side-foot { display: none; }
