@@ -1,25 +1,90 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AIOU Coaching LMS — Sign In / Sign Up</title>
 <meta name="description" content="AIOU Coaching LMS student sign in and sign up page.">
-<style>
-:root{--p:#f67938;--p2:#b8470f;--ink:#171717;--muted:#6c737b;--line:#e5e7eb;--bg:#f6f7f9}*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 10% 10%,#fff 0,#fff8f3 28%,transparent 55%),linear-gradient(135deg,#f8fafc,#fff4ec);color:var(--ink)}.page{min-height:100vh;display:grid;place-items:center;padding:24px}.shell{width:min(1050px,100%);display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:28px;overflow:hidden;box-shadow:0 25px 70px rgba(30,30,30,.12);backdrop-filter:blur(20px)}.brand{padding:48px;background:linear-gradient(145deg,#f67938,#b8470f);color:#fff;display:flex;flex-direction:column;justify-content:center;min-height:650px}.logo{width:58px;height:58px;border-radius:18px;background:#fff;color:var(--p);display:grid;place-items:center;font-size:27px;font-weight:900;margin-bottom:24px}.brand h1{font-size:clamp(34px,5vw,54px);line-height:1.02;margin:0 0 16px}.brand p{max-width:420px;line-height:1.7;opacity:.92}.features{display:grid;gap:12px;margin-top:28px}.feature{display:flex;gap:11px;align-items:center}.tick{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900}.auth{padding:42px;display:flex;flex-direction:column;justify-content:center}.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f3f5;padding:4px;border-radius:14px;margin-bottom:26px}.tab{border:0;background:transparent;padding:12px;border-radius:11px;font:inherit;font-weight:800;cursor:pointer;color:var(--muted)}.tab.active{background:#fff;color:var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.08)}h2{margin:0 0 7px;font-size:29px}.sub{margin:0 0 24px;color:var(--muted);font-size:14px}.form{display:grid;gap:15px}label{font-size:13px;font-weight:800;margin-bottom:6px;display:block}input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;outline:none;background:#fff}input:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(246,121,56,.12)}.pass{position:relative}.pass button{position:absolute;right:7px;top:7px;border:0;background:transparent;padding:7px;cursor:pointer;color:var(--muted)}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--muted)}.check{display:flex;align-items:center;gap:7px}.check input{width:auto}.link{color:var(--p2);font-weight:800;text-decoration:none}.primary{width:100%;border:0;border-radius:13px;padding:13px;background:var(--p);color:#fff;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 8px 22px rgba(246,121,56,.25)}.primary:hover{background:var(--p2)}.primary:disabled{opacity:.6;cursor:wait}.divider{display:flex;align-items:center;gap:10px;color:#9aa0a6;font-size:12px;margin:20px 0}.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}.social{display:grid;grid-template-columns:1fr 1fr;gap:10px}.social button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:800;cursor:pointer}.msg{display:none;margin-bottom:15px;padding:11px 13px;border-radius:12px;background:#fff3eb;color:#8c3b13;font-size:13px}.msg.ok{background:#ecfdf3;color:#166534}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}.panel{display:none}.panel.active{display:block}@media(max-width:760px){.page{padding:12px}.shell{grid-template-columns:1fr;border-radius:22px}.brand{display:none}.auth{padding:26px 20px}.social{grid-template-columns:1fr 1fr}}
-.auth-note{margin-top:18px;padding:13px 14px;border:1px solid #f5d8c7;background:#fff8f3;border-radius:12px;color:#76513d;font-size:12px;line-height:1.6}.primary:focus-visible,.tab:focus-visible,.link:focus-visible{outline:3px solid rgba(246,121,56,.35);outline-offset:3px}.msg{line-height:1.55;overflow-wrap:anywhere}.form button:focus-visible{outline:3px solid rgba(246,121,56,.35);outline-offset:3px}</style>
-<link rel="stylesheet" href="./glass-ui.css">
+<link rel="stylesheet" href="./shell.css">
 </head>
 <body>
-<main class="page"><section class="shell">
-<aside class="brand"><div class="logo">A</div><h1>AIOU<br>Coaching LMS</h1><p>Apni learning journey ek jagah manage karein — courses, lessons, quizzes aur progress.</p><div class="features"><div class="feature"><span class="tick">✓</span> Course-wise learning</div><div class="feature"><span class="tick">✓</span> Practice quizzes & results</div><div class="feature"><span class="tick">✓</span> Student progress dashboard</div></div></aside>
-<section class="auth">
-<div class="tabs"><button class="tab active" data-tab="signin">Sign In</button><button class="tab" data-tab="signup">Sign Up</button></div>
-<div id="notice" class="msg" role="status" aria-live="polite"></div>
-<div id="signin" class="panel active"><h2>Welcome back 👋</h2><p class="sub">Apne LMS account mein sign in karein.</p><form class="form" id="loginForm"><div><label>Email address</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="student@example.com"></div><div><label>Password</label><div class="pass"><input id="loginPass" type="password" required autocomplete="current-password" placeholder="Your password"><button type="button" data-toggle="loginPass">Show</button></div></div><div class="row"><span>Secure student access</span><a class="link" href="#" id="forgot">Forgot password?</a></div><button class="primary" id="loginBtn">Sign In</button></form><div class="auth-note">Sign in securely with your registered email and password. Additional sign-in methods can be enabled after provider setup.</div></div>
-<div id="signup" class="panel"><h2>Create account ✨</h2><p class="sub">LMS par apna student account banayein.</p><form class="form" id="signupForm"><div><label>Full name</label><input id="fullName" type="text" required autocomplete="name" placeholder="Your full name"></div><div><label>Email address</label><input id="signupEmail" type="email" required autocomplete="email" placeholder="student@example.com"></div><div><label>Password</label><div class="pass"><input id="signupPass" type="password" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters"><button type="button" data-toggle="signupPass">Show</button></div></div><div><label>Confirm password</label><input id="confirmPass" type="password" minlength="6" required autocomplete="new-password" placeholder="Repeat password"></div><label class="check"><input id="terms" type="checkbox" required> I agree to the LMS terms.</label><button class="primary" id="signupBtn">Create Account</button></form></div>
-<p class="foot">AIOU Coaching LMS • Independent student platform</p>
-</section></section></main>
+<main class="lms-auth">
+<section class="lms-auth-card">
+  <aside class="lms-auth-aside">
+    <div class="lms-brand"><span class="lms-brand-mark">A</span><span>AIOU COACHING<small>STUDENT LMS</small></span></div>
+    <h1>Your AIOU study workspace</h1>
+    <p>Apni learning journey ek jagah manage karein — courses, lessons, practice quizzes aur progress.</p>
+    <div class="lms-auth-features">
+      <div class="lms-auth-feature"><span>✓</span> Course-wise learning</div>
+      <div class="lms-auth-feature"><span>✓</span> Practice quizzes &amp; results</div>
+      <div class="lms-auth-feature"><span>✓</span> Student progress dashboard</div>
+    </div>
+  </aside>
+  <section class="lms-auth-body">
+    <div class="lms-tabs" role="tablist" aria-label="Sign in or sign up">
+      <button class="tab active" data-tab="signin" type="button">Sign In</button>
+      <button class="tab" data-tab="signup" type="button">Sign Up</button>
+    </div>
+    <div id="notice" class="lms-msg" role="status" aria-live="polite"></div>
+
+    <div id="signin" class="panel active">
+      <h2>Welcome back</h2>
+      <p class="lms-muted" style="margin:0 0 20px;font-size:13px">Apne LMS account mein sign in karein.</p>
+      <form class="lms-auth-form" id="loginForm">
+        <div>
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" type="email" required autocomplete="email" placeholder="student@example.com">
+        </div>
+        <div>
+          <label for="loginPass">Password</label>
+          <div class="lms-pass">
+            <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Your password">
+            <button type="button" data-toggle="loginPass">Show</button>
+          </div>
+        </div>
+        <div class="lms-auth-row">
+          <span>Secure student access</span>
+          <a class="lms-link" href="#" id="forgot">Forgot password?</a>
+        </div>
+        <button class="lms-btn" id="loginBtn" type="submit">Sign In</button>
+      </form>
+      <div class="lms-note">Sign in securely with your registered email and password. Additional sign-in methods can be enabled after provider setup.</div>
+    </div>
+
+    <div id="signup" class="panel">
+      <h2>Create account</h2>
+      <p class="lms-muted" style="margin:0 0 20px;font-size:13px">LMS par apna student account banayein.</p>
+      <form class="lms-auth-form" id="signupForm">
+        <div>
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" required autocomplete="name" placeholder="Your full name">
+        </div>
+        <div>
+          <label for="signupEmail">Email address</label>
+          <input id="signupEmail" type="email" required autocomplete="email" placeholder="student@example.com">
+        </div>
+        <div>
+          <label for="signupPass">Password</label>
+          <div class="lms-pass">
+            <input id="signupPass" type="password" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters">
+            <button type="button" data-toggle="signupPass">Show</button>
+          </div>
+        </div>
+        <div>
+          <label for="confirmPass">Confirm password</label>
+          <input id="confirmPass" type="password" minlength="6" required autocomplete="new-password" placeholder="Repeat password">
+        </div>
+        <label class="lms-check"><input id="terms" type="checkbox" required> I agree to the LMS terms.</label>
+        <button class="lms-btn" id="signupBtn" type="submit">Create Account</button>
+      </form>
+    </div>
+
+    <p class="lms-muted" style="text-align:center;font-size:11px;margin:22px 0 0">AIOU Coaching LMS · Independent student platform</p>
+  </section>
+</section>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./auth.js" defer></script>
-</body></html>
+</body>
+</html>

@@ -82,6 +82,18 @@ end $$;
 - The transcript workflow is not a substitute for human verification. OCR quality and authenticated end-to-end access must be tested with real institutional accounts.
 - Role provisioning is a one-time Supabase Dashboard + SQL bootstrap as documented above. No password or service-role key is embedded in the frontend.
 
+## LMS student directory (read only)
+
+The **LMS Students** page in the CMS workspace reads the separate student LMS Supabase project (`tjfqkawhojobdartjoki`) so staff can see who is registered on the LMS from inside the management workspace.
+
+- The CMS session belongs to the CMS project, so it cannot read LMS data. The page asks the staff member for their own **LMS** account and signs in through a second Supabase client created only for that tab.
+- That LMS session is kept in memory: `persistSession`, `autoRefreshToken` and `detectSessionInUrl` are all disabled, and nothing is written to the CMS database, `localStorage` or `sessionStorage`.
+- The full roster is returned only to LMS `admin` / `teacher` accounts because the LMS project's `profiles_read_self_or_admin` policy and the `public.is_admin()` helper are the authorization boundary. A non-staff LMS account sees nothing beyond its own record.
+- The page is read only. There is no student edit, invite or delete path from the CMS, and no student record is duplicated into the CMS project.
+- If staff need to manage the roster rather than view it, build that inside the LMS project where the matching RLS policies exist; do not widen LMS policies to `anon` to make the CMS read work.
+
+Browser configuration lives in `cms/lms-students-config.js` (publishable key only) and the page logic in `cms/lms-students.js`.
+
 ## Deployment
 
 - Vercel project: `aioucoaching`
