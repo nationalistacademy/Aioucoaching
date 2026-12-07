@@ -638,7 +638,8 @@ input:focus-visible {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
-  .lms-shell { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr) keeps the nowrap nav row from widening the single column. */
+  .lms-shell { grid-template-columns: minmax(0, 1fr); }
   .lms-sidebar {
     position: static;
     min-height: 0;

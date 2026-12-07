@@ -48,9 +48,11 @@ The repository path is a source-management convention. It does not create, publi
 All HTML in this repository carries a glassmorphism surface layer, and UI icons are the site favicon rather than emoji.
 
 - **Blogger page/post fragments** (`p/`, `post/`, `theme/home.html`, root `index.html`) receive `<style id="aiou-glass">` from [scripts/apply-glass.py](../scripts/apply-glass.py). The block is generated from [css/glass-fragment.css](../css/glass-fragment.css) and every selector is prefixed with the fragment's own root (`#fq-top`, `.hiw`, `.aio-post-content`, …) so nothing leaks into the theme. Do not paste the unscoped sheet into a fragment.
+- The root comes from `OVERRIDES`, else from the first container in the file, and the block is inserted inside that element. A fragment with no page container (only a `key-takeaways` note and loose headings) is wrapped in `<div class="aio-glass">` (`WRAP_FILES`) so the layer covers the page instead of tinting the note.
 - **Full documents** (`tools/`, `lms/`, `cms/`, `ui/`, `academic-library/`, …) link [css/glass.css](../css/glass.css) in their `<head>`.
 - The Blogger theme itself gets a small glass block inside `<b:skin>`; theme-level surfaces must stay in the theme, not in page fragments.
-- Only surface, border, blur and depth change. Layout, spacing, typography, colour tokens and behaviour stay with each page or the theme. Dark mode and the `prefers-reduced-motion` / no-`backdrop-filter` fallbacks are part of both sheets.
+- Only surface, border, blur and depth change. Layout, spacing, typography, colour tokens and behaviour stay with each page or the theme. Dark mode (media query and the theme's `.dark-mode` class) and the `prefers-reduced-motion` / no-`backdrop-filter` fallbacks are part of both sheets.
+- Surfaces are targeted by name, not by blanket tag or substring: cards (`[class~="card"]`, `[class$="-card"]`), `.panel`, `.tile`, `.stat`, `.box` and `details[class]`. Tables and loose `.item`/`.q` classes are deliberately left alone, because a radius on a collapsed table clips its grid and those classes mean a list row or a quiz option on the pages that use them.
 - **No emoji as UI icons.** Use `<img class="ico" src="…" alt="" aria-hidden="true">`; [scripts/apply-icons.py](../scripts/apply-icons.py) converts leftover emoji and the old geometric glyphs and leaves arrows and ordinary punctuation alone. Icons need an empty `alt` because the adjacent text already names the action.
 - Both scripts are idempotent and support `--check` for review:
 

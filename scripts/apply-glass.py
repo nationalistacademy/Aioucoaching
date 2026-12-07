@@ -41,8 +41,21 @@ ROOT_TAGS = ("div", "main", "section", "article")
 # the page root, so the scoped layer must attach to the real wrapper.
 OVERRIDES = {
     "index.html": "#hm",
+    "p/aiou-tool-kit.html": "#atk",
     "p/tools.html": ".tp-wrap",
 }
+
+# Fragments with no container around the whole page: only a key-takeaways note
+# and then loose headings and paragraphs. They get a wrapper div so the layer
+# still covers the page instead of tinting just the note.
+WRAP_FILES = {
+    "geo/quick-answer.html",
+    "p/about.html",
+    "p/disclaimer.html",
+    "p/dmca.html",
+    "p/terms.html",
+}
+WRAP_CLASS = "aio-glass"
 
 
 def html_files() -> list[pathlib.Path]:
@@ -100,16 +113,44 @@ def inject_document(path: pathlib.Path, html: str) -> str:
     return f"{insert_at}\n{link}\n" + html[head_close.start():]
 
 
+def root_tag_pattern(selector: str) -> re.Pattern[str] | None:
+    """Match the opening tag that carries the root ``#id`` or ``.class``."""
+    if selector.startswith("#"):
+        attrs = r'\bid="' + re.escape(selector[1:]) + r'"'
+    elif selector.startswith("."):
+        attrs = r'\bclass="[^"]*\b' + re.escape(selector[1:]) + r'\b[^"]*"'
+    else:
+        return None
+    return re.compile(r"<[a-zA-Z][^>]*?" + attrs + r"[^>]*>", re.S)
+
+
+def wrap_fragment(html: str) -> str:
+    if f'class="{WRAP_CLASS}"' in html:
+        return html
+    return f'<div class="{WRAP_CLASS}">\n{html.rstrip()}\n</div>'
+
+
 def inject_fragment(html: str, path: pathlib.Path) -> str:
+    if path.relative_to(ROOT).as_posix() in WRAP_FILES:
+        html = wrap_fragment(html)
     selector = find_root_selector(html, path)
     if not selector:
         return html
     block = scoped_block(selector)
     existing = re.search(rf'<style id="{MARKER_ID}">.*?</style>', html, re.S)
     if existing:
-        # Keep the marker but correct the scope when the computed root changed.
-        return html[: existing.start()] + block + html[existing.end():]
-    match = re.search(r"<(div|main|section|article)\b([^>]*)>", html, re.I)
+        # Drop the old block (and the newline it was inserted with) so it is
+        # re-inserted at the current root when the scope was wrong.
+        start = existing.start()
+        if start > 0 and html[start - 1] == "\n":
+            start -= 1
+        html = html[:start] + html[existing.end():]
+    # Insert inside the root element rather than after the first container in
+    # the file, which can be a note or a bar above the real page.
+    root = root_tag_pattern(selector)
+    match = root.search(html) if root else None
+    if not match:
+        match = re.search(r"<(div|main|section|article)\b([^>]*)>", html, re.I)
     if not match:
         return html
     end = match.end()

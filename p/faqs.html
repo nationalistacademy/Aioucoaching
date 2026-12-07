@@ -434,6 +434,12 @@ body.dark-mode .fq {
 /* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
  * `#fq-top` is replaced with the fragment's own root selector by
  * scripts/apply-glass.py so nothing here leaves the page's own scope.
+ *
+ * Only cards and collapsible FAQ items become translucent surfaces. Tables are
+ * left alone: a radius on a collapsed table clips its grid, and the theme's own
+ * table frame already gives it a surface. Loose `.item`/`.q` classes are not
+ * matched either, because they mean a list row or a quiz option on the pages
+ * that use them.
  */
 
 #fq-top {
@@ -451,15 +457,16 @@ body.dark-mode .fq {
   border-radius: 24px;
 }
 
-/* Translucent surfaces: existing cards, panels and boxes keep their layout,
-   padding and colours; only the surface, border, blur and depth change. */
-#fq-top [class*="card"],
+/* Translucent surfaces: existing cards keep their layout, padding and colours;
+   only the surface, border, blur and depth change. */
+#fq-top [class~="card"],
+#fq-top [class$="-card"],
+#fq-top [class*="-card "],
 #fq-top .panel,
 #fq-top .box,
 #fq-top .stat,
 #fq-top .tile,
-#fq-top details,
-#fq-top table {
+#fq-top details[class] {
   background-color: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
   backdrop-filter: blur(var(--glass-blur)) saturate(148%);
@@ -468,24 +475,26 @@ body.dark-mode .fq {
   border-radius: var(--glass-radius);
 }
 
-#fq-top [class*="card"]:hover,
+#fq-top [class~="card"]:hover,
+#fq-top [class$="-card"]:hover,
+#fq-top [class*="-card "]:hover,
 #fq-top .tile:hover {
   box-shadow: var(--glass-shadow-hover);
 }
 
 /* Nested surfaces stay flat so stacked cards do not blur twice. */
-#fq-top [class*="card"] [class*="card"],
+#fq-top [class~="card"] [class~="card"],
+#fq-top [class~="card"] [class$="-card"],
+#fq-top [class$="-card"] [class~="card"],
+#fq-top [class$="-card"] [class$="-card"],
 #fq-top .panel .panel,
-#fq-top .panel [class*="card"],
-#fq-top [class*="card"] .panel {
+#fq-top .panel [class~="card"],
+#fq-top [class~="card"] .panel {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: var(--glass-bg-strong);
   box-shadow: none;
 }
-
-#fq-top thead th { background-color: rgba(255, 255, 255, .45); }
-#fq-top table { background-color: transparent; box-shadow: none; }
 
 /* Favicon icon used instead of emoji. */
 #fq-top .ico {
@@ -503,28 +512,45 @@ body.dark-mode .fq {
 }
 
 @supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
-  #fq-top [class*="card"],
+  #fq-top [class~="card"],
+  #fq-top [class$="-card"],
+  #fq-top [class*="-card "],
   #fq-top .panel,
   #fq-top .box,
   #fq-top .stat,
   #fq-top .tile,
-  #fq-top details {
+  #fq-top details[class] {
     background-color: var(--glass-bg-strong);
   }
 }
 
+/* Dark mode follows the theme's .dark-mode class as well as the media query,
+   because the Blogger theme toggles the class and leaves the media query alone. */
 @media (prefers-color-scheme: dark) {
   #fq-top {
     --glass-bg: rgba(24, 32, 50, .55);
     --glass-bg-strong: rgba(24, 32, 50, .86);
     --glass-line: rgba(255, 255, 255, .16);
   }
-
-  #fq-top thead th { background-color: rgba(255, 255, 255, .06); }
 }
 
+.dark-mode #fq-top {
+  --glass-bg: rgba(24, 32, 50, .55);
+  --glass-bg-strong: rgba(24, 32, 50, .86);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .6);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .65);
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .22), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .18), transparent 60%);
+}
+
+.dark-mode #fq-top .ico { filter: brightness(0) invert(1); }
+
 @media (prefers-reduced-motion: reduce) {
-  #fq-top [class*="card"] { transition: none !important; }
+  #fq-top [class~="card"],
+  #fq-top [class$="-card"],
+  #fq-top details[class] { transition: none !important; }
 }
 
 @media (max-width: 640px) {

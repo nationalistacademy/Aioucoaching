@@ -4,6 +4,12 @@
 /* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
  * `#aio-matric-guide` is replaced with the fragment's own root selector by
  * scripts/apply-glass.py so nothing here leaves the page's own scope.
+ *
+ * Only cards and collapsible FAQ items become translucent surfaces. Tables are
+ * left alone: a radius on a collapsed table clips its grid, and the theme's own
+ * table frame already gives it a surface. Loose `.item`/`.q` classes are not
+ * matched either, because they mean a list row or a quiz option on the pages
+ * that use them.
  */
 
 #aio-matric-guide {
@@ -21,15 +27,16 @@
   border-radius: 24px;
 }
 
-/* Translucent surfaces: existing cards, panels and boxes keep their layout,
-   padding and colours; only the surface, border, blur and depth change. */
-#aio-matric-guide [class*="card"],
+/* Translucent surfaces: existing cards keep their layout, padding and colours;
+   only the surface, border, blur and depth change. */
+#aio-matric-guide [class~="card"],
+#aio-matric-guide [class$="-card"],
+#aio-matric-guide [class*="-card "],
 #aio-matric-guide .panel,
 #aio-matric-guide .box,
 #aio-matric-guide .stat,
 #aio-matric-guide .tile,
-#aio-matric-guide details,
-#aio-matric-guide table {
+#aio-matric-guide details[class] {
   background-color: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
   backdrop-filter: blur(var(--glass-blur)) saturate(148%);
@@ -38,24 +45,26 @@
   border-radius: var(--glass-radius);
 }
 
-#aio-matric-guide [class*="card"]:hover,
+#aio-matric-guide [class~="card"]:hover,
+#aio-matric-guide [class$="-card"]:hover,
+#aio-matric-guide [class*="-card "]:hover,
 #aio-matric-guide .tile:hover {
   box-shadow: var(--glass-shadow-hover);
 }
 
 /* Nested surfaces stay flat so stacked cards do not blur twice. */
-#aio-matric-guide [class*="card"] [class*="card"],
+#aio-matric-guide [class~="card"] [class~="card"],
+#aio-matric-guide [class~="card"] [class$="-card"],
+#aio-matric-guide [class$="-card"] [class~="card"],
+#aio-matric-guide [class$="-card"] [class$="-card"],
 #aio-matric-guide .panel .panel,
-#aio-matric-guide .panel [class*="card"],
-#aio-matric-guide [class*="card"] .panel {
+#aio-matric-guide .panel [class~="card"],
+#aio-matric-guide [class~="card"] .panel {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background-color: var(--glass-bg-strong);
   box-shadow: none;
 }
-
-#aio-matric-guide thead th { background-color: rgba(255, 255, 255, .45); }
-#aio-matric-guide table { background-color: transparent; box-shadow: none; }
 
 /* Favicon icon used instead of emoji. */
 #aio-matric-guide .ico {
@@ -73,28 +82,45 @@
 }
 
 @supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
-  #aio-matric-guide [class*="card"],
+  #aio-matric-guide [class~="card"],
+  #aio-matric-guide [class$="-card"],
+  #aio-matric-guide [class*="-card "],
   #aio-matric-guide .panel,
   #aio-matric-guide .box,
   #aio-matric-guide .stat,
   #aio-matric-guide .tile,
-  #aio-matric-guide details {
+  #aio-matric-guide details[class] {
     background-color: var(--glass-bg-strong);
   }
 }
 
+/* Dark mode follows the theme's .dark-mode class as well as the media query,
+   because the Blogger theme toggles the class and leaves the media query alone. */
 @media (prefers-color-scheme: dark) {
   #aio-matric-guide {
     --glass-bg: rgba(24, 32, 50, .55);
     --glass-bg-strong: rgba(24, 32, 50, .86);
     --glass-line: rgba(255, 255, 255, .16);
   }
-
-  #aio-matric-guide thead th { background-color: rgba(255, 255, 255, .06); }
 }
 
+.dark-mode #aio-matric-guide {
+  --glass-bg: rgba(24, 32, 50, .55);
+  --glass-bg-strong: rgba(24, 32, 50, .86);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .6);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .65);
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .22), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .18), transparent 60%);
+}
+
+.dark-mode #aio-matric-guide .ico { filter: brightness(0) invert(1); }
+
 @media (prefers-reduced-motion: reduce) {
-  #aio-matric-guide [class*="card"] { transition: none !important; }
+  #aio-matric-guide [class~="card"],
+  #aio-matric-guide [class$="-card"],
+  #aio-matric-guide details[class] { transition: none !important; }
 }
 
 @media (max-width: 640px) {

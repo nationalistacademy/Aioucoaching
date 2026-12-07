@@ -36,18 +36,30 @@
   }
 }
 
+/* The Blogger theme switches dark mode with a .dark-mode class, not with the
+   media query, so follow the class as well. */
+.dark-mode {
+  --glass-bg: rgba(24, 32, 50, .55);
+  --glass-bg-strong: rgba(24, 32, 50, .82);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-line-soft: rgba(255, 255, 255, .07);
+  --glass-ink: #eef2fa;
+  --glass-muted: #a8b3c7;
+  --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .65);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .7);
+}
+
 /* Ambient colour behind the translucent surfaces so the blur has something
-   to refract. Fixed and non-interactive, so it never blocks a tap or scroll. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
+   to refract. It is the body's own background image rather than a negative-z
+   pseudo-element, because pages such as the CMS paint an opaque body and would
+   hide anything behind it. background-color from the page stays underneath. */
+body {
+  background-image:
     radial-gradient(46rem 34rem at 8% -6%, rgba(49, 94, 251, .16), transparent 62%),
     radial-gradient(38rem 30rem at 96% 4%, rgba(32, 184, 166, .16), transparent 60%),
     radial-gradient(42rem 34rem at 60% 106%, rgba(246, 121, 56, .14), transparent 62%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 /* ---------- Surfaces ---------- */
@@ -65,12 +77,10 @@ body::before {
 .course,
 .record,
 .plan,
-.item,
-.q,
 .lesson,
 .lms-question,
-details,
-table {
+.login,
+details[class] {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -83,8 +93,7 @@ table {
 .tile:hover,
 .lms-card:hover,
 .aio-card:hover,
-.course:hover,
-.items .item:hover {
+.course:hover {
   box-shadow: var(--glass-shadow-hover);
 }
 
@@ -113,13 +122,8 @@ table {
   border: 1px solid var(--glass-line);
 }
 
-/* Tables keep a readable surface even inside a glass panel. */
-table { background: transparent; box-shadow: none; }
-thead th { background: rgba(255, 255, 255, .45); }
-
-@media (prefers-color-scheme: dark) {
-  thead th { background: rgba(255, 255, 255, .06); }
-}
+/* Tables are left to each page. A radius on a collapsed table clips its own
+   grid and fights the .table-wrap frame that the CMS already draws. */
 
 /* ---------- Fallback ---------- */
 
@@ -137,11 +141,10 @@ thead th { background: rgba(255, 255, 255, .45); }
   .course,
   .record,
   .plan,
-  .item,
-  .q,
   .lesson,
   .lms-question,
-  details {
+  .login,
+  details[class] {
     background: var(--glass-bg-strong);
   }
 }
@@ -164,6 +167,8 @@ thead th { background: rgba(255, 255, 255, .45); }
   .ico { filter: brightness(0) invert(1); }
 }
 
+.dark-mode .ico { filter: brightness(0) invert(1); }
+
 .ico-sm { width: 1em; height: 1em; }
 
 /* ---------- Motion and small screens ---------- */
@@ -181,5 +186,4 @@ thead th { background: rgba(255, 255, 255, .45); }
 
 @media (max-width: 640px) {
   :root { --glass-blur: 10px; --glass-radius: 16px; }
-  body::before { opacity: .8; }
 }
