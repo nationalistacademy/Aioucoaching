@@ -4,6 +4,117 @@
 .mtm *{box-sizing:border-box}.mtm-hero{padding:25px 0 30px}.mtm-hero h1{font-size:clamp(32px,6vw,54px);margin:0 0 10px}.mtm-hero h1 span{color:var(--p)}.mtm-hero p{color:var(--muted);max-width:760px;font-size:16px}.mtm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.mtm-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer}.mtm-tabs button.active,.mtm-tabs button:hover{background:var(--p);border-color:var(--p);color:#fff}.mtm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.mtm-card{border:1px solid var(--line);border-radius:20px;padding:20px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.06)}.mtm-card h2{font-size:21px;margin:0 0 7px}.mtm-card p{font-size:14px;color:var(--muted)}.mtm-fields{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.mtm label{font-size:12px;font-weight:800;display:block;margin-bottom:5px}.mtm input,.mtm select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}.mtm-action{margin-top:12px;background:var(--p);color:#fff;border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer}.mtm-result{margin-top:12px;padding:12px;border-radius:12px;background:#fff4ed;font-weight:800}.mtm-roadmap{display:grid;gap:9px;margin-top:14px}.mtm-step{padding:13px 15px;border:1px solid var(--line);border-radius:12px}.mtm-step b{color:var(--p)}.mtm-wide{grid-column:1/-1}.mtm-note{margin-top:18px;padding:14px;border-radius:14px;background:#f7f4f1;color:var(--muted);font-size:13px}@media(max-width:700px){.mtm-grid,.mtm-fields{grid-template-columns:1fr}}
 </style>
 <div class="mtm" id="mtm">
+<style id="aiou-glass">
+/* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
+ * The root selector on each line below is substituted by
+ * scripts/apply-glass.py, so nothing here leaves the page's own scope.
+ *
+ * Only cards and collapsible FAQ items become translucent surfaces. Tables are
+ * left alone: a radius on a collapsed table clips its grid, and the theme's own
+ * table frame already gives it a surface. Loose `.item`/`.q` classes are not
+ * matched either, because they mean a list row or a quiz option on the pages
+ * that use them.
+ */
+
+#mtm {
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-bg-strong: rgba(255, 255, 255, .84);
+  --glass-line: rgba(255, 255, 255, .72);
+  --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
+  --glass-blur: 16px;
+  --glass-radius: 20px;
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .14), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .14), transparent 60%),
+    radial-gradient(32rem 24rem at 62% 104%, rgba(246, 121, 56, .12), transparent 62%);
+  border-radius: 24px;
+}
+
+/* Translucent surfaces: existing cards keep their layout, padding and colours;
+   only the surface, border, blur and depth change. */
+#mtm [class~="card"],
+#mtm [class$="-card"],
+#mtm [class*="-card "],
+#mtm .panel,
+#mtm .stat,
+#mtm details[class] {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius);
+}
+
+#mtm [class~="card"]:hover,
+#mtm [class$="-card"]:hover,
+#mtm [class*="-card "]:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Nested surfaces stay flat so stacked cards do not blur twice. */
+#mtm [class~="card"] [class~="card"],
+#mtm [class~="card"] [class$="-card"],
+#mtm [class$="-card"] [class~="card"],
+#mtm [class$="-card"] [class$="-card"],
+#mtm .panel .panel,
+#mtm .panel [class~="card"],
+#mtm [class~="card"] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-bg-strong);
+  box-shadow: none;
+}
+
+/* Favicon icon used instead of emoji. */
+#mtm .ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  opacity: .9;
+  margin-inline-end: .35em;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  #mtm [class~="card"],
+  #mtm [class$="-card"],
+  #mtm [class*="-card "],
+  #mtm .panel,
+  #mtm .stat,
+  #mtm details[class] {
+    background-color: var(--glass-bg-strong);
+  }
+}
+
+/* Dark mode follows the theme's .dark-mode class only. The theme toggles that
+   class and has no prefers-color-scheme rules, so a media query here would
+   darken the cards of a visitor who reads the light theme. */
+.dark-mode #mtm {
+  --glass-bg: rgba(24, 32, 50, .55);
+  --glass-bg-strong: rgba(24, 32, 50, .86);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .6);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .65);
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .22), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .18), transparent 60%);
+}
+
+.dark-mode #mtm .ico { filter: brightness(0) invert(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  #mtm [class~="card"],
+  #mtm [class$="-card"],
+  #mtm details[class] { transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  #mtm { --glass-blur: 10px; --glass-radius: 16px; }
+}
+</style>
 <section class="mtm-hero"><h1>Matric to <span>Master</span> Student Toolkit</h1><p>AIOU students ke liye ek practical utility hub: marks/grade calculator, GPA calculator, study timetable, assignment planner aur level-wise study roadmap. Sab calculations browser mein hoti hain.</p></section>
 <div class="mtm-tabs" aria-label="Toolkit sections"><button class="active" data-show="all">All</button><button data-show="calc">Calculators</button><button data-show="plan">Planning</button><button data-show="road">Roadmap</button></div>
 <div class="mtm-grid">

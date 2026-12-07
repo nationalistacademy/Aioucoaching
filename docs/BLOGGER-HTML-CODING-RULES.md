@@ -43,7 +43,26 @@ The repository path is a source-management convention. It does not create, publi
 - Structured data is optional. It must validate, reflect visible content and avoid duplicating theme output.
 - Do not promise AdSense approval, first-page ranking, marks, admission or results.
 
-## 5. Mandatory pre-publish checklist
+## 5. Glass surfaces and icons
+
+All HTML in this repository carries a glassmorphism surface layer, and UI icons are the site favicon rather than emoji.
+
+- **Blogger page/post fragments** (`p/`, `post/`, `theme/home.html`, root `index.html`) receive `<style id="aiou-glass">` from [scripts/apply-glass.py](../scripts/apply-glass.py). The block is generated from [css/glass-fragment.css](../css/glass-fragment.css) and every selector is prefixed with the fragment's own root (`#fq-top`, `.hiw`, `.aio-post-content`, …) so nothing leaks into the theme. Do not paste the unscoped sheet into a fragment.
+- The root comes from `OVERRIDES`, else from the first container in the file, and the block is inserted inside that element. A fragment with no page container (only a `key-takeaways` note and loose headings) is wrapped in `<div class="aio-glass">` (`WRAP_FILES`) so the layer covers the page instead of tinting the note.
+- **Full documents** (`tools/`, `lms/`, `cms/`, `ui/`, `academic-library/`, …) link [css/glass.css](../css/glass.css) in their `<head>`.
+- The Blogger theme itself gets a small glass block inside `<b:skin>`; theme-level surfaces must stay in the theme, not in page fragments.
+- Only surface, border, blur and depth change. Layout, spacing, typography, colour tokens and behaviour stay with each page or the theme. Dark mode follows the theme's `.dark-mode` class only (the theme has no `prefers-color-scheme` rules, so a media query would darken the cards of a visitor reading the light theme); the `prefers-reduced-motion` and no-`backdrop-filter` fallbacks are part of both sheets.
+- Surfaces are targeted by name, not by blanket tag or substring: cards (`[class~="card"]`, `[class$="-card"]`), `.panel`, `.stat` and `details[class]`. Tables, pills and loose `.item`/`.q` classes are deliberately left alone, because a radius on a collapsed table clips its grid and those classes mean a list row, a quiz option or a badge on the pages that use them.
+- `theme/<snippet>/HTML.html` files are third-party demo snippets kept for reference. Both scripts skip them: they are not AIOU Coaching pages and must not be restyled or rewritten.
+- **No emoji as UI icons.** Use `<img class="ico" src="…" alt="" aria-hidden="true">`; [scripts/apply-icons.py](../scripts/apply-icons.py) converts leftover emoji and the old geometric glyphs and leaves arrows and ordinary punctuation alone. Icons need an empty `alt` because the adjacent text already names the action.
+- Both scripts are idempotent and support `--check` for review:
+
+```bash
+python3 scripts/apply-glass.py --check
+python3 scripts/apply-icons.py --check
+```
+
+## 6. Mandatory pre-publish checklist
 - [ ] File is in the correct `p/` or `post/` location and its filename/slug is correct.
 - [ ] No unresolved `YOUR_NAME`, `YOUR_EMAIL`, `TODO`, `example.com`, dummy links or sample values.
 - [ ] No unsupported claims, fake credentials, fabricated references or misleading promises.

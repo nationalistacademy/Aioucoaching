@@ -208,6 +208,7 @@ select option { background: #1e293b; color: #fff; }
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body>
 
@@ -216,13 +217,13 @@ select option { background: #1e293b; color: #fff; }
 <div class="blob blob-3"></div>
 
 <div class="wrap">
-  <h1>🖼️ AIOU Front Page Generator</h1>
+  <h1><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AIOU Front Page Generator</h1>
   <p class="sub">Fill the form and download your official AIOU assignment cover page instantly.</p>
 
   <div class="grid">
     <!-- Input Form -->
     <div class="glass-card">
-      <h2>📝 Enter Details</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Enter Details</h2>
       
       <label>Course Name</label>
       <input type="text" id="courseName" placeholder="e.g. Business Mathematics" oninput="updatePreview()">
@@ -248,13 +249,13 @@ select option { background: #1e293b; color: #fff; }
       <input type="text" id="semester" placeholder="e.g. Autumn 2026" oninput="updatePreview()">
 
       <button class="btn" onclick="window.print()">
-        <span>🖨️</span> Download / Print PDF
+        <span><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span> Download / Print PDF
       </button>
     </div>
 
     <!-- Live Preview -->
     <div>
-      <h2 style="color: #e2e8f0; margin-bottom: 15px;">👁️ Live Preview</h2>
+      <h2 style="color: #e2e8f0; margin-bottom: 15px;"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Live Preview</h2>
       <div class="preview-container" id="previewArea">
         
         <!-- AIOU Logo -->

@@ -4,52 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AIOU Coaching student dashboard">
-<link rel="stylesheet" href="../css/neumorphic-tools.css">
 <title>AIOU Coaching LMS — Student Dashboard</title>
-<style>
-:root{--bg:#fff;--card:#fff;--text:#171717;--muted:#5f5f5f;--line:#e5e5e5;--brand:#f67938;--soft:#fff1e8;--green:#16834a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 35px #00000008}
-.brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
-.profile{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{font-size:19px;margin:0 0 14px}.stack{display:grid;gap:10px}.record,.course,.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.record{display:flex;align-items:center;justify-content:space-between;gap:12px}.record b,.plan b{display:block}.record small,.plan small{display:block;margin-top:5px}.grade{border-radius:99px;background:var(--soft);color:#a74412;padding:6px 10px;font-size:12px;font-weight:800}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-code{font-size:12px;font-weight:900;color:#b94e18}.course h3{font-size:15px;margin:7px 0}.course p{font-size:13px;color:var(--muted);margin:0 0 8px}.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}.plan-status.done{background:#eaf8ef;color:var(--green)}.empty{padding:18px;border:1px dashed #d6dce5;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}.error{margin-top:14px;padding:13px 15px;background:#fff1f0;color:#a32620;border-radius:12px;font-size:13px;line-height:1.5}.error[hidden]{display:none}
-@media(max-width:780px){.shell{padding:13px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.panel{padding:16px}}
-</style>
-<link rel="stylesheet" href="./glass-ui.css">
-<link rel="stylesheet" href="./dashboard-ui.css">
+<link rel="stylesheet" href="./shell.css">
 <link rel="stylesheet" href="./announcements-ui.css">
+<style>
+.record{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--lms-line);border-radius:14px;padding:14px;background:#fff}
+.record b{display:block}.record small{display:block;margin-top:5px;color:var(--lms-muted)}
+.grade{border-radius:99px;background:#eef3ff;color:#2f4bb5;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.plan{border:1px solid var(--lms-line);border-radius:14px;padding:14px;background:#fff}
+.plan b{display:block}.plan small{display:block;margin-top:5px;color:var(--lms-muted)}
+.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}
+.plan-status.done{background:#eaf8ef;color:#16856a}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.course{border:1px solid var(--lms-line);border-radius:14px;padding:15px;background:#fff}
+.course-code{font-size:12px;font-weight:900;color:#2f4bb5}
+.course h3{font-size:15px;margin:7px 0}
+.course p{font-size:13px;color:var(--lms-muted);margin:0 0 8px}
+.empty{padding:18px;border:1px dashed #dbe2ee;border-radius:14px;color:var(--lms-muted);font-size:13px;line-height:1.6;text-align:center}
+@media(max-width:700px){.catalog{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body>
-<main class="shell lms-dashboard" id="app">
-<aside class="side-rail" aria-label="Student dashboard navigation">
-  <div class="rail-brand"><div class="rail-mark" aria-hidden="true">A</div><div><strong>AIOU COACHING</strong><small>STUDENT LMS</small></div></div>
-  <div class="rail-label">Workspace</div>
-  <nav class="rail-nav">
-    <a href="#overview"><span aria-hidden="true">⌂</span>Overview</a>
-    <a href="#academic-record"><span aria-hidden="true">▤</span>Academic record</a>
-    <a href="#study-planner"><span aria-hidden="true">◷</span>Study planner</a>
-    <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
-    <a href="#announcements"><span aria-hidden="true">◉</span>Announcements</a>
+<div class="lms-shell">
+<aside class="lms-sidebar" aria-label="Student dashboard navigation">
+  <a class="lms-brand" href="./dashboard.html"><span class="lms-brand-mark" aria-hidden="true">A</span><span>AIOU COACHING<small>STUDENT LMS</small></span></a>
+  <nav class="lms-nav" aria-label="Main navigation">
+    <div class="lms-nav-group">
+      <div class="lms-nav-label">WORKSPACE</div>
+      <a class="active" href="#overview" aria-current="page"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Overview</a>
+      <a href="#academic-record"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Academic record</a>
+      <a href="#study-planner"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Study planner</a>
+      <a href="#course-catalog"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Courses</a>
+      <a href="#announcements"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Announcements</a>
+    </div>
   </nav>
-  <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
+  <div class="lms-side-foot">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
-<div class="workspace">
-<div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
-<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
-<section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
-<div class="error" id="error" role="status" hidden></div>
-<section class="stats">
-<div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
-<div class="stat"><span class="muted">Semesters</span><strong id="semesterCount">0</strong></div>
-<div class="stat"><span class="muted">Pending study tasks</span><strong id="taskCount">0</strong></div>
-<div class="stat"><span class="muted">Published notices</span><strong id="announcementStat">—</strong></div>
-</section>
-<section class="grid">
-<div class="panel" id="academic-record"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
-<div class="panel" id="study-planner"><h2>My Study Planner</h2><div class="stack" id="plans"><div class="empty">Loading your study plan…</div></div></div>
-</section>
-<section class="panel" id="course-catalog" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
-</div>
+
+<main class="lms-main" id="app">
+  <div class="lms-empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
+
+  <header class="lms-top" id="overview">
+    <div>
+      <span class="lms-eyebrow">AIOU COACHING · STUDENT PORTAL</span>
+      <h1 id="welcome">Student Dashboard</h1>
+      <p class="lms-muted" id="email"></p>
+      <p class="lms-muted" style="margin:6px 0 0;font-size:13px">Student ID: <b id="studentId">—</b> · Programme: <b id="programme">—</b></p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="lms-pill"><i></i> SECURE SESSION</span>
+      <button class="lms-btn lms-btn-ghost" id="logout" type="button">Logout</button>
+    </div>
+  </header>
+
+  <div class="lms-error" id="error" role="status" hidden></div>
+
+  <section class="lms-panel announcement-panel" id="announcements" style="margin-top:0">
+    <div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div>
+    <div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div>
+  </section>
+
+  <section class="lms-cards">
+    <div class="lms-card"><span>Academic courses</span><strong id="courseCount">0</strong></div>
+    <div class="lms-card"><span>Semesters</span><strong id="semesterCount">0</strong></div>
+    <div class="lms-card"><span>Pending study tasks</span><strong id="taskCount">0</strong></div>
+    <div class="lms-card"><span>Published notices</span><strong id="announcementStat">—</strong></div>
+  </section>
+
+  <section class="lms-grid-2">
+    <div class="lms-panel" id="academic-record"><h2>My academic record</h2><div class="lms-stack" id="records"><div class="lms-empty">Loading your academic record…</div></div></div>
+    <div class="lms-panel" id="study-planner"><h2>My study planner</h2><div class="lms-stack" id="plans"><div class="lms-empty">Loading your study plan…</div></div></div>
+  </section>
+
+  <section class="lms-panel" id="course-catalog">
+    <h2>Explore AIOU courses</h2>
+    <div class="catalog" id="courses"><div class="lms-empty">Loading published courses…</div></div>
+  </section>
+
+  <div class="lms-note">Aapka academic record, semesters aur study plan sirf aapke account se linked data dikhate hain. Record admin/CMS se sync hone ke baad yahan nazar aata hai.</div>
 </main>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./cms-announcements-config.js"></script>
@@ -68,12 +103,11 @@ const showError = message => {
   errorBox.textContent = message;
   errorBox.hidden = false;
 };
-const moneyOrText = value => value == null || value === '' ? '—' : esc(value);
 
 function renderRecords(records, semesters) {
   const box = document.getElementById('records');
   if (!records.length) {
-    box.innerHTML = '<div class="empty">Abhi aapka academic record account ke sath link nahi hua. Admin/CMS se record sync hone ke baad yahan nazar aayega.</div>';
+    box.innerHTML = '<div class="lms-empty">Abhi aapka academic record account ke sath link nahi hua. Admin/CMS se record sync hone ke baad yahan nazar aayega.</div>';
     return;
   }
   const semesterMap = new Map(semesters.map(item => [item.id, item.semester_label]));
@@ -88,7 +122,7 @@ function renderRecords(records, semesters) {
 function renderCourses(courses) {
   const box = document.getElementById('courses');
   if (!courses.length) {
-    box.innerHTML = '<div class="empty">Filhal koi published course available nahi.</div>';
+    box.innerHTML = '<div class="lms-empty">Filhal koi published course available nahi.</div>';
     return;
   }
   box.innerHTML = courses.map(course =>
@@ -102,7 +136,7 @@ function renderCourses(courses) {
 function renderPlans(plans) {
   const box = document.getElementById('plans');
   if (!plans.length) {
-    box.innerHTML = '<div class="empty">Aapka study planner abhi khaali hai.</div>';
+    box.innerHTML = '<div class="lms-empty">Aapka study planner abhi khaali hai.</div>';
     return;
   }
   box.innerHTML = plans.map(plan =>
