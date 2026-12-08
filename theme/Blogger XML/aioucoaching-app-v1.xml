@@ -154,6 +154,8 @@ html.nav-collapsed .nav{width:var(--nav-w-c)}
 html.nav-collapsed .nav .lbl{display:none}
 html.nav-collapsed .nav li a{justify-content:center;padding:10px 0}
 .scrim{display:none}
+.nav-x{display:none;place-items:center;width:40px;height:40px;margin:0 0 10px auto;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--surface);transition:background-color var(--ease),border-color var(--ease)}
+.nav-x:hover{background:var(--bg);border-color:var(--ink)}
 .main-col{flex:1;min-width:0}
 
 /* Tabs */
@@ -250,8 +252,8 @@ html.nav-collapsed .nav li a{justify-content:center;padding:10px 0}
 .cmts{margin-top:24px}
 
 /* Ads */
-.ad{min-height:120px;margin:18px 0;text-align:center;overflow:hidden;border-radius:10px;contain:layout}
-.ad::before{content:"Advertisement";display:block;font-size:11px;opacity:.6}
+.ad{min-height:120px;margin:18px 0;text-align:center;overflow:hidden;border-radius:10px;contain:layout;display:grid;place-items:center;border:1px dashed var(--line);background:var(--surface)}
+.ad::before{content:"Advertisement";display:block;font-size:11px;opacity:.6;letter-spacing:.02em}
 
 /* Footer */
 .ftr{background:var(--navy);color:#dbe3ee;margin-top:20px}
@@ -288,9 +290,12 @@ dialog .row{display:flex;justify-content:space-between;align-items:center;margin
   html.nav-collapsed .nav{width:270px}
   html.nav-collapsed .nav .lbl{display:inline}
   html.nav-collapsed .nav li a{justify-content:flex-start;padding:10px 12px}
+  html.nav-open{overflow:hidden}
   .tabs,.hdr{top:0}
   .tabs{top:var(--hdr)}
-  .srch{flex:1}
+  .hdr .grow{display:none}
+  .srch{flex:1 1 auto}
+  .nav-x{display:inline-grid}
   .brand span{display:none}
   .stats{grid-template-columns:repeat(2,1fr)}
   .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:950;background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;padding:6px 0 calc(4px + env(safe-area-inset-bottom))}
@@ -301,6 +306,7 @@ dialog .row{display:flex;justify-content:space-between;align-items:center;margin
   .ftr{padding-bottom:60px}
   #totop{bottom:70px}
 }
+@media(max-width:700px){#bmBtn,#themeBtn{display:none}.hdr{gap:8px;padding:0 10px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr}.pnav{grid-template-columns:1fr}.pb{font-size:16px}}
 @media(hover:none){.card:hover,.ql a:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -432,6 +438,7 @@ body#layout .section{margin:6px;border-radius:8px}
 <div class='shell'>
   <!-- ============ SIDE NAV (collapsible) ============ -->
   <nav aria-label='Main menu' class='nav' id='nav'>
+    <button aria-label='Close menu' class='nav-x' id='navX' type='button'><svg aria-hidden='true' class='ic'><use href='#i-close'/></svg></button>
     <b:section class='nav-menu' id='nav-menu' maxwidgets='1' showaddelement='no'>
       <b:widget id='LinkList1' locked='true' title='Menu' type='LinkList' version='2' visible='true'>
         <b:widget-settings>
@@ -813,6 +820,7 @@ function toggleNav(){
 }
 ['navBtn','mMenu'].forEach(function(id){var b=$('#'+id);if(b)b.addEventListener('click',toggleNav);});
 var scrim=$('#scrim');if(scrim)scrim.addEventListener('click',function(){h.classList.remove('nav-open');});
+var nx=$('#navX');if(nx)nx.addEventListener('click',function(){h.classList.remove('nav-open');});
 d.addEventListener('keydown',function(e){if(e.key==='Escape'){h.classList.remove('nav-open');var s=$('#sres');if(s)s.classList.remove('on');}});
 
 /* Nav icons + active link */
