@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html b:css='false' b:defaultwidgetversion='2' b:js='true' b:layoutsVersion='3' b:render='true' b:responsive='true' b:templateUrl='https://www.jettheme.com' b:templateVersion='2.9' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'><b:attr name='xmlns' value=''/><b:attr name='xmlns:b' value=''/><b:attr name='xmlns:expr' value=''/><b:attr name='xmlns:data' value=''/><head>
+<html b:css='false' b:defaultwidgetversion='2' b:js='true' b:layoutsVersion='3' b:render='true' b:responsive='true' b:templateUrl='https://www.jettheme.com' b:templateVersion='2.9' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'
+xmlns:xlink='http://www.w3.org/1999/xlink'><b:attr name='xmlns' value=''/><b:attr name='xmlns:b' value=''/><b:attr name='xmlns:expr' value=''/><b:attr name='xmlns:data' value=''/><head>
 <b:include data='blog' name='JetAll-head-content'/>
 <b:if cond='!data:view.isLayoutMode'>
 <b:skin><![CDATA[/*
@@ -719,7 +720,7 @@ margin-bottom: 0 !important;
 }
 @media (min-width: 1200px){
 .container {
-max-width: 1140px;
+max-width: 100%;
 }
 .h1,h1{font-size:$(posts.title.size)}
 .h2,h2{font-size:$(title.h2)}
@@ -728,7 +729,7 @@ max-width: 1140px;
 }
 @media (min-width: 1400px) {
 .container {
-max-width: 1320px;
+max-width: 100%;
 }
 }
 @media (max-width: 991.98px) {
@@ -1179,10 +1180,6 @@ scroll-behavior: auto !important;
 }
 .bg-archive:hover { transform: none; }
 }
-@media (prefers-contrast: more) {
-:root { --glass-bg: rgba(255,255,255,.92); }
-.dark-mode { --glass-bg: rgba(20,20,24,.94); }
-}
 
 /* B14. Responsive */
 @media (max-width: 991.98px) {
@@ -1208,24 +1205,15 @@ body { background: #fff !important; }
 /* AIOUCOACHING_EDITORIAL_UX_V1 — UI UX Pro Max content-first Swiss/editorial system */
 :root{--aio-canvas:#f6f7f9;--aio-surface:#fff;--aio-ink:#202938;--aio-muted:#596579;--aio-line:#e4e8ee;--aio-primary:#b84b16;--aio-primary-strong:#92390f;--aio-brand:#f67938;--aio-link:#92390f;--aio-link-hover:#7d2f0d;--aio-navy:#17243a;--aio-teal:#0d9488;--aio-radius:14px;--aio-shadow:0 2px 12px rgba(23,36,58,.045);--glass-bg:rgba(255,255,255,.96);--glass-bg-soft:rgba(248,250,252,.98);--glass-bg-strong:rgba(255,255,255,.99);--glass-header:rgba(255,255,255,.98);--glass-border:var(--aio-line);--glass-filter:none;--glass-shadow:var(--aio-shadow);--glass-shadow-hover:0 8px 24px rgba(23,36,58,.09);--glass-radius:var(--aio-radius);--glass-radius-sm:11px}
 .dark-mode{--aio-canvas:#101827;--aio-surface:#172337;--aio-ink:#e8edf5;--aio-muted:#b4c0d0;--aio-line:#334155;--aio-primary:#c6531c;--aio-primary-strong:#b84b16;--aio-brand:#ff955d;--aio-link:#ffb184;--aio-link-hover:#ffd1b5;--aio-navy:#0b1422;--aio-teal:#5eead4;--aio-shadow:0 2px 14px rgba(0,0,0,.18);--glass-bg:rgba(23,35,55,.97);--glass-bg-soft:rgba(30,43,64,.98);--glass-bg-strong:rgba(23,35,55,.99);--glass-header:rgba(16,24,39,.98);--glass-border:var(--aio-line);--glass-filter:none;--glass-shadow:var(--aio-shadow);--glass-shadow-hover:0 8px 24px rgba(0,0,0,.28)}
-body{background-image:none!important;background-color:var(--aio-canvas);color:var(--aio-ink);font-size:16px;line-height:1.65}
-#header{background:var(--glass-header)!important;border-bottom:1px solid var(--aio-line);box-shadow:0 4px 16px rgba(23,36,58,.045)}
 #header::before{display:none!important}#header::after{opacity:.32}
 #navbar .navbar-nav>.menu-item>.nav-link{min-height:44px;display:inline-flex;align-items:center;padding:.62rem .82rem;border-radius:10px;font-size:14px;font-weight:650;transition:background-color .18s ease,color .18s ease}
-#navbar .navbar-nav>.menu-item:hover>.nav-link{background:var(--glass-bg-soft);color:var(--aio-primary-strong)}
-#navbar .navbar-nav>.menu-item>.nav-link.active{background:var(--aio-navy);color:#fff}
-#navbar .dropdown-menu,#search-header .dropdown-menu{background:var(--aio-surface)!important;border:1px solid var(--aio-line);border-radius:12px;box-shadow:0 12px 28px rgba(23,36,58,.10);-webkit-backdrop-filter:none;backdrop-filter:none}
-#dark-toggler,#search-toggler,#navbar-toggler{width:42px;height:42px;border-radius:10px;background:var(--aio-surface);border:1px solid var(--aio-line)}
-#dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover{background:var(--aio-primary);color:#fff;transform:none}
-#single-content,#page-content,.bg-archive,#sidebar .widget,.comments,.post-author,.glass,.glass-box,.key-takeaways,.accordion-item{background:var(--aio-surface)!important;border:1px solid var(--aio-line)!important;border-radius:var(--aio-radius)!important;box-shadow:var(--aio-shadow)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#navbar .dropdown-menu,#search-header .dropdown-menu{background:var(--aio-surface)!important;border:1px solid var(--aio-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+#single-content,#page-content,.bg-archive,#sidebar .widget,.comments,.post-author,.glass,.glass-box,.key-takeaways,.accordion-item{background:var(--aio-surface)!important;border:1px solid var(--aio-line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #single-content,#page-content{padding:clamp(18px,3vw,34px)}#sidebar .widget{padding:18px;margin-bottom:18px!important}
-#sidebar .widget-title>span{background:transparent;padding:0 0 8px;border-bottom:2px solid var(--aio-primary)}
-.bg-archive{overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.bg-archive:hover{transform:translateY(-2px);border-color:rgba(246,121,56,.42)!important;box-shadow:var(--glass-shadow-hover)!important}
-.bg-archive .item-thumbnail{overflow:hidden}.bg-archive .item-thumbnail img{transition:transform .25s ease}.bg-archive:hover .item-thumbnail img{transform:scale(1.015)}
-.item-title{color:var(--aio-ink);font-size:1.08rem;line-height:1.4;font-weight:700;letter-spacing:-.015em}.item-title:hover{color:var(--aio-primary-strong)}
-.entry-title{max-width:76ch;margin-inline:auto;color:var(--aio-ink);font-size:clamp(1.8rem,4vw,2.65rem);line-height:1.16;letter-spacing:-.035em;font-weight:750}
-.entry-text{max-width:78ch;margin-inline:auto;color:var(--aio-ink);font-size:17px;line-height:1.78;overflow-wrap:anywhere}.entry-text p{margin:0 0 1.15em}
+.bg-archive{overflow:hidden}
+.item-title{color:var(--aio-ink)}.item-title:hover{color:var(--aio-primary-strong)}
+.entry-title{margin-inline:auto;color:var(--aio-ink)}
+.entry-text{margin-inline:auto;color:var(--aio-ink);overflow-wrap:anywhere}.entry-text p{margin:0 0 1.15em}
 .entry-text h1,.entry-text h2,.entry-text h3,.entry-text h4,.entry-text h5,.entry-text h6{color:var(--aio-ink);line-height:1.25;letter-spacing:-.025em;font-weight:720;padding-top:1.2em;margin:0 0 .62em}
 .entry-text h2{font-size:clamp(1.35rem,2.5vw,1.75rem)}.entry-text h3{font-size:clamp(1.15rem,2vw,1.35rem)}.entry-text h4{font-size:1.08rem}
 .entry-text a{color:var(--aio-link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.entry-text a:hover{color:var(--aio-link-hover);text-decoration-thickness:2px}
@@ -1236,10 +1224,10 @@ body{background-image:none!important;background-color:var(--aio-canvas);color:va
 .entry-text blockquote{margin:1.5rem 0;padding:1rem 1.2rem;border:0;border-inline-start:4px solid var(--aio-primary);border-radius:0 10px 10px 0;background:var(--glass-bg-soft);color:var(--aio-ink);font-size:1.04rem}
 .entry-text pre{padding:1rem;border:1px solid var(--aio-line);border-radius:10px;background:var(--glass-bg-soft);overflow-x:auto;font-size:.9rem}.entry-text code{overflow-wrap:anywhere}
 .entry-text details{margin:0 0 .75rem;padding:.9rem 1rem;border:1px solid var(--aio-line);border-radius:11px;background:var(--aio-surface)}.entry-text details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--aio-ink)}
-.key-takeaways{padding:1.1rem 1.25rem;margin:0 0 1.5rem;border-inline-start:4px solid var(--aio-primary)!important;border-radius:0 11px 11px 0!important;background:var(--glass-bg-soft)!important}.key-takeaways strong{display:block;margin-bottom:.35rem;color:var(--aio-ink)}.key-takeaways p{margin:0}
-#pagination a,.jt-btn-primary,.jt-btn-outline-primary,.jt-btn-light{min-height:42px}.jt-btn-primary{border-radius:10px;box-shadow:none!important;background:var(--aio-primary);border-color:var(--aio-primary)}.jt-btn-primary:hover{background:var(--aio-primary-strong);border-color:var(--aio-primary-strong);transform:translateY(-1px)}
-.form-control{min-height:44px;border:1px solid var(--aio-line)!important;border-radius:10px!important;background:var(--aio-surface)!important;color:var(--aio-ink)!important}.form-control:focus{border-color:var(--aio-primary)!important;box-shadow:0 0 0 3px rgba(246,121,56,.18)!important}
-#footer{background:var(--aio-navy)!important;color:#e8edf5;border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none}#footer a{color:#e8edf5}#socket{background:#0b1422!important;color:#cbd5e1}
+.key-takeaways{padding:1.1rem 1.25rem;margin:0 0 1.5rem;border-inline-start:4px solid var(--aio-primary)!important}.key-takeaways strong{display:block;margin-bottom:.35rem;color:var(--aio-ink)}.key-takeaways p{margin:0}
+#pagination a,.jt-btn-primary,.jt-btn-outline-primary,.jt-btn-light{min-height:42px}.jt-btn-primary{background:var(--aio-primary);border-color:var(--aio-primary)}.jt-btn-primary:hover{background:var(--aio-primary-strong);border-color:var(--aio-primary-strong);transform:translateY(-1px)}
+.form-control{min-height:44px;border:1px solid var(--aio-line)!important;background:var(--aio-surface)!important;color:var(--aio-ink)!important}.form-control:focus{border-color:var(--aio-primary)!important;box-shadow:0 0 0 3px rgba(246,121,56,.18)!important}
+#footer{background:var(--aio-navy)!important;color:#e8edf5;-webkit-backdrop-filter:none;backdrop-filter:none}#footer a{color:#e8edf5}#socket{background:#0b1422!important;color:#cbd5e1}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--aio-primary)!important;outline-offset:3px!important;border-radius:5px}
 body:has(.aio-home) .aio-home{--orange:var(--aio-primary);--orange-dark:var(--aio-primary-strong);--ink:var(--aio-ink);--muted:var(--aio-muted);--line:var(--aio-line);--soft:var(--aio-canvas);--card:var(--aio-surface)}
 body:has(.aio-home) .aio-panel{border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:none}body:has(.aio-home) .aio-btn{min-height:46px;border-radius:10px;box-shadow:none}body:has(.aio-home) .aio-btn:hover{transform:translateY(-1px)}
@@ -1255,10 +1243,8 @@ body:has(.hiw) .hiw-card,body:has(.hiw) .hiw-step,body:has(.hiw) .hiw-price-card
 }
 body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,body:has(.pp) .pp a:hover{color:var(--aio-link-hover)}
 
-@media(max-width:991.98px){#single-content,#page-content{padding:20px}.entry-text{max-width:100%}}
-@media(max-width:575.98px){body{font-size:16px}#single-content,#page-content{padding:15px}.entry-title{font-size:clamp(1.55rem,7vw,2rem)}.entry-text{font-size:16px;line-height:1.72}.entry-text th,.entry-text td{padding:.62rem .7rem}.bg-archive:hover{transform:none}}
+@media(max-width:991.98px){#single-content,#page-content{padding:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.bg-archive:hover,.aio-btn:hover{transform:none!important}.bg-archive:hover .item-thumbnail img{transform:none!important}}
-@media(prefers-contrast:more){:root{--aio-line:#697586}.dark-mode{--aio-line:#9aa7b8}}
 @media print{#header,#sidebar,#footer,#socket,.ad-slot,.glass-cookie,#back-to-top{display:none!important}body{background:#fff!important;color:#111!important}#single-content,#page-content{border:0!important;box-shadow:none!important}.entry-text{max-width:none;color:#111}}
 
 
@@ -1302,6 +1288,167 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 @media(prefers-reduced-motion:reduce){#footer .social-media>a{transition:none}}
 
 /*Your custom CSS is here*/
+
+/* ===== AIOU Premium Port (Plus UI inspired, Phase 2) ===== */
+/* Only tokens that live theme rules below actually read.
+   Dark values react to the theme's real toggle: <html class="dark-mode">,
+   set by #dark-toggler in the AIOU Premium Polish JS. */
+:root{
+  --aio-content-w:1280px;
+}
+/* Capped page measure. The class sits next to Bootstrap .container on the main wrapper.
+   Only cap where Bootstrap would go wider than 1280px, so smaller breakpoints keep their width. */
+@media(min-width:1400px){.aio-container{max-width:var(--aio-content-w)}}
+/* Mobile: full-bleed content (phones) */
+@media(max-width:575.98px){.aio-container{padding-inline:12px}}
+
+/* ===== AIOU Premium Polish (Phase 1) ===== */
+/* Reading progress bar */
+.aio-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:1040;background:linear-gradient(90deg,#f67938,#b84b16);transition:width .1s linear;pointer-events:none}
+/* Sticky header polish */
+#header{transition:box-shadow .2s ease,background .2s ease}
+/* Dark mode: only the tokens the Answer Sheet layer does not set */
+.dark-mode,.dark-mode body{--glass-border:rgba(255,255,255,.12);--jt-heading-color:#f1f4f8;--jt-border-light:rgba(255,255,255,.14)}
+
+/* ===== AIOUCOACHING_ANSWER_SHEET_V2 ===================================
+   Design transformation. The visual idea is a marked assignment sheet:
+   hairline rules carry the structure, one orange pen accent marks what
+   is active or important, corners are paper-sharp, and long-form reading
+   gets a measured column with a marked margin.
+   Palette stays brand-fixed: paper #fff, desk #eef1f5, ink #16233a,
+   rule #d9e0ea, pen #f67938, pen-deep #b0470f.
+   Type: Bricolage Grotesque for headings only (loaded above, latin),
+   system sans for body so Urdu text keeps a local face.
+   ==================================================================== */
+:root{
+  --aio-canvas:#eef1f5;--aio-surface:#fff;--aio-ink:#16233a;--aio-muted:#5a6678;
+  --aio-line:#d9e0ea;--aio-navy:#16233a;--aio-brand:#f67938;
+  --aio-primary:#b0470f;--aio-primary-strong:#8f3a0c;--aio-link:#9c3f0e;--aio-link-hover:#7a3009;
+  --aio-radius:3px;--aio-shadow:none;
+  --glass-bg:#fff;--glass-bg-soft:#f4f6f9;--glass-bg-strong:#fff;--glass-header:#fff;
+  --glass-radius:3px;--glass-radius-sm:3px;--glass-shadow:none;
+  --glass-shadow-hover:0 12px 24px -20px rgba(16,24,38,.65);
+  --aio-disp:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --aio-rule:1px solid var(--aio-line)
+}
+.dark-mode{
+  --aio-canvas:#0c1420;--aio-surface:#131e2e;--aio-ink:#e9eef6;--aio-muted:#a9b6c8;
+  --aio-line:#2b3a50;--aio-navy:#0c1420;--aio-brand:#f67938;
+  --glass-bg:#131e2e;--glass-bg-soft:#172438;--glass-bg-strong:#131e2e;--glass-header:#0c1420;
+  --glass-shadow-hover:0 14px 28px -22px rgba(0,0,0,.9)
+}
+/* Typography: one display family, one neutral reading face.
+   The body rule below uses the :root body selector on purpose. Bootstrap
+   loads after this skin and sets body font size, colour and background at
+   the same specificity, so a plain body rule loses. :root raises the
+   specificity instead of adding !important to every declaration. */
+:root body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:17px;line-height:1.72;color:var(--aio-ink);background-color:var(--aio-canvas);background-image:none!important}
+h1,h2,h3,h4,h5,h6,.entry-title,.item-title,.widget-title,.drawer-title,legend{font-family:var(--aio-disp);font-optical-sizing:auto}
+/* Header: a pen strip over a ruled paper bar */
+#header{border-top:3px solid var(--aio-brand)!important;border-bottom:var(--aio-rule)!important;box-shadow:none!important;background:var(--aio-surface)!important}
+#header.aio-scrolled{box-shadow:0 1px 0 var(--aio-line),0 16px 30px -26px rgba(16,24,38,.85)!important}
+/* Nav: hairline underline, never a pill */
+#navbar .navbar-nav>.menu-item>.nav-link{border-radius:0!important;font-weight:600;letter-spacing:-.01em;box-shadow:inset 0 -3px 0 transparent}
+#navbar .navbar-nav>.menu-item:hover>.nav-link{background:transparent!important;color:var(--aio-ink)!important;box-shadow:inset 0 -3px 0 var(--aio-line)}
+#navbar .navbar-nav>.menu-item>.nav-link.active{background:transparent!important;color:var(--aio-ink)!important;box-shadow:inset 0 -3px 0 var(--aio-brand);font-weight:700}
+#navbar .dropdown-menu,#search-header .dropdown-menu{border-radius:3px;box-shadow:0 18px 34px -22px rgba(16,24,38,.5)}
+/* Square tool buttons */
+#dark-toggler,#search-toggler,#navbar-toggler{width:40px;height:40px;border-radius:3px!important;background:transparent!important;border:1px solid var(--aio-line)!important;color:var(--aio-ink)!important}
+#dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover{background:var(--aio-canvas)!important;border-color:var(--aio-ink)!important;color:var(--aio-ink)!important}
+/* Surfaces: hairline sheets, no soft card shadow */
+#single-content,#page-content,.bg-archive,#sidebar .widget,.comments,.post-author,.glass,.glass-box,.accordion-item{border-radius:3px!important;box-shadow:none!important;border-color:var(--aio-line)!important}
+#single-content,#page-content{background:var(--aio-surface)!important;position:relative}
+/* A pen mark opens every article and page */
+#single-content:before,#page-content:before{content:'';position:absolute;top:0;inset-inline-start:0;width:64px;height:3px;background:var(--aio-brand)}
+.entry-title{max-width:64ch;font-size:clamp(1.95rem,4.6vw,2.85rem);line-height:1.04;letter-spacing:-.038em;font-weight:800;padding-top:1.35rem}
+.entry-meta{font-size:13.5px;line-height:1.6}
+/* Reading column with a marked margin */
+.entry-text{max-width:70ch;font-size:17.5px;line-height:1.78}
+.entry-text h2{margin:2em 0 .6em;padding-top:.7em;border-top:var(--aio-rule);font-size:clamp(1.35rem,2.4vw,1.7rem);line-height:1.15;letter-spacing:-.03em}
+.entry-text h3{margin:1.55em 0 .5em;padding-top:0;font-size:clamp(1.12rem,1.9vw,1.3rem);letter-spacing:-.02em}
+.entry-text h2:first-child,.entry-text h3:first-child{margin-top:0;padding-top:0;border-top:0}
+.entry-text blockquote{border-radius:0;border-inline-start-width:4px;border-inline-start-color:var(--aio-brand);background:var(--aio-canvas)}
+.entry-text table{border-radius:2px}
+.entry-text th{background:var(--aio-canvas)}
+.entry-text a{text-decoration-color:rgba(176,71,15,.4);text-decoration-thickness:1px;text-underline-offset:3px}
+.entry-text a:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}
+@media(min-width:992px){.entry-text{padding-inline-start:28px;border-inline-start:var(--aio-rule)}}
+/* Index cards: hairline frames, pen underline on hover, no lift */
+.bg-archive{background:var(--aio-surface);transition:border-color .18s ease,box-shadow .18s ease}
+.bg-archive .item-thumbnail{aspect-ratio:16/9;overflow:hidden;background:var(--aio-canvas)}
+.bg-archive .item-thumbnail img{display:block;width:100%;height:100%;object-fit:cover}
+/* Related posts build the same .bg-archive card, but their script puts a
+   Bootstrap .ratio-21x9 anchor inside it. The helper padding would leave a
+   bare strip under the 16:9 frame, so drop it and fill the frame. */
+.bg-archive .item-thumbnail>.ratio{--bs-aspect-ratio:0;height:100%!important}
+.bg-archive.shadow-sm{box-shadow:none!important}
+.bg-archive:hover,.bg-archive.shadow-sm:hover{transform:none!important;border-color:var(--aio-ink)!important;box-shadow:var(--glass-shadow-hover)!important}
+.bg-archive:hover .item-thumbnail img{transform:none!important}
+.item-title{font-size:1.06rem;line-height:1.32;letter-spacing:-.02em;font-weight:700}
+.bg-archive:hover .item-title{text-decoration:underline;text-decoration-color:var(--aio-brand);text-decoration-thickness:2px;text-underline-offset:3px}
+.item-tag{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--aio-muted)!important}
+.item-tag:before{content:'';display:inline-block;width:6px;height:6px;margin-inline-end:7px;vertical-align:2px;background:var(--aio-brand)}
+.item-snippet{font-size:14.5px;line-height:1.62;color:var(--aio-muted)}
+.item-meta{font-size:12.5px}
+/* Section headings, in the sidebar and in the page column: a short pen mark
+   under the label. This replaces the pill the base theme draws in #main. */
+#main .widget-title,#sidebar .widget-title{position:relative;font-size:14px!important;text-transform:none;letter-spacing:-.01em;font-weight:700;padding-bottom:.5rem}
+#main .widget-title>span,#sidebar .widget-title>span{display:inline;padding:0;border-radius:0;border-bottom:0!important;background:transparent!important}
+#main .widget-title:before,#sidebar .widget-title:before{display:none!important}
+#main .widget-title:after,#sidebar .widget-title:after{content:'';position:absolute;inset-inline-start:0;bottom:-1px;width:44px;height:2px;background:var(--aio-brand)}
+/* Sidebar lists read as an index, not as default browser links */
+#sidebar .widget a:not(.chip){color:var(--aio-ink);text-decoration:none;border-bottom:1px solid transparent}
+#sidebar .widget a:not(.chip):hover{color:var(--aio-primary-strong);border-bottom-color:var(--aio-brand)}
+#sidebar .widget{padding:18px}
+/* TOC as a printed index */
+.aio-toc{margin:0 0 2rem;padding:0;border:0;border-top:2px solid var(--aio-ink);border-bottom:var(--aio-rule);border-radius:0;background:transparent}
+.aio-toc-title{padding:.85rem 0 .35rem;font-size:13px;font-weight:700;letter-spacing:.01em;text-transform:none;color:var(--aio-muted)}
+.aio-toc ol{margin:0;padding:0;list-style:none;counter-reset:aio-toc}
+.aio-toc li{counter-increment:aio-toc;display:flex;gap:12px;margin:0;padding:.45rem 0;border-top:var(--aio-rule);font-size:14.5px;line-height:1.5}
+.aio-toc li:before{content:counter(aio-toc,decimal-leading-zero);min-width:20px;padding-top:2px;font-family:var(--aio-disp);font-size:12.5px;font-weight:700;color:var(--aio-brand)}
+.aio-toc a{color:var(--aio-ink)}
+.aio-toc a:hover{color:var(--aio-primary-strong);text-decoration:underline;text-decoration-color:var(--aio-brand);text-decoration-thickness:2px}
+/* Share bar */
+.aio-share{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0;padding:16px 0 0;border-top:var(--aio-rule);border-bottom:0}
+.aio-share a{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:3px;border:1px solid var(--aio-line);font-size:13px;font-weight:600;color:inherit;text-decoration:none}
+.aio-share a:hover{border-color:var(--aio-ink);color:var(--aio-ink);background:var(--aio-canvas)}
+/* Controls: sharp paper edges */
+.jt-btn-primary,.jt-btn-outline-primary,.jt-btn-light,#pagination a,.entry-tag .btn,.form-control,#footer .follow-by-email .input-group>.btn{border-radius:3px!important}
+.jt-btn-primary{box-shadow:none!important}
+/* Buttons: Bootstrap 5.1 paints .btn with plain declarations and loads after
+   this skin, so the theme's button colours never showed. The .btn prefix in
+   these selectors lifts them above Bootstrap's .btn rule without !important. */
+.btn.jt-btn-primary{background-color:var(--aio-primary);border-color:var(--aio-primary);color:#fff}
+.btn.jt-btn-primary:hover,.btn.jt-btn-primary:focus-visible{background-color:var(--aio-primary-strong);border-color:var(--aio-primary-strong);color:#fff}
+.btn.jt-btn-outline-primary{background-color:transparent;border-color:var(--aio-primary);color:var(--aio-primary)}
+.btn.jt-btn-outline-primary:hover,.btn.jt-btn-outline-primary:focus-visible{background-color:var(--aio-primary);border-color:var(--aio-primary);color:#fff}
+.btn.jt-btn-light{background-color:var(--aio-canvas);border-color:var(--aio-line);color:var(--aio-ink)}
+.btn.jt-btn-light:hover,.btn.jt-btn-light:focus-visible{background-color:var(--aio-surface);border-color:var(--aio-ink);color:var(--aio-ink)}
+.key-takeaways{border-radius:0 3px 3px 0!important;background:var(--aio-canvas)!important}
+/* Footer mirrors the top pen rule */
+#footer{border-top:3px solid var(--aio-brand)}
+/* Reading progress is a pen stroke */
+.aio-progress{height:2px;background:var(--aio-brand)}
+::selection{background:rgba(246,121,56,.26)}
+/* Dark surfaces */
+.dark-mode #single-content,.dark-mode #page-content{background:var(--aio-surface)!important;border-color:var(--aio-line)!important}
+.dark-mode .entry-text{color:var(--aio-ink)}
+.dark-mode .entry-text th{background:#172438}
+.dark-mode .entry-text blockquote{background:#172438}
+/* Phones */
+/* Phones: full-bleed sheets, but text keeps a readable inset */
+@media(max-width:575.98px){
+  :root body{font-size:17px}
+  #single-content,#page-content{padding:18px 16px!important}
+  .entry-title{font-size:clamp(1.7rem,7.4vw,2.1rem);letter-spacing:-.03em;padding-top:1.15rem}
+  .entry-text{font-size:17px;line-height:1.75;padding:0!important;border-inline-start:0}
+  .entry-text table{font-size:15px}
+  .entry-text th,.entry-text td{min-width:0;padding:.5rem;overflow-wrap:break-word;hyphens:auto}
+  .aio-toc li{font-size:14px}
+}
+/* High-contrast mode: stronger hairlines. Must come after the tokens above. */
+@media(prefers-contrast:more){:root{--aio-line:#697586}.dark-mode{--aio-line:#9aa7b8}}
+@media(prefers-reduced-motion:reduce){.bg-archive,.bg-archive .item-thumbnail img{transition:none!important}}
 
 ]]></b:skin>
 </b:if>
@@ -1494,6 +1641,8 @@ width: 50%;
 <!-- Schema: Organization / EducationalOrganization entity (homepage). Add your social URLs to sameAs. -->
 <script type='application/ld+json'>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:[&quot;Organization&quot;,&quot;EducationalOrganization&quot;],&quot;name&quot;:&quot;<data:blog.title.jsonEscaped/>&quot;,&quot;url&quot;:&quot;<data:blog.canonicalHomepageUrl/>&quot;,&quot;description&quot;:&quot;Independent coaching, solved-assignment guidance and study resources for AIOU students. Not affiliated with Allama Iqbal Open University.&quot;,&quot;areaServed&quot;:&quot;PK&quot;,&quot;knowsAbout&quot;:[&quot;Allama Iqbal Open University&quot;,&quot;AIOU admissions&quot;,&quot;AIOU assignments&quot;,&quot;Distance learning in Pakistan&quot;]<b:if cond='data:skin.vars.logo'>,&quot;logo&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;url&quot;:&quot;<data:skin.vars.logo/>&quot;}</b:if>}</script>
 </b:if>
+<link href='https://fonts.gstatic.com' rel='preconnect' crossorigin='anonymous'/>
+<link href='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&amp;display=swap' rel='stylesheet'/>
 <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css' media='print' onload='if(media!=&quot;all&quot;)media=&quot;all&quot;' rel='stylesheet'/><noscript><link href='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css' rel='stylesheet'/></noscript>
 </b:includable>
 </b:defaultmarkup>
@@ -1627,7 +1776,7 @@ width: 50%;
 
 <!-- ============ MAIN CONTENT (semantic <main>) ============ -->
 <main id='primary'>
-<div class='container px-0'>
+<div class='container aio-container px-0'>
 <div class='d-lg-flex' id='main-content'>
 <div class='col-lg-8 px-3' id='main'>
 <b:if cond='data:view.isMultipleItems and !data:view.isError or !data:numPosts == 0'><b:with value='data:view.isHomepage ? &quot;Homepage &quot; + data:blog.title : data:blog.pageName ? data:blog.pageName : &quot;Latest Posts&quot;' var='auto_heading'><h1 class='d-none'><data:auto_heading/></h1></b:with></b:if>
@@ -2746,7 +2895,7 @@ width: 50%;
       </b:if>
       <b:if cond='data:title not contains &quot;#Dark&quot;'>
       <div class='d-flex align-self-stretch align-items-center ps-1' id='dark-header'>
-        <label aria-label='Toggle Dark Mode' class='p-2 jt-icon-center' id='dark-toggler'><svg aria-hidden='true' class='jt-icon'><use class='icon-light' xlink:href='#i-moon'/><use class='icon-dark' xlink:href='#i-sun'/></svg></label>
+        <button aria-label='Toggle Dark Mode' aria-pressed='false' class='p-2 jt-icon-center' id='dark-toggler' type='button'><svg aria-hidden='true' class='jt-icon'><use class='icon-light' xlink:href='#i-moon'/><use class='icon-dark' xlink:href='#i-sun'/></svg></button>
       </div>
       </b:if>
       <b:if cond='data:title not contains &quot;#Search&quot;'>
@@ -3693,7 +3842,7 @@ function jtCallback(){
 .logo-wrap a:hover img,a.navbar-brand:hover img{transform:scale(1.04)}
  
 /* round icon buttons */
-#dark-toggler,#search-toggler,#navbar-toggler{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));cursor:pointer;transition:background-color .2s,color .2s,transform .2s}
+#dark-toggler,#search-toggler,#navbar-toggler{padding:0;font:inherit;color:inherit;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));cursor:pointer;transition:background-color .2s,color .2s,transform .2s}
 #dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover{background:var(--jt-primary,#f67938);color:#fff;transform:translateY(-1px)}
  
 /* menu icon + badge */
@@ -3880,6 +4029,101 @@ function jtCallback(){
 })(window);
 /*]]>*/</script>
 <!-- End AIOUCOACHING_SUPABASE_BRIDGE -->
+
+<!-- AIOU Premium Polish JS -->
+<script>
+//<![CDATA[
+(function () {
+  // Dark mode: the theme paints dark via <html class="dark-mode"> and remembers localStorage 'theme'.
+  var root = document.documentElement;
+  var toggler = document.getElementById('dark-toggler');
+  function isDark() { return root.classList.contains('dark-mode'); }
+  function setDark(on) {
+    root.classList.toggle('dark-mode', on);
+    if (toggler) toggler.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try { localStorage.setItem('theme', on ? 'dark' : 'light'); } catch (e) {}
+  }
+  if (toggler) {
+    toggler.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
+    toggler.addEventListener('click', function () { setDark(!isDark()); });
+  }
+
+  // Reading progress bar
+  var bar = document.createElement('div');
+  bar.className = 'aio-progress';
+  document.body.appendChild(bar);
+  function updateProgress() {
+    var h = document.documentElement;
+    var scrolled = h.scrollTop || document.body.scrollTop;
+    var total = (h.scrollHeight - h.clientHeight) || 1;
+    bar.style.width = Math.min(100, (scrolled / total) * 100) + '%';
+  }
+  // Sticky header shadow + auto-hide on scroll down (premium)
+  var header = document.getElementById('header');
+  var lastY = 0;
+  function updateHeader() {
+    if (!header) return;
+    var y = window.scrollY || 0;
+    if (y > 8) header.classList.add('aio-scrolled'); else header.classList.remove('aio-scrolled');
+    if (y > 120 && y > lastY) header.classList.add('aio-hidden'); else header.classList.remove('aio-hidden');
+    lastY = y;
+  }
+  window.addEventListener('scroll', function () { updateProgress(); updateHeader(); }, { passive: true });
+  updateProgress(); updateHeader();
+
+  // Auto-build in-post TOC from h2/h3 inside .entry-text
+  function buildToc() {
+    var entry = document.querySelector('.entry-text');
+    if (!entry) return;
+    var headings = entry.querySelectorAll('h2, h3');
+    if (headings.length < 3) return;
+    var toc = document.createElement('nav');
+    toc.className = 'aio-toc';
+    toc.setAttribute('aria-label', 'Table of contents');
+    var title = document.createElement('div');
+    title.className = 'aio-toc-title';
+    title.textContent = 'On this page';
+    toc.appendChild(title);
+    var ol = document.createElement('ol');
+    headings.forEach(function (h, i) {
+      if (!h.id) h.id = 'sec-' + i;
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      li.appendChild(a);
+      ol.appendChild(li);
+    });
+    toc.appendChild(ol);
+    var target = document.querySelector('#toc-post') || entry.parentNode;
+    if (target && target !== entry) target.insertBefore(toc, target.firstChild);
+    else entry.insertBefore(toc, entry.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildToc);
+  else buildToc();
+
+  // Share bar after .entry-text
+  function buildShare() {
+    var entry = document.querySelector('.entry-text');
+    if (!entry || entry.querySelector('.aio-share')) return;
+    var url = encodeURIComponent(window.location.href);
+    var title = encodeURIComponent(document.title);
+    var bar2 = document.createElement('div');
+    bar2.className = 'aio-share';
+    bar2.innerHTML =
+      '<span style="align-self:center;font-size:13px;font-weight:600;opacity:.7">Share:</span>' +
+      '<a href="https://wa.me/?text=' + title + '%20' + url + '" target="_blank" rel="noopener">WhatsApp</a>' +
+      '<a href="https://www.facebook.com/sharer/sharer.php?u=' + url + '" target="_blank" rel="noopener">Facebook</a>' +
+      '<a href="https://twitter.com/intent/tweet?url=' + url + '&text=' + title + '" target="_blank" rel="noopener">X</a>' +
+      '<a href="mailto:?subject=' + title + '&body=' + url + '">Email</a>';
+    entry.parentNode.insertBefore(bar2, entry.nextSibling);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildShare);
+  else buildShare();
+})();
+//]]>
+</script>
+<!-- End AIOU Premium Polish JS -->
 
 <b:if cond='!data:view.isPreview'>&lt;textarea disabled readonly id=&quot;element-b&quot; style=&quot;display:none&quot;&gt;&lt;style&gt;/*</b:if></body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>
 &lt;/body&gt;</b:if>
