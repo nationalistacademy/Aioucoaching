@@ -55,7 +55,7 @@
 <script src="./supabase-config.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
-const supabase = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
+const supabaseClient = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
   ? window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
       auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
     })
@@ -133,9 +133,9 @@ async function initializeDashboard() {
   const loading = document.getElementById('loadingState');
   app.hidden = false;
   try {
-    if (!supabase) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
+    if (!supabaseClient) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
     const authResult = await Promise.race([
-      supabase.auth.getUser(),
+      supabaseClient.auth.getUser(),
       new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase se response nahi mila. Page refresh karke dobara try karein.')), 12000))
     ]);
     if (authResult.error || !authResult.data.user) {
@@ -146,12 +146,12 @@ async function initializeDashboard() {
     window.AIOU_CURRENT_USER = user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
     const [profileRes, semesterRes, recordRes, planRes, courseRes, enrollmentRes] = await Promise.all([
-      supabase.from('profiles').select('full_name,student_id,programme,role,password_changed_at').eq('id', user.id).maybeSingle(),
-      supabase.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
-      supabase.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published', true).order('course_title', { ascending: true }).limit(12),
-      supabase.from('enrollments').select('course_id,courses(id,title,course_code)').eq('student_id', user.id).eq('status', 'active')
+      supabaseClient.from('profiles').select('full_name,student_id,programme,role,password_changed_at').eq('id', user.id).maybeSingle(),
+      supabaseClient.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabaseClient.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabaseClient.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
+      supabaseClient.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published', true).order('course_title', { ascending: true }).limit(12),
+      supabaseClient.from('enrollments').select('course_id,courses(id,title,course_code)').eq('student_id', user.id).eq('status', 'active')
     ]);
     // Defense-in-depth: imported students must change their temp password first.
     // Reuses the profile already fetched above (no duplicate query).
@@ -162,7 +162,7 @@ async function initializeDashboard() {
       let healed = false;
       try {
         if (sessionStorage.getItem('aiou_pw_changed_pending') === '1') {
-          const { error: healErr } = await supabase
+          const { error: healErr } = await supabaseClient
             .from('profiles')
             .update({ password_changed_at: new Date().toISOString() })
             .eq('id', user.id);
@@ -216,8 +216,8 @@ async function initializeDashboard() {
   }
 }
 
-if (supabase) {
-  supabase.auth.onAuthStateChange(event => {
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_OUT') window.location.replace('./signin-signup.html');
   });
 }
@@ -244,9 +244,9 @@ logoutButton.addEventListener('click', async () => {
   };
 
   try {
-    if (!supabase) throw new Error('Login service load nahi hui.');
+    if (!supabaseClient) throw new Error('Login service load nahi hui.');
 
-    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
     if (error) {
       console.warn('Supabase local sign-out returned an error; clearing this browser session:', error);
       clearLocalAuth();
