@@ -60,7 +60,7 @@ The existing CMS README identifies a dedicated Supabase project and a Vercel pro
 - Never put a service-role or secret key in `NEXT_PUBLIC_*`, HTML, JavaScript, or committed files.
 - Use environment placeholders only. Never commit live keys, passwords, learner records, or private documents.
 - Use real testimonials only with permission; otherwise omit testimonials.
-- Do not invent fees, contact numbers, tutor credentials, outcomes, or official affiliation. The service is independent and is not affiliated with AIOU.
+- Do not invent fees, contact numbers, tutor credentials, outcomes, or official affiliation. The service is independent and is not affiliated with any university.
 
 ## Free-only release checklist
 

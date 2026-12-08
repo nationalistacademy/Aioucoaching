@@ -48,7 +48,7 @@ Use only for genuine questions and answers visible on the page. Check Google's c
     "name": "Is AIOU Coaching an official AIOU website?",
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. AIOU Coaching is an independent study-support project and is not affiliated with Allama Iqbal Open University."
+      "text": "No. AIOU Coaching is an independent study-support project and is not affiliated with any university."
     }
   }]
 }

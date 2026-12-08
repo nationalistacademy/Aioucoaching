@@ -108,7 +108,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:v
 <p class="muted" id="status" aria-live="polite"></p>
 ${sections}
 <footer><b>Linking policy:</b> Standalone pages carry an "All pages" footer link back to this directory. Blogger body-fragment sources (<code>p/</code>, <code>post/</code>, <code>posts/</code>, <code>geo/</code>, <code>workshop/</code>) are listed here but keep their Blogger-safe absolute links because relative paths resolve against Blogger, not this repository.<br>
-AIOU Coaching is an independent study-support project, not affiliated with or endorsed by Allama Iqbal Open University. <a href="p/disclaimer.html">Disclaimer source</a> · <a href="p/privacy.html">Privacy source</a> · <a href="docs/REPO-STRUCTURE.md">Repository structure</a></footer>
+AIOU Coaching is an independent study-support project, not affiliated with or endorsed by any university. <a href="p/disclaimer.html">Disclaimer source</a> · <a href="p/privacy.html">Privacy source</a> · <a href="docs/REPO-STRUCTURE.md">Repository structure</a></footer>
 </main><script>
 (function(){var input=document.getElementById('filter'),status=document.getElementById('status'),items=[].slice.call(document.querySelectorAll('li[data-name]')),sections=[].slice.call(document.querySelectorAll('main section'));
 function run(){var q=input.value.trim().toLowerCase(),shown=0;items.forEach(function(li){var hit=!q||li.getAttribute('data-name').indexOf(q)>-1;li.hidden=!hit;if(hit)shown++;});sections.forEach(function(s){var any=[].slice.call(s.querySelectorAll('li[data-name]')).some(function(li){return !li.hidden});s.hidden=!any;});status.textContent=q?shown+' matching page'+(shown===1?'':'s'):'';}
@@ -119,7 +119,7 @@ console.log(`site-directory.html written with ${count} pages`);
 
 /* ---------- footer injection ---------- */
 const footerFor = prefix => `<footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
-<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
+<p style="margin:0 0 6px">AIOU Coaching (All-in-One University) · Independent study support · Not affiliated with any university.</p>
 <p style="margin:0"><a href="${prefix}site-directory.html" style="color:#075f9e">All pages</a> · <a href="${prefix}app/index.html" style="color:#075f9e">Study App</a> · <a href="${prefix}academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="${prefix}academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="${prefix}tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
 </footer>`;
 

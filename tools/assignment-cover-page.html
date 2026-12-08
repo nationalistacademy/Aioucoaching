@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <link rel="stylesheet" href="../css/neumorphic-tools.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -58,11 +59,11 @@
       <div><label for="c-id">Student ID</label><input type="text" id="c-id" value="0001189718"></div>
       <div><label for="c-prog">Programme</label><select id="c-prog"><option>BBA</option><option>BS</option><option>ADC</option><option>ADA</option><option>B.Com</option><option>MBA</option><option value="custom">Custom...</option></select></div>
       <div id="c-progbox" style="display:none"><label for="c-progc">Custom Programme</label><input type="text" id="c-progc" placeholder="e.g. BS Economics"></div>
-      <div><label for="c-code">Course Code</label><input type="text" id="c-code" value="AIOU 0402"></div>
+      <div><label for="c-code">Course Code</label><input type="text" id="c-code" value="" placeholder="e.g. 0402"></div>
       <div><label for="c-title">Course Title</label><input type="text" id="c-title" value="Economics"></div>
       <div><label class="acp-chk"><input type="checkbox" id="c-asg"> Assignment No. row</label><input type="text" id="c-asgv" value="Assignment No. 1"></div>
       <div><label class="acp-chk"><input type="checkbox" id="c-tut"> Tutor row</label><input type="text" id="c-tutv" placeholder="Tutor name"></div>
-      <div class="full"><label for="c-uni">University Line</label><input type="text" id="c-uni" value="(Allama Iqbal Open University)"></div>
+      <div class="full"><label for="c-uni">University Line</label><input type="text" id="c-uni" value="" placeholder="e.g. Virtual University of Pakistan" list="c-uniOptions" autocomplete="off"><datalist id="c-uniOptions"><option>Allama Iqbal Open University</option><option>Virtual University of Pakistan</option><option>University of the Punjab</option><option>University of Karachi</option><option>Quaid-i-Azam University</option><option>Bahauddin Zakariya University</option><option>Islamia University Bahawalpur</option><option>University of Sargodha</option><option>University of Peshawar</option><option>University of Sindh</option><option>COMSATS University Islamabad</option><option>NUST</option><option>Air University</option><option>Bahria University</option><option>Iqra University</option><option>SZABIST</option><option>Riphah International University</option><option>University of Management and Technology</option></datalist></div>
       <div><label for="c-semt">Semester</label><select id="c-semt"><option>Autumn</option><option>Spring</option></select></div>
       <div><label for="c-year">Year</label><input type="text" id="c-year" maxlength="4" value="2026"></div>
       <div><label class="acp-chk"><input type="checkbox" id="c-showsem" checked> Show semester line</label></div>

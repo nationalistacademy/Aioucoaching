@@ -118,7 +118,7 @@ const log=m=>{$('log').classList.add('on');$('log').textContent+=(m+'\n')};
 const st=(m,e)=>{$('st').textContent=m;$('st').className=e?'e':''};
 
 /* AI */
-const SYS=`You are an expert content formatter for "${BRAND}", a Pakistani education blog (AIOU = Allama Iqbal Open University: solved assignments, guess papers, coaching).
+const SYS=`You are an expert content formatter for "${BRAND}", a Pakistani education blog (AIOU = All-in-One University: assignment, research and project coaching).
 Return ONLY valid JSON (no markdown, no backticks) with this schema. Never invent URLs or dates you don't know; leave a1/a2 empty if unknown.
 {"title":"SEO title 30-60 chars","primaryKw":"","secondaryKw":"comma separated","session":"Spring 2026","program":"","type":"Solved Assignments","metaDesc":"120-155 chars incl. primary keyword","slug":"url-slug","infoText":"green callout Roman Urdu","noteText":"yellow callout Roman Urdu","tipText":"orange callout Roman Urdu","courses":[{"code":"","book":"","a1":"","a2":""}],"deadlines":[{"label":"Assignment 1","date":""}],"faqs":[{"q":"","a":""}],"links":[{"label":"📘 Books","url":"${SITE}/"}],"whatsapp":"923702388998","waMsg":"Assalamualaikum...","socialTeaser":"🎓 AIOU... Free PDF!"}`;
 const OSYS=`You are an OSINT & SEO research analyst for ${BRAND} (Pakistan, AIOU students). You have NO live web access: use only your knowledge, say when unsure, never invent URLs, statistics or dates. Return ONLY JSON:
@@ -222,7 +222,7 @@ if(!v('homeUrl'))$('homeUrl').value=SITE+'/';if(!v('pubDate'))$('pubDate').value
 score();links();
 </script><script src="../js/pwa.js" defer></script>
 <footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
-<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
+<p style="margin:0 0 6px">AIOU Coaching (All-in-One University) · Independent study support · Not affiliated with any university.</p>
 <p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
 </footer>
 </body></html>

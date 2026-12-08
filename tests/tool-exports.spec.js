@@ -156,6 +156,36 @@ test('guess paper exports editable Word file and PDF with the added question', a
   await pdfDownload(page, () => page.locator('#ag-bPdf').click());
 });
 
+// Urdu is the default medium. The Word export used to lose its charset meta when
+// the document's only <meta charset> was moved, so Urdu opened as mojibake in
+// Word; PDF/JPG go through html2canvas and were never charset dependent, but a
+// broken export path would stop the download.
+test('guess paper Urdu export keeps charset meta and Urdu text, and triggers PDF/JPG downloads', async ({ page }) => {
+  const university = 'وفاقی اردو یونیورسٹی اسلام آباد';
+  const course = 'معاشیات (402)';
+  const question = 'اردو سوال کا متن QA';
+
+  await page.goto('/tools/guess-paper.html');
+  await page.locator('#ag-univ').fill(university);
+  await page.locator('#ag-course').fill(course);
+  await page.locator('#ag-qText').fill(question);
+  await page.locator('#ag-addBtn').click();
+
+  // The paper heading must carry the Urdu university, not a hardcoded default.
+  await expect(page.locator('#ag-pUniv')).toHaveText(university);
+
+  const word = await downloadFrom(page, () => page.locator('#ag-bWord').click());
+  const html = await wordHtml(word);
+  expect(html).toContain('<meta charset="utf-8">');
+  expect(html).toContain(university);
+  expect(html).toContain(course);
+  expect(html).toContain(question);
+  expect(html).toMatch(/direction:\s*rtl/);
+
+  await pdfDownload(page, () => page.locator('#ag-bPdf').click());
+  await imageDownload(page, () => page.locator('#ag-bJpg').click(), 'jpg');
+});
+
 test('studio downloads a Word assignment with the draft and student details', async ({ page }) => {
   await page.goto('/tools/studio.html');
   await page.evaluate(() => window.AIOU_STUDIO_GO(4));

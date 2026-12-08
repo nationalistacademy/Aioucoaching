@@ -68,7 +68,7 @@
   <div class="apg-card">
     <h3>Guess Paper Settings</h3>
     <div class="apg-row">
-      <div class="w2"><label for="m-uni">University Name (khali = default)</label><input type="text" id="m-uni" placeholder="Allama Iqbal Open University"></div>
+      <div class="w2"><label for="m-uni">University Name (apni university likhein / select karein)</label><input type="text" id="m-uni" placeholder="e.g. Virtual University of Pakistan" list="m-uniOptions" autocomplete="off"><datalist id="m-uniOptions"><option>Allama Iqbal Open University</option><option>Virtual University of Pakistan</option><option>University of the Punjab</option><option>University of Karachi</option><option>Quaid-i-Azam University</option><option>Bahauddin Zakariya University</option><option>Islamia University Bahawalpur</option><option>University of Sargodha</option><option>University of Peshawar</option><option>University of Sindh</option><option>COMSATS University Islamabad</option><option>NUST</option><option>Air University</option><option>Bahria University</option><option>Iqra University</option><option>SZABIST</option><option>Riphah International University</option><option>University of Management and Technology</option></datalist></div>
       <div class="w2"><label for="m-course">Course Name</label><input type="text" id="m-course" value="PRINCIPLES OF MICROECONOMICS"></div>
       <div><label for="m-code">Course Code</label><input type="text" id="m-code" value="AIOU-9301"></div>
       <div><label for="m-sem">Semester</label><input type="text" id="m-sem" value="ODL AUTUMN 2026"></div>
@@ -144,10 +144,10 @@
   var state = { mcqs: [], subs: [] };
   var logoUrl = '', wmUrl = '', pages = [], timer = null;
   var T = {
-    en: { uni: 'Allama Iqbal Open University', sem: 'SEMESTER', time: 'TIME ALLOWED', date: 'DATE', course: 'Course Title',
+    en: { uni: '', sem: 'SEMESTER', time: 'TIME ALLOWED', date: 'DATE', course: 'Course Title',
           ver: 'Version', max: 'Max Marks', p1: 'Part I - Multiple Choice Questions', p2: 'Part II - Restricted Response Questions',
           p3: 'Part III - Extended Response Questions', marks: 'marks', page: 'Page' },
-    ur: { uni: 'علامہ اقبال اوپن یونیورسٹی', sem: 'سمسٹر', time: 'وقت', date: 'تاریخ', course: 'کورس',
+    ur: { uni: '', sem: 'سمسٹر', time: 'وقت', date: 'تاریخ', course: 'کورس',
           ver: 'ورژن', max: 'کل نمبر', p1: 'حصہ اول - کثیر الانتخابی سوالات', p2: 'حصہ دوم - مختصر جوابی سوالات',
           p3: 'حصہ سوم - تفصیلی جوابی سوالات', marks: 'نمبر', page: 'صفحہ' }
   };

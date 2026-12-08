@@ -114,13 +114,46 @@
     window.location.replace(new URL('./dashboard.html', window.location.href).href);
   }
 
+  function goToChangePassword() {
+    if (redirecting) return;
+    redirecting = true;
+    window.location.replace(new URL('./change-password.html', window.location.href).href);
+  }
+
+  // Cache to avoid duplicate fetches within this page lifecycle.
+  const _pwChangeCache = new Map();
+
+  // Check if the signed-in user must change their password before accessing
+  // the dashboard. Imported students have password_changed_at = NULL.
+  // Fails CLOSED: a DB error is treated as "must change" so the gate
+  // cannot be bypassed by a transient failure.
+  async function needsPasswordChange(user) {
+    if (!user || !user.id) return false;
+    if (_pwChangeCache.has(user.id)) return _pwChangeCache.get(user.id);
+    let result = true; // fail-closed default
+    try {
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('password_changed_at')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (error) throw error;
+      result = !data || !data.password_changed_at;
+    } catch (e) {
+      console.warn('needsPasswordChange: DB error, failing closed', e);
+      result = true;
+    }
+    _pwChangeCache.set(user.id, result);
+    return result;
+  }
+
   // Auto-redirect on a real sign-in (incl. email-confirmation callback) or an
   // existing session on page load, but only after ensureProfile has run so the
   // profile row exists before the dashboard loads.
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && !redirecting && !signingUp) {
       try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(session.user); } catch (e) { /* non-blocking */ }
-      goToDashboard();
+      if (await needsPasswordChange(session.user)) goToChangePassword(); else goToDashboard();
     }
   });
 
@@ -128,7 +161,7 @@
     if (error) showMessage(friendlyError(error));
     else if (data?.session && !redirecting) {
       try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.session.user); } catch (e) { /* non-blocking */ }
-      goToDashboard();
+      if (await needsPasswordChange(data.session.user)) goToChangePassword(); else goToDashboard();
     }
   }).catch((error) => showMessage(friendlyError(error)));
 
@@ -150,7 +183,7 @@
         if (!redirecting) {
           try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
         }
-        goToDashboard();
+        if (await needsPasswordChange(data.user)) goToChangePassword(); else goToDashboard();
       } else {
         showMessage('Sign in response mil gaya lekin session create nahi hui. Dobara koshish karein.');
       }

@@ -8,7 +8,7 @@ _Last updated: 2026-12-05. Re-check repository and deployment state before relyi
 | Public brand | AIOU Coaching |
 | Code host | nationalistacademy/AIOUN-Coaching |
 | Public website | https://aioucoaching.blogspot.com/ |
-| Institutional status | Independent educational support; not affiliated with AIOU |
+| Institutional status | Independent educational support; not affiliated with any university |
 | Primary product priority | Student-facing free tools and useful educational resources |
 | AI role | Drafting, explanation, practice, and feedback; human review required |
 | Student authorship | Students retain ownership and responsibility for assessed work |

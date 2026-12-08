@@ -54,3 +54,10 @@ supabase/.temp/
 # Local import/export outputs: student rosters, generated credentials, reports.
 # These must never be committed — they contain student personal data.
 /artifacts/
+
+# PII-containing student data files (must never be committed)
+artifacts/delivery-checklist.csv
+artifacts/lms-credentials-printable.html
+artifacts/lms-student-credentials-*.csv
+artifacts/lms-students-roster.csv
+artifacts/whatsapp-messages/

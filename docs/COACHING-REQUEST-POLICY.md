@@ -38,7 +38,7 @@ A separate, reviewed privacy notice should govern any collection, processing, re
 
 ## Official information and independence
 
-AIOU Coaching is an independent educational support platform and is not affiliated with, endorsed by, or an official representative of Allama Iqbal Open University. Official admission, programme, examination, fee and policy details must be checked directly with AIOU: https://aiou.edu.pk/
+AIOU Coaching is an independent educational support platform and is not affiliated with, endorsed by, or an official representative of any university. Official admission, programme, examination, fee and policy details must be checked directly with AIOU: https://aiou.edu.pk/
 
 We do not guarantee admission, marks, exam success, degree completion, institutional decisions or any other academic outcome.
 

@@ -1,6 +1,6 @@
 # AIOU Coaching
 
-Independent study-support tools, Blogger resources, and a separate Supabase-backed LMS for AIOU students. This project is not affiliated with AIOU.
+**AIOU = All-in-One University Coaching.** Independent study-support tools, Blogger resources, and a Supabase-backed LMS for students at *any* local or global university whose assignments, research and projects are submitted through an LMS. Not affiliated with any university — see [docs/BRAND-POSITIONING.md](docs/BRAND-POSITIONING.md) and the target list in [docs/UNIVERSITY-TARGETS.md](docs/UNIVERSITY-TARGETS.md).
 
 - Study app (installable, offline-ready): [app/index.html](app/index.html)
 - All pages directory: [site-directory.html](site-directory.html)

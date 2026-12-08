@@ -344,7 +344,7 @@
            'Questions:\n' + $('sQ').value.trim();
   }
 
-  var TUTOR = 'You are a patient study tutor for AIOU (Allama Iqbal Open University, Pakistan) students. ' +
+  var TUTOR = 'You are a patient study tutor for university students in Pakistan (AIOU = All-in-One University). ' +
     'Use simple English; add a short Roman Urdu summary at the end. Never invent facts, statistics, quotes, ' +
     'page numbers or URLs; say "verify karein" when unsure. Do NOT write the final assignment answer as ' +
     'ready-to-submit prose: guide the student to write it themselves.';

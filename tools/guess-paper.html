@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -64,7 +65,7 @@
   <label><input type="radio" name="ag-lang" value="en"> English</label>
  </div>
  <div class="ag-row">
-  <input type="text" id="ag-univ" data-p="univ"><input type="text" id="ag-level" data-p="level"><input type="text" id="ag-sem" data-p="sem"><input type="text" id="ag-course" data-p="course">
+  <input type="text" id="ag-univ" data-p="univ" list="ag-univList" autocomplete="off"><datalist id="ag-univList"><option>Allama Iqbal Open University</option><option>Virtual University of Pakistan</option><option>University of the Punjab</option><option>University of Karachi</option><option>Quaid-i-Azam University</option><option>Bahauddin Zakariya University</option><option>Islamia University Bahawalpur</option><option>University of Sargodha</option><option>University of Peshawar</option><option>University of Sindh</option><option>COMSATS University Islamabad</option><option>NUST</option><option>Air University</option><option>Bahria University</option><option>Iqra University</option><option>SZABIST</option><option>Riphah International University</option><option>University of Management and Technology</option></datalist><input type="text" id="ag-level" data-p="level"><input type="text" id="ag-sem" data-p="sem"><input type="text" id="ag-course" data-p="course">
  </div>
  <div class="ag-row">
   <input type="text" id="ag-total" data-p="total"><input type="text" id="ag-pass" data-p="pass"><input type="text" id="ag-time" data-p="time">
@@ -131,10 +132,10 @@ var $=function(id){return document.getElementById('ag-'+id)};
 var T={
 ur:{selLang:'زبان منتخب کریں:',autoTotal:'نمبروں کا مجموعہ',fsize:'سوال کا سائز:',logo:'ہیڈر لوگو:',remove:'ہٹائیں',cancel:'منسوخ',wmTitle:'واٹر مارک',none:'کوئی نہیں',text:'ٹیکسٹ',image:'تصویر',wmUp:'واٹر مارک تصویر:',opacity:'دھندلاپن:',save:'محفوظ کریں',load:'محفوظ شدہ کھولیں',clear:'سب صاف کریں',level:'سطح',sem:'سیمسٹر',course:'پرچہ',total:'کل نمبر',time:'وقت',pass:'کامیابی کے نمبر',qno:'سوال نمبر',qs:'سوالات',marks:'نمبر',pdf:'PDF ڈاؤن لوڈ',word:'ورڈ ڈاؤن لوڈ',jpg:'JPEG ڈاؤن لوڈ',png:'PNG ڈاؤن لوڈ',print:'پرنٹ',addQ:'سوال شامل کریں',add:'شامل کریں',upd:'اپڈیٹ کریں',editQ:'سوال میں ترمیم',empty:'ابھی کوئی سوال شامل نہیں کیا گیا۔',needQ:'برائے مہربانی سوال لکھیں!',confirmClear:'کیا آپ تمام سوالات حذف کرنا چاہتے ہیں؟',saved:'محفوظ ہو گیا',noSave:'کوئی محفوظ شدہ پرچہ نہیں ملا۔',loaded:'پرچہ کھل گیا',wait:'براہ کرم انتظار کریں...',up:'اوپر',dn:'نیچے',ed:'ترمیم',rm:'حذف',
  ph:{univ:'یونیورسٹی کا نام',level:'سطح (مثلاً: بی اے)',sem:'سیمسٹر',course:'پرچہ / مضمون',total:'کل نمبر',pass:'کامیابی کے نمبر',time:'وقت',note:'ہدایات (نوٹ)',qText:'یہاں سوال لکھیں...',marks:'نمبر'},
- d:{univ:'علامہ اقبال اوپن یونیورسٹی اسلام آباد',level:'بی اے',sem:'بہار 2025',course:'معاشیات (402)',total:'100',pass:'40',time:'تین گھنٹے',note:'نوٹ: کوئی سے پانچ سوالات حل کریں۔ تمام سوالوں کے نمبر یکساں ہیں۔'}},
+ d:{univ:'',level:'بی اے',sem:'بہار 2025',course:'معاشیات (402)',total:'100',pass:'40',time:'تین گھنٹے',note:'نوٹ: کوئی سے پانچ سوالات حل کریں۔ تمام سوالوں کے نمبر یکساں ہیں۔'}},
 en:{selLang:'Select Medium:',autoTotal:'Sum of marks',fsize:'Question size:',logo:'Header Logo:',remove:'Remove',cancel:'Cancel',wmTitle:'Watermark',none:'None',text:'Text',image:'Image',wmUp:'Watermark image:',opacity:'Opacity:',save:'Save',load:'Load saved',clear:'Clear all',level:'Level',sem:'Semester',course:'Paper',total:'Total Marks',time:'Time',pass:'Passing Marks',qno:'Q. No.',qs:'Questions',marks:'Marks',pdf:'Download PDF',word:'Download Word',jpg:'Download JPEG',png:'Download PNG',print:'Print',addQ:'Add Question',add:'Add to Paper',upd:'Update',editQ:'Edit Question',empty:'No questions added yet.',needQ:'Please type a question!',confirmClear:'Delete all questions?',saved:'Saved',noSave:'No saved paper found.',loaded:'Paper loaded',wait:'Please wait...',up:'Up',dn:'Down',ed:'Edit',rm:'Delete',
  ph:{univ:'University name',level:'Level (e.g. BA)',sem:'Semester',course:'Paper / Subject',total:'Total Marks',pass:'Passing Marks',time:'Time Allowed',note:'Instructions (note)',qText:'Type your question here...',marks:'Marks'},
- d:{univ:'Allama Iqbal Open University Islamabad',level:'BA',sem:'Spring 2025',course:'Economics (402)',total:'100',pass:'40',time:'3 Hours',note:'Note: Attempt any five questions. All questions carry equal marks.'}}
+ d:{univ:'',level:'BA',sem:'Spring 2025',course:'Economics (402)',total:'100',pass:'40',time:'3 Hours',note:'Note: Attempt any five questions. All questions carry equal marks.'}}
 };
 var FIELDS={univ:'pUniv',level:'pLevel',sem:'pSem',course:'pCourse',total:'pTotal',pass:'pPass',time:'pTime'};
 var IDS=['univ','level','sem','course','total','pass','time','noteIn','fs','wmTxt','wmOpacity'];

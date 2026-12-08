@@ -5,7 +5,7 @@ This is an operational product policy, not legal advice. Obtain review from a qu
 ## 1. Independent identity and truthful claims
 - Describe AIOU Coaching as an independent educational support platform.
 - Do not use AIOU logos, official seals, or wording that implies institutional ownership, partnership, authorization, or endorsement unless written permission exists.
-- Add a clear disclaimer on relevant public pages: “AIOU Coaching is an independent educational support platform and is not affiliated with or endorsed by Allama Iqbal Open University.”
+- Add a clear disclaimer on relevant public pages: “AIOU Coaching is an independent educational support platform and is not affiliated with or endorsed by any university.”
 - Do not guarantee admission, degree completion, marks, exam success, search rankings, AdSense approval, or official processing outcomes.
 - Identify the actual operator/business details accurately. Do not invent registration, licence, tax, or professional credentials.
 

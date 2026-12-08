@@ -34,6 +34,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { parseCsv, normaliseHeader, HEADER_ALIASES, pickColumns, cleanCell } = require('../lib/csv');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULT_URL = 'https://ktmeipbspavgvgecqzwg.supabase.co';
@@ -62,70 +63,6 @@ function fail(message) {
   process.exit(1);
 }
 
-/** Minimal RFC 4180 CSV reader: quoted fields, escaped quotes, CRLF. */
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let quoted = false;
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    if (quoted) {
-      if (char === '"') {
-        if (text[index + 1] === '"') {
-          field += '"';
-          index += 1;
-        } else {
-          quoted = false;
-        }
-      } else {
-        field += char;
-      }
-      continue;
-    }
-    if (char === '"') {
-      quoted = true;
-    } else if (char === ',') {
-      row.push(field);
-      field = '';
-    } else if (char === '\n' || char === '\r') {
-      if (char === '\r' && text[index + 1] === '\n') index += 1;
-      row.push(field);
-      if (row.some((cell) => cell.trim() !== '')) rows.push(row);
-      row = [];
-      field = '';
-    } else {
-      field += char;
-    }
-  }
-  row.push(field);
-  if (row.some((cell) => cell.trim() !== '')) rows.push(row);
-  return rows;
-}
-
-function normaliseHeader(text) {
-  return String(text || '').toLowerCase().replace(/[^a-z]/g, '');
-}
-
-const HEADER_ALIASES = {
-  roll: ['rollno', 'rollnumber', 'roll', 'registrationno', 'studentid'],
-  name: ['studentsname', 'studentname', 'name', 'fullname'],
-  course: ['courses', 'course', 'coursecode', 'programme', 'program'],
-  region: ['region', 'campus', 'city']
-};
-
-function pickColumns(header) {
-  const normalised = header.map(normaliseHeader);
-  const index = {};
-  Object.keys(HEADER_ALIASES).forEach((key) => {
-    index[key] = normalised.findIndex((cell) => HEADER_ALIASES[key].includes(cell));
-  });
-  return index;
-}
-
-function cleanCell(cell) {
-  return String(cell === undefined || cell === null ? '' : cell).replace(/\s+/g, ' ').trim();
-}
 
 function readRoster(csvPath) {
   if (!fs.existsSync(csvPath)) fail('Roster file not found: ' + csvPath);
@@ -231,7 +168,10 @@ async function upsertProfile(userId, student) {
     body: JSON.stringify({
       id: userId,
       full_name: student.name,
-      student_id: student.roll
+      student_id: student.roll,
+      // Imported students must change their temp password before accessing
+      // the dashboard (first-login gate). NULL = must change.
+      password_changed_at: null
     })
   });
   return result.ok ? { ok: true } : { ok: false, status: result.status, body: result.body };

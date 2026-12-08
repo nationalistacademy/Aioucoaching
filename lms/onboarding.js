@@ -66,6 +66,9 @@
     if (!level) return null;
     var type = $('institutionType').value;
     if (type === 'aiou') return findPattern(level.patternId);
+    if (type === 'open-university') {
+      return findPattern(level.patternId === 'workshop-quiz-exam' ? 'workshop-quiz-exam' : 'assignments-exams-open');
+    }
     if (level.patternId === 'workshop-quiz-exam') return findPattern('workshop-quiz-exam');
     return findPattern('semester-exams');
   }
@@ -98,22 +101,24 @@
       names = (EDU.universities || [])
         .filter(function (university) { return university.id === 'aiou'; })
         .map(function (university) { return university.name; });
-    } else if (type === 'university') {
+    } else if (type === 'university' || type === 'open-university') {
       names = (EDU.universities || []).map(function (university) { return university.name; });
     }
     fillDatalist($('institutionOptions'), names);
 
     var boardNames = (EDU.boards || []).map(function (board) { return board.name; });
-    fillDatalist($('boardOptions'), type === 'university' ? [] : boardNames);
-    $('boardField').hidden = type === 'university';
+    var noBoard = type === 'university' || type === 'open-university';
+    fillDatalist($('boardOptions'), noBoard ? [] : boardNames);
+    $('boardField').hidden = noBoard;
 
     var hints = {
       aiou: 'AIOU distance learning: matric se PhD tak; books, assignments aur exams.',
       school: 'School ka poora naam likhein, phir board (BISE/FBISE) chunein.',
       college: 'College ka poora naam likhein, phir board (BISE/FBISE) chunein.',
-      university: 'University ka naam list se chunein ya khud likhein; board ki zaroorat nahi.'
+      'open-university': 'Open/distance university ka naam likhein; assignments aur projects LMS par jama hote hain.',
+      university: 'Apni university ka naam list se chunein ya khud likhein; board ki zaroorat nahi.'
     };
-    $('institutionHint').textContent = hints[type] || hints.aiou;
+    $('institutionHint').textContent = hints[type] || hints.university;
 
     if (type === 'aiou' && !$('boardName').value.trim()) {
       var aiouBoard = (EDU.boards || []).find(function (board) { return board.id === 'aiou-board'; });
@@ -209,11 +214,11 @@
   }
 
   function prefill(merged) {
-    var type = merged.institution_type || 'aiou';
+    var type = merged.institution_type || 'university';
     var knownType = Array.prototype.some.call($('institutionType').options, function (entry) {
       return entry.value === type;
     });
-    if (!knownType) type = 'aiou';
+    if (!knownType) type = 'university';
     $('institutionType').value = type;
     refreshInstitutionSuggestions();
 

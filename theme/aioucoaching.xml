@@ -1492,7 +1492,7 @@ width: 50%;
 <b:if cond='data:view.isHomepage'>
 <script type='application/ld+json'>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;WebSite&quot;,&quot;url&quot;:&quot;<data:blog.canonicalHomepageUrl/>&quot;,&quot;name&quot;:&quot;<data:blog.title/>&quot;,&quot;potentialAction&quot;:{&quot;@type&quot;:&quot;SearchAction&quot;,&quot;target&quot;:&quot;<data:blog.canonicalHomepageUrl/>search?q={search_term_string}&amp;max-results=10&quot;,&quot;query-input&quot;:&quot;required name=search_term_string&quot;}}</script>
 <!-- Schema: Organization / EducationalOrganization entity (homepage). Add your social URLs to sameAs. -->
-<script type='application/ld+json'>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:[&quot;Organization&quot;,&quot;EducationalOrganization&quot;],&quot;name&quot;:&quot;<data:blog.title.jsonEscaped/>&quot;,&quot;url&quot;:&quot;<data:blog.canonicalHomepageUrl/>&quot;,&quot;description&quot;:&quot;Independent coaching, solved-assignment guidance and study resources for AIOU students. Not affiliated with Allama Iqbal Open University.&quot;,&quot;areaServed&quot;:&quot;PK&quot;,&quot;knowsAbout&quot;:[&quot;Allama Iqbal Open University&quot;,&quot;AIOU admissions&quot;,&quot;AIOU assignments&quot;,&quot;Distance learning in Pakistan&quot;]<b:if cond='data:skin.vars.logo'>,&quot;logo&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;url&quot;:&quot;<data:skin.vars.logo/>&quot;}</b:if>}</script>
+<script type='application/ld+json'>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:[&quot;Organization&quot;,&quot;EducationalOrganization&quot;],&quot;name&quot;:&quot;<data:blog.title.jsonEscaped/>&quot;,&quot;url&quot;:&quot;<data:blog.canonicalHomepageUrl/>&quot;,&quot;description&quot;:&quot;All-in-One University coaching, assignment and research guidance for students at local and global universities. AIOU means All-in-One University. Not affiliated with any university.&quot;,&quot;areaServed&quot;:&quot;PK&quot;,&quot;knowsAbout&quot;:[&quot;university assignments&quot;,&quot;LMS coursework&quot;,&quot;research and project coaching&quot;,&quot;distance learning&quot;]<b:if cond='data:skin.vars.logo'>,&quot;logo&quot;:{&quot;@type&quot;:&quot;ImageObject&quot;,&quot;url&quot;:&quot;<data:skin.vars.logo/>&quot;}</b:if>}</script>
 </b:if>
 <link href='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css' media='print' onload='if(media!=&quot;all&quot;)media=&quot;all&quot;' rel='stylesheet'/><noscript><link href='https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css' rel='stylesheet'/></noscript>
 </b:includable>
@@ -2334,9 +2334,10 @@ width: 50%;
     </div>
 
     <p class="glass-about-text">
-      <strong>AIOU Coaching</strong> helps Allama Iqbal Open University students with
-      admission guidance, assignment help and exam preparation. We are an
-      independent service and are <em>not affiliated with AIOU</em>.
+      <strong>AIOU Coaching</strong> helps university students — at any local or global
+      university — with admission guidance, assignment coaching, research and
+      project support and exam preparation. We are an
+      independent service and are <em>not affiliated with any university</em>.
     </p>
 
     <a href="/p/about.html" class="glass-about-link">
@@ -2472,7 +2473,7 @@ width: 50%;
     <b:section class='row row-cols-sm-2 row-cols-lg-4 justify-content-evenly' id='footer-widget' showaddelement='yes'>
       <b:widget id='HTML21' locked='false' title='AIOU Coaching' type='HTML' visible='true'>
         <b:widget-settings>
-          <b:widget-setting name='content'><![CDATA[<p>Independent coaching for AIOU students. Not affiliated with Allama Iqbal Open University.</p>]]></b:widget-setting>
+          <b:widget-setting name='content'><![CDATA[<p>Independent coaching for students at any university. AIOU means All-in-One University. Not affiliated with any university.</p>]]></b:widget-setting>
         </b:widget-settings>
         <b:includable id='main'>
       <b:include name='JetHtml'/>

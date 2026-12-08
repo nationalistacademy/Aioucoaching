@@ -49,9 +49,17 @@
       }
 
       const fullName = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
+      // Imported students must change their temp password first, so their
+      // profile keeps password_changed_at = NULL. Self-signup users chose
+      // their own password, so mark it as already changed.
+      const isImported = user.user_metadata && user.user_metadata.provisioned_by === 'automation/scripts/import-lms-students.js';
       const { data: created, error: insErr } = await supabase
         .from('profiles')
-        .insert({ id: user.id, full_name: fullName })
+        .insert({
+          id: user.id,
+          full_name: fullName,
+          password_changed_at: isImported ? null : new Date().toISOString()
+        })
         .select('id')
         .single();
       if (insErr) {

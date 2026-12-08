@@ -15,7 +15,7 @@
 <body><main class="wrap">
 <section class="hero"><h1>📝 AIOU Quiz Generator</h1><p>Apna MCQ quiz banayein, attempt karein aur foran score hasil karein. Sab kuch browser mein — data server par nahi bheja jata.</p></section>
 <section class="card" id="setup"><h2>Quiz banayein</h2><div class="grid"><div><label>Subject / Course</label><input id="subject" placeholder="e.g. Pakistan Studies"></div><div><label>Questions</label><select id="count"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div></div><p class="hint">Har line mein format: <b>Question | Option A | Option B | Option C | Option D | Correct option (A-D)</b></p><textarea id="data" placeholder="Pakistan ka dar-ul-hukumat kya hai? | Lahore | Karachi | Islamabad | Quetta | C
-AIOU ka full form kya hai? | Allama Iqbal Open University | Asian International Open University | All India Open University | None | A
+AIOU Coaching ka matlab kya hai? | All-in-One University Coaching | Allama Iqbal Open University | Asian International Open University | None | A
 "></textarea><div class="actions"><button class="btn" id="start">Quiz Start Karein</button><button class="btn secondary" id="sample">Sample Load Karein</button></div></section>
 <section class="card" id="quiz"><h2 id="quizTitle"></h2><div id="questions"></div><div class="actions"><button class="btn" id="submit">Submit Quiz</button><button class="btn secondary" id="restart">Restart</button></div></section>
 <section class="card" id="result"><div class="result" id="score"></div><div class="actions"><button class="btn secondary" id="again">Naya Quiz</button></div></section>
@@ -23,7 +23,7 @@ AIOU ka full form kya hai? | Allama Iqbal Open University | Asian International 
 </main><script>
 const $=id=>document.getElementById(id);let questions=[];
 const sample=`Pakistan ka dar-ul-hukumat kya hai? | Lahore | Karachi | Islamabad | Quetta | C
-AIOU ka full form kya hai? | Allama Iqbal Open University | Asian International Open University | All India Open University | None | A
+AIOU Coaching ka matlab kya hai? | All-in-One University Coaching | Allama Iqbal Open University | Asian International Open University | None | A
 2 + 2 kitna hota hai? | 3 | 4 | 5 | 6 | B
 Pakistan ka qaumi zaban kya hai? | Punjabi | Sindhi | Urdu | Pashto | C
 Water ka chemical formula kya hai? | CO2 | O2 | H2O | NaCl | C`;
@@ -35,7 +35,7 @@ $('restart').onclick=()=>{$('quiz').style.display='none';$('setup').style.displa
 function escapeHtml(s){return s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 </script><script src="../js/pwa.js" defer></script>
 <footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
-<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
+<p style="margin:0 0 6px">AIOU Coaching (All-in-One University) · Independent study support · Not affiliated with any university.</p>
 <p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
 </footer>
 </body></html>

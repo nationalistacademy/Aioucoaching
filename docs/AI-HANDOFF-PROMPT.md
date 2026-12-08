@@ -11,7 +11,7 @@ Read these repository files before acting:
 5. The relevant source files, tests, workflows, and recent PRs for the requested task.
 
 ## Understand the mission
-The main goal is to give students free, practical tools that help them understand questions, practise, improve their own writing, and produce clean study documents. Prioritize working student-facing tools and the AI Content Studio. The public brand is AIOU Coaching; the repository owner is nationalistacademy. AIOU Coaching is independent and is not affiliated with AIOU.
+The main goal is to give students free, practical tools that help them understand questions, practise, improve their own writing, and produce clean study documents. Prioritize working student-facing tools and the AI Content Studio. The public brand is AIOU Coaching; the repository owner is nationalistacademy. AIOU Coaching is independent and is not affiliated with any university.
 
 ## Current boundaries
 - Cloudflare work is paused.

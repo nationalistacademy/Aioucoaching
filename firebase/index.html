@@ -19,7 +19,7 @@
 <section class="panel"><h2>My account</h2><p id="account" class="muted">Sign in to view your profile.</p><div class="actions"><button id="push" type="button" disabled>Enable push notifications</button><button id="refresh-notifications" type="button" class="secondary" disabled>Refresh notifications</button></div><ul id="notifications"><li class="muted">Notifications appear here after sign-in.</li></ul></section>
 <section class="panel"><h2>Private file storage</h2><p class="muted">Upload PDF, Office files, PNG/JPEG/WebP or plain text. Maximum 10 MB per file. File paths are restricted to your own user ID.</p><form id="upload"><label class="field">Choose a file<input id="file" type="file" required accept=".pdf,.doc,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.txt"></label><progress id="progress" max="1" value="0" class="hidden"></progress><button id="upload-button" type="submit" disabled>Upload private file</button></form><div id="upload-result" class="small"></div><p class="small muted">Download links from Firebase Storage are bearer links. Do not post them publicly.</p></section>
 <section class="panel"><h2>Before production</h2><ul class="muted"><li>Set up the Firebase Web App and authorized domain in Firebase Console.</li><li>Deploy and test the repository Firestore and Storage rules.</li><li>FCM delivery to groups requires a trusted server/Cloud Function; this page only registers this browser's token.</li><li>Do not use this module for LMS enrollment, quiz scores, staff roles, or authorization.</li></ul><a href="README.md">Open Firebase setup guide →</a></section>
-<footer>AIOU Coaching is an independent study-support project and is not affiliated with AIOU. <a href="../index.html">Back to study tools</a></footer>
+<footer>AIOU Coaching is an independent study-support project and is not affiliated with any university. <a href="../index.html">Back to study tools</a></footer>
 </main>
 <script src="./config.js"></script>
 <script>
@@ -47,7 +47,7 @@ $("upload").addEventListener("submit",async e=>{e.preventDefault();const file=$(
 if(!window.AIOU_FIREBASE_CONFIG||!window.AIOU_FIREBASE_CONFIG.apiKey){say("Firebase is not configured yet. Copy config.example.js to config.js and fill the actual Firebase Web App values. No credentials have been invented.","error")}else{try{const current=await getCurrentUser();setSignedIn(current);say("Firebase configuration loaded. Auth/Firestore/Storage/FCM calls are available; deploy and test security rules before production.","ok")}catch(error){say(error&&error.message?error.message:String(error),"error")}}
 </script>
 <footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
-<p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>
+<p style="margin:0 0 6px">AIOU Coaching (All-in-One University) · Independent study support · Not affiliated with any university.</p>
 <p style="margin:0"><a href="../site-directory.html" style="color:#075f9e">All pages</a> · <a href="../app/index.html" style="color:#075f9e">Study App</a> · <a href="../academic-library/index.html" style="color:#075f9e">Academic Library</a> · <a href="../academic-library/programmes/index.html" style="color:#075f9e">Programme Directory</a> · <a href="../tools/Aiou-solved-assignment-builder.html" style="color:#075f9e">Tools</a></p>
 </footer>
 </body></html>

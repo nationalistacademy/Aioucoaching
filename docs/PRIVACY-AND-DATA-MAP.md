@@ -12,7 +12,7 @@
 - Privacy contact: **[OWNER TO ADD verified contact address]**
 - Support WhatsApp number: **[OWNER TO VERIFY intended number and privacy-contact suitability]**
 
-AIOU Coaching is independent and is not affiliated with, endorsed by, or an official representative of Allama Iqbal Open University.
+AIOU Coaching is independent and is not affiliated with, endorsed by, or an official representative of any university.
 
 ## 2. Data inventory — verification required
 
