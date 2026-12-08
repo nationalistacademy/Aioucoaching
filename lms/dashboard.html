@@ -74,6 +74,7 @@
 <div class="panel" id="academic-record"><h2>My Academic Record</h2><div class="stack" id="records"><div class="empty">Loading your academic record…</div></div></div>
 <div class="panel" id="study-planner"><h2>My Study Planner</h2><div class="stack" id="plans"><div class="empty">Loading your study plan…</div></div></div>
 </section>
+<section class="panel" id="my-courses" style="margin-top:16px"><h2>My Enrolled Courses</h2><div class="catalog" id="myCourses"><div class="empty">Loading your enrolled courses…</div></div></section>
 <section class="panel" id="course-catalog" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
 </div>
 </main>
@@ -130,6 +131,22 @@ function renderCourses(courses) {
     '<h3>' + esc(course.title) + '</h3>' +
     '<p>' + esc(course.programme || 'AIOU course') + '</p>' +
     '<small>' + esc(course.academic_level || '—') + '</small></article>'
+  ).join('');
+}
+
+function renderMyCourses(enrollments) {
+  const box = document.getElementById('myCourses');
+  if (!box) return;
+  const courses = (enrollments || []).map(e => e.courses).filter(Boolean);
+  if (!courses.length) {
+    box.innerHTML = '<div class="empty">Aap kisi course mein enrolled nahi hain abhi. Admin enrollment ke baad yahan nazar aayega.</div>';
+    return;
+  }
+  box.innerHTML = courses.map(course =>
+    '<article class="course ui-card"><div class="course-code">' + esc(course.course_code || '—') + '</div>' +
+    '<h3><a href="./course.html?id=' + encodeURIComponent(course.id) + '" style="color:inherit;text-decoration:none">' + esc(course.title) + '</a></h3>' +
+    '<p>AIOU course · Open to view lessons and quizzes.</p>' +
+    '<a href="./course.html?id=' + encodeURIComponent(course.id) + '" style="font-size:12px;font-weight:700;color:#b8470f">Open course →</a></article>'
   ).join('');
 }
 
@@ -220,13 +237,38 @@ async function initializeDashboard() {
     const user = authResult.data.user;
     window.AIOU_CURRENT_USER = user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
-    const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
+    const [profileRes, semesterRes, recordRes, planRes, courseRes, enrollmentRes] = await Promise.all([
       supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       supabaseClient.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabaseClient.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabaseClient.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
-      supabaseClient.from('courses').select('id,course_code,title,programme,academic_level').eq('published', true).order('title', { ascending: true }).limit(12)
+      supabaseClient.from('courses').select('id,course_code,title,programme,academic_level').eq('published', true).order('title', { ascending: true }).limit(12),
+      supabaseClient.from('enrollments').select('course_id,courses(id,title,course_code)').eq('student_id', user.id).eq('status', 'active')
     ]);
+    // Defense-in-depth: imported students must change their temp password first.
+    // Reuses the profile already fetched above (no duplicate query).
+    const _pwProfile = profileRes.error ? null : profileRes.data;
+    if (!_pwProfile || !_pwProfile.password_changed_at) {
+      // Self-heal: if the student changed their password on change-password.html
+      // but the profile write failed, retry it here before bouncing them back.
+      let healed = false;
+      try {
+        if (sessionStorage.getItem('aiou_pw_changed_pending') === '1') {
+          const { error: healErr } = await supabaseClient
+            .from('profiles')
+            .update({ password_changed_at: new Date().toISOString() })
+            .eq('id', user.id);
+          if (!healErr) {
+            sessionStorage.removeItem('aiou_pw_changed_pending');
+            healed = true;
+          }
+        }
+      } catch (e) { /* ignore */ }
+      if (!healed) {
+        window.location.replace('./change-password.html');
+        return;
+      }
+    }
 
     const failures = [];
     const take = (result, label) => {
@@ -242,6 +284,7 @@ async function initializeDashboard() {
     const records = take(recordRes, 'Academic record');
     const plans = take(planRes, 'Study planner');
     const courses = take(courseRes, 'Course catalogue');
+    const enrollments = enrollmentRes.error ? [] : (enrollmentRes.data || []);
 
     const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
     document.getElementById('studentName').textContent = name;
@@ -292,6 +335,7 @@ async function initializeDashboard() {
     document.getElementById('semesterCount').textContent = semesters.length;
     document.getElementById('taskCount').textContent = plans.filter(plan => !plan.completed).length;
     renderRecords(records, semesters);
+    renderMyCourses(enrollments);
     renderCourses(courses);
     renderPlans(plans);
     app.hidden = false;
