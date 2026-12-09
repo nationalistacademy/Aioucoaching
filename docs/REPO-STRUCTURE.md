@@ -14,7 +14,8 @@ A map of what lives where, what is canonical, and what must not be mixed. Verify
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | Root PWA shell used by the Blogger/GitHub Pages surface. |
 | `p/` | Canonical Blogger **Page body** sources. `p/tools.html` maps to Blogger `/p/tools.html` after manual publication. |
 | `post/`, `posts/`, `pages/`, `post-template.html` | Blogger post/page source areas and templates. Blogger controls public permalinks. |
-| `theme/Blogger XML/aioucoaching.xml` | Blogger theme XML. Uploaded manually; repository commits do not publish it. |
+| `theme/Blogger XML/aioucoaching.xml` | Main Blogger theme XML (JetTheme-derived, with the Answer Sheet layer). Uploaded manually; repository commits do not publish it. |
+| `theme/Blogger XML/aioucoaching-app-v1.xml` | Alternative app-style Blogger theme XML (side menu, tab strip, card grid, bottom bar, dark mode, SVG icons). Not uploaded. Only one of the two theme files can be live. See [`BLOGGER-DEPLOY.md`](BLOGGER-DEPLOY.md). |
 
 ## Student-facing products
 
