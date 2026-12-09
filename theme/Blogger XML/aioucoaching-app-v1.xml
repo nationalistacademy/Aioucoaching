@@ -3,12 +3,14 @@
 <html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale.language' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <head>
 <!--
-  AIOU Coaching - Blogger template (v1.1)
+  AIOU Coaching - Blogger template (v1.2 Premium)
   Original code: app-style layout (collapsible sidebar menu, sticky header,
-  scrolling tab menu, card grid, dark mode, live search, bookmarks, TOC,
-  related posts, load-more, progress bar, mobile bottom bar).
+  full-width top nav, promo bar, premium hero, stats dashboard, card grid,
+  dark mode, live search, bookmarks, TOC, related posts, load-more,
+  progress bar, mobile bottom bar).
   Keeps: SEO meta + schema, AdSense slots, cookie notice, Supabase bridge.
   v1.1: emoji replaced by inline SVG icons, smoother motion, tighter theme.
+  v1.2: promo bar, full-width top nav, premium hero, stats dashboard.
 -->
 <meta content='width=device-width,initial-scale=1' name='viewport'/>
 <meta expr:content='&quot;text/html; charset=&quot; + data:blog.encoding' http-equiv='Content-Type'/>
@@ -59,14 +61,15 @@
 <script>/*<![CDATA[*/
 (function(){try{var h=document.documentElement,t=localStorage.getItem('aio-theme');
 if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)){h.classList.add('dark');}
-if(localStorage.getItem('aio-nav')==='collapsed'&&window.innerWidth>900){h.classList.add('nav-collapsed');}}catch(e){}})();
+if(localStorage.getItem('aio-nav')==='collapsed'&&window.innerWidth>900){h.classList.add('nav-collapsed');}
+if(localStorage.getItem('aio-promo')==='off'){h.classList.add('promo-off');}}catch(e){}})();
 /*]]>*/</script>
 
 <b:if cond='!data:view.isLayoutMode'>
 <b:skin><![CDATA[/*
 -----------------------------------------------
 AIOU Coaching Blogger Template
-Version: 1.1
+Version: 1.2 Premium
 -----------------------------------------------
 
 <Variable name="caPubAdsense" description="AdSense publisher ID (digits only)" type="string" value=""/>
@@ -84,13 +87,13 @@ Version: 1.1
 :root{
   --brand:$(keycolor);--brand-d:#c4571a;--navy:$(navy);
   --bg:#f6f7f9;--surface:#fff;--ink:#202938;--muted:#596579;--line:#e4e8ee;--link:#92390f;
-  --shadow:0 2px 12px rgba(23,36,58,.06);--r:14px;--hdr:60px;--nav-w:240px;--nav-w-c:68px;
+  --shadow:0 2px 12px rgba(23,36,58,.06);--r:14px;--hdr:60px;--tabs:49px;--nav-w:240px;--nav-w-c:68px;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
   --ease:.22s cubic-bezier(.2,.7,.3,1);
 }
 html.dark{--bg:#101827;--surface:#172337;--ink:#e8edf5;--muted:#b4c0d0;--line:#2f3d52;--link:#ffb184;--shadow:0 2px 14px rgba(0,0,0,.25);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 18px)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + var(--tabs) + 18px)}
 body{margin:0;font-family:var(--font);font-size:16px;line-height:1.65;color:var(--ink);background:var(--bg)}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--link);text-decoration:none}
@@ -145,7 +148,7 @@ html.scrolled .hdr{box-shadow:0 1px 0 var(--line),0 12px 24px -20px rgba(16,24,3
 
 /* Shell */
 .shell{display:flex;min-height:calc(100vh - var(--hdr))}
-.nav{width:var(--nav-w);flex:none;background:var(--surface);border-right:1px solid var(--line);position:sticky;top:var(--hdr);height:calc(100vh - var(--hdr));overflow-y:auto;padding:14px 10px;transition:width var(--ease)}
+.nav{width:var(--nav-w);flex:none;background:var(--surface);border-right:1px solid var(--line);position:sticky;top:calc(var(--hdr) + var(--tabs));height:calc(100vh - var(--hdr) - var(--tabs));overflow-y:auto;padding:14px 10px;transition:width var(--ease)}
 .nav li a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--ink);font-weight:600;font-size:.94rem;white-space:nowrap;transition:background-color var(--ease),color var(--ease)}
 .nav li a:hover{background:var(--bg);text-decoration:none}
 .nav li a.on{background:var(--navy);color:#fff}
@@ -158,12 +161,24 @@ html.nav-collapsed .nav li a{justify-content:center;padding:10px 0}
 .nav-x:hover{background:var(--bg);border-color:var(--ink)}
 .main-col{flex:1;min-width:0}
 
-/* Tabs */
-.tabs{position:sticky;top:var(--hdr);z-index:900;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs ul{display:flex;gap:6px;padding:10px 18px;width:max-content}
-.tabs a{display:block;padding:6px 14px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:.86rem;font-weight:600;white-space:nowrap;transition:border-color var(--ease),color var(--ease),background-color var(--ease)}
-.tabs a:hover{border-color:var(--brand);color:var(--brand-d);text-decoration:none}
+/* Promo bar */
+.promo{background:linear-gradient(120deg,var(--navy),#25406a);color:#fff;font-size:.86rem}
+.promo-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 46px 8px 14px;position:relative;text-align:center}
+.promo-t{font-weight:600}
+.promo-a{color:#fff;font-weight:800;border-bottom:2px solid var(--brand);padding-bottom:1px}
+.promo-a:hover{text-decoration:none;border-color:#fff}
+.promo-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:#fff;opacity:.85;transition:background-color var(--ease),opacity var(--ease)}
+.promo-x:hover{background:rgba(255,255,255,.16);opacity:1}
+.promo-x .ic{width:15px;height:15px}
+html.promo-off .promo{display:none}
+
+/* Top nav: full-width strip under the header */
+.topnav{position:sticky;top:var(--hdr);z-index:900;height:var(--tabs);display:flex;align-items:stretch;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav ul{display:flex;align-items:center;gap:2px;width:max-content;margin:0 auto;padding:0 16px}
+.topnav a{display:flex;align-items:center;height:100%;padding:0 14px;border-bottom:2px solid transparent;color:var(--muted);font-size:.88rem;font-weight:700;white-space:nowrap;transition:color var(--ease),border-color var(--ease)}
+.topnav a:hover{color:var(--ink);text-decoration:none}
+.topnav a.on{color:var(--brand-d);border-bottom-color:var(--brand)}
 
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;padding:20px 18px 40px;max-width:1280px;margin:0 auto}
 .wrap.nosb{grid-template-columns:minmax(0,1fr)}
@@ -183,16 +198,28 @@ html.nav-collapsed .nav li a{justify-content:center;padding:10px 0}
 .ql{display:grid;gap:8px}
 .ql a{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;transition:transform var(--ease),border-color var(--ease),box-shadow var(--ease)}
 .ql a:hover{border-color:var(--brand);transform:translateY(-2px);text-decoration:none;box-shadow:var(--shadow)}
-.hero{background:linear-gradient(135deg,var(--navy),#27406b);color:#fff;border-radius:var(--r);padding:26px 22px;margin-bottom:18px}
-.hero h2{font-size:1.5rem;margin:0 0 6px;color:#fff;text-wrap:balance}
-.hero p{margin:0 0 14px;opacity:.9}
+/* Premium hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2a4673 0%,var(--navy) 55%,#0d1725 100%);color:#fff;border-radius:calc(var(--r) + 4px);padding:clamp(22px,4vw,38px);margin-bottom:18px}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px 240px at 88% 6%,rgba(246,121,56,.36),transparent 70%)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.22);border-radius:99px;background:rgba(255,255,255,.12);font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hero-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(246,121,56,.22)}
+.hero h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0 0 8px;color:#fff;letter-spacing:-.03em;text-wrap:balance}
+.hero p{margin:0 0 18px;max-width:56ch;opacity:.92}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:10px;background:var(--brand-d);color:#fff!important;font-weight:700;border:0;transition:background-color var(--ease),transform var(--ease),box-shadow var(--ease)}
 .btn:hover{background:var(--navy);text-decoration:none;transform:translateY(-1px);box-shadow:0 10px 22px -14px rgba(16,24,38,.8)}
 .btn.ghost{background:rgba(255,255,255,.14)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:center}
-.stat b{display:block;font-size:1.5rem;color:var(--brand-d);font-variant-numeric:tabular-nums}
-.stat span{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+/* Stats dashboard */
+.dash{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:0 0 18px}
+.dash-t{display:flex;align-items:center;gap:8px;font-size:1.02rem;font-weight:800;margin:0 0 12px}
+.dash-t::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;transition:border-color var(--ease),transform var(--ease)}
+.stat .ico{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:6px;border-radius:10px;background:rgba(246,121,56,.13);color:var(--brand-d);font-size:0}
+.stat .ico .ic{width:18px;height:18px}
+.stat b{display:block;font-size:1.5rem;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:2px;font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+html.dark .stat .ico{color:#ffb184;background:rgba(246,121,56,.2)}
 
 /* Cards */
 .sec-title{font-size:1.15rem;font-weight:800;margin:0 0 14px;text-wrap:balance}
@@ -225,7 +252,7 @@ html.nav-collapsed .nav li a{justify-content:center;padding:10px 0}
 .pb p{margin:0 0 1.15em;text-wrap:pretty}
 .pb h2{font-size:1.6rem;margin:1.6em 0 .6em;text-wrap:balance}
 .pb h3{font-size:1.25rem;margin:1.4em 0 .5em;text-wrap:balance}
-.pb h2[id],.pb h3[id]{scroll-margin-top:calc(var(--hdr) + 18px)}
+.pb h2[id],.pb h3[id]{scroll-margin-top:calc(var(--hdr) + var(--tabs) + 18px)}
 .pb a{text-decoration:underline;text-underline-offset:3px}
 .pb ul,.pb ol{padding-inline-start:1.4rem;margin:0 0 1.2rem}
 .pb ul{list-style:disc}.pb ol{list-style:decimal}
@@ -293,8 +320,7 @@ dialog .row{display:flex;justify-content:space-between;align-items:center;margin
   html.nav-collapsed .nav .lbl{display:inline}
   html.nav-collapsed .nav li a{justify-content:flex-start;padding:10px 12px}
   html.nav-open{overflow:hidden}
-  .tabs,.hdr{top:0}
-  .tabs{top:var(--hdr)}
+  .topnav a{padding:0 12px}
   .hdr .grow{display:none}
   .srch{flex:1 1 auto}
   .nav-x{display:inline-grid}
@@ -308,11 +334,16 @@ dialog .row{display:flex;justify-content:space-between;align-items:center;margin
   .ftr{padding-bottom:60px}
   #totop{bottom:70px}
 }
-@media(max-width:700px){#bmBtn,#themeBtn{display:none}.hdr{gap:8px;padding:0 10px}}
-@media(max-width:560px){.cards{grid-template-columns:1fr}.pnav{grid-template-columns:1fr}.pb{font-size:16px}}
+@media(max-width:700px){#bmBtn,#themeBtn,#waBtn{display:none}.hdr{gap:8px;padding:0 10px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.pnav{grid-template-columns:1fr}.pb{font-size:16px}
+  .promo-in{flex-wrap:nowrap;gap:8px;justify-content:flex-start;padding:7px 38px 7px 10px}
+  .promo-t{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .promo-a{font-size:.8rem;white-space:nowrap}
+  .promo-x{right:4px;width:26px;height:26px}
+}
 @media(hover:none){.card:hover,.ql a:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.hdr,.nav,.tabs,.ftr,.mbar,.ad,#totop,.cookie{display:none!important}}
+@media print{.hdr,.nav,.topnav,.promo,.ftr,.mbar,.ad,#totop,.cookie{display:none!important}}
 /* Your custom CSS here */
 ]]></b:skin>
 </b:if>
@@ -387,6 +418,15 @@ body#layout .section{margin:6px;border-radius:8px}
 <a class='skip' href='#main'>Skip to main content</a>
 <div id='prog'/>
 
+<!-- ============ PROMO BAR ============ -->
+<div class='promo'>
+  <div class='promo-in'>
+    <span class='promo-t'>Spring 2026 assignment guides</span>
+    <a class='promo-a' href='/p/get-solved-assignments.html'>See the guides</a>
+    <button aria-label='Close announcement' class='promo-x' id='promoX' type='button'><svg aria-hidden='true' class='ic'><use href='#i-close'/></svg></button>
+  </div>
+</div>
+
 <!-- ============ ICON SPRITE (no emoji, follows text colour) ============ -->
 <svg aria-hidden='true' focusable='false' style='position:absolute;width:0;height:0;overflow:hidden' version='1.1' xmlns='http://www.w3.org/2000/svg'>
   <symbol id='i-menu' viewBox='0 0 24 24'><path d='M4 7h16M4 12h16M4 17h16'/></symbol>
@@ -440,8 +480,42 @@ body#layout .section{margin:6px;border-radius:8px}
     <div class='sres' id='sres'/>
   </form>
   <button aria-label='Saved posts' class='ibtn' id='bmBtn' type='button'><svg aria-hidden='true' class='ic'><use href='#i-bookmark'/></svg></button>
+  <a aria-label='WhatsApp channel' class='ibtn' href='https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a' id='waBtn' rel='noopener' target='_blank'><svg aria-hidden='true' class='ic'><use href='#i-wa'/></svg></a>
   <button aria-label='Toggle dark mode' class='ibtn' id='themeBtn' type='button'><svg aria-hidden='true' class='ic i-sun'><use href='#i-sun'/></svg><svg aria-hidden='true' class='ic i-moon'><use href='#i-moon'/></svg></button>
 </header>
+
+<!-- ============ TOP NAV (full width) ============ -->
+<div class='topnav'>
+  <b:section class='tab-menu' id='tab-menu' maxwidgets='1' showaddelement='no'>
+    <b:widget id='LinkList2' locked='true' title='Tabs' type='LinkList' version='2' visible='true'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>All Posts</b:widget-setting>
+        <b:widget-setting name='link-0'>/search?max-results=10</b:widget-setting>
+        <b:widget-setting name='text-1'>Assignments</b:widget-setting>
+        <b:widget-setting name='link-1'>/search/label/Assignments</b:widget-setting>
+        <b:widget-setting name='text-2'>Guess Papers</b:widget-setting>
+        <b:widget-setting name='link-2'>/search/label/Guess%20Papers</b:widget-setting>
+        <b:widget-setting name='text-3'>Admissions</b:widget-setting>
+        <b:widget-setting name='link-3'>/search/label/Admissions</b:widget-setting>
+        <b:widget-setting name='text-4'>Results</b:widget-setting>
+        <b:widget-setting name='link-4'>/search/label/Results</b:widget-setting>
+        <b:widget-setting name='text-5'>Date Sheets</b:widget-setting>
+        <b:widget-setting name='link-5'>/search/label/Date%20Sheets</b:widget-setting>
+        <b:widget-setting name='text-6'>Books</b:widget-setting>
+        <b:widget-setting name='link-6'>/search/label/Books</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <ul>
+          <b:loop values='data:links' var='link'>
+            <li><a expr:href='data:link.target'><data:link.name/></a></li>
+          </b:loop>
+        </ul>
+      </b:includable>
+      <b:includable id='content'/>
+    </b:widget>
+  </b:section>
+</div>
 
 <div class='shell'>
   <!-- ============ SIDE NAV (collapsible) ============ -->
@@ -484,52 +558,19 @@ body#layout .section{margin:6px;border-radius:8px}
   <div class='scrim' id='scrim'/>
 
   <div class='main-col'>
-    <!-- ============ TAB MENU ============ -->
-    <div class='tabs'>
-      <b:section class='tab-menu' id='tab-menu' maxwidgets='1' showaddelement='no'>
-        <b:widget id='LinkList2' locked='true' title='Tabs' type='LinkList' version='2' visible='true'>
-          <b:widget-settings>
-            <b:widget-setting name='sorting'>NONE</b:widget-setting>
-            <b:widget-setting name='text-0'>All Posts</b:widget-setting>
-            <b:widget-setting name='link-0'>/search?max-results=10</b:widget-setting>
-            <b:widget-setting name='text-1'>Assignments</b:widget-setting>
-            <b:widget-setting name='link-1'>/search/label/Assignments</b:widget-setting>
-            <b:widget-setting name='text-2'>Guess Papers</b:widget-setting>
-            <b:widget-setting name='link-2'>/search/label/Guess%20Papers</b:widget-setting>
-            <b:widget-setting name='text-3'>Admissions</b:widget-setting>
-            <b:widget-setting name='link-3'>/search/label/Admissions</b:widget-setting>
-            <b:widget-setting name='text-4'>Results</b:widget-setting>
-            <b:widget-setting name='link-4'>/search/label/Results</b:widget-setting>
-            <b:widget-setting name='text-5'>Date Sheets</b:widget-setting>
-            <b:widget-setting name='link-5'>/search/label/Date%20Sheets</b:widget-setting>
-            <b:widget-setting name='text-6'>Books</b:widget-setting>
-            <b:widget-setting name='link-6'>/search/label/Books</b:widget-setting>
-          </b:widget-settings>
-          <b:includable id='main'>
-            <ul>
-              <b:loop values='data:links' var='link'>
-                <li><a expr:href='data:link.target'><data:link.name/></a></li>
-              </b:loop>
-            </ul>
-          </b:includable>
-          <b:includable id='content'/>
-        </b:widget>
-      </b:section>
-    </div>
-
     <!-- ============ MAIN + SIDEBAR ============ -->
     <div class='wrap' id='wrap'>
       <main id='main'>
         <b:section class='before-blog' cond='data:view.isHomepage' id='before-blog' showaddelement='yes'>
           <b:widget id='HTML1' locked='false' title='Hero [bare]' type='HTML' visible='true'>
             <b:widget-settings>
-              <b:widget-setting name='content'><![CDATA[<section class="hero"><h2>AIOU Coaching</h2><p>Admission guidance, assignment help and exam preparation for Allama Iqbal Open University students. Independent service, not affiliated with AIOU.</p><a class="btn" href="/p/get-solved-assignments.html">Get Solved Assignments</a> <a class="btn ghost" href="/p/contact.html">Contact Us</a></section>]]></b:widget-setting>
+              <b:widget-setting name='content'><![CDATA[<section class="hero"><span class="hero-badge">AIOU study support</span><h2>AIOU Coaching</h2><p>Admission guidance, assignment help and exam preparation for Allama Iqbal Open University students. Independent service, not affiliated with AIOU.</p><div class="hero-cta"><a class="btn" href="/p/get-solved-assignments.html">Get solved assignments</a> <a class="btn ghost" href="/p/contact.html">Ask a question</a></div></section>]]></b:widget-setting>
             </b:widget-settings>
           </b:widget>
           <b:widget id='HTML2' locked='false' title='Stats [bare]' type='HTML' visible='true'>
             <b:widget-settings>
-              <b:widget-setting name='content'><![CDATA[<!-- Edit data-to with your real numbers -->
-<div class="stats"><div class="stat"><b class="count" data-to="1000" data-suffix="+">0</b><span>Students Helped</span></div><div class="stat"><b class="count" data-to="500" data-suffix="+">0</b><span>Assignments Solved</span></div><div class="stat"><b class="count" data-to="100" data-suffix="+">0</b><span>Study Resources</span></div><div class="stat"><b class="count" data-to="24" data-suffix="h">0</b><span>Reply Time</span></div></div>]]></b:widget-setting>
+              <b:widget-setting name='content'><![CDATA[<!-- Edit data-to values with your own measured numbers. Do not publish invented figures. -->
+<div class="dash"><h2 class="dash-t">Student support at a glance</h2><div class="stats"><div class="stat"><span aria-hidden="true" class="ico"><svg class="ic"><use href="#i-user"/></svg></span><b class="count" data-to="1000" data-suffix="+">0</b><small>Students helped</small></div><div class="stat"><span aria-hidden="true" class="ico"><svg class="ic"><use href="#i-doc"/></svg></span><b class="count" data-to="500" data-suffix="+">0</b><small>Assignments</small></div><div class="stat"><span aria-hidden="true" class="ico"><svg class="ic"><use href="#i-grid"/></svg></span><b class="count" data-to="100" data-suffix="+">0</b><small>Study resources</small></div><div class="stat"><span aria-hidden="true" class="ico"><svg class="ic"><use href="#i-chat"/></svg></span><b class="count" data-to="24" data-suffix="h">0</b><small>Reply time</small></div></div></div>]]></b:widget-setting>
             </b:widget-settings>
           </b:widget>
           <b:widget id='HTML3' locked='false' title='Ad Header [bare]' type='HTML' visible='true'>
@@ -847,6 +888,14 @@ $$('.soc a').forEach(function(a){
   if(!s)return;
   for(var n=0;n<social.length;n++){if(social[n][0].test(t)){s.innerHTML=icon(social[n][1]);break;}}
 });
+
+/* Top nav active state + promo bar */
+$$('.topnav a').forEach(function(a){
+  if(a.getAttribute('href')==='#')return;
+  try{var u=new URL(a.href,location.href);if(u.origin===location.origin&&u.pathname!=='/'&&u.pathname.replace(/\/$/,'')===path){a.classList.add('on');a.setAttribute('aria-current','page');}}catch(e){}
+});
+var promoX=$('#promoX');
+if(promoX)promoX.addEventListener('click',function(){h.classList.add('promo-off');set('aio-promo','off');});
 
 /* Progress bar, header shadow + back to top */
 var prog=$('#prog'),top=$('#totop'),tick=false;
