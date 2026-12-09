@@ -15,7 +15,7 @@ A map of what lives where, what is canonical, and what must not be mixed. Verify
 | `p/` | Canonical Blogger **Page body** sources. `p/tools.html` maps to Blogger `/p/tools.html` after manual publication. |
 | `post/`, `posts/`, `pages/`, `post-template.html` | Blogger post/page source areas and templates. Blogger controls public permalinks. |
 | `theme/Blogger XML/aioucoaching.xml` | Main Blogger theme XML (JetTheme-derived, with the Answer Sheet layer). Uploaded manually; repository commits do not publish it. |
-| `theme/Blogger XML/aioucoaching-app-v1.xml` | Alternative app-style Blogger theme XML v1.2 (promo bar, full-width top nav, side menu, premium hero, stats dashboard, card grid, bottom bar, dark mode, SVG icons). Not uploaded. Only one of the two theme files can be live. See [`BLOGGER-DEPLOY.md`](BLOGGER-DEPLOY.md). |
+| `theme/Blogger XML/aioucoaching-app-v1.xml` | Alternative app-style Blogger theme XML v1.4 (promo bar, full-width top nav, side menu, hero carousel, stats dashboard, card grid, social-icon footer, 16-colour theme picker, translate panel, scroll-reveal motion, bottom bar, dark mode, SVG icons). Not uploaded. Only one of the two theme files can be live. See [`BLOGGER-DEPLOY.md`](BLOGGER-DEPLOY.md). |
 
 ## Student-facing products
 

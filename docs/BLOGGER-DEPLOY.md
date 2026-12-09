@@ -31,7 +31,7 @@ hover aur shop cart icon bhi live honge.
 | File | Layout | Kab upload karein |
 | --- | --- | --- |
 | `theme/Blogger XML/aioucoaching.xml` | JetTheme-derived theme + Answer Sheet layer. Sidebar aur standard header. | Default. Ye live theme hai. |
-| `theme/Blogger XML/aioucoaching-app-v1.xml` | App-style theme v1.2 Premium: promo bar, full-width top nav, collapsible side menu, premium hero, stats dashboard, card grid, mobile bottom bar, dark mode, inline SVG icons. | Sirf jab app-style layout chahiye ho. |
+| `theme/Blogger XML/aioucoaching-app-v1.xml` | App-style theme v1.4 Motion: promo bar, full-width top nav, collapsible side menu, 3-slide hero carousel, stats dashboard, card grid, footer with social icons only, 16-colour theme picker (saved in `localStorage['aio-accent']`), translate panel, scroll-reveal motion, mobile bottom bar, dark mode, inline SVG icons. Motion stops for `prefers-reduced-motion`. | Sirf jab app-style layout chahiye ho. |
 
 Blogger par ek waqt me ek hi theme live hoti hai. Doosri theme upload karne se pehli replace ho jati hai,
 isi liye neeche step 1 me backup zaroori hai. Dono files me ek hi widget set (Header, Blog, LinkList,
