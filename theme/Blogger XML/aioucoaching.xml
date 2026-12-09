@@ -1465,8 +1465,9 @@ h1,h2,h3,h4,h5,h6,.entry-title,.item-title,.widget-title,.drawer-title,legend{fo
 /* Narrow phones: pin the panel to the viewport so it never leaves the screen. */
 @media(max-width:420px){.aio-clr-pop{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-height:calc(100dvh - 96px);overflow:auto}}
 html.accent-on{--jt-primary:var(--aio-accent);--jt-heading-hover:var(--aio-accent);--jt-btn-primary:var(--aio-accent-d,#b84b16);--jt-btn-primary-hover:var(--aio-accent-dd,#92390f);--aio-brand:var(--aio-accent);--aio-primary:var(--aio-accent-d,#b84b16);--aio-primary-strong:var(--aio-accent-dd,#92390f)}
-/* White text on a light accent (amber, orange, teal) misses AA, so these surfaces use the darker shade. */
-html.accent-on .jh-bd,html.accent-on #navbar .navbar-nav>.menu-item>.nav-link.active{background:var(--aio-accent-d,#b84b16)}
+/* White text on a light accent (amber, orange, teal) misses AA, so every surface that
+   paints white text on the accent uses the darker shade instead. */
+html.accent-on #pagination li .current,html.accent-on #pagination li span,html.accent-on .blog-pager .current,html.accent-on .skip-link,html.accent-on .glass-about-link:hover,html.accent-on .jh-bd,html.accent-on .wp .wp-tab.on,html.accent-on .wp .wp-chip.on,html.accent-on .wp .wp-btn,html.accent-on #ap .btn{background:var(--aio-accent-d,#b84b16)!important;border-color:var(--aio-accent-d,#b84b16)!important;color:#fff!important}
 /* Fallback for browsers without color-mix(): keep the plain accent in dark mode. */
 html.accent-on.dark-mode{--jt-primary:var(--aio-accent);--jt-heading-hover:var(--aio-accent);--aio-brand:var(--aio-accent)}
 html.accent-on.dark-mode{--jt-primary:color-mix(in srgb,var(--aio-accent) 78%,#fff);--jt-heading-hover:color-mix(in srgb,var(--aio-accent) 78%,#fff);--jt-btn-primary:var(--aio-accent);--jt-btn-primary-hover:var(--aio-accent-d,#b84b16);--aio-brand:color-mix(in srgb,var(--aio-accent) 78%,#fff)}
