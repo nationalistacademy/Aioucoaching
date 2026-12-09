@@ -34,7 +34,7 @@ The main goal is to give students free, practical tools that help them understan
 - Blogger Page body sources: `p/<exact-slug>.html` → public `/p/<exact-slug>.html` after manual publication.
 - Blogger Post sources: `post/<topic>/post.html`; Blogger controls the public permalink.
 - Standalone app HTML remains in `tools/`.
-- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/aioucoaching.xml` before coding.
+- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/Blogger XML/aioucoaching.xml` before coding.
 - Write body fragments only, never full document wrappers. Scope CSS and preserve JetTheme tokens, dark mode, responsive behaviour, accessibility and RTL/LTR.
 - Never publish Blogger content or upload XML without explicit owner approval.
 

@@ -27,7 +27,7 @@ _Last updated: 2026-12-05. Re-check repository and deployment state before relyi
 
 
 ## Repository state observed 2026-11-29 (documentation review, not a live-service check)
-- `p/` holds Blogger Page sources (about, contact, privacy, terms, disclaimer, dmca, faqs, how-it-works, tools, tool-template, student-login, aiou-tool-kit); `post/`, `posts/`, `pages/` and `theme/aioucoaching.xml` are present.
+- `p/` holds Blogger Page sources (about, contact, privacy, terms, disclaimer, dmca, faqs, how-it-works, tools, tool-template, student-login, aiou-tool-kit); `post/`, `posts/`, `pages/` and `theme/Blogger XML/aioucoaching.xml` are present.
 - `tools/` holds 20 standalone student tools; `academic-library/` holds programme-wise study guides; `lms/` holds the Supabase-backed LMS pages.
 - Two migrations exist: `20261028000000_harden_lms_enrollment_and_quiz_writes.sql` and `20261126115928_phase1_profile_preferences_security_hardening.sql`.
 - Tests: `tests/site.spec.js`, `tests/lms-security.spec.js`, `tests/firebase-pwa.spec.js` with Playwright 1.56.1 and npm scripts `test` and `test:lms-security`.

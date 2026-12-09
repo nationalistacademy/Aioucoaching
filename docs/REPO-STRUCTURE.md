@@ -14,7 +14,7 @@ A map of what lives where, what is canonical, and what must not be mixed. Verify
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | Root PWA shell used by the Blogger/GitHub Pages surface. |
 | `p/` | Canonical Blogger **Page body** sources. `p/tools.html` maps to Blogger `/p/tools.html` after manual publication. |
 | `post/`, `posts/`, `pages/`, `post-template.html` | Blogger post/page source areas and templates. Blogger controls public permalinks. |
-| `theme/aioucoaching.xml` | Blogger theme XML. Uploaded manually; repository commits do not publish it. |
+| `theme/Blogger XML/aioucoaching.xml` | Blogger theme XML. Uploaded manually; repository commits do not publish it. |
 
 ## Student-facing products
 

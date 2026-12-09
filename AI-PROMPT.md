@@ -46,7 +46,7 @@ Treat `docs/ADSENSE-READINESS-AUDIT.md` as the active evidence-based checklist. 
 - Blogger Page body sources belong in `p/<exact-slug>.html` and map to `/p/<exact-slug>.html` after manual publication.
 - Blogger Post sources belong in `post/<topic>/post.html`; Blogger controls each public permalink.
 - Standalone app HTML stays in `tools/`.
-- Before writing Blogger HTML, read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`, then inspect the current `theme/aioucoaching.xml`.
+- Before writing Blogger HTML, read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`, then inspect the current `theme/Blogger XML/aioucoaching.xml`.
 - Write body fragments only; never add `html/head/body` wrappers or duplicate global theme elements. Scope CSS, support dark mode, mobile, accessibility and Urdu/English RTL/LTR.
 - Do not publish live Blogger pages/posts or upload theme XML without explicit approval.
 

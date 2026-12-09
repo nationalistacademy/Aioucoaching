@@ -266,7 +266,9 @@ html.nav-collapsed .nav li a{justify-content:center;padding:10px 0}
 .ftr input[type=email]:focus{border-color:var(--brand)}
 .ftr .sub{background:#0b1422;text-align:center;padding:12px;font-size:.85rem}
 .soc{display:flex;flex-wrap:wrap;gap:8px}
-.soc a{padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:99px;font-size:.85rem;transition:background-color var(--ease),border-color var(--ease)}
+.soc a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:99px;font-size:.85rem;transition:background-color var(--ease),border-color var(--ease)}
+.soc a .ic{width:18px;height:18px}
+.soc a .soc-ic{display:inline-grid;place-items:center}
 .soc a:hover{background:rgba(255,255,255,.1);border-color:var(--brand);text-decoration:none}
 
 /* Floating + mobile bar */
@@ -406,6 +408,12 @@ body#layout .section{margin:6px;border-radius:8px}
   <symbol id='i-arrow-r' viewBox='0 0 24 24'><path d='M10 5.5 16.5 12 10 18.5'/></symbol>
   <symbol id='i-up' viewBox='0 0 24 24'><path d='M12 19.2V5'/><path d='M6.2 10.8 12 5l5.8 5.8'/></symbol>
   <symbol id='i-close' viewBox='0 0 24 24'><path d='M6.4 6.4 17.6 17.6M17.6 6.4 6.4 17.6'/></symbol>
+  <symbol id='i-ig' viewBox='0 0 24 24'><rect height='17' rx='5' width='17' x='3.5' y='3.5'/><circle cx='12' cy='12' r='4'/><path d='M16.9 7.2h.01'/></symbol>
+  <symbol id='i-wa' viewBox='0 0 24 24'><path d='M20.4 11.7a8.4 8.4 0 0 1-12.6 7.4L3.6 20.4l1.3-4.1A8.4 8.4 0 1 1 20.4 11.7z'/><path d='M8.9 9.1c.3 2.7 2.4 4.8 5.1 5.1'/></symbol>
+  <symbol id='i-fb' viewBox='0 0 24 24'><path d='M14.9 8.4h2.3V5.5h-2.3c-2 0-3.4 1.4-3.4 3.4v2H9.2v2.9h2.3V21h2.9v-7.2h2.2l.5-2.9h-2.7V9.3c0-.6.2-.9 1-.9z'/></symbol>
+  <symbol id='i-yt' viewBox='0 0 24 24'><rect height='12' rx='3.5' width='18' x='3' y='6'/><path d='M10.8 9.4 15 12l-4.2 2.6z'/></symbol>
+  <symbol id='i-tg' viewBox='0 0 24 24'><path d='M20.4 4.4 3.7 10.7l4.5 1.5 1.6 5.1 2.6-2.9 4.1 2.9z'/><path d='M8.2 12.2 20.4 4.4'/></symbol>
+  <symbol id='i-x' viewBox='0 0 24 24'><path d='M5.2 4.8 18.8 19.2'/><path d='M18.8 4.8 5.2 19.2'/></symbol>
 </svg>
 
 <!-- ============ HEADER ============ -->
@@ -750,7 +758,7 @@ body#layout .section{margin:6px;border-radius:8px}
             </b:widget-settings>
             <b:includable id='main'>
               <h2 class='wt'><data:title/></h2>
-              <div class='soc'><b:loop values='data:links' var='link'><a expr:href='data:link.target' rel='noopener' target='_blank'><data:link.name/></a></b:loop></div>
+              <div class='soc'><b:loop values='data:links' var='link'><a expr:href='data:link.target' rel='noopener' target='_blank'><span aria-hidden='true' class='soc-ic'><svg class='ic'><use href='#i-chat'/></svg></span><span><data:link.name/></span></a></b:loop></div>
             </b:includable>
             <b:includable id='content'/>
           </b:widget>
@@ -830,6 +838,14 @@ $$('#nav li a').forEach(function(a){
   var t=a.textContent||'',i=$('.ico',a);
   for(var n=0;n<icons.length;n++){if(icons[n][0].test(t+' '+a.getAttribute('href'))){if(i)i.innerHTML=icon(icons[n][1]);break;}}
   try{var u=new URL(a.href,location.href);if(u.origin===location.origin&&u.pathname.replace(/\/$/,'')===path&&path!==''){a.classList.add('on');a.setAttribute('aria-current','page');}}catch(e){}
+});
+
+/* Footer social icons, chosen by link name */
+var social=[[/instagram|insta/i,'i-ig'],[/whats/i,'i-wa'],[/facebook|fb/i,'i-fb'],[/youtube|yt/i,'i-yt'],[/telegram/i,'i-tg'],[/twitter|^x\b/i,'i-x']];
+$$('.soc a').forEach(function(a){
+  var t=(a.textContent||'').trim(),s=$('.soc-ic',a);
+  if(!s)return;
+  for(var n=0;n<social.length;n++){if(social[n][0].test(t)){s.innerHTML=icon(social[n][1]);break;}}
 });
 
 /* Progress bar, header shadow + back to top */
