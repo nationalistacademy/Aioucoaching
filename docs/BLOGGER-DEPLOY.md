@@ -49,6 +49,21 @@ Label, PopularPosts, BlogArchive, HTML) hai, to switch karne par content safe re
 > Theme upload ke baad hi **cart icon** aur nav ke “All Tools” item live honge
 > (menu me `/p/tools.html` link set hai).
 
+### 1b. Live theme ka theme-colour picker
+
+Repository wali live theme (`theme/Blogger XML/aioucoaching.xml`) me header par palette button hai,
+dark-mode button ke bilkul baad.
+
+- 16 rang + **Custom colour** + **Reset to default**.
+- Chuna hua rang `localStorage['aio-accent']` me save hota hai; reset us key ko hata deta hai.
+- Rang head script se body se pehle lagta hai, is liye reload par flash nahi hota.
+- Dark mode me rang halka hota hai (`color-mix`); purane browsers ke liye plain accent fallback hai.
+- Koi rang na chune to default orange `#f67938` bilkul waisa hi rehta hai.
+- 320px tak header row (logo + icons + menu) screen ke andar rehta hai, aur panel viewport ke andar fix hota hai.
+
+Preview (repo): `node _app-live-preview/build.js` → `_app-preview/live-colour.html`.
+Ye change abhi sirf repository me hai; Blogger par upload nahi hua.
+
 ---
 
 ## 2. Pages banayein — **Page body**
