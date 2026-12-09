@@ -60,6 +60,8 @@ dark-mode button ke bilkul baad.
 - Dark mode me rang halka hota hai (`color-mix`); purane browsers ke liye plain accent fallback hai.
 - Koi rang na chune to default orange `#f67938` bilkul waisa hi rehta hai.
 - 320px tak header row (logo + icons + menu) screen ke andar rehta hai, aur panel viewport ke andar fix hota hai.
+- Picker apne `#Colour` token par chalta hai, `#Dark` par nahi. Dark-mode title badalne se picker nahi hatta.
+  Picker band karna ho to LinkList10 ke title me `#Colour` likh dein.
 
 Preview (repo): `node _app-live-preview/build.js` → `_app-preview/live-colour.html`.
 Ye change abhi sirf repository me hai; Blogger par upload nahi hua.

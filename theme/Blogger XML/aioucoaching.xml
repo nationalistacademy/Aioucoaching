@@ -1465,6 +1465,8 @@ h1,h2,h3,h4,h5,h6,.entry-title,.item-title,.widget-title,.drawer-title,legend{fo
 /* Narrow phones: pin the panel to the viewport so it never leaves the screen. */
 @media(max-width:420px){.aio-clr-pop{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-height:calc(100dvh - 96px);overflow:auto}}
 html.accent-on{--jt-primary:var(--aio-accent);--jt-heading-hover:var(--aio-accent);--jt-btn-primary:var(--aio-accent-d,#b84b16);--jt-btn-primary-hover:var(--aio-accent-dd,#92390f);--aio-brand:var(--aio-accent);--aio-primary:var(--aio-accent-d,#b84b16);--aio-primary-strong:var(--aio-accent-dd,#92390f)}
+/* White text on a light accent (amber, orange, teal) misses AA, so these surfaces use the darker shade. */
+html.accent-on .jh-bd,html.accent-on #navbar .navbar-nav>.menu-item>.nav-link.active{background:var(--aio-accent-d,#b84b16)}
 /* Fallback for browsers without color-mix(): keep the plain accent in dark mode. */
 html.accent-on.dark-mode{--jt-primary:var(--aio-accent);--jt-heading-hover:var(--aio-accent);--aio-brand:var(--aio-accent)}
 html.accent-on.dark-mode{--jt-primary:color-mix(in srgb,var(--aio-accent) 78%,#fff);--jt-heading-hover:color-mix(in srgb,var(--aio-accent) 78%,#fff);--jt-btn-primary:var(--aio-accent);--jt-btn-primary-hover:var(--aio-accent-d,#b84b16);--aio-brand:color-mix(in srgb,var(--aio-accent) 78%,#fff)}
@@ -1567,9 +1569,9 @@ width: 50%;
 <b:defaultmarkup type='Common'>
 <b:includable id='JetAll-head-content'>
 <script>/*<![CDATA[*/function rmurl(e,t){var r=new RegExp(/\?m=0|&m=0|\?m=1|&m=1/g);return r.test(e)&&(e=e.replace(r,""),t&&window.history.replaceState({},document.title,e)),e}const currentUrl=rmurl(location.toString(),!0);
-try{var H=document.documentElement;if("dark"==localStorage.getItem("theme"))H.classList.add("dark-mode");
+try{(function(){var H=document.documentElement;if("dark"==localStorage.getItem("theme"))H.classList.add("dark-mode");
 var A=localStorage.getItem("aio-accent");
-if(A&&/^#[0-9a-f]{6}$/i.test(A)){var N=parseInt(A.slice(1),16),sh=function(f){return "#"+[(N>>16)&255,(N>>8)&255,N&255].map(function(v){return("0"+Math.max(0,Math.min(255,Math.round(v*f))).toString(16)).slice(-2)}).join("")};H.style.setProperty("--aio-accent",A);H.style.setProperty("--aio-accent-d",sh(.75));H.style.setProperty("--aio-accent-dd",sh(.62));H.classList.add("accent-on")}}catch(e){}/*]]>*/</script>
+if(A&&/^#[0-9a-f]{6}$/i.test(A)){var N=parseInt(A.slice(1),16),sh=function(f){return "#"+[(N>>16)&255,(N>>8)&255,N&255].map(function(v){return("0"+Math.max(0,Math.min(255,Math.round(v*f))).toString(16)).slice(-2)}).join("")};H.style.setProperty("--aio-accent",A);H.style.setProperty("--aio-accent-d",sh(.75));H.style.setProperty("--aio-accent-dd",sh(.62));H.classList.add("accent-on")}})()}catch(e){}/*]]>*/</script>
 <meta expr:content='&quot;text/html; charset=&quot; + data:blog.encoding' http-equiv='Content-Type'/>
 <meta content='width=device-width,initial-scale=1' name='viewport'/>
 
@@ -2922,6 +2924,10 @@ if(A&&/^#[0-9a-f]{6}$/i.test(A)){var N=parseInt(A.slice(1),16),sh=function(f){re
       <b:if cond='data:title not contains &quot;#Dark&quot;'>
       <div class='d-flex align-self-stretch align-items-center ps-1' id='dark-header'>
         <button aria-label='Toggle Dark Mode' aria-pressed='false' class='p-2 jt-icon-center' id='dark-toggler' type='button'><svg aria-hidden='true' class='jt-icon'><use class='icon-light' xlink:href='#i-moon'/><use class='icon-dark' xlink:href='#i-sun'/></svg></button>
+      </div>
+      </b:if>
+      <b:if cond='data:title not contains &quot;#Colour&quot;'>
+      <div class='d-flex align-self-stretch align-items-center ps-1'>
 <!-- aio-clr:start -->
         <div class='aio-clr'>
           <button aria-controls='aioClrPop' aria-expanded='false' aria-label='Theme colour' class='p-2 jt-icon-center' id='aioClrBtn' type='button'><svg aria-hidden='true' class='jt-icon' style='fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round' viewbox='0 0 24 24'><path d='M12 4a8 8 0 1 0 0 16c1.1 0 1.7-.7 1.7-1.6 0-1 .7-1.7 1.9-1.7h1.2A3.2 3.2 0 0 0 20 13.5 8 8 0 0 0 12 4z'/><path d='M8.3 9.3h.01M11.7 7.5h.01M7.5 13.2h.01M11.2 11.3h.01'/></svg></button>
@@ -3898,14 +3904,10 @@ function jtCallback(){
 /* round icon buttons */
 #dark-toggler,#search-toggler,#navbar-toggler,#aioClrBtn{padding:0;font:inherit;color:inherit;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));cursor:pointer;transition:background-color .2s,color .2s,transform .2s}
 #dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover,#aioClrBtn:hover{background:var(--jt-primary,#f67938);color:#fff;transform:translateY(-1px)}
-/* Small phones: keep the whole header row (logo + icons + menu) inside 320px. */
-@media(max-width:420px){
-/* Bootstrap spacing utilities use !important, so these small-phone tweaks do too. */
-#header #header-main{padding-left:8px!important;padding-right:8px!important}
-#header .logo-wrap img,#header .navbar-brand img{max-height:38px}
-#header .header-social a{padding-left:2px!important;padding-right:2px!important}
-#header .header-social svg{width:16px;height:16px}
-}
+/* 320px screens: 36px buttons keep the row inside the viewport, even with a scrollbar. */
+@media(max-width:360px){#dark-toggler,#aioClrBtn,#search-toggler,#navbar-toggler{width:36px;height:36px}}
+/* Small phones: cap the logo so the header row (logo + icons + menu) fits 320px. */
+@media(max-width:420px){#header .logo-wrap img,#header .navbar-brand img{max-width:86px;max-height:34px}}
  
 /* menu icon + badge */
 .jh-mi{display:none;margin-right:8px;opacity:.85}
