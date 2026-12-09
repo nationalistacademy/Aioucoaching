@@ -228,6 +228,25 @@ html.promo-off .promo{display:none}
 .ql-i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand-d)}
 .ql-i .ic{width:18px;height:18px}
 html.dark .ql-i{color:color-mix(in srgb,var(--brand) 62%,#fff);background:color-mix(in srgb,var(--brand) 20%,transparent)}
+/* Premium Plus card (sidebar): dark card, one accent glow, white CTA button */
+.ppc{position:relative;isolation:isolate;overflow:hidden;border-radius:calc(var(--r) + 2px);padding:18px;margin-bottom:18px;color:#fff;background:radial-gradient(120% 130% at 0% 0%,#2a4673 0%,var(--navy) 60%,#0d1725 100%);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+.ppc::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(230px 170px at 92% 3%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 72%)}
+.ppc-b{display:inline-flex;align-items:center;gap:6px;margin:0;padding:5px 11px;border:1px solid rgba(255,255,255,.26);border-radius:99px;background:rgba(255,255,255,.12);font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ppc-b::before{content:"\2726";color:var(--brand);font-size:.9em;line-height:1}
+.ppc-t{margin:10px 0 6px;font-size:1.16rem;font-weight:800;line-height:1.25;color:#fff;text-wrap:balance}
+.ppc-p{margin:0 0 14px;font-size:.88rem;line-height:1.5;color:rgba(255,255,255,.84)}
+.ppc-price{display:flex;align-items:baseline;gap:6px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.18)}
+.ppc-price b{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;color:var(--brand);font-variant-numeric:tabular-nums}
+.ppc-price span{font-size:.8rem;color:rgba(255,255,255,.72)}
+.ppc-l{display:grid;gap:9px;margin:0 0 16px;padding:0;list-style:none}
+.ppc-l li{display:flex;gap:9px;align-items:flex-start;font-size:.86rem;line-height:1.45;color:rgba(255,255,255,.92)}
+.ppc-l li::before{content:"\2713";flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:.12em;border-radius:50%;background:color-mix(in srgb,var(--brand) 26%,transparent);color:var(--brand);font-size:.64rem;font-weight:900;line-height:1}
+.ppc-cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:11px;background:#fff;color:var(--navy);font-weight:800;font-size:.92rem;box-shadow:0 6px 16px rgba(0,0,0,.28);transition:background-color var(--ease),transform var(--ease),box-shadow var(--ease)}
+.ppc-cta::after{content:"\2192";transition:transform var(--ease)}
+.ppc-cta:hover{background:#eef2f7;color:var(--navy);text-decoration:none;transform:translateY(-1px);box-shadow:0 9px 20px rgba(0,0,0,.32)}
+.ppc-cta:hover::after{transform:translateX(3px)}
+.ppc-cta:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.ppc-n{margin:10px 0 0;font-size:.72rem;color:rgba(255,255,255,.66);text-align:center}
 /* Premium hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2a4673 0%,var(--navy) 55%,#0d1725 100%);color:#fff;border-radius:calc(var(--r) + 4px);padding:clamp(22px,4vw,38px);margin-bottom:18px}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px 240px at 88% 6%,color-mix(in srgb,var(--brand) 36%,transparent),transparent 70%)}
@@ -811,6 +830,25 @@ body#layout .section{margin:6px;border-radius:8px}
           <b:widget id='HTML6' locked='false' title='About AIOU Coaching' type='HTML' visible='true'>
             <b:widget-settings>
               <b:widget-setting name='content'><![CDATA[<p style="margin:0 0 10px"><strong>AIOU Coaching</strong> helps Allama Iqbal Open University students with admission guidance, assignment help and exam preparation. We are an independent service and <em>not affiliated with AIOU</em>.</p><a href="/p/about.html">Read more about us &rarr;</a>]]></b:widget-setting>
+            </b:widget-settings>
+          </b:widget>
+          <b:widget id='HTML11' locked='false' title='Premium Plus [bare]' type='HTML' visible='true'>
+            <b:widget-settings>
+              <b:widget-setting name='content'><![CDATA[<!-- EDIT BEFORE PUBLISH: price, feature list and the CTA link. Do not promise marks, results or admission. -->
+<div class="ppc">
+<p class="ppc-b">Premium Plus</p>
+<h2 class="ppc-t">Everything, in one plan</h2>
+<p class="ppc-p">For students who want the full library and a faster reply.</p>
+<p class="ppc-price"><b>Rs &mdash;</b><span>/ month</span></p>
+<ul class="ppc-l">
+<li>All solved assignment guides</li>
+<li>Exam preparation notes for your courses</li>
+<li>Priority reply to your questions</li>
+<li>Early access to new tools</li>
+</ul>
+<a class="ppc-cta" href="/p/contact.html">Ask about Premium Plus</a>
+<p class="ppc-n">Cancel any time.</p>
+</div>]]></b:widget-setting>
             </b:widget-settings>
           </b:widget>
           <b:widget id='PopularPosts1' locked='false' title='Popular Posts' type='PopularPosts' version='2' visible='true'>
