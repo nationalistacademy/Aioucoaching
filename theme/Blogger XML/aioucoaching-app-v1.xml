@@ -247,6 +247,13 @@ html.dark .ql-i{color:color-mix(in srgb,var(--brand) 62%,#fff);background:color-
 .ppc-cta:hover::after{transform:translateX(3px)}
 .ppc-cta:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .ppc-n{margin:10px 0 0;font-size:.72rem;color:rgba(255,255,255,.66);text-align:center}
+/* Wide card: homepage, below the post list */
+.ppc-wide{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;padding:24px;margin:0 0 18px;border-radius:calc(var(--r) + 4px)}
+.ppc-wide .ppc-t{font-size:clamp(1.3rem,2.6vw,1.72rem);margin:12px 0 8px}
+.ppc-wide .ppc-p{max-width:42ch;margin:0}
+.ppc-wide .ppc-price{margin:16px 0 0;padding-bottom:0;border-bottom:0}
+.ppc-wide .ppc-l{grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 16px}
+@media (max-width:860px){.ppc-wide{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}.ppc-wide .ppc-price{margin:14px 0 0}}
 /* Premium hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2a4673 0%,var(--navy) 55%,#0d1725 100%);color:#fff;border-radius:calc(var(--r) + 4px);padding:clamp(22px,4vw,38px);margin-bottom:18px}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px 240px at 88% 6%,color-mix(in srgb,var(--brand) 36%,transparent),transparent 70%)}
@@ -818,6 +825,28 @@ body#layout .section{margin:6px;border-radius:8px}
             </b:widget-settings>
           </b:widget>
         </b:section>
+
+        <!-- Premium Plus card on the homepage only, below the post list. Same offer as the sidebar card. -->
+        <b:if cond='data:view.isHomepage'>
+          <aside aria-label='Premium Plus' class='ppc ppc-wide'>
+            <div>
+              <p class='ppc-b'>Premium Plus</p>
+              <h2 class='ppc-t'>Everything, in one plan</h2>
+              <p class='ppc-p'>For students who want the full library and a faster reply.</p>
+              <p class='ppc-price'><b>Rs &mdash;</b><span>/ month</span></p>
+            </div>
+            <div>
+              <ul class='ppc-l'>
+                <li>All solved assignment guides</li>
+                <li>Exam preparation notes for your courses</li>
+                <li>Priority reply to your questions</li>
+                <li>Early access to new tools</li>
+              </ul>
+              <a class='ppc-cta' href='/p/contact.html'>Ask about Premium Plus</a>
+              <p class='ppc-n'>Cancel any time.</p>
+            </div>
+          </aside>
+        </b:if>
       </main>
 
       <aside aria-label='Sidebar' id='sidebar'>
