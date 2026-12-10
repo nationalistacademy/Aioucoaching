@@ -50,3 +50,7 @@ cms/supabase/.env
 
 # Supabase CLI machine state (link and version cache); never committed
 supabase/.temp/
+
+# Local import/export outputs: student rosters, generated credentials, reports.
+# These must never be committed — they contain student personal data.
+/artifacts/

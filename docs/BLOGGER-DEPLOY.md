@@ -31,7 +31,7 @@ hover aur shop cart icon bhi live honge.
 | File | Layout | Kab upload karein |
 | --- | --- | --- |
 | `theme/Blogger XML/aioucoaching.xml` | JetTheme-derived theme + Answer Sheet layer. Sidebar aur standard header. | Default. Ye live theme hai. |
-| `theme/Blogger XML/aioucoaching-app-v1.xml` | App-style theme v1.2 Premium: promo bar, full-width top nav, collapsible side menu, premium hero, stats dashboard, card grid, mobile bottom bar, dark mode, inline SVG icons. | Sirf jab app-style layout chahiye ho. |
+| `theme/Blogger XML/aioucoaching-app-v1.xml` | App-style theme v1.4 Motion: promo bar, full-width top nav, collapsible side menu, 3-slide hero carousel, stats dashboard, card grid, footer with social icons only, 16-colour theme picker (saved in `localStorage['aio-accent']`), translate panel, scroll-reveal motion, mobile bottom bar, dark mode, inline SVG icons. Motion stops for `prefers-reduced-motion`. Sidebar me **Premium Plus** card (widget `HTML11`), aur homepage par post list ke neeche wahi card wide form me. | Sirf jab app-style layout chahiye ho. |
 
 Blogger par ek waqt me ek hi theme live hoti hai. Doosri theme upload karne se pehli replace ho jati hai,
 isi liye neeche step 1 me backup zaroori hai. Dono files me ek hi widget set (Header, Blog, LinkList,
@@ -48,6 +48,34 @@ Label, PopularPosts, BlogArchive, HTML) hai, to switch karne par content safe re
 
 > Theme upload ke baad hi **cart icon** aur nav ke “All Tools” item live honge
 > (menu me `/p/tools.html` link set hai).
+
+### 1a-1. App theme ka Premium Plus card
+
+App-style theme me ek upgrade card do jagah par hai:
+
+- **Sidebar:** widget `HTML11` (title `Premium Plus [bare]`), `About AIOU Coaching` ke baad.
+- **Homepage:** post list ke neeche wide card, `b:if cond='data:view.isHomepage'` ke andar. Sirf homepage par aata hai.
+
+Card ki styling skin block me `.ppc*` classes par hai. Price abhi placeholder `Rs —` hai, aur CTA
+`/p/contact.html` par jata hai. Publish se pehle theme me price, features aur CTA link badal dein.
+Card marks, results ya admission ka wada nahi karta. `aioucoaching.xml` me ye card nahi hai.
+
+### 1b. Live theme ka theme-colour picker
+
+Repository wali live theme (`theme/Blogger XML/aioucoaching.xml`) me header par palette button hai,
+dark-mode button ke bilkul baad.
+
+- 16 rang + **Custom colour** + **Reset to default**.
+- Chuna hua rang `localStorage['aio-accent']` me save hota hai; reset us key ko hata deta hai.
+- Rang head script se body se pehle lagta hai, is liye reload par flash nahi hota.
+- Dark mode me rang halka hota hai (`color-mix`); purane browsers ke liye plain accent fallback hai.
+- Koi rang na chune to default orange `#f67938` bilkul waisa hi rehta hai.
+- 320px tak header row (logo + icons + menu) screen ke andar rehta hai, aur panel viewport ke andar fix hota hai.
+- Picker apne `#Colour` token par chalta hai, `#Dark` par nahi. Dark-mode title badalne se picker nahi hatta.
+  Picker band karna ho to LinkList10 ke title me `#Colour` likh dein.
+
+Preview (repo): `node _app-live-preview/build.js` → `_app-preview/live-colour.html`.
+Ye change abhi sirf repository me hai; Blogger par upload nahi hua.
 
 ---
 
