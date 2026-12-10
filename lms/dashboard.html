@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AIOU Coaching student dashboard">
-<link rel="stylesheet" href="../css/neumorphic-tools.css">
+<link rel="stylesheet" href="./neumorphic-tools.css">
 <title>AIOU Coaching LMS — Student Dashboard</title>
 <style>
 :root{--bg:#fff;--card:#fff;--text:#171717;--muted:#5f5f5f;--line:#e5e5e5;--brand:#f67938;--soft:#fff1e8;--green:#16834a}
@@ -13,10 +13,32 @@
 .brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
 .profile{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px}.stat{padding:18px}.stat strong{display:block;font-size:28px;margin-top:5px}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.panel{padding:20px}.panel h2{font-size:19px;margin:0 0 14px}.stack{display:grid;gap:10px}.record,.course,.plan{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.record{display:flex;align-items:center;justify-content:space-between;gap:12px}.record b,.plan b{display:block}.record small,.plan small{display:block;margin-top:5px}.grade{border-radius:99px;background:var(--soft);color:#a74412;padding:6px 10px;font-size:12px;font-weight:800}.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.course-code{font-size:12px;font-weight:900;color:#b94e18}.course h3{font-size:15px;margin:7px 0}.course p{font-size:13px;color:var(--muted);margin:0 0 8px}.plan-status{display:inline-block;border-radius:99px;padding:4px 8px;background:#fff1e9;color:#a74412;font-size:11px;font-weight:800;margin-bottom:8px}.plan-status.done{background:#eaf8ef;color:var(--green)}.empty{padding:18px;border:1px dashed #d6dce5;border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}.error{margin-top:14px;padding:13px 15px;background:#fff1f0;color:#a32620;border-radius:12px;font-size:13px;line-height:1.5}.error[hidden]{display:none}
 @media(max-width:780px){.shell{padding:13px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.panel{padding:16px}}
+.rsrc-intro{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted)}
+.rsrc-intro a{color:#b8470f;font-weight:700}
+.rsrc-grid{display:grid;gap:10px}
+.rsrc-group{grid-column:1/-1;margin:8px 0 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a5a12}
+.rsrc-card{display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.rsrc-card.is-recommended{border-color:#f3d7c5;background:var(--soft)}
+.rsrc-card h3{margin:0;font-size:15px;line-height:1.35}
+.rsrc-card h3 a{color:var(--text);text-decoration:none}
+.rsrc-card h3 a:hover{color:#b8470f;text-decoration:underline}
+.rsrc-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.rsrc-card small{font-size:11px;font-weight:700;color:#8a5a12}
+.rsrc-badge{justify-self:start;background:#fff;border:1px solid #f0c9b0;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:900;color:#a74412}
+.rsrc-note{font-size:11px;color:var(--muted)}
+.rsrc-status{justify-self:start;font-size:11px;font-weight:700;color:var(--muted)}
+.rsrc-status.is-ok{color:var(--green)}
+.rsrc-status.is-warn{color:#8a5a12}
+.rsrc-status.is-bad{color:#a32620}
+.rsrc-foot{margin:12px 0 0;font-size:11px;line-height:1.6;color:var(--muted)}
+.rsrc-foot.is-stale{color:#a32620}
+.rsrc-stale{margin:0 0 12px;padding:10px 12px;border:1px solid #f0ddb8;border-radius:12px;background:#fff8ea;color:#8a5a12;font-size:12px;line-height:1.55}
+@media(min-width:860px){.rsrc-grid{grid-template-columns:1fr 1fr}}
 </style>
 <link rel="stylesheet" href="./glass-ui.css">
 <link rel="stylesheet" href="./dashboard-ui.css">
 <link rel="stylesheet" href="./announcements-ui.css">
+<link rel="stylesheet" href="./ui-kit/ui-kit.css">
 </head>
 <body>
 <main class="shell lms-dashboard" id="app">
@@ -29,13 +51,18 @@
     <a href="#study-planner"><span aria-hidden="true">◷</span>Study planner</a>
     <a href="#course-catalog"><span aria-hidden="true">▦</span>Courses</a>
     <a href="#announcements"><span aria-hidden="true">◉</span>Announcements</a>
+    <a href="./onboarding.html"><span aria-hidden="true">◎</span>Academic profile</a>
+    <a href="#aiou-resources"><span aria-hidden="true">↗</span>AIOU resources</a>
   </nav>
   <div class="rail-note">Your learning, progress and AIOU study resources — together in one place.</div>
 </aside>
 <div class="workspace">
-<div class="empty" id="loadingState" role="status">Dashboard load ho raha hai…</div>
-<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Student Dashboard</h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId">—</b></span><span>Programme: <b id="programme">—</b></span></div></div><button class="logout" id="logout" type="button">Logout</button></header>
+<div class="empty ui-loader-wrap" id="loadingState" role="status"><div class="ui-loader-ring" aria-hidden="true"></div><span>Dashboard load ho raha hai…</span></div>
+<header class="top" id="overview"><div><div class="brand">AIOU COACHING · STUDENT PORTAL</div><h1 id="welcome">Welcome back, <span id="studentName" class="editable-value" title="Click to edit your name">Student</span></h1><div class="muted" id="email"></div><div class="profile"><span>Student ID: <b id="studentId" class="editable-value" title="Click to edit">—</b></span><span>Programme: <b id="programme" class="editable-value" title="Click to edit">—</b></span></div></div><a id="adminLink" href="./admin.html" hidden style="display:none;border:0;border-radius:12px;padding:12px 18px;background:#171717;color:#fff;font-weight:800;text-decoration:none">Admin</a>
+<button class="logout" id="logout" type="button">Logout</button></header>
 <section class="panel announcement-panel" id="announcements"><div class="announcement-head"><h2>Latest from AIOU Coaching CMS</h2><span class="announcement-count" id="announcementCount">—</span></div><div class="cms-announcement-list" id="cmsAnnouncementsList"><div class="cms-announcement-state">Loading published announcements…</div></div></section>
+<section class="panel" id="academic-profile" style="margin-top:16px"><h2>Institution &amp; assessment</h2><div class="stack" id="educationProfile"><div class="empty">Loading your institution details…</div></div></section>
+<section class="panel" id="aiou-resources" style="margin-top:16px"><h2>Assignment papers, workshop &amp; quiz links</h2><div id="aiouResourcesBox"><div class="empty">AIOU links load ho rahe hain…</div></div><p class="rsrc-foot" id="aiouResourcesFoot"></p></section>
 <div class="error" id="error" role="status" hidden></div>
 <section class="stats">
 <div class="stat"><span class="muted">Academic courses</span><strong id="courseCount">0</strong></div>
@@ -51,15 +78,23 @@
 <section class="panel" id="course-catalog" style="margin-top:16px"><h2>Explore AIOU Courses</h2><div class="catalog" id="courses"><div class="empty">Loading published courses…</div></div></section>
 </div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="./supabase-config.js"></script>
+<script src="./agent-runner.js"></script>
+<script src="./role-guard.js"></script>
+<script src="./student-onboarding.js"></script>
+<script src="./education-data.js"></script>
+<script src="./education-profile.js"></script>
+<script src="./aiou-links.js"></script>
+<script src="./aiou-resources.js"></script>
 <script src="./cms-announcements-config.js"></script>
 <script>
-const supabaseClient = (window.supabase?.createClient && window.AIOU_SUPABASE_URL && window.AIOU_SUPABASE_PUBLISHABLE_KEY)
-  ? window.supabase.createClient(window.AIOU_SUPABASE_URL, window.AIOU_SUPABASE_PUBLISHABLE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    })
-  : null;
+(async () => {
+  // Set synchronously, before any await: this page's own script has run. The
+  // watchdog only catches a rejected/blocked script, not a slow SDK load.
+  window.AIOU_PAGE_READY = true;
+  // Shared Supabase client; supabase-config.js creates it (with a CDN fallback).
+  const supabaseClient = await window.AIOU_SUPABASE_READY;
 const app = document.getElementById('app');
 const errorBox = document.getElementById('error');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -69,7 +104,6 @@ const showError = message => {
   errorBox.textContent = message;
   errorBox.hidden = false;
 };
-const moneyOrText = value => value == null || value === '' ? '—' : esc(value);
 
 function renderRecords(records, semesters) {
   const box = document.getElementById('records');
@@ -80,7 +114,7 @@ function renderRecords(records, semesters) {
   const semesterMap = new Map(semesters.map(item => [item.id, item.semester_label]));
   box.innerHTML = records.map(record => {
     const semester = semesterMap.get(record.semester_id) || 'Academic record';
-    return '<article class="record"><div><b>' + esc(record.course_code || 'Course') + ' — ' + esc(record.course_title) +
+    return '<article class="record ui-card"><div><b>' + esc(record.course_code || 'Course') + ' — ' + esc(record.course_title) +
       '</b><small>' + esc(semester) + ' · ' + esc(record.credit_hours ?? '—') + ' credit hours</small></div>' +
       '<span class="grade">' + esc(record.grade || 'Pending') + '</span></article>';
   }).join('');
@@ -93,10 +127,10 @@ function renderCourses(courses) {
     return;
   }
   box.innerHTML = courses.map(course =>
-    '<article class="course"><div class="course-code">' + esc(course.course_code) + '</div>' +
-    '<h3>' + esc(course.course_title) + '</h3>' +
-    '<p>' + esc(course.programme || course.level || 'AIOU course') + '</p>' +
-    '<small>' + esc(course.credit_hours ?? '—') + ' credit hours</small></article>'
+    '<article class="course ui-card"><div class="course-code">' + esc(course.course_code || '—') + '</div>' +
+    '<h3>' + esc(course.title) + '</h3>' +
+    '<p>' + esc(course.programme || 'AIOU course') + '</p>' +
+    '<small>' + esc(course.academic_level || '—') + '</small></article>'
   ).join('');
 }
 
@@ -123,15 +157,73 @@ function renderPlans(plans) {
     return;
   }
   box.innerHTML = plans.map(plan =>
-    '<article class="plan"><span class="plan-status ' + (plan.completed ? 'done' : '') + '">' +
+    '<article class="plan ui-card"><span class="plan-status ' + (plan.completed ? 'done' : '') + '">' +
     (plan.completed ? 'Completed' : 'To do') + '</span><b>' + esc(plan.title) + '</b>' +
     '<small>' + (plan.due_at ? 'Due: ' + esc(new Date(plan.due_at).toLocaleDateString()) : 'No due date') + '</small></article>'
   ).join('');
 }
 
+function renderEducation(profile) {
+  const box = document.getElementById('educationProfile');
+  if (!box) return;
+  const edu = window.AIOU_EDUCATION;
+  const store = window.AIOU_EDUCATION_PROFILE;
+  const local = store && window.AIOU_CURRENT_USER ? store.read(window.AIOU_CURRENT_USER.id) : {};
+  const data = Object.assign({}, local || {});
+  Object.keys(profile || {}).forEach(key => {
+    const value = profile[key];
+    if (value !== null && value !== undefined && value !== '') data[key] = value;
+  });
+  if (!edu) {
+    box.innerHTML = '<div class="empty">Education directory load nahi hui.</div>';
+    return;
+  }
+  const level = (edu.aiouLevels || []).find(item => item.id === data.education_level);
+  const pattern = (edu.assessmentPatterns || []).find(item => item.id === data.assessment_pattern);
+  if (!data.institution_name && !level) {
+    box.innerHTML = '<div class="empty">Institution, board aur programme abhi confirm nahi hua. <a href="./onboarding.html">Academic profile complete karein</a> taake sahi assessment pattern aur timely reminders mil sakein.</div>';
+    return;
+  }
+  const rows = [
+    ['Institution', data.institution_name],
+    ['Board / affiliation', data.board_name],
+    ['Level', level ? level.name : ''],
+    ['Assessment', pattern ? pattern.label : ''],
+    ['AIOU student ID', data.student_id],
+    ['Semester', data.semester_label],
+    ['Tutor', data.tutor_name]
+  ].filter(row => row[1]);
+  box.innerHTML = rows.map(row =>
+    '<article class="record ui-card"><div><b>' + esc(row[0]) + '</b><small>' + esc(row[1]) + '</small></div></article>'
+  ).join('') || '<div class="empty">Details save nahi hui.</div>';
+  if (pattern) {
+    const note = document.createElement('p');
+    note.style.cssText = 'margin:0;font-size:12px;line-height:1.6;color:var(--muted)';
+    note.textContent = pattern.detail;
+    box.appendChild(note);
+  }
+  if (data.aiou_portal_url) {
+    let href = null;
+    try {
+      const url = new URL(data.aiou_portal_url);
+      if (url.protocol === 'https:' || url.protocol === 'http:') href = url.href;
+    } catch (error) { href = null; }
+    if (href) {
+      const line = document.createElement('p');
+      line.style.cssText = 'margin:0;font-size:12px';
+      const link = document.createElement('a');
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'AIOU portal link';
+      line.appendChild(link);
+      box.appendChild(line);
+    }
+  }
+}
+
 async function initializeDashboard() {
   const loading = document.getElementById('loadingState');
-  app.hidden = false;
   try {
     if (!supabaseClient) throw new Error('Login service load nahi hui. Internet connection check karein aur page refresh karein.');
     const authResult = await Promise.race([
@@ -145,13 +237,12 @@ async function initializeDashboard() {
     const user = authResult.data.user;
     window.AIOU_CURRENT_USER = user;
     try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(user); } catch (e) { /* non-blocking */ }
-    const [profileRes, semesterRes, recordRes, planRes, courseRes, enrollmentRes] = await Promise.all([
-      supabaseClient.from('profiles').select('full_name,student_id,programme,role,password_changed_at').eq('id', user.id).maybeSingle(),
+    const [profileRes, semesterRes, recordRes, planRes, courseRes] = await Promise.all([
+      supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       supabaseClient.from('semesters').select('id,semester_label,programme,start_date,end_date').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabaseClient.from('academic_records').select('id,semester_id,course_code,course_title,credit_hours,grade,grade_points').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabaseClient.from('study_plans').select('id,title,due_at,completed').eq('user_id', user.id).order('due_at', { ascending: true }),
-      supabaseClient.from('courses').select('id,course_code,course_title,programme,level,credit_hours').eq('is_published', true).order('course_title', { ascending: true }).limit(12),
-      supabaseClient.from('enrollments').select('course_id,courses(id,title,course_code)').eq('student_id', user.id).eq('status', 'active')
+      supabaseClient.from('courses').select('id,course_code,title,programme,academic_level').eq('published', true).order('title', { ascending: true }).limit(12)
     ]);
     // Defense-in-depth: imported students must change their temp password first.
     // Reuses the profile already fetched above (no duplicate query).
@@ -195,10 +286,50 @@ async function initializeDashboard() {
     const enrollments = enrollmentRes.error ? [] : (enrollmentRes.data || []);
 
     const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
-    document.getElementById('welcome').textContent = 'Welcome back, ' + name;
+    document.getElementById('studentName').textContent = name;
     document.getElementById('email').textContent = user.email || '';
     document.getElementById('studentId').textContent = profile?.student_id || 'Not linked yet';
     document.getElementById('programme').textContent = profile?.programme || 'Programme not added yet';
+    renderEducation(profile);
+    if (window.AIOU_RESOURCES) window.AIOU_RESOURCES.render(profile);
+
+    // Inline editable values: click any .editable-value to edit and save to Supabase.
+    const isPlaceholder = v => v === '' || v === '—' || v === 'Not linked yet' || v === 'Programme not added yet' || v === 'Student';
+    const saveProfileField = async (field, value) => {
+      const { error } = await supabaseClient.from('profiles').update({ [field]: value || null }).eq('id', user.id);
+      if (error) throw error;
+    };
+    const wireEditable = (el, field, fallback) => {
+      if (!el) return;
+      el.addEventListener('click', () => {
+        if (el.querySelector('input')) return;
+        const prev = el.textContent;
+        const input = document.createElement('input');
+        input.className = 'inline-edit-input';
+        input.value = isPlaceholder(prev) ? '' : prev;
+        el.textContent = '';
+        el.appendChild(input);
+        input.focus(); input.select();
+        const finish = async () => {
+          const value = input.value.trim();
+          el.textContent = value || fallback;
+          const changed = isPlaceholder(prev) ? value !== '' : value !== prev;
+          if (!changed) return;
+          el.classList.add('is-saving');
+          try { await saveProfileField(field, value); }
+          catch (err) { el.textContent = prev; showError('Save nahi ho saka: ' + (err?.message || err)); }
+          finally { el.classList.remove('is-saving'); }
+        };
+        input.addEventListener('blur', finish, { once: true });
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+          if (e.key === 'Escape') { input.value = isPlaceholder(prev) ? '' : prev; input.blur(); }
+        });
+      });
+    };
+    wireEditable(document.getElementById('studentName'), 'full_name', 'Student');
+    wireEditable(document.getElementById('studentId'), 'student_id', 'Not linked yet');
+    wireEditable(document.getElementById('programme'), 'programme', 'Programme not added yet');
     document.getElementById('courseCount').textContent = records.length;
     document.getElementById('semesterCount').textContent = semesters.length;
     document.getElementById('taskCount').textContent = plans.filter(plan => !plan.completed).length;
@@ -261,7 +392,21 @@ logoutButton.addEventListener('click', async () => {
   }
 });
 initializeDashboard();
+})();
 </script>
 <script src="./cms-announcements.js"></script>
+<script>
+(async function showAdminLink() {
+  try {
+    if (!window.AIOU_ROLE_GUARD) return;
+    const user = window.AIOU_CURRENT_USER || await window.AIOU_ROLE_GUARD.getUser();
+    const admin = await window.AIOU_ROLE_GUARD.isAdmin(user);
+    if (admin) {
+      const link = document.getElementById('adminLink');
+      if (link) { link.hidden = false; link.style.display = 'inline-block'; }
+    }
+  } catch (e) { /* ignore */ }
+})();
+</script>
 </body>
 </html>

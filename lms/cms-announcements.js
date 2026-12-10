@@ -1,10 +1,29 @@
 /* Read-only public announcements feed from the CMS Supabase project. */
 (() => {
   const list = document.getElementById('cmsAnnouncementsList');
-  if (!list || !window.supabase?.createClient || !window.AIOU_CMS_ANNOUNCEMENTS_URL || !window.AIOU_CMS_ANNOUNCEMENTS_KEY) return;
-  const client = window.supabase.createClient(window.AIOU_CMS_ANNOUNCEMENTS_URL, window.AIOU_CMS_ANNOUNCEMENTS_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-  });
+  if (!list || !window.AIOU_CMS_ANNOUNCEMENTS_URL || !window.AIOU_CMS_ANNOUNCEMENTS_KEY) return;
+
+  // No request is made while the feed is disabled: querying a relation the CMS
+  // project does not have yet only produces a 404 in every student's console.
+  // The panel is hidden instead of shown empty.
+  if (!window.AIOU_CMS_ANNOUNCEMENTS_ENABLED) {
+    const panel = document.getElementById('announcements');
+    if (panel) panel.style.display = 'none';
+    return;
+  }
+  // Reuse the SDK booted by supabase-config.js (it has a CDN fallback), so this
+  // feed does not depend on the CDN's browser global existing.
+  let client = null;
+  async function getCmsClient() {
+    if (client) return client;
+    if (window.AIOU_SUPABASE_READY) await window.AIOU_SUPABASE_READY;
+    const sdk = window.AIOU_SUPABASE_SDK || window.supabase;
+    if (!sdk || typeof sdk.createClient !== 'function') return null;
+    client = sdk.createClient(window.AIOU_CMS_ANNOUNCEMENTS_URL, window.AIOU_CMS_ANNOUNCEMENTS_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    return client;
+  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const safeUrl = value => {
     if (!value) return '';
@@ -28,8 +47,10 @@
   }
   async function load() {
     setStatus('Loading latest CMS announcements…');
+    const cms = await getCmsClient();
+    if (!cms) { setStatus('CMS announcements are temporarily unavailable. Please try again.', true); return; }
     const now = new Date().toISOString();
-    const {data,error} = await client.from('public_announcements')
+    const {data,error} = await cms.from('public_announcements')
       .select('id,title,summary,body,category,severity,action_url,published_at,expires_at')
       .eq('is_published',true).lte('published_at',now)
       .or('expires_at.is.null,expires_at.gt.'+now)

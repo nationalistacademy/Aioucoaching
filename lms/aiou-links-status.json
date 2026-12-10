@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-06T22:11:58.212Z",
+  "checker": "automation/scripts/check-aiou-links.js",
+  "links": {
+    "assignment-papers": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:43.972Z",
+      "httpStatus": 200
+    },
+    "assignment-papers-group-1": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:45.299Z",
+      "httpStatus": 200
+    },
+    "assignment-papers-group-2": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:47.297Z",
+      "httpStatus": 200
+    },
+    "assignment-covering-form": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:49.621Z",
+      "httpStatus": 206
+    },
+    "workshop-information": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:51.620Z",
+      "httpStatus": 200
+    },
+    "workshop-info": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:52.961Z",
+      "httpStatus": 200
+    },
+    "quiz-info": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:54.955Z",
+      "httpStatus": 200
+    },
+    "admission-portal": {
+      "state": "ok",
+      "checkedAt": "2026-12-06T22:11:56.617Z",
+      "httpStatus": 206
+    },
+    "lms-password-reset": {
+      "state": "warn",
+      "checkedAt": "2026-12-06T22:11:57.811Z",
+      "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    }
+  }
+}
