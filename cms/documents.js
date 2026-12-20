@@ -16,29 +16,63 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function canWrite() {
-    var ctx = window.AIOU_CMS_ACCESS_CONTEXT || null;
-    if (!ctx) return true; // the form is still protected by RLS on the server
-    if (ctx.is_super_admin === true) return true;
+
+  // Role comes from the trusted access response in cms.js. RLS still enforces
+  // the same rules on the server; this only controls which buttons are shown.
+  function currentRole() {
+    var ctx = window.AIOU_CMS_ACCESS_CONTEXT;
+    if (!ctx) return 'none';
     var roles = Array.isArray(ctx.roles) ? ctx.roles : [];
-    return roles.some(function (r) {
-      return ['admin', 'principal', 'vice_principal', 'coordinator', 'teacher'].indexOf(r) !== -1;
-    });
+    if (ctx.is_super_admin === true || roles.indexOf('admin') !== -1) return 'admin';
+    if (roles.indexOf('principal') !== -1) return 'principal';
+    if (roles.indexOf('coordinator') !== -1) return 'coordinator';
+    if (roles.indexOf('teacher') !== -1) return 'teacher';
+    if (roles.indexOf('vice_principal') !== -1) return 'vice_principal';
+    if (roles.indexOf('receptionist') !== -1) return 'receptionist';
+    return 'other';
+  }
+  function canPublish() {
+    var role = currentRole();
+    return role === 'admin' || role === 'principal';
+  }
+  function canEditDrafts() {
+    var role = currentRole();
+    return canPublish() || role === 'coordinator' || role === 'teacher';
+  }
+  function roleNote() {
+    if (canPublish()) return '';
+    if (canEditDrafts()) {
+      return '<p class="muted small" role="note">Only admin or principal can publish a document. Teachers and coordinators can save and archive drafts.</p>';
+    }
+    return '<p class="muted small" role="note">View only: your role can view documents but cannot change them.</p>';
+  }
+  function actionFor(row) {
+    var id = esc(row.id);
+    if (canPublish()) {
+      if (row.status === 'published') {
+        return '<button class="logout" type="button" data-doc-id="' + id + '" data-next="archived">Archive</button>';
+      }
+      return '<button class="logout" type="button" data-doc-id="' + id + '" data-next="published">Publish</button>';
+    }
+    if ((currentRole() === 'teacher' || currentRole() === 'coordinator') && row.status === 'draft') {
+      return '<button class="logout" type="button" data-doc-id="' + id + '" data-next="archived">Archive</button>';
+    }
+    var hint = row.status === 'published' ? 'Published' : 'View only';
+    return '<span class="muted small" title="Only admin or principal can publish or archive">' + hint + '</span>';
   }
 
   function render() {
     var box = $('documentsList');
     if (!box) return;
     if (!rows.length) {
-      box.innerHTML = '<div class="empty">No documents added yet. Add a course resource or link above.</div>';
+      box.innerHTML = roleNote() + '<div class="empty">No documents added yet. Add a course resource or link above.</div>';
       return;
     }
-    box.innerHTML = '<table><thead><tr><th>Title</th><th>Category</th><th>Course / programme</th><th>Visibility</th><th>Status</th><th>Link / path</th><th>Updated</th>' +
+    box.innerHTML = roleNote() + '<table><thead><tr><th>Title</th><th>Category</th><th>Course / programme</th><th>Visibility</th><th>Status</th><th>Link / path</th><th>Updated</th>' +
       '<th>Actions</th></tr></thead><tbody>' + rows.map(function (r) {
         var location = r.external_url
           ? '<a href="' + esc(r.external_url) + '" target="_blank" rel="noopener noreferrer">Open link</a>'
           : esc(r.storage_path || '—');
-        var canPublish = r.status !== 'published';
         return '<tr><td><strong>' + esc(r.title) + '</strong>' + (r.description ? '<br><small class="muted">' + esc(r.description) + '</small>' : '') + '</td>' +
           '<td>' + esc(String(r.category || '').replaceAll('_', ' ')) + '</td>' +
           '<td>' + esc([r.course_code, r.programme].filter(Boolean).join(' · ') || '—') + '</td>' +
@@ -46,23 +80,29 @@
           '<td><span class="status">' + esc(r.status) + '</span></td>' +
           '<td>' + location + '</td>' +
           '<td>' + esc(r.updated_at ? new Date(r.updated_at).toLocaleDateString() : '—') + '</td>' +
-          '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '<button class="logout" type="button" data-doc-status="' + esc(r.id) + '" data-next="' + (canPublish ? 'published' : 'archived') + '">' + (canPublish ? 'Publish' : 'Archive') + '</button>' +
-          '</div></td></tr>';
+          '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' + actionFor(r) + '</div></td></tr>';
       }).join('') + '</tbody></table>';
-    box.querySelectorAll('[data-doc-status]').forEach(function (btn) {
+    box.querySelectorAll('[data-doc-id]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
+        var statusEl = $('documentsStatus');
         btn.disabled = true;
         var next = btn.dataset.next;
-        var patch = { status: next };
-        var res = await client.from('documents').update(patch).eq('id', btn.dataset.docStatus);
+        var res = await client.from('documents')
+          .update({ status: next })
+          .eq('id', btn.dataset.docId)
+          .select('id');
         if (res.error) {
+          await load();
           $('documentsStatus').textContent = 'Could not update document: ' + res.error.message;
-          btn.disabled = false;
+          return;
+        }
+        var updated = Array.isArray(res.data) ? res.data.length : 0;
+        await load();
+        if (updated === 0) {
+          $('documentsStatus').textContent = 'No document was updated. Your role may not allow this action, or the document is no longer available.';
           return;
         }
         $('documentsStatus').textContent = 'Document marked ' + next + '.';
-        await load();
       });
     });
   }
@@ -129,8 +169,8 @@
       return;
     }
     $('documentForm').reset();
-    status.textContent = 'Document saved.';
     await load();
+    $('documentsStatus').textContent = 'Document saved.';
   }
 
   function bind() {
