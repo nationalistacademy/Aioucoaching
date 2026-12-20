@@ -228,7 +228,7 @@
    $('userRole').textContent='STUDENT';
    document.querySelectorAll('[data-page]').forEach(btn=>{const selected=btn.dataset.page==='studentPortal';btn.classList.toggle('hidden',!selected&&btn.dataset.page!=='notifications');btn.classList.toggle('active',selected);if(selected)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
    $('studentPortalNav').classList.remove('hidden');
-   ['overview','people','students','staff','academics','batches','attendance','tutor','finance','import','superAdmin'].forEach(p=>$(p+'Page').classList.add('hidden'));
+   ['overview','people','students','staff','academics','batches','attendance','tutor','finance','import','superAdmin','documents','content'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.add('hidden');});
    $('pageTitle').textContent='My Student Portal';await loadStudentPortal(studentPortalContext);await loadNotifications(studentPortalContext.person_id);return;
   }
   const isAdmin=data?.is_super_admin===true;
@@ -251,6 +251,11 @@
   $('batchesNav').classList.toggle('hidden',!canViewCoachingBatches);
   const canTutor=roles.includes('teacher')||roles.includes('coordinator')||roles.includes('principal')||isAdmin;
   $('tutorNav').classList.toggle('hidden',!canTutor);
+  const canManageDocuments=isAdmin||['admin','principal','vice_principal','coordinator','teacher','receptionist'].some(r=>roles.includes(r));
+  $('documentsNav').classList.toggle('hidden',!canManageDocuments);
+  const canViewContent=isAdmin||['admin','principal'].some(r=>roles.includes(r));
+  $('contentNav').classList.toggle('hidden',!canViewContent);
+  window.AIOU_CMS_ACCESS_CONTEXT={is_super_admin:isAdmin===true,roles:Array.isArray(data?.roles)?data.roles:[]};
   if(canTutor){$('tutorAttendanceDate').value=new Date().toISOString().slice(0,10);await loadTutorDashboard();}
   $('studentNav').classList.toggle('hidden',!canManageStudents);
   if(canManageStudents){await loadStudentOptions();await loadStudents();await loadCourseEnrollmentOptions();}
@@ -720,7 +725,7 @@
 
  // Authentication handlers are registered immediately after client initialization.
  $('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();showLogin();});
- document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','notifications','people','students','staff','academics','batches','learning','attendance','finance','import','superAdmin','studentPortal','tutor'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='notifications')await loadNotifications(accessContext?.person_id);if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
+ document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-page]').forEach(b=>{const selected=b===btn;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});['overview','notifications','people','students','staff','academics','batches','learning','attendance','finance','import','superAdmin','studentPortal','tutor','documents','content'].forEach(p=>{const panel=$(p+'Page');if(panel)panel.classList.toggle('hidden',p!==btn.dataset.page);});$('pageTitle').textContent=btn.dataset.page==='overview'?'Command Center':btn.textContent.trim();if(btn.dataset.page==='studentPortal')await loadStudentPortal();if(btn.dataset.page==='notifications')await loadNotifications(accessContext?.person_id);if(btn.dataset.page==='superAdmin'&&accessContext?.is_super_admin===true){await loadSuperAdmin();}
   if(btn.dataset.page==='staff'&&accessContext?.is_super_admin===true){await loadStaff();}
   if(btn.dataset.page==='students'){await loadStudentOptions();await loadAcademicSetupOptions();await loadCourseAssignments();await loadCourseEnrollmentOptions();await loadStudents();}if(btn.dataset.page==='academics'){await loadTimetableOptions();await loadTimetableSlots();}if(btn.dataset.page==='batches'){await loadCoachingBatches();}if(btn.dataset.page==='learning'){await loadLearningOptions();}}));
  $('studentForm').addEventListener('submit',async e=>{

@@ -27,7 +27,7 @@ jobs:
             exit 1
           fi
 
-          mkdir -p posts/generated
+          mkdir -p post/generated
           index=0
           while IFS= read -r topic || [ -n "$topic" ]; do
             topic="$(printf '%s' "$topic" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
@@ -36,8 +36,8 @@ jobs:
 
             slug="$(printf '%s' "$topic" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g; s/--*/-/g; s/^-//; s/-$//')"
             [ -n "$slug" ] || slug="study-note-$index"
-            output="posts/generated/$slug.json"
-            if [ -e "$output" ]; then output="posts/generated/$slug-$index.json"; fi
+            output="post/generated/$slug.json"
+            if [ -e "$output" ]; then output="post/generated/$slug-$index.json"; fi
             request_file="$(mktemp)"
             response_file="$(mktemp)"
             trap 'rm -f "$request_file" "$response_file"' EXIT
@@ -84,4 +84,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: 'Auto-generate batch posts'
-          file_pattern: 'posts/generated/*.json'
+          file_pattern: 'post/generated/*.json'

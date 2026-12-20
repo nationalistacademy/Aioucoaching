@@ -7,6 +7,10 @@ const NAV: Record<string, PortalNavItem[]> = {
   admin: [
     { href: "/portal/admin", label: "Dashboard", icon: "grid" },
     { href: "/portal/admin/students", label: "Students", icon: "users" },
+    { href: "/portal/admin/tutors", label: "Tutors", icon: "users" },
+    { href: "/portal/admin/courses", label: "Courses", icon: "file" },
+    { href: "/portal/admin/results", label: "Results", icon: "check" },
+    { href: "/portal/admin/documents", label: "Documents", icon: "file" },
     { href: "/portal/admin/invoices", label: "Invoices", icon: "file" },
     { href: "/portal/admin/payments", label: "Payments", icon: "wallet" },
     { href: "/portal/admin/expenses", label: "Expenses", icon: "chart" },
@@ -14,6 +18,10 @@ const NAV: Record<string, PortalNavItem[]> = {
   principal: [
     { href: "/portal/principal", label: "Dashboard", icon: "grid" },
     { href: "/portal/principal/students", label: "Students", icon: "users" },
+    { href: "/portal/principal/tutors", label: "Tutors", icon: "users" },
+    { href: "/portal/principal/courses", label: "Courses", icon: "file" },
+    { href: "/portal/principal/results", label: "Results", icon: "check" },
+    { href: "/portal/principal/documents", label: "Documents", icon: "file" },
     { href: "/portal/principal/invoices", label: "Invoices", icon: "file" },
     { href: "/portal/principal/expenses", label: "Expenses", icon: "chart" },
   ],

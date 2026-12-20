@@ -6,7 +6,7 @@ Search engines control crawling, indexing, and ranking. These recommendations do
 
 ## 1. Inspect the live site and theme
 
-Review [theme/AIOUCOACHING.XML](../theme/AIOUCOACHING.XML), then confirm the rendered page in a browser. Theme line numbers and implementations can change.
+Review [theme/Blogger XML/aioucoaching.xml](../../theme/Blogger%20XML/aioucoaching.xml), then confirm the rendered page in a browser. Theme line numbers and implementations can change.
 
 | Item | What to verify |
 | --- | --- |
@@ -66,7 +66,7 @@ Add internal links only when they are relevant and the destination URL has been 
 
 ## 4. Structured data
 
-The [Google Search guide](../google-search/README.md) has example JSON-LD snippets. Structured data must accurately describe visible page content and comply with the search engine's current policies. Valid markup does not guarantee a rich result.
+The [Google Search guide](google-search.md) has example JSON-LD snippets. Structured data must accurately describe visible page content and comply with the search engine's current policies. Valid markup does not guarantee a rich result.
 
 Do not add review/rating markup, fake author credentials, made-up dates, or FAQ schema for content that is not visible to users.
 
@@ -82,7 +82,7 @@ For current instructions, use [Google Search Central](https://developers.google.
 
 ## Related guides
 
-- [Google Search setup](../google-search/README.md)
-- [GEO guide](../geo/README.md)
-- [Blogger Pages guide](../p/README.md)
-- [Blogger Posts guide](../post/README.md)
+- [Google Search setup](google-search.md)
+- [GEO guide](geo.md)
+- [Blogger Pages guide](../../p/README.md)
+- [Blogger Posts guide](../../post/README.md)

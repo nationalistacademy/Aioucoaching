@@ -78,6 +78,10 @@ end $$;
 - Secure staff sign-in; public self-registration is not provided.
 - Overview counts and people directory, subject to RLS.
 - Academic, attendance and finance summary panels.
+- Management modules for **courses** (academic setup, offerings, timetable), **students** (admissions, enrolment, directory), **tutors** (staff records and roles, tutor workspace), **results** (syllabus, assignments, exams, marks approval, result cards) and **documents & resources** (`cms/documents.js` panel plus prepared migration `cms/supabase/migrations/20261220000000_documents.sql`, not yet applied).
+- **SEO Content Schedule** panel (`cms/content.js`) reads `cms/content-schedule.json`, a read-only snapshot written by `automation/content/pipeline.js`.
+- The Next.js staff portal exposes Courses, Tutors, Results and Documents pages for admin and principal roles.
+- The documents migration is prepared only. Apply it as a separate approved step after local RLS negative tests; until then the Documents panel shows a clear pending message and the Next.js page reports that the table is not present.
 - AIOU transcript extraction preview, student matching, pending review and approval-based academic-record insert workflow.
 - The transcript workflow is not a substitute for human verification. OCR quality and authenticated end-to-end access must be tested with real institutional accounts.
 - Role provisioning is a one-time Supabase Dashboard + SQL bootstrap as documented above. No password or service-role key is embedded in the frontend.

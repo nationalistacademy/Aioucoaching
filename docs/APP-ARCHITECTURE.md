@@ -39,7 +39,7 @@ Browser
 - `index.html` is the Blogger home body fragment, not a standalone document.
 - `programs.html` is the Netlify entry point; `_redirects` maps `/` to it.
 - `site-directory.html` lists every HTML file and is refreshed with `npm run build:site-directory`.
-- Blogger body fragments live in `p/`, `post/`, `posts/`, `geo/` and `workshop/`; standalone documents never belong there.
+- Blogger body fragments live in `p/`, `post/` and `workshop/`; standalone documents never belong there. The legacy `posts/` and `pages/` pointer folders were removed. `docs/seo/` holds the SEO, Search Console and GEO guides.
 - The current portal programme registry is `data/programmes.json`, consumed by `automation/scripts/build-portal-programmes.js` for `site/portal/`. The `academic-library/programmes/` hub and `p/programmes.html` are frozen legacy snapshots; the duplicate registry and `scripts/build-programmes.js` were removed in the main merge.
 
 ### LMS

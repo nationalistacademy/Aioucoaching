@@ -1,0 +1,62 @@
+name: SEO Content Publish
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'Pipeline command to run'
+        required: true
+        default: publish
+        type: choice
+        options:
+          - check
+          - generate
+          - publish
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-content-publish
+  cancel-in-progress: false
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+
+      - name: Run content pipeline
+        run: |
+          cmd="${{ inputs.command || 'publish' }}"
+          if [ "$cmd" = "publish" ]; then
+            node automation/content/pipeline.js publish
+            node automation/content/pipeline.js check
+          else
+            node automation/content/pipeline.js "$cmd"
+            node automation/content/pipeline.js check
+          fi
+
+      - name: Keep generated site directory in sync
+        run: node automation/scripts/build-site-directory.js --no-footer
+
+      - name: Commit generated content
+        run: |
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "No content changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add post site/blog automation/content cms/content-schedule.json site-directory.html
+          git commit -m "chore(content): publish scheduled SEO guides"
+          git push
