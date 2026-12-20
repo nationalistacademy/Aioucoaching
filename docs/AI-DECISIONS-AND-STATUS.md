@@ -64,6 +64,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-20 — documents rollback tested; delete/retention reviewed
+- Added `cms/supabase/tests/documents_rollback.sql` and rollback/re-apply checks in the throwaway harness. Result: **53/53 passed**. Rollback drops only `public.documents`, its policies and `private.fn_documents_before_write()`; `public.people` and audit rows remain; re-apply restores 3 policies.
+- Confirmed permanent DELETE is refused for all client roles including Admin and Principal (no DELETE grant/policy). Added `cms/DOCUMENTS-RETENTION.md` describing the draft → published → archived workflow, noting no purge job or file-bytes cleanup exists. Owner sign-off on permanent DELETE and retention periods is still pending.
+- Updated `cms/supabase/tests/documents_rls_evidence.md`, migration header and `cms/README.md`. No staging, production or PR merge action taken.
+
 ### 2026-12-20 — documents RLS local evidence extended to seven roles
 - Extended `cms/supabase/tests/documents_rls.sh` to cover admin, principal, teacher, coordinator, student, parent and anonymous roles, including unauthorized update attempts (expected 0 rows or RLS refusal). Result on the throwaway local PostgreSQL 16.2 cluster: **45/45 passed** (exit 0). Full responses saved in `cms/supabase/tests/documents_rls_evidence.md`.
 - Still pending: staging and live migration, and role tests with real Supabase Auth staff accounts. No staging or production change was made.

@@ -236,6 +236,22 @@ check_eq "13 rows preserved after re-apply" "6" "$out"
 out=$("${PSQL[@]}" -At -c "select count(*) from pg_policies where schemaname='public' and tablename='documents';")
 check_eq "14 policy count unchanged after re-apply" "3" "$out"
 
+echo "== Rollback on throwaway DB =="
+if "${PSQL[@]}" -f "$REPO/cms/supabase/tests/documents_rollback.sql" >/tmp/rollback.log 2>&1; then PASS=$((PASS+1)); echo "PASS  15 rollback script runs cleanly"; else FAIL=$((FAIL+1)); echo "FAIL  15 rollback"; tail -5 /tmp/rollback.log; fi
+out=$("${PSQL[@]}" -At -c "select coalesce(to_regclass('public.documents')::text,'none');")
+check_eq "16 rollback drops public.documents" "none" "$out"
+out=$("${PSQL[@]}" -At -c "select count(*) from pg_proc where proname='fn_documents_before_write';")
+check_eq "17 rollback drops private.fn_documents_before_write" "0" "$out"
+out=$("${PSQL[@]}" -At -c "select count(*) from pg_policies where schemaname='public' and tablename='documents';")
+check_eq "18 rollback removes documents policies" "0" "$out"
+out=$("${PSQL[@]}" -At -c "select case when to_regclass('public.people') is not null then 'present' else 'missing' end;")
+check_eq "19 earlier CMS table public.people remains after rollback" "present" "$out"
+out=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents';")
+if [ "${out:-0}" -ge 1 ] 2>/dev/null; then PASS=$((PASS+1)); echo "PASS  20 audit rows remain after rollback => response: $out"; else FAIL=$((FAIL+1)); echo "FAIL  20 audit rows kept (got [$out])"; fi
+if "${PSQL[@]}" -f "$REPO/cms/supabase/migrations/20261220000000_documents.sql" >/tmp/reapply2.log 2>&1; then PASS=$((PASS+1)); echo "PASS  21 migration re-applies cleanly after rollback"; else FAIL=$((FAIL+1)); echo "FAIL  21 re-apply after rollback"; tail -5 /tmp/reapply2.log; fi
+out=$("${PSQL[@]}" -At -c "select count(*) from pg_policies where schemaname='public' and tablename='documents';")
+check_eq "22 policies restored after re-apply" "3" "$out"
+
 echo ""
 echo "RESULT: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

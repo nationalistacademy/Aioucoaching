@@ -9,7 +9,7 @@ _Recorded: 2026-12-20 (Asia/Karachi 2026-12-21)._
 - Supabase stand-ins: `anon`, `authenticated` and `service_role` roles, default `public` table/function grants to `anon` and `authenticated`, and `auth.uid()` reading `request.jwt.claim.sub`.
 - No connection to the live CMS project (`rumigitmputjpemgwpza`), no staging database, no production data and no real student records.
 - Command: `bash cms/supabase/tests/documents_rls.sh`
-- Result: **45 passed, 0 failed** (exit 0).
+- Result: **53 passed, 0 failed** (exit 0).
 
 ## Seven-role coverage
 
@@ -25,11 +25,27 @@ _Recorded: 2026-12-20 (Asia/Karachi 2026-12-21)._
 
 Also verified: non-HTTPS `external_url` and missing location are rejected by CHECK constraints; students cannot read `audit_log`; RLS is enabled with force-RLS off; `anon` has no grants; 3 policies and 3 triggers exist; a second apply succeeds and keeps rows and policy count.
 
+## Rollback verification (throwaway database)
+
+`cms/supabase/tests/documents_rollback.sql` runs after the re-apply checks and removes only the documents objects:
+
+- `public.documents` dropped, its 3 policies removed, `private.fn_documents_before_write()` dropped.
+- Earlier CMS table `public.people` and existing `audit_log` rows remain.
+- The migration re-applies cleanly after rollback and restores 3 policies.
+- Rollback removes document metadata; export any rows needed before using it on an approved database.
+
+## DELETE and retention review
+
+- Permanent DELETE is refused for every client role, including Admin and Principal, by design (no DELETE grant and no DELETE policy). See `cms/DOCUMENTS-RETENTION.md`.
+- Archival workflow: draft → published → archived (Admin/Principal publish and archive; Teacher/Coordinator draft edits and draft archive). Archived rows stay in the table and audit trail.
+- **Owner sign-off still needed** on the permanent DELETE rule and on retention periods. No purge job exists and no file-bytes cleanup exists.
+
 ## Still pending (not claimed by this evidence)
 
 - Live CMS project migration: **not applied**.
 - Staging database migration and role tests with real Supabase Auth accounts: **not run**; needs explicit approval for staging access and execution.
 - Production: untouched.
+- PR #98: open, not merged.
 
 ## Actual harness output
 
@@ -90,6 +106,15 @@ PASS  11 three triggers on documents (updated_at, before_write, audit) => respon
 PASS  12 documents migration re-applies cleanly
 PASS  13 rows preserved after re-apply => response: 6
 PASS  14 policy count unchanged after re-apply => response: 3
+== Rollback on throwaway DB ==
+PASS  15 rollback script runs cleanly
+PASS  16 rollback drops public.documents => response: none
+PASS  17 rollback drops private.fn_documents_before_write => response: 0
+PASS  18 rollback removes documents policies => response: 0
+PASS  19 earlier CMS table public.people remains after rollback => response: present
+PASS  20 audit rows remain after rollback => response: 6
+PASS  21 migration re-applies cleanly after rollback
+PASS  22 policies restored after re-apply => response: 3
 
-RESULT: 45 passed, 0 failed
+RESULT: 53 passed, 0 failed
 ```

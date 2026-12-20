@@ -7,8 +7,10 @@
 --
 -- Status: prepared, NOT applied to the live project. Verified on a throwaway
 -- local PostgreSQL 16.2 cluster emulating Supabase roles with
--- `bash cms/supabase/tests/documents_rls.sh` (45/45 checks passed across all seven roles, including
--- negative RLS and unauthorized update tests; evidence: cms/supabase/tests/documents_rls_evidence.md). Apply to the live project only when the owner approves
+-- `bash cms/supabase/tests/documents_rls.sh` (53/53 checks passed across all seven roles, including
+-- negative RLS, unauthorized update and rollback checks; evidence:
+-- cms/supabase/tests/documents_rls_evidence.md. Archive vs delete workflow:
+-- cms/DOCUMENTS-RETENTION.md - owner sign-off on permanent DELETE is pending.). Apply to the live project only when the owner approves
 -- this specific step.
 --
 -- Creates public.documents:
@@ -192,3 +194,10 @@ commit;
 -- 5. admin inserts and publishes: allowed; audit_log gets an insert row.
 -- 6. DELETE as admin fails (no grant and no policy).
 -- 7. uploaded_by cannot be changed by an update.
+--
+-- Rollback (only on an approved database, after exporting needed rows):
+--   cms/supabase/tests/documents_rollback.sql
+--   begin;
+--   drop table if exists public.documents cascade;
+--   drop function if exists private.fn_documents_before_write();
+--   commit;
