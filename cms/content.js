@@ -34,7 +34,7 @@
         { label: 'Keyword', key: 'keyword' },
         { label: 'Category', key: 'category' },
         { label: 'Published', key: 'published_at' },
-        { label: 'Page', html: function (r) { return '<a href="../' + esc(r.path) + '" target="_blank" rel="noopener noreferrer">Open guide</a>'; } }
+        { label: 'Page', html: function (r) { var href = r.url || ('https://nationalistacademy.github.io/AIOUN-Coaching/' + (r.path || '')); return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Open guide</a>'; } }
       ]);
       scheduledBox.innerHTML = table(scheduled, [
         { label: 'Title', key: 'title' },
