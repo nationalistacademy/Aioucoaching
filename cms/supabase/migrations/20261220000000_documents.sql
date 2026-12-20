@@ -7,8 +7,8 @@
 --
 -- Status: prepared, NOT applied to the live project. Verified on a throwaway
 -- local PostgreSQL 16.2 cluster emulating Supabase roles with
--- `bash cms/supabase/tests/documents_rls.sh` (27/27 checks passed, including
--- negative RLS tests). Apply to the live project only when the owner approves
+-- `bash cms/supabase/tests/documents_rls.sh` (45/45 checks passed across all seven roles, including
+-- negative RLS and unauthorized update tests; evidence: cms/supabase/tests/documents_rls_evidence.md). Apply to the live project only when the owner approves
 -- this specific step.
 --
 -- Creates public.documents:

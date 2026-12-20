@@ -62,7 +62,8 @@ insert into auth.users (id) values
  ('33333333-3333-3333-3333-333333333333'),
  ('44444444-4444-4444-4444-444444444444'),
  ('55555555-5555-5555-5555-555555555555'),
- ('66666666-6666-6666-6666-666666666666');
+ ('66666666-6666-6666-6666-666666666666'),
+ ('77777777-7777-7777-7777-777777777777');
 
 insert into public.people (id, person_type, full_name, email, status) values
  ('11111111-1111-1111-1111-111111111111','staff','Admin User','admin@example.test','active'),
@@ -70,7 +71,8 @@ insert into public.people (id, person_type, full_name, email, status) values
  ('33333333-3333-3333-3333-333333333333','staff','Teacher One','teacher1@example.test','active'),
  ('44444444-4444-4444-4444-444444444444','staff','Teacher Two','teacher2@example.test','active'),
  ('55555555-5555-5555-5555-555555555555','student','Student One','student1@example.test','active'),
- ('66666666-6666-6666-6666-666666666666','parent','Parent One','parent1@example.test','active');
+ ('66666666-6666-6666-6666-666666666666','parent','Parent One','parent1@example.test','active'),
+ ('77777777-7777-7777-7777-777777777777','staff','Coordinator User','coordinator@example.test','active');
 
 insert into public.profiles (id, email, person_id, status) values
  ('11111111-1111-1111-1111-111111111111','admin@example.test','11111111-1111-1111-1111-111111111111','active'),
@@ -78,7 +80,8 @@ insert into public.profiles (id, email, person_id, status) values
  ('33333333-3333-3333-3333-333333333333','teacher1@example.test','33333333-3333-3333-3333-333333333333','active'),
  ('44444444-4444-4444-4444-444444444444','teacher2@example.test','44444444-4444-4444-4444-444444444444','active'),
  ('55555555-5555-5555-5555-555555555555','student1@example.test','55555555-5555-5555-5555-555555555555','active'),
- ('66666666-6666-6666-6666-666666666666','parent1@example.test','66666666-6666-6666-6666-666666666666','active');
+ ('66666666-6666-6666-6666-666666666666','parent1@example.test','66666666-6666-6666-6666-666666666666','active'),
+ ('77777777-7777-7777-7777-777777777777','coordinator@example.test','77777777-7777-7777-7777-777777777777','active');
 
 insert into public.person_roles (person_id, role, scope_type, granted_by) values
  ('11111111-1111-1111-1111-111111111111','admin','institution','22222222-2222-2222-2222-222222222222'),
@@ -86,7 +89,8 @@ insert into public.person_roles (person_id, role, scope_type, granted_by) values
  ('33333333-3333-3333-3333-333333333333','teacher','institution','11111111-1111-1111-1111-111111111111'),
  ('44444444-4444-4444-4444-444444444444','teacher','institution','11111111-1111-1111-1111-111111111111'),
  ('55555555-5555-5555-5555-555555555555','student','institution','11111111-1111-1111-1111-111111111111'),
- ('66666666-6666-6666-6666-666666666666','parent','institution','11111111-1111-1111-1111-111111111111');
+ ('66666666-6666-6666-6666-666666666666','parent','institution','11111111-1111-1111-1111-111111111111'),
+ ('77777777-7777-7777-7777-777777777777','coordinator','institution','11111111-1111-1111-1111-111111111111');
 
 insert into public.parent_student_links (parent_person_id, student_person_id, relationship, verification_status, verified_by, verified_at, is_primary)
 values ('66666666-6666-6666-6666-666666666666','55555555-5555-5555-5555-555555555555','father','verified','11111111-1111-1111-1111-111111111111', now(), true);
@@ -112,13 +116,17 @@ rollback;
 SQL
 }
 check_eq() { # label expected actual
-  if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "PASS  $1"; else FAIL=$((FAIL+1)); echo "FAIL  $1 (expected [$2], got [$3])"; fi
+  if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "PASS  $1 => response: $3"; else FAIL=$((FAIL+1)); echo "FAIL  $1 (expected [$2], got [$3])"; fi
 }
 expect_err() { # label pattern sql-output
-  if grep -qi "$2" <<<"$3"; then PASS=$((PASS+1)); echo "PASS  $1"; else FAIL=$((FAIL+1)); echo "FAIL  $1 (no match for [$2] in [$3])"; fi
+  local line
+  line=$(grep -i -m1 "$2" <<<"$3" | tr -d '\n' | cut -c1-160)
+  if [ -n "$line" ]; then PASS=$((PASS+1)); echo "PASS  $1 => response: $line"; else FAIL=$((FAIL+1)); echo "FAIL  $1 (no match for [$2] in [$3])"; fi
 }
 
 ADMIN=11111111-1111-1111-1111-111111111111
+PRINCIPAL=22222222-2222-2222-2222-222222222222
+COORDINATOR=77777777-7777-7777-7777-777777777777
 TEACHER1=33333333-3333-3333-3333-333333333333
 TEACHER2=44444444-4444-4444-4444-444444444444
 STUDENT=55555555-5555-5555-5555-555555555555
@@ -131,6 +139,10 @@ out=$(as_role anon '' "insert into public.documents (title,category,visibility,s
 expect_err "1b anon INSERT documents refused" "permission denied" "$out"
 out=$(as_role anon '' "select private.current_person_id();")
 expect_err "1c anon cannot execute private helper" "permission denied" "$out"
+out=$(as_role anon '' "update public.documents set title='Anon edit' where id='aaaaaaaa-0000-0000-0000-000000000001';")
+expect_err "1d anon UPDATE documents refused" "permission denied" "$out"
+out=$(as_role anon '' "delete from public.documents where id='aaaaaaaa-0000-0000-0000-000000000001';")
+expect_err "1e anon DELETE documents refused" "permission denied" "$out"
 
 out=$(as_role authenticated "$STUDENT" "select string_agg(title, '|' order by title) from public.documents;")
 check_eq "2 student sees only published students/public rows" "Published for students|Published public" "$out"
@@ -139,6 +151,10 @@ check_eq "3 parent sees only published students/public rows" "Published for stud
 
 out=$(as_role authenticated "$TEACHER1" "select count(*) from public.documents;")
 check_eq "4 staff (teacher) sees all resource rows" "6" "$out"
+out=$(as_role authenticated "$PRINCIPAL" "select count(*) from public.documents;")
+check_eq "4b principal sees all resource rows" "6" "$out"
+out=$(as_role authenticated "$COORDINATOR" "select count(*) from public.documents;")
+check_eq "4c coordinator sees all resource rows" "6" "$out"
 
 out=$(as_role authenticated "$TEACHER1" "insert into public.documents (title,category,visibility,status,external_url,uploaded_by) values ('Teacher draft', 'notes','students','draft','https://example.test/t.pdf','$TEACHER1') returning status;")
 check_eq "5a teacher can insert a draft" "draft" "$out"
@@ -153,10 +169,30 @@ expect_err "5e teacher cannot publish their draft by update" "row-level security
 out=$(as_role authenticated "$TEACHER2" "with u as (update public.documents set title='Other Teacher Edit' where id='aaaaaaaa-0000-0000-0000-000000000006' returning 1) select count(*) from u;")
 check_eq "5f another teacher can update the staff-wide draft" "1" "$out"
 
+out=$(as_role authenticated "$COORDINATOR" "insert into public.documents (title,category,visibility,status,external_url,uploaded_by) values ('Coordinator draft', 'notes','students','draft','https://example.test/c1.pdf','$COORDINATOR') returning status;")
+check_eq "5g coordinator can insert a draft" "draft" "$out"
+out=$(as_role authenticated "$COORDINATOR" "insert into public.documents (title,category,visibility,status,external_url,uploaded_by) values ('Coordinator publish', 'notes','students','published','https://example.test/c2.pdf','$COORDINATOR');")
+expect_err "5h coordinator cannot insert a published row" "row-level security" "$out"
+out=$(as_role authenticated "$COORDINATOR" "with u as (update public.documents set title='Coordinator Edited' where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1) select count(*) from u;")
+check_eq "5i coordinator cannot update a published row (0 rows)" "0" "$out"
+out=$(as_role authenticated "$COORDINATOR" "update public.documents set status='published' where id='aaaaaaaa-0000-0000-0000-000000000006';")
+expect_err "5j coordinator cannot publish a draft by update" "row-level security" "$out"
+out=$(as_role authenticated "$COORDINATOR" "with u as (update public.documents set title='Coordinator Edited Draft' where id='aaaaaaaa-0000-0000-0000-000000000006' returning 1) select count(*) from u;")
+check_eq "5k coordinator can update a draft" "1" "$out"
+
 out=$(as_role authenticated "$ADMIN" "insert into public.documents (title,category,visibility,status,external_url,uploaded_by) values ('Admin publishes', 'form','students','published','https://example.test/p.pdf','$ADMIN') returning status || '|' || (published_at is not null)::text;")
 check_eq "6a admin can insert and publish (published_at auto-set)" "published|true" "$out"
 out=$(as_role authenticated "$ADMIN" "with u as (update public.documents set title='Admin Edit' where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1) select count(*) from u;")
 check_eq "6b admin can update any document" "1" "$out"
+
+out=$(as_role authenticated "$PRINCIPAL" "insert into public.documents (title,category,visibility,status,external_url,uploaded_by) values ('Principal publishes', 'form','students','published','https://example.test/pr.pdf','$PRINCIPAL') returning status || '|' || (published_at is not null)::text;")
+check_eq "6g principal can insert and publish (published_at auto-set)" "published|true" "$out"
+out=$(as_role authenticated "$PRINCIPAL" "with u as (update public.documents set status='published' where id='aaaaaaaa-0000-0000-0000-000000000004' returning 1) select count(*) from u;")
+check_eq "6h principal can publish a draft by update" "1" "$out"
+out=$(as_role authenticated "$PRINCIPAL" "with u as (update public.documents set title='Principal Edit' where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1) select count(*) from u;")
+check_eq "6i principal can update a published document" "1" "$out"
+out=$(as_role authenticated "$PRINCIPAL" "delete from public.documents where id='aaaaaaaa-0000-0000-0000-000000000001';")
+expect_err "6j principal DELETE is refused (no grant)" "permission denied" "$out"
 out=$(as_role authenticated "$ADMIN" "delete from public.documents where id='aaaaaaaa-0000-0000-0000-000000000001';")
 expect_err "6c DELETE is refused (no grant)" "permission denied" "$out"
 out=$(as_role authenticated "$ADMIN" "update public.documents set uploaded_by='$TEACHER1' where id='aaaaaaaa-0000-0000-0000-000000000001';")
@@ -171,6 +207,17 @@ audit_count=$(tail -1 <<<"$out")
 if [ "${audit_count:-0}" -ge 1 ] 2>/dev/null; then PASS=$((PASS+1)); echo "PASS  7 admin document insert writes an audit_log row"; else FAIL=$((FAIL+1)); echo "FAIL  7 audit_log row (got [$out])"; fi
 out=$(as_role authenticated "$STUDENT" "select count(*) from public.audit_log;")
 check_eq "7b student sees no audit rows" "0" "$out"
+
+out=$(as_role authenticated "$STUDENT" "with u as (update public.documents set title='Student Edit' where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1) select count(*) from u;")
+check_eq "8a student cannot update a published row (0 rows)" "0" "$out"
+out=$(as_role authenticated "$PARENT" "with u as (update public.documents set title='Parent Edit' where id='aaaaaaaa-0000-0000-0000-000000000001' returning 1) select count(*) from u;")
+check_eq "8b parent cannot update a published row (0 rows)" "0" "$out"
+out=$(as_role authenticated "$STUDENT" "insert into public.documents (title,category,visibility,status,external_url) values ('Student upload','notes','students','draft','https://example.test/s.pdf');")
+expect_err "8c student cannot insert a document" "row-level security" "$out"
+out=$(as_role authenticated "$PARENT" "insert into public.documents (title,category,visibility,status,external_url) values ('Parent upload','notes','students','draft','https://example.test/pa.pdf');")
+expect_err "8d parent cannot insert a document" "row-level security" "$out"
+out=$(as_role authenticated "$STUDENT" "delete from public.documents where id='aaaaaaaa-0000-0000-0000-000000000001';")
+expect_err "8e student DELETE is refused (no grant)" "permission denied" "$out"
 
 echo "== Object checks =="
 out=$("${PSQL[@]}" -At -c "select relrowsecurity || '|' || relforcerowsecurity from pg_class where oid='public.documents'::regclass;")

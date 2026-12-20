@@ -64,6 +64,10 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-20 — documents RLS local evidence extended to seven roles
+- Extended `cms/supabase/tests/documents_rls.sh` to cover admin, principal, teacher, coordinator, student, parent and anonymous roles, including unauthorized update attempts (expected 0 rows or RLS refusal). Result on the throwaway local PostgreSQL 16.2 cluster: **45/45 passed** (exit 0). Full responses saved in `cms/supabase/tests/documents_rls_evidence.md`.
+- Still pending: staging and live migration, and role tests with real Supabase Auth staff accounts. No staging or production change was made.
+
 ### 2026-12-20 — content workflow opens a PR; documents RLS verified locally
 - `.github/workflows/seo-content.yml` no longer pushes to `main`. It pushes generated content to `automation/seo-content-publish` and opens or updates a pull request for review (`contents: write`, `pull-requests: write`). `automation/content/README.md` updated.
 - Added `cms/supabase/tests/documents_rls.sh`, a throwaway local PostgreSQL 16.2 harness that emulates Supabase roles (`anon`, `authenticated`, default table grants) and applies migrations 1–3 plus `20261220000000_documents.sql`. Result: 27/27 checks passed (anon refusal, student/parent read scope, teacher draft-only writes, admin publish/update, DELETE refused, `uploaded_by` immutable, URL/location CHECKs, audit rows, RLS flags/policies/triggers, idempotent re-apply with rows preserved). No connection to the live CMS project was made; the documents migration remains unapplied.
