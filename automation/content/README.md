@@ -26,7 +26,7 @@ node automation/content/pipeline.js publish --today=2026-12-25
 
 ## Workflow
 
-[`.github/workflows/seo-content.yml`](../../.github/workflows/seo-content.yml) runs a check and publish every day at 03:00 UTC (08:00 Pakistan time). It can also be started manually. It commits only generated content files to the current branch. No secret or API key is needed.
+[`.github/workflows/seo-content.yml`](../../.github/workflows/seo-content.yml) runs a check and publish every day at 03:00 UTC (08:00 Pakistan time). It can also be started manually. It never pushes to `main`: it pushes generated content files to the `automation/seo-content-publish` branch and opens (or updates) a pull request for human review. No secret or API key is needed.
 
 ## Editorial rules
 

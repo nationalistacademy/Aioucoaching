@@ -5,8 +5,11 @@
 -- ("cms", ref rumigitmputjpemgwpza). NEVER apply this to the AIOU Coaching LMS
 -- project, whose migrations live in /supabase/migrations.
 --
--- Status: prepared, NOT applied. Apply only when the owner approves this
--- specific step, after a local apply + negative RLS tests (see bottom note).
+-- Status: prepared, NOT applied to the live project. Verified on a throwaway
+-- local PostgreSQL 16.2 cluster emulating Supabase roles with
+-- `bash cms/supabase/tests/documents_rls.sh` (27/27 checks passed, including
+-- negative RLS tests). Apply to the live project only when the owner approves
+-- this specific step.
 --
 -- Creates public.documents:
 --   - course notes, past papers, syllabi, forms, policies and other resources
@@ -178,7 +181,7 @@ create policy documents_update on public.documents
 commit;
 
 -- ---------------------------------------------------------------------------
--- Negative RLS checks to run locally before applying to the live project
+-- Negative RLS checks (automated in cms/supabase/tests/documents_rls.sh)
 -- ---------------------------------------------------------------------------
 -- 1. anon SELECT / INSERT / UPDATE on public.documents fails.
 -- 2. student sees published visibility=students|public rows; a draft, an

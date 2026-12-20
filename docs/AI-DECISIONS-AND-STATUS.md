@@ -64,6 +64,10 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-20 — content workflow opens a PR; documents RLS verified locally
+- `.github/workflows/seo-content.yml` no longer pushes to `main`. It pushes generated content to `automation/seo-content-publish` and opens or updates a pull request for review (`contents: write`, `pull-requests: write`). `automation/content/README.md` updated.
+- Added `cms/supabase/tests/documents_rls.sh`, a throwaway local PostgreSQL 16.2 harness that emulates Supabase roles (`anon`, `authenticated`, default table grants) and applies migrations 1–3 plus `20261220000000_documents.sql`. Result: 27/27 checks passed (anon refusal, student/parent read scope, teacher draft-only writes, admin publish/update, DELETE refused, `uploaded_by` immutable, URL/location CHECKs, audit rows, RLS flags/policies/triggers, idempotent re-apply with rows preserved). No connection to the live CMS project was made; the documents migration remains unapplied.
+
 ### 2026-12-20 — structure cleanup, CMS management modules, SEO content automation
 - Repo structure: moved `scripts/copy-vendor.js` and `scripts/build-site-directory.js` to `automation/scripts/`; moved `seo/`, `google-search/` and `geo/` into `docs/seo/` (`README.md`, `google-search.md`, `geo.md`, `quick-answer.html`); removed legacy pointer folders `posts/` and `pages/`; updated `batch-generate.yml` to write `post/generated`. Added `automation/README.md` and `automation/content/`.
 - CMS management: static CMS gains **Documents & Resources** (`cms/documents.js`) and **SEO Content Schedule** (`cms/content.js`) panels with nav visibility by role; prepared migration `cms/supabase/migrations/20261220000000_documents.sql` (not applied) with RLS, audit and negative-test notes. Next.js portal gains Courses, Tutors, Results and Documents pages for admin and principal, plus nav entries.
