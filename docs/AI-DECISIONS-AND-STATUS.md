@@ -64,6 +64,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-21 — prepared audit before-snapshot fix; local harness green
+- Owner approved preparing a new unapplied migration for the shared audit function. Added `cms/supabase/migrations/20261221000000_audit_before_snapshot_fix.sql`: replaces `private.fn_audit_row()` so UPDATE records old row in `before` and new row in `after` (INSERT: before null; DELETE: after null), keeping secret-key stripping, grants and triggers unchanged. Idempotent; **not applied** to live or staging.
+- `cms/supabase/tests/documents_rls.sh` now applies the fix migration and runs 72 checks: **72 passed, 0 failed** (exit 0). Publish/archive/re-publish audit checks pass; a `parent_student_links` update confirms the shared fix across tables; fix re-apply is clean and adds no rows; rollback and re-apply of documents still pass.
+- Remaining note: publish/archive use `action = 'update'` with correct before/after statuses; distinct action labels would need a separate approved change to `audit_log_action_check`. Storage security design, DELETE/retention sign-off, staging and production remain untouched/pending. PR #98 open, not merged.
+
 ### 2026-12-20 — Publish/Archive audit tests added; shared audit defect found
 - Added committed audit-workflow checks to `cms/supabase/tests/documents_rls.sh`: Teacher creates a draft, Principal publishes, archives and re-publishes; unauthorized student/teacher/coordinator attempts; rollback preservation.
 - Result on the throwaway local database: **65 passed, 3 failed** (exit 1). Create audit entry (actor, document ID, draft status, timestamp), unauthorized attempts (0 rows, no audit rows added, row unchanged), re-publish `published_at` preservation and rollback preservation pass. Publish, archive and re-publish audit checks fail because shared `private.fn_audit_row()` in the already-applied migration 2 writes the new row as `before` on UPDATE (so `before = after`), and it never writes distinct `publish`/`archive` action labels (`audit_log_action_check` lacks `archive`).

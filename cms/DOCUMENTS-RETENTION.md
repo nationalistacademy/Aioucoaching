@@ -30,9 +30,10 @@ Yes, by design, for every signed-in CMS client role, including Admin and Princip
 ## Audit trail
 
 - Every insert and update on `public.documents` writes an `audit_log` row through the shared `private.fn_audit_row()` trigger. Actor, document ID, action (`insert`/`update`) and timestamp are recorded.
-- Local tests found two blockers: UPDATE audit rows store the new row in both `before` and `after`, and Publish/Archive/Re-publish all use action `update` (the `audit_log` action check does not allow `archive`). Details and actual responses are in `cms/supabase/tests/documents_rls_evidence.md`.
+- The prepared, unapplied migration `cms/supabase/migrations/20261221000000_audit_before_snapshot_fix.sql` fixes the shared `private.fn_audit_row()` so UPDATE audit rows record the old row in `before` and the new row in `after`. Local tests then show draft → published, published → archived and archived → published correctly, with the right actor, document ID and timestamp (`cms/supabase/tests/documents_rls_evidence.md`).
+- Publish, archive and re-publish are still written as `action = 'update'`; distinct action labels are not changed by this fix.
 - Unauthorized update attempts change 0 rows and add no audit rows. Rollback preserves existing audit rows.
-- Resolving the audit blockers needs an owner-approved change to the shared audit function and action constraint; it is not part of this unapplied migration.
+- Both migrations are unapplied. The audit fix affects all audited tables and needs its own approval step.
 
 ## Storage access
 

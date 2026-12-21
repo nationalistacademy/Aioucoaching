@@ -49,7 +49,8 @@ for f in \
   20261129120000_foundation.sql \
   20261129130000_identity_and_access.sql \
   20261129140000_academic_structure.sql \
-  20261220000000_documents.sql; do
+  20261220000000_documents.sql \
+  20261221000000_audit_before_snapshot_fix.sql; do
   echo "== Apply $f =="
   "${PSQL[@]}" -f "$REPO/cms/supabase/migrations/$f" >/tmp/apply.log 2>&1 || { echo "APPLY FAILED: $f"; cat /tmp/apply.log; exit 1; }
 done
@@ -282,6 +283,15 @@ check_eq "7n unauthorized attempts add no audit rows" "$before_count" "$after_co
 out=$("${PSQL[@]}" -At -c "select title||'|'||status from public.documents where id='$DOC_ID';")
 check_eq "7o unauthorized attempts leave the row unchanged" "Audit workflow doc|published" "$out"
 
+echo "== Audit fix migration idempotency and shared-table behaviour =="
+AUDIT_ROWS_BEFORE_FIX_REAPPLY=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log;")
+if "${PSQL[@]}" -f "$REPO/cms/supabase/migrations/20261221000000_audit_before_snapshot_fix.sql" >/tmp/audit_reapply.log 2>&1; then PASS=$((PASS+1)); echo "PASS  13a audit fix migration re-applies cleanly"; else FAIL=$((FAIL+1)); echo "FAIL  13a audit fix re-apply"; tail -5 /tmp/audit_reapply.log; fi
+out=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log;")
+check_eq "13b audit fix re-apply adds no audit rows" "$AUDIT_ROWS_BEFORE_FIX_REAPPLY" "$out"
+out=$(as_role_commit authenticated "$ADMIN" "update public.parent_student_links set relationship='guardian' where parent_person_id='$PARENT' and student_person_id='$STUDENT' returning relationship;")
+check_eq "13c admin updates another audited table (parent_student_links)" "guardian" "$out"
+out=$("${PSQL[@]}" -At -c "select coalesce(before->>'relationship','null')||'|'||coalesce(after->>'relationship','null')||'|'||coalesce(actor_person_id::text,'null') from public.audit_log where entity_type='parent_student_links' and action='update' order by created_at desc limit 1;")
+check_eq "13d shared fix records old and new rows on parent_student_links" "father|guardian|$ADMIN" "$out"
 AUDIT_BEFORE_ROLLBACK=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents';")
 echo "== Rollback on throwaway DB =="
 if "${PSQL[@]}" -f "$REPO/cms/supabase/tests/documents_rollback.sql" >/tmp/rollback.log 2>&1; then PASS=$((PASS+1)); echo "PASS  15 rollback script runs cleanly"; else FAIL=$((FAIL+1)); echo "FAIL  15 rollback"; tail -5 /tmp/rollback.log; fi

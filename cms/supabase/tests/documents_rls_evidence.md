@@ -5,11 +5,11 @@ _Recorded: 2026-12-20 (Asia/Karachi 2026-12-21)._
 ## Scope
 
 - Database: throwaway local PostgreSQL 16.2 cluster started and deleted by `cms/supabase/tests/documents_rls.sh`.
-- Migrations applied: `20261129120000_foundation.sql`, `20261129130000_identity_and_access.sql`, `20261129140000_academic_structure.sql`, `20261220000000_documents.sql`.
+- Migrations applied: `20261129120000_foundation.sql`, `20261129130000_identity_and_access.sql`, `20261129140000_academic_structure.sql`, `20261220000000_documents.sql`, `20261221000000_audit_before_snapshot_fix.sql`.
 - Supabase stand-ins: `anon`, `authenticated` and `service_role` roles, default `public` table/function grants to `anon` and `authenticated`, and `auth.uid()` reading `request.jwt.claim.sub`.
 - No connection to the live CMS project (`rumigitmputjpemgwpza`), no staging database, no production data and no real student records.
 - Command: `bash cms/supabase/tests/documents_rls.sh`
-- Result: **65 passed, 3 failed** (exit 1). The 3 failures are audit-trail review blockers described below.
+- Result: **72 passed, 0 failed** (exit 0).
 
 ## Seven-role coverage (all passed)
 
@@ -25,36 +25,30 @@ _Recorded: 2026-12-20 (Asia/Karachi 2026-12-21)._
 
 Also verified: non-HTTPS `external_url` and missing location are rejected by CHECK constraints; students cannot read `audit_log`; RLS is enabled with force-RLS off; `anon` has no grants; 3 policies and 3 triggers exist; a second apply succeeds and keeps rows and policy count.
 
-## Publish / Archive / Re-publish audit tests
+## Publish / Archive / Re-publish audit tests (all passed)
 
 Workflow tested: Teacher creates a draft, then Principal publishes, archives and re-publishes it. Each step runs as the named signed-in role in its own committed transaction; audit rows are then read directly.
 
 | Operation | Expected evidence | Actual result |
 |---|---|---|
 | Document creation | `insert` audit row; actor = Teacher; document ID; timestamp; `status = draft` | **PASS**: `insert|3333…|documents|<doc id>|draft|true` |
-| Publish | Update audit row; actor = Principal; document ID; timestamp; before `draft`, after `published`; `published_at` set | **FAIL**: operation `update`, actor Principal, ID and timestamp present, but before = `published` and after = `published`. The previous status `draft` is not recorded. |
-| Archive | Update audit row; actor = Principal; document ID; timestamp; before `published`, after `archived` | **FAIL**: operation `update`, actor Principal, ID and timestamp present, but before = `archived` and after = `archived`. The previous status `published` is not recorded. |
-| Re-publish | Update audit row; actor = Principal; document ID; timestamp; before `archived`, after `published`; original `published_at` kept | **FAIL**: operation `update`, actor Principal, ID and timestamp present, but before = `published` and after = `published`. The previous status `archived` is not recorded. The `published_at` value itself is preserved correctly. |
+| Publish | Update audit row; actor = Principal; document ID; timestamp; before `draft`, after `published`; `published_at` set | **PASS**: `update|2222…|documents|<doc id>|draft|published|true|true` |
+| Archive | Update audit row; actor = Principal; document ID; timestamp; before `published`, after `archived` | **PASS**: `update|2222…|documents|<doc id>|published|archived|true` |
+| Re-publish | Update audit row; actor = Principal; document ID; timestamp; before `archived`, after `published`; original `published_at` kept | **PASS**: `update|2222…|documents|<doc id>|archived|published|true`; original `published_at` preserved |
 | Unauthorized update | 0 rows changed; no new audit rows; row unchanged | **PASS**: student, teacher and coordinator attempts changed 0 rows; audit count stayed 4; row title/status unchanged |
 | Rollback | Existing audit records preserved | **PASS**: 10 existing `documents` audit rows before and after rollback; the 4 workflow entries (create, publish, archive, re-publish) remain |
 
-### Blocker 1 — UPDATE audit rows store the new row as `before`
+### Fix applied — UPDATE audit `before` snapshot
 
-- `private.fn_audit_row()` in `cms/supabase/migrations/20261129130000_identity_and_access.sql` builds one snapshot with `to_jsonb(case when tg_op = 'DELETE' then old else new end)` and writes it to both `before` and `after` for an UPDATE.
-- Result: for every audited table, an UPDATE audit row has `before = after` (the post-update row). The previous values, including the document's previous status, are lost.
-- This function is shared by all audit triggers and was applied to the live `cms` project in migration 2. Fixing it needs an owner-approved new migration (it changes audit behaviour for all tables). It was not changed here.
+- New unapplied migration `cms/supabase/migrations/20261221000000_audit_before_snapshot_fix.sql` replaces `private.fn_audit_row()` so INSERT records `before = null`, UPDATE records `before = old row` and `after = new row`, and DELETE records `before = old row`, `after = null`. Secret-like keys are still removed from both snapshots.
+- Verified across tables: a `parent_student_links` update records before `father`, after `guardian`, with the Admin as actor.
+- Re-applying the fix migration is clean and adds no audit rows. Rollback of the documents migration and re-apply still work.
+- Status: **prepared, not applied** to staging or live. Applying it changes audit behaviour for every audited table, so it needs its own approval step.
 
-### Blocker 2 — no distinct Publish / Archive operation type
+### Remaining note — operation labels
 
-- `private.fn_audit_row()` writes only `insert`, `update` or `delete`. Publish, archive and re-publish are all recorded as `action = 'update'`.
-- `audit_log_action_check` allows `publish` but does not include `archive`. Distinct operation labels (for example `publish` and `archive`) would need a new constraint and writer logic. Not changed here.
-
-### What works
-
-- Audit rows are written for creation and for each status change.
-- Actor identity (`actor_person_id`), document ID (`entity_id`) and timestamp (`created_at`) are recorded correctly for each step.
-- Unauthorized attempts do not change the row and do not add audit rows.
-- Rollback preserves existing audit records.
+- `private.fn_audit_row()` still writes only `insert`, `update` or `delete`. Publish, archive and re-publish are recorded as `action = 'update'` with the correct old and new status in `before`/`after`.
+- `audit_log_action_check` allows `publish` but does not include `archive`. Distinct operation labels are not part of this fix; they need a separate approved change to the constraint and writer.
 
 ## Rollback verification (throwaway database)
 
@@ -64,6 +58,7 @@ Workflow tested: Teacher creates a draft, then Principal publishes, archives and
 - Earlier CMS table `public.people` and existing `audit_log` rows remain.
 - The migration re-applies cleanly after rollback and restores 3 policies.
 - Rollback removes document metadata; export any rows needed before using it on an approved database.
+- Rollback of the audit fix means restoring the function definition from `20261129130000_identity_and_access.sql` (restores the previous buggy behaviour; not recommended).
 
 ## DELETE and retention review
 
@@ -77,7 +72,7 @@ Workflow tested: Teacher creates a draft, then Principal publishes, archives and
 
 ## Still pending (not claimed by this evidence)
 
-- Live CMS project migration: **not applied**.
+- Live CMS project migration: **not applied** (documents nor audit fix).
 - Staging database migration and role tests with real Supabase Auth accounts: **not run**; needs explicit approval for staging access and execution.
 - Production: untouched.
 - PR #98: open, not merged.
@@ -92,6 +87,7 @@ PostgreSQL 16.2
 == Apply 20261129130000_identity_and_access.sql ==
 == Apply 20261129140000_academic_structure.sql ==
 == Apply 20261220000000_documents.sql ==
+== Apply 20261221000000_audit_before_snapshot_fix.sql ==
 == Seed test identities and documents (as superuser) ==
 == Negative and role-scope RLS checks ==
 PASS  1a anon SELECT documents refused => response: ERROR:  permission denied for table documents
@@ -142,20 +138,25 @@ PASS  12 documents migration re-applies cleanly
 PASS  13 rows preserved after re-apply => response: 6
 PASS  14 policy count unchanged after re-apply => response: 3
 == Audit trail for create, publish, archive, re-publish and unauthorized attempts ==
-PASS  7c1 teacher creates a workflow document => response: id 5af76442-5232-426f-b698-840f95b20ab6
-PASS  7c2 create writes insert audit entry with actor, doc id, status and timestamp => response: insert|33333333-3333-3333-3333-333333333333|documents|5af76442-5232-426f-b698-840f95b20ab6|draft|true
+PASS  7c1 teacher creates a workflow document => response: id bcd76642-4ec3-4fa3-bbbf-e86ed675a9e7
+PASS  7c2 create writes insert audit entry with actor, doc id, status and timestamp => response: insert|33333333-3333-3333-3333-333333333333|documents|bcd76642-4ec3-4fa3-bbbf-e86ed675a9e7|draft|true
 PASS  7d principal publishes the draft => response: published
-FAIL  7e publish writes audit entry (operation, actor, doc, draft->published, timestamp) (expected [update|22222222-2222-2222-2222-222222222222|draft|published|true|true], got [update|22222222-2222-2222-2222-222222222222|published|published|true|true])
+PASS  7e publish writes audit entry (operation, actor, doc, draft->published, timestamp) => response: update|22222222-2222-2222-2222-222222222222|draft|published|true|true
 PASS  7f principal archives the published document => response: archived
-FAIL  7g archive writes audit entry (operation, actor, doc, published->archived, timestamp) (expected [update|22222222-2222-2222-2222-222222222222|published|archived|true], got [update|22222222-2222-2222-2222-222222222222|archived|archived|true])
+PASS  7g archive writes audit entry (operation, actor, doc, published->archived, timestamp) => response: update|22222222-2222-2222-2222-222222222222|published|archived|true
 PASS  7h principal re-publishes the archived document => response: published
-FAIL  7i re-publish writes audit entry (operation, actor, doc, archived->published, timestamp) (expected [update|22222222-2222-2222-2222-222222222222|archived|published|true], got [update|22222222-2222-2222-2222-222222222222|published|published|true])
-PASS  7j re-publish keeps the original published_at => response: 2026-12-21T00:07:09.682867+00:00
+PASS  7i re-publish writes audit entry (operation, actor, doc, archived->published, timestamp) => response: update|22222222-2222-2222-2222-222222222222|archived|published|true
+PASS  7j re-publish keeps the original published_at => response: 2026-12-21T00:14:45.222248+00:00
 PASS  7k unauthorized student update changes 0 rows => response: 0
 PASS  7l unauthorized teacher archive changes 0 rows => response: 0
 PASS  7m unauthorized coordinator archive changes 0 rows => response: 0
 PASS  7n unauthorized attempts add no audit rows => response: 4
 PASS  7o unauthorized attempts leave the row unchanged => response: Audit workflow doc|published
+== Audit fix migration idempotency and shared-table behaviour ==
+PASS  13a audit fix migration re-applies cleanly
+PASS  13b audit fix re-apply adds no audit rows => response: 18
+PASS  13c admin updates another audited table (parent_student_links) => response: guardian
+PASS  13d shared fix records old and new rows on parent_student_links => response: father|guardian|11111111-1111-1111-1111-111111111111
 == Rollback on throwaway DB ==
 PASS  15 rollback script runs cleanly
 PASS  16 rollback drops public.documents => response: none
@@ -167,5 +168,5 @@ PASS  20b workflow audit entries (create, publish, archive, re-publish) remain a
 PASS  21 migration re-applies cleanly after rollback
 PASS  22 policies restored after re-apply => response: 3
 
-RESULT: 65 passed, 3 failed
+RESULT: 72 passed, 0 failed
 ```
