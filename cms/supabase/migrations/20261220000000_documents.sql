@@ -7,11 +7,12 @@
 --
 -- Status: prepared, NOT applied to the live project. Verified on a throwaway
 -- local PostgreSQL 16.2 cluster emulating Supabase roles with
--- `bash cms/supabase/tests/documents_rls.sh` (53/53 checks passed across all seven roles, including
--- negative RLS, unauthorized update and rollback checks; evidence:
+-- `bash cms/supabase/tests/documents_rls.sh`: 65 of 68 checks passed; 3 audit
+-- checks fail on the shared private.fn_audit_row() UPDATE before-snapshot and on
+-- missing publish/archive action labels (see evidence). Evidence:
 -- cms/supabase/tests/documents_rls_evidence.md. Archive vs delete workflow:
--- cms/DOCUMENTS-RETENTION.md - owner sign-off on permanent DELETE is pending.). Apply to the live project only when the owner approves
--- this specific step.
+-- cms/DOCUMENTS-RETENTION.md - owner sign-off on permanent DELETE is pending.
+-- Do not apply until the audit blockers are resolved and approved.
 --
 -- Creates public.documents:
 --   - course notes, past papers, syllabi, forms, policies and other resources

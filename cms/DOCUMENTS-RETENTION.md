@@ -27,6 +27,17 @@ Yes, by design, for every signed-in CMS client role, including Admin and Princip
 - Private storage files linked by `storage_path` need a separate, approved cleanup process. Archiving a metadata row does not remove the file.
 - `uploaded_by` cannot be changed after insert. A second apply of the migration is safe and keeps existing rows.
 
+## Audit trail
+
+- Every insert and update on `public.documents` writes an `audit_log` row through the shared `private.fn_audit_row()` trigger. Actor, document ID, action (`insert`/`update`) and timestamp are recorded.
+- Local tests found two blockers: UPDATE audit rows store the new row in both `before` and `after`, and Publish/Archive/Re-publish all use action `update` (the `audit_log` action check does not allow `archive`). Details and actual responses are in `cms/supabase/tests/documents_rls_evidence.md`.
+- Unauthorized update attempts change 0 rows and add no audit rows. Rollback preserves existing audit rows.
+- Resolving the audit blockers needs an owner-approved change to the shared audit function and action constraint; it is not part of this unapplied migration.
+
+## Storage access
+
+`storage_path` is metadata only. No private Storage bucket or `storage.objects` policy is defined in the repository. Do not upload private documents through `storage_path` until a separate storage security design is approved.
+
 ## Retention periods
 
 No automatic deletion or purge job exists, and no retention period has been approved. The owner must decide and record retention periods (for example, how long archived document metadata and private files are kept after a course ends) before any purge automation is added. Any legal review of retention should be handled separately; this note is not legal advice.

@@ -64,6 +64,11 @@ Before a PR is considered ready:
 - [ ] No production deployment performed unless explicitly approved.
 
 ## Change log
+### 2026-12-20 — Publish/Archive audit tests added; shared audit defect found
+- Added committed audit-workflow checks to `cms/supabase/tests/documents_rls.sh`: Teacher creates a draft, Principal publishes, archives and re-publishes; unauthorized student/teacher/coordinator attempts; rollback preservation.
+- Result on the throwaway local database: **65 passed, 3 failed** (exit 1). Create audit entry (actor, document ID, draft status, timestamp), unauthorized attempts (0 rows, no audit rows added, row unchanged), re-publish `published_at` preservation and rollback preservation pass. Publish, archive and re-publish audit checks fail because shared `private.fn_audit_row()` in the already-applied migration 2 writes the new row as `before` on UPDATE (so `before = after`), and it never writes distinct `publish`/`archive` action labels (`audit_log_action_check` lacks `archive`).
+- This affects all audited tables, not only documents. Fixing it needs an owner-approved migration; it was not changed here. Storage gap also recorded. PR #98 remains open; staging and production untouched.
+
 ### 2026-12-20 — documents rollback tested; delete/retention reviewed
 - Added `cms/supabase/tests/documents_rollback.sql` and rollback/re-apply checks in the throwaway harness. Result: **53/53 passed**. Rollback drops only `public.documents`, its policies and `private.fn_documents_before_write()`; `public.people` and audit rows remain; re-apply restores 3 policies.
 - Confirmed permanent DELETE is refused for all client roles including Admin and Principal (no DELETE grant/policy). Added `cms/DOCUMENTS-RETENTION.md` describing the draft → published → archived workflow, noting no purge job or file-bytes cleanup exists. Owner sign-off on permanent DELETE and retention periods is still pending.

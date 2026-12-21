@@ -115,6 +115,16 @@ $sql;
 rollback;
 SQL
 }
+as_role_commit() { # role, sub, sql - commits, for audit workflow checks
+  local role="$1" sub="$2" sql="$3"
+  "${PSQL[@]}" -At <<SQL 2>&1
+begin;
+select set_config('request.jwt.claim.sub', '$sub', true) \g /dev/null
+set local role $role;
+$sql;
+commit;
+SQL
+}
 check_eq() { # label expected actual
   if [ "$2" = "$3" ]; then PASS=$((PASS+1)); echo "PASS  $1 => response: $3"; else FAIL=$((FAIL+1)); echo "FAIL  $1 (expected [$2], got [$3])"; fi
 }
@@ -236,6 +246,43 @@ check_eq "13 rows preserved after re-apply" "6" "$out"
 out=$("${PSQL[@]}" -At -c "select count(*) from pg_policies where schemaname='public' and tablename='documents';")
 check_eq "14 policy count unchanged after re-apply" "3" "$out"
 
+echo "== Audit trail for create, publish, archive, re-publish and unauthorized attempts =="
+DOC_ID=$(as_role_commit authenticated "$TEACHER1" "insert into public.documents (title,category,visibility,status,external_url,uploaded_by) values ('Audit workflow doc','notes','students','draft','https://example.test/audit-workflow.pdf','$TEACHER1') returning id;" | tail -1 | tr -d '[:space:]')
+if [[ "$DOC_ID" =~ ^[0-9a-f-]{36}$ ]]; then PASS=$((PASS+1)); echo "PASS  7c1 teacher creates a workflow document => response: id $DOC_ID"; else FAIL=$((FAIL+1)); echo "FAIL  7c1 teacher create workflow doc (got [$DOC_ID])"; DOC_ID="aaaaaaaa-0000-0000-0000-000000000006"; fi
+out=$("${PSQL[@]}" -At -c "select action||'|'||coalesce(actor_person_id::text,'null')||'|'||entity_type||'|'||entity_id||'|'||coalesce(after->>'status','')||'|'||(created_at is not null)::text from public.audit_log where entity_type='documents' and entity_id='$DOC_ID' and action='insert' order by created_at desc limit 1;")
+check_eq "7c2 create writes insert audit entry with actor, doc id, status and timestamp" "insert|$TEACHER1|documents|$DOC_ID|draft|true" "$out"
+
+out=$(as_role_commit authenticated "$PRINCIPAL" "update public.documents set status='published' where id='$DOC_ID' and status='draft' returning status;")
+check_eq "7d principal publishes the draft" "published" "$out"
+PUB_AT=$("${PSQL[@]}" -At -c "select after->>'published_at' from public.audit_log where entity_type='documents' and entity_id='$DOC_ID' and action='update' order by created_at desc limit 1;")
+out=$("${PSQL[@]}" -At -c "select action||'|'||coalesce(actor_person_id::text,'null')||'|'||coalesce(before->>'status','null')||'|'||coalesce(after->>'status','null')||'|'||(after->>'published_at' is not null)::text||'|'||(created_at is not null)::text from public.audit_log where entity_type='documents' and entity_id='$DOC_ID' and action='update' order by created_at desc limit 1;")
+check_eq "7e publish writes audit entry (operation, actor, doc, draft->published, timestamp)" "update|$PRINCIPAL|draft|published|true|true" "$out"
+
+out=$(as_role_commit authenticated "$PRINCIPAL" "update public.documents set status='archived' where id='$DOC_ID' and status='published' returning status;")
+check_eq "7f principal archives the published document" "archived" "$out"
+out=$("${PSQL[@]}" -At -c "select action||'|'||coalesce(actor_person_id::text,'null')||'|'||coalesce(before->>'status','null')||'|'||coalesce(after->>'status','null')||'|'||(created_at is not null)::text from public.audit_log where entity_type='documents' and entity_id='$DOC_ID' and action='update' order by created_at desc limit 1;")
+check_eq "7g archive writes audit entry (operation, actor, doc, published->archived, timestamp)" "update|$PRINCIPAL|published|archived|true" "$out"
+
+out=$(as_role_commit authenticated "$PRINCIPAL" "update public.documents set status='published' where id='$DOC_ID' and status='archived' returning status;")
+check_eq "7h principal re-publishes the archived document" "published" "$out"
+REPUB_AT=$("${PSQL[@]}" -At -c "select after->>'published_at' from public.audit_log where entity_type='documents' and entity_id='$DOC_ID' and action='update' order by created_at desc limit 1;")
+out=$("${PSQL[@]}" -At -c "select action||'|'||coalesce(actor_person_id::text,'null')||'|'||coalesce(before->>'status','null')||'|'||coalesce(after->>'status','null')||'|'||(created_at is not null)::text from public.audit_log where entity_type='documents' and entity_id='$DOC_ID' and action='update' order by created_at desc limit 1;")
+check_eq "7i re-publish writes audit entry (operation, actor, doc, archived->published, timestamp)" "update|$PRINCIPAL|archived|published|true" "$out"
+check_eq "7j re-publish keeps the original published_at" "$PUB_AT" "$REPUB_AT"
+
+before_count=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents' and entity_id='$DOC_ID';")
+out=$(as_role_commit authenticated "$STUDENT" "with u as (update public.documents set title='Unauth Student Edit' where id='$DOC_ID' returning 1) select count(*) from u;")
+check_eq "7k unauthorized student update changes 0 rows" "0" "$out"
+out=$(as_role_commit authenticated "$TEACHER1" "with u as (update public.documents set status='archived' where id='$DOC_ID' returning 1) select count(*) from u;")
+check_eq "7l unauthorized teacher archive changes 0 rows" "0" "$out"
+out=$(as_role_commit authenticated "$COORDINATOR" "with u as (update public.documents set status='archived' where id='$DOC_ID' returning 1) select count(*) from u;")
+check_eq "7m unauthorized coordinator archive changes 0 rows" "0" "$out"
+after_count=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents' and entity_id='$DOC_ID';")
+check_eq "7n unauthorized attempts add no audit rows" "$before_count" "$after_count"
+out=$("${PSQL[@]}" -At -c "select title||'|'||status from public.documents where id='$DOC_ID';")
+check_eq "7o unauthorized attempts leave the row unchanged" "Audit workflow doc|published" "$out"
+
+AUDIT_BEFORE_ROLLBACK=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents';")
 echo "== Rollback on throwaway DB =="
 if "${PSQL[@]}" -f "$REPO/cms/supabase/tests/documents_rollback.sql" >/tmp/rollback.log 2>&1; then PASS=$((PASS+1)); echo "PASS  15 rollback script runs cleanly"; else FAIL=$((FAIL+1)); echo "FAIL  15 rollback"; tail -5 /tmp/rollback.log; fi
 out=$("${PSQL[@]}" -At -c "select coalesce(to_regclass('public.documents')::text,'none');")
@@ -247,7 +294,9 @@ check_eq "18 rollback removes documents policies" "0" "$out"
 out=$("${PSQL[@]}" -At -c "select case when to_regclass('public.people') is not null then 'present' else 'missing' end;")
 check_eq "19 earlier CMS table public.people remains after rollback" "present" "$out"
 out=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents';")
-if [ "${out:-0}" -ge 1 ] 2>/dev/null; then PASS=$((PASS+1)); echo "PASS  20 audit rows remain after rollback => response: $out"; else FAIL=$((FAIL+1)); echo "FAIL  20 audit rows kept (got [$out])"; fi
+check_eq "20 existing documents audit rows preserved after rollback" "$AUDIT_BEFORE_ROLLBACK" "$out"
+out=$("${PSQL[@]}" -At -c "select count(*) from public.audit_log where entity_type='documents' and entity_id='$DOC_ID';")
+check_eq "20b workflow audit entries (create, publish, archive, re-publish) remain after rollback" "4" "$out"
 if "${PSQL[@]}" -f "$REPO/cms/supabase/migrations/20261220000000_documents.sql" >/tmp/reapply2.log 2>&1; then PASS=$((PASS+1)); echo "PASS  21 migration re-applies cleanly after rollback"; else FAIL=$((FAIL+1)); echo "FAIL  21 re-apply after rollback"; tail -5 /tmp/reapply2.log; fi
 out=$("${PSQL[@]}" -At -c "select count(*) from pg_policies where schemaname='public' and tablename='documents';")
 check_eq "22 policies restored after re-apply" "3" "$out"
