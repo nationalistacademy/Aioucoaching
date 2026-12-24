@@ -436,6 +436,8 @@ PASS  22 policies restored after re-apply => response: 3
 RESULT: 72 passed, 0 failed
 ```
 
+Run-to-run note: the workflow document ID (checks 7c1/7c2) and the `published_at` timestamp (check 7j) are generated fresh on each run. All other lines are deterministic.
+
 ## 4. Cross-table regression evidence
 
 ### 4.1 All existing audit triggers
@@ -489,7 +491,7 @@ Additional cross-table check in the 72-test harness (`parent_student_links`, rea
 | Location | Use | Impact of this fix |
 |---|---|---|
 | `cms/cms.js` line ~301 (dashboard activity) | Reads `action, entity_type, reason, created_at` only | None; columns and meaning unchanged. |
-| `cms/cms.js` line ~387 (Super Admin audit table) | `select('*')` and renders raw cells with `esc()`; no JSON parsing | None functionally. UPDATE rows now show the old row in `before` instead of a copy of the new row. The table shows the first 7 keys of the row; raw JSON is still displayed as text. |
+| `cms/cms.js` line ~387 (Super Admin audit table) | `select('*')`; shows the first 7 keys of the first row and renders each cell with `esc()`, which calls `String()`; no JSON parsing | None functionally. The stored UPDATE row now holds the old row in `before` instead of a copy of the new row. The table does not read that structure: `before` and `after` objects render as `[object Object]`, as they did before this fix. |
 | `cms/web` portal | No `audit_log` query found | None. |
 
 No consumer relies on `before = after`, and no consumer parses the snapshot structure.
