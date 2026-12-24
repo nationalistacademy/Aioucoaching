@@ -55,6 +55,10 @@ def html_files() -> list[pathlib.Path]:
         # reference; they are not AIOU Coaching pages and must stay untouched.
         if len(parts) > 2 and parts[0] == "theme":
             continue
+        # site/portal/*.html is generated and checked byte-for-byte by the
+        # build-portal*.js scripts; the generator owns those files.
+        if parts[:2] == ("site", "portal"):
+            continue
         out.append(path)
     return out
 
