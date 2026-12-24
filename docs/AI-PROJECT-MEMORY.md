@@ -86,7 +86,7 @@ Known prior owner direction:
 - Canonical Blogger Page body files are in repository-root `p/`; `p/tool.html` is the source for Blogger `/p/tool.html` after manual publication.
 - Canonical Blogger Post sources are in repository-root `post/`; individual topics may use `post/<topic>/post.html`. Blogger controls each public permalink.
 - Standalone browser application pages remain in `tools/`; do not mix full app documents with Blogger body fragments.
-- The theme is `theme/aioucoaching.xml`, a JetTheme 2.9-derived Blogger XML theme. Its page/post body is rendered inside `.entry-text` / `#page-content` (posts also use `#post-body`).
+- The theme is `theme/Blogger XML/aioucoaching.xml`, a JetTheme 2.9-derived Blogger XML theme. Its page/post body is rendered inside `.entry-text` / `#page-content` (posts also use `#post-body`).
 - Reuse theme tokens such as `--jt-primary`, `--jt-heading-color`, `--jt-bg-light`, `--jt-border-light`, `--glass-bg`, `--glass-bg-soft`, `--glass-border`, `--glass-shadow`, and `--glass-radius` only after rechecking the current XML.
 - Blogger HTML must be body fragments only; no `html/head/body` wrappers. Scope CSS under unique root classes; avoid duplicate `h1`, global resets, broken IDs, unverified scripts and duplicated JSON-LD.
 - Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md` before creating or editing Blogger page/post code.

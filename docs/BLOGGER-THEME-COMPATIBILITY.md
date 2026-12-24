@@ -3,7 +3,7 @@
 _Verified against repository XML source on 2026-11-02. Re-inspect before each major change._
 
 ## Source of truth
-- Theme XML: [theme/aioucoaching.xml](../theme/aioucoaching.xml)
+- Theme XML: [theme/Blogger XML/aioucoaching.xml](../theme/Blogger%20XML/aioucoaching.xml)
 - Blogger Page body sources: [p/](../p/README.md)
 - Blogger Post body sources: [post/](../post/README.md)
 - Standalone browser applications: [tools/](../tools/README.md)

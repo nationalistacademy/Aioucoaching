@@ -20,7 +20,7 @@ The CMS must never use the LMS Supabase project, and LMS tables must never be ad
 ```text
 Browser
 ├── Blogger origin
-│   ├── theme/aioucoaching.xml        (manual upload)
+│   ├── theme/Blogger XML/aioucoaching.xml (manual upload)
 │   └── p/*.html, post/*.html         (body fragments, manual publish)
 │
 ├── Static origin (GitHub Pages / Netlify)

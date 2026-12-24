@@ -15,7 +15,7 @@ Independent study-support tools, Blogger resources, and a separate Supabase-back
 - Storage rules: [storage.rules](storage.rules)
 - Blogger Page HTML sources: [p/](p/README.md), including the canonical [Student Login portal](p/student-login.html) (maps to Blogger `/p/<slug>.html` after manual publication)
 - Blogger Post HTML sources: [post/](post/README.md) (Blogger controls public post permalinks)
-- Blogger theme: [theme/aioucoaching.xml](theme/aioucoaching.xml)
+- Blogger theme: [theme/Blogger XML/aioucoaching.xml](theme/Blogger%20XML/aioucoaching.xml)
 - AdSense readiness audit and approval gate: [docs/ADSENSE-READINESS-AUDIT.md](docs/ADSENSE-READINESS-AUDIT.md)
 - Blogger theme compatibility: [docs/BLOGGER-THEME-COMPATIBILITY.md](docs/BLOGGER-THEME-COMPATIBILITY.md)
 - Blogger HTML coding and QA rules: [docs/BLOGGER-HTML-CODING-RULES.md](docs/BLOGGER-HTML-CODING-RULES.md)

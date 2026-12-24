@@ -10,7 +10,7 @@ Live URL status neeche October 2026 ke pichhle audit ka snapshot hai; is change 
 Repo ki theme me SEO layer mojood hai, magar live HTML me wo nahi hai. Live homepage par ye
 missing mile:
 
-| Cheez | Live homepage | Repo theme (`theme/aioucoaching.xml`) |
+| Cheez | Live homepage | Repo theme (`theme/Blogger XML/aioucoaching.xml`) |
 | --- | --- | --- |
 | `<meta name='robots'>` | missing | `index,follow` + search/archive par `noindex` |
 | `<meta name='description'>` | missing (len 0) | `data:view.description ?: theme description` |
@@ -26,8 +26,21 @@ hover aur shop cart icon bhi live honge.
 
 ## 1. Theme upload (5 minute)
 
+### 1a. Do theme files — sirf ek live rehti hai
+
+| File | Layout | Kab upload karein |
+| --- | --- | --- |
+| `theme/Blogger XML/aioucoaching.xml` | JetTheme-derived theme + Answer Sheet layer. Sidebar aur standard header. | Default. Ye live theme hai. |
+| `theme/Blogger XML/aioucoaching-app-v1.xml` | App-style theme v1.2 Premium: promo bar, full-width top nav, collapsible side menu, premium hero, stats dashboard, card grid, mobile bottom bar, dark mode, inline SVG icons. | Sirf jab app-style layout chahiye ho. |
+
+Blogger par ek waqt me ek hi theme live hoti hai. Doosri theme upload karne se pehli replace ho jati hai,
+isi liye neeche step 1 me backup zaroori hai. Dono files me ek hi widget set (Header, Blog, LinkList,
+Label, PopularPosts, BlogArchive, HTML) hai, to switch karne par content safe rehta hai.
+
 1. Blogger → **Theme** → right side **Backup** → purani theme download kar lein (safety).
-2. **Edit HTML** → poora code select → `theme/aioucoaching.xml` ka poora content paste → **Save**.
+2. **Edit HTML** → poora code select → jo theme file chahiye us ka poora content paste → **Save**.
+   - Default: `theme/Blogger XML/aioucoaching.xml`
+   - App-style: `theme/Blogger XML/aioucoaching-app-v1.xml`
 3. **Customise → Advanced → Description** — agar khali ho to bhar dein (theme me default description
    bhi set hai, ~150 chars).
 4. Homepage khol kar check karein: page source me `name='robots'`, `og:title`, `canonical`,
@@ -89,7 +102,7 @@ label/link theek karein.
 
 ## 4. Menu (theme ke andar hi set hai)
 
-`theme/aioucoaching.xml` me menu widget theek kar diya gaya hai:
+`theme/Blogger XML/aioucoaching.xml` me menu widget theek kar diya gaya hai:
 
 | Menu item | Link | Note |
 | --- | --- | --- |

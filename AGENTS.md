@@ -47,7 +47,7 @@ The immediate top-level mission is to make the existing public Blogger site genu
 - Canonical Blogger Page body HTML lives in repository-root `p/`; filenames match Blogger slugs, e.g. `p/tool.html` maps to `/p/tool.html` after manual publication.
 - Canonical Blogger Post body HTML lives in repository-root `post/`; use `post/<topic>/post.html` for individual post sources. Blogger controls the public permalink.
 - Standalone app documents stay in `tools/`; do not move them into `p/` merely because they are `.html` files.
-- Before writing Blogger HTML, read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`. Match the current `theme/aioucoaching.xml` and create body fragments only, not full documents.
+- Before writing Blogger HTML, read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`. Match the current `theme/Blogger XML/aioucoaching.xml` and create body fragments only, not full documents.
 - Do not publish or update live Blogger pages/posts or upload theme XML without explicit approval. Repository commits do not publish Blogger content.
 
 ## Engineering expectations

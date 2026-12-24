@@ -27,7 +27,7 @@
 - Blogger Page HTML body fragments: repository-root `p/<exact-slug>.html` → Blogger `/p/<exact-slug>.html` after manual publishing.
 - Blogger Post HTML sources: repository-root `post/<topic>/post.html`; Blogger controls the public permalink.
 - Standalone web-app HTML stays in `tools/`.
-- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/aioucoaching.xml` before writing page/post code.
+- Read `docs/BLOGGER-THEME-COMPATIBILITY.md` and `docs/BLOGGER-HTML-CODING-RULES.md`; inspect `theme/Blogger XML/aioucoaching.xml` before writing page/post code.
 - Write fragments only (no html/head/body wrappers); scope CSS; preserve theme tokens, dark mode, responsive layout, accessibility and RTL/LTR.
 - A repo commit does not publish Blogger. Never publish or upload XML without explicit owner approval.
 
