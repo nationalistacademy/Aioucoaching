@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* One entry point for automation: node automation/run.js build|check */
-const { spawnSync, execSync } = require('child_process'), fs = require('fs'), path = require('path');
+const { spawnSync, execSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 process.chdir(path.join(__dirname, '..'));
 const mode = process.argv[2] === 'build' ? 'build' : 'check';
 const flag = mode === 'check' ? ['--check'] : [];
@@ -8,8 +8,13 @@ const steps = ['build-portal', 'build-portal-landing', 'build-portal-programmes'
   .map(n => [n, ['automation/scripts/' + n + '.js', ...flag]]);
 steps.push(['data', ['automation/scripts/validate-data.js']]);
 steps.push(['inline scripts', ['--experimental-vm-modules', 'automation/scripts/check-inline-scripts.js']]);
-execSync('git ls-files "*.js"').toString().trim().split('\n')
-  .filter(f => /^(js|app|automation)\//.test(f)).forEach(f => steps.push(['syntax ' + f, ['--check', f]]));
+for (const f of execSync('git ls-files "*.js"').toString().trim().split('\n').filter(f => /^(js|app|automation)\//.test(f))) {
+  /* --check treats .js as CommonJS on Node 18; check ES modules as .mjs. */
+  const esm = /(^|\n)\s*(import|export)\s/.test(fs.readFileSync(f, 'utf8'));
+  const target = esm ? path.join(os.tmpdir(), 'aiou-syntax-' + f.replace(/[\\/]/g, '_') + '.mjs') : f;
+  if (esm) fs.copyFileSync(f, target);
+  steps.push(['syntax ' + f, ['--check', target]]);
+}
 let failed = 0;
 for (const [name, args] of steps) {
   const r = spawnSync(process.execPath, args, { encoding: 'utf8' });

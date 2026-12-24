@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const brand = require('../config/brand.json');
 
 const root = path.resolve(__dirname, '..');
 const htmlFiles = [];
@@ -168,7 +169,8 @@ test('PWA manifest and offline shell are wired without exposing LMS routes to ca
   const manifestResponse = await request.get('/manifest.webmanifest');
   expect(manifestResponse.ok()).toBeTruthy();
   const manifest = await manifestResponse.json();
-  expect(manifest.name).toContain('AIOU Coaching');
+  expect(manifest.name).toBe(brand.fullName);
+  expect(manifest.short_name).toBe(brand.brand);
   expect(manifest.start_url).toContain('source=pwa');
   expect(manifest.scope).toBe('./');
   expect(manifest.theme_color).toBe('#f67938');
