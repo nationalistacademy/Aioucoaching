@@ -36,37 +36,38 @@ iframe{width:100%;height:520px;border:1px solid var(--bd);border-radius:8px;back
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body><div class="w">
-<h1>🎓 AIOU Coaching — AI SEO Post Studio</h1>
+<h1><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AIOU Coaching — AI SEO Post Studio</h1>
 <p class="s">DeepSeek Worker · OSINT Research · SEO Score · JSON-LD @graph · Live Preview · <b>aioucoaching.blogspot.com</b></p>
 
-<div class="c ai" style="margin-bottom:16px"><h2>🔑 AI Configuration</h2>
-<div class="cf"><div><label>Worker URL</label><input id="workerUrl"></div><div><label>Auth Token</label><input id="authToken" type="password"></div><button class="b" onclick="saveCfg()">💾 Save</button></div>
+<div class="c ai" style="margin-bottom:16px"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AI Configuration</h2>
+<div class="cf"><div><label>Worker URL</label><input id="workerUrl"></div><div><label>Auth Token</label><input id="authToken" type="password"></div><button class="b" onclick="saveCfg()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Save</button></div>
 <span class="pill w" id="cfg"></span></div>
 
 <div class="g3">
-<div class="c ai"><h2>✨ A — Topic se Generate</h2>
+<div class="c ai"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">A — Topic se Generate</h2>
 <label>Topic / Program / Session</label><textarea id="aiTopic" placeholder="AIOU MA Education Solved Assignments Spring 2026, courses 8601, 8602..."></textarea>
 <label>Extra Notes</label><textarea id="aiNotes" style="min-height:40px"></textarea>
-<button class="b p" id="bA" onclick="run('bA',()=>agent('topic'))">🚀 Generate Everything</button></div>
-<div class="c ai"><h2>📥 B — Raw Content Format</h2>
+<button class="b p" id="bA" onclick="run('bA',()=>agent('topic'))"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Generate Everything</button></div>
+<div class="c ai"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">B — Raw Content Format</h2>
 <textarea id="aiContent" style="min-height:140px" placeholder="Raw notes paste karein..."></textarea>
-<button class="b p" id="bB" onclick="run('bB',()=>agent('content'))">🔄 Convert to Format</button></div>
-<div class="c ai"><h2>🕵️ C — OSINT Research</h2>
+<button class="b p" id="bB" onclick="run('bB',()=>agent('content'))"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Convert to Format</button></div>
+<div class="c ai"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">C — OSINT Research</h2>
 <label>Topic / Keyword</label><textarea id="osTopic" placeholder="aiou ma education spring 2026 solved assignments"></textarea>
-<button class="b p" id="bC" onclick="run('bC',osint)">🔍 Run OSINT Analysis</button></div>
+<button class="b p" id="bC" onclick="run('bC',osint)"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Run OSINT Analysis</button></div>
 </div>
 
-<div class="c os" id="osCard" style="display:none"><h2>🕵️ OSINT Report</h2><div id="osOut"></div>
-<button class="b" onclick="applyOS()">✅ Apply Keywords/Title/Meta/FAQs to Form</button></div>
-<div class="c" style="margin-top:16px"><h2>🔎 OSINT Quick Links (live verify — naye tab me khulte hain)</h2><div class="chips" id="osl"></div></div>
+<div class="c os" id="osCard" style="display:none"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">OSINT Report</h2><div id="osOut"></div>
+<button class="b" onclick="applyOS()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Apply Keywords/Title/Meta/FAQs to Form</button></div>
+<div class="c" style="margin-top:16px"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">OSINT Quick Links (live verify — naye tab me khulte hain)</h2><div class="chips" id="osl"></div></div>
 <pre class="log" id="log" style="margin-top:16px"></pre>
 
-<div class="act"><button class="main" onclick="gen()">🚀 Generate Post HTML</button>
-<button class="b o" onclick="exportJ()">⬇️ Export Project</button>
-<button class="b o" onclick="$('imp').click()">⬆️ Import</button><input type="file" id="imp" accept=".json" hidden onchange="importJ(this)">
-<button class="b o" onclick="clr()">🗑️ Clear</button><span id="st"></span></div>
+<div class="act"><button class="main" onclick="gen()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Generate Post HTML</button>
+<button class="b o" onclick="exportJ()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Export Project</button>
+<button class="b o" onclick="$('imp').click()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Import</button><input type="file" id="imp" accept=".json" hidden onchange="importJ(this)">
+<button class="b o" onclick="clr()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Clear</button><span id="st"></span></div>
 
 <div class="g">
 <div class="c">
@@ -74,18 +75,18 @@ iframe{width:100%;height:520px;border:1px solid var(--bd);border-radius:8px;back
 <h2>2. Hero Images</h2><div id="images"></div><button class="b" onclick="addRow('images')">+ Image</button>
 <h2>3. Callouts</h2><div id="callouts"></div>
 <h2>4. Courses</h2><div id="courses"></div><button class="b" onclick="addRow('courses')">+ Course</button>
-<label>Bulk add (har line: <code>9201 - Soft Skills</code>)</label><textarea id="bulk" style="min-height:40px"></textarea><button class="b o" onclick="bulk()">⚡ Bulk Add</button>
+<label>Bulk add (har line: <code>9201 - Soft Skills</code>)</label><textarea id="bulk" style="min-height:40px"></textarea><button class="b o" onclick="bulk()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Bulk Add</button>
 <h2>5. Deadlines</h2><div id="deadlines"></div><button class="b" onclick="addRow('deadlines')">+ Deadline</button>
 <h2>6. FAQs</h2><div id="faqs"></div><button class="b" onclick="addRow('faqs')">+ FAQ</button>
 <h2>7. Internal Links</h2><div id="links"></div><button class="b" onclick="addRow('links')">+ Link</button>
 <h2>8. Contact & CTA</h2><div id="contact"></div>
 </div>
 <div class="c">
-<h2>📊 SEO Score</h2><div class="sc" id="sc">0</div><div class="ck" id="ck"></div>
+<h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">SEO Score</h2><div class="sc" id="sc">0</div><div class="ck" id="ck"></div>
 <h2>9. Output</h2>
 <select id="mode" onchange="show()"><option value="body">Post HTML (body + JSON-LD) — Blogger post me paste</option><option value="head">Head tags only — theme/search description ke liye</option><option value="full">Full (head + body)</option></select>
 <textarea id="out" readonly></textarea>
-<button class="b" onclick="copyO()">📋 Copy</button><button class="b" onclick="dl()">💾 Download</button><button class="b o" onclick="prev()">👁️ Preview</button>
+<button class="b" onclick="copyO()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Copy</button><button class="b" onclick="dl()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Download</button><button class="b o" onclick="prev()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Preview</button>
 <iframe id="pv" sandbox="allow-scripts allow-popups" style="display:none"></iframe>
 </div></div></div>
 

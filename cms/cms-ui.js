@@ -14,14 +14,15 @@
   toggle.setAttribute('aria-label','Open navigation');
   toggle.setAttribute('aria-controls','mainSidebar');
   toggle.setAttribute('aria-expanded','false');
-  toggle.textContent='☰';
+  const toggleIcon='<img class="ico" src="./favicon.svg" alt="" aria-hidden="true">';
+  toggle.innerHTML=toggleIcon;
   topbar.insertBefore(toggle,topbar.firstChild);
 
   function setMenu(open){
     sidebar.classList.toggle('is-open',open);
     toggle.setAttribute('aria-expanded',String(open));
     toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
-    toggle.textContent=open?'×':'☰';
+    toggle.innerHTML=toggleIcon;
   }
   toggle.addEventListener('click',()=>setMenu(!sidebar.classList.contains('is-open')));
   nav.querySelectorAll('[data-page]').forEach(link=>{

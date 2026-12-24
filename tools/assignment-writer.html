@@ -43,16 +43,17 @@ textarea { min-height: 150px; resize: vertical; }
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body>
 <div class="wrap">
-  <h1>🎓 AIOU Assignment Writer</h1>
+  <h1><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AIOU Assignment Writer</h1>
   <p class="sub">Original, APA Formatted & Plagiarism-Free Assignments for Multiple Students</p>
 
   <div class="grid">
     <!-- Input Section -->
     <div class="card">
-      <h2>📥 Assignment Details</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Assignment Details</h2>
       
       <label>Student Name</label>
       <input type="text" id="studentName" placeholder="e.g. M Waseem Mir">
@@ -76,28 +77,28 @@ textarea { min-height: 150px; resize: vertical; }
         <option value="detailed">Highly Detailed (For maximum marks)</option>
       </select>
 
-      <button class="btn" id="generateBtn" onclick="generateAssignment()">✨ Generate Assignment</button>
+      <button class="btn" id="generateBtn" onclick="generateAssignment()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Generate Assignment</button>
       <div id="status" class="status"></div>
     </div>
 
     <!-- Output Section -->
     <div class="card">
-      <h2>📄 Generated Assignment (APA Format)</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Generated Assignment (APA Format)</h2>
       <div class="editor-tools" role="toolbar" aria-label="Assignment formatting toolbar">
         <button type="button" title="Bold (Ctrl+B)" onmousedown="keepEditorSelection(event)" onclick="formatText('bold')"><b>B</b></button>
         <button type="button" title="Italic (Ctrl+I)" onmousedown="keepEditorSelection(event)" onclick="formatText('italic')"><i>I</i></button>
         <button type="button" title="Underline (Ctrl+U)" onmousedown="keepEditorSelection(event)" onclick="formatText('underline')"><u>U</u></button>
         <button type="button" title="Bulleted list" onmousedown="keepEditorSelection(event)" onclick="formatText('insertUnorderedList')">• List</button>
         <button type="button" title="Numbered list" onmousedown="keepEditorSelection(event)" onclick="formatText('insertOrderedList')">1. List</button>
-        <button type="button" title="Insert table" onclick="insertTable()">▦ Table</button>
+        <button type="button" title="Insert table" onclick="insertTable()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Table</button>
         <button type="button" title="Insert maths expression" onclick="insertMath()">∑ Math</button>
         <button type="button" title="Heading" onmousedown="keepEditorSelection(event)" onclick="formatText('formatBlock','h2')">Heading</button>
         <button type="button" title="Clear formatting" onmousedown="keepEditorSelection(event)" onclick="formatText('removeFormat')">Clear</button>
       </div>
       <p class="editor-hint">ChatGPT / DeepSeek se formatted text copy-paste karein, ya yahan likhein. Tables, bold, italic aur lists edit ho sakti hain.</p>
       <div class="output-box" id="output" contenteditable="true" role="textbox" aria-label="Editable assignment content" aria-multiline="true" data-placeholder="Assignment yahan generate ya paste karein..."></div>
-      <button class="btn" style="background:#10b981; margin-top:10px;" onclick="copyOutput(this)">📋 Copy with Formatting</button>
-      <button class="btn" style="background:#475569; margin-top:8px;" onclick="downloadHTML()">⬇️ Download Editable HTML</button>
+      <button class="btn" style="background:#10b981; margin-top:10px;" onclick="copyOutput(this)"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Copy with Formatting</button>
+      <button class="btn" style="background:#475569; margin-top:8px;" onclick="downloadHTML()"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Download Editable HTML</button>
     </div>
   </div>
   <div class="watermark">Powered by DeepSeek AI & Cloudflare Worker</div>
@@ -265,7 +266,7 @@ function formatText(command,value=null){restoreEditorSelection();document.execCo
 function insertHTMLAtCursor(html){restoreEditorSelection();document.execCommand('insertHTML',false,html);savedRange=null;}
 function insertTable(){const r=prompt('Rows (including header), 1–20:','3');if(r===null)return;const cc=prompt('Columns, 1–10:','3');if(cc===null)return;const rows=Math.max(1,Math.min(20,Math.floor(Number(r))||1)),cols=Math.max(1,Math.min(10,Math.floor(Number(cc))||1));let html='<table><thead><tr>';for(let j=0;j<cols;j++)html+='<th>Header '+(j+1)+'</th>';html+='</tr></thead><tbody>';for(let i=1;i<rows;i++){html+='<tr>';for(let j=0;j<cols;j++)html+='<td><br></td>';html+='</tr>';}html+='</tbody></table><p><br></p>';insertHTMLAtCursor(html);}
 function insertMath(){const expr=prompt('Equation type/paste karein (Unicode ya LaTeX, e.g. x² + y² = z²):');if(expr)insertHTMLAtCursor('<span class="math-inline">'+escapeHTML(expr)+'</span> ');}
-async function copyOutput(button){const out=document.getElementById('output'),plain=out.innerText||'',html='<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;line-height:1.6}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:6px}th{font-weight:bold}</style></head><body>'+out.innerHTML+'</body></html>';try{if(navigator.clipboard&&window.ClipboardItem&&window.isSecureContext){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);}else{const range=document.createRange();range.selectNodeContents(out);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);if(!document.execCommand('copy'))throw new Error('Copy failed');sel.removeAllRanges();}const old=button.textContent;button.textContent='✅ Copied with formatting';button.style.background='#059669';setTimeout(()=>{button.textContent=old;button.style.background='#10b981';},2500);}catch(err){const range=document.createRange();range.selectNodeContents(out);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);alert('Text select ho gaya hai. Ctrl+C (mobile par Copy) dabayein; phir Word/Docs mein paste karein.');}}
+async function copyOutput(button){const out=document.getElementById('output'),plain=out.innerText||'',html='<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",serif;line-height:1.6}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:6px}th{font-weight:bold}</style></head><body>'+out.innerHTML+'</body></html>';try{if(navigator.clipboard&&window.ClipboardItem&&window.isSecureContext){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);}else{const range=document.createRange();range.selectNodeContents(out);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);if(!document.execCommand('copy'))throw new Error('Copy failed');sel.removeAllRanges();}const old=button.textContent;button.textContent='<img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Copied with formatting';button.style.background='#059669';setTimeout(()=>{button.textContent=old;button.style.background='#10b981';},2500);}catch(err){const range=document.createRange();range.selectNodeContents(out);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);alert('Text select ho gaya hai. Ctrl+C (mobile par Copy) dabayein; phir Word/Docs mein paste karein.');}}
 function downloadHTML(){const out=document.getElementById('output'),html='<!doctype html><html><head><meta charset="utf-8"><title>AIOU Assignment</title><style>body{font:12pt/1.6 "Times New Roman",serif;max-width:850px;margin:30px auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #555;padding:7px;text-align:left}th{background:#eee}</style></head><body>'+out.innerHTML+'</body></html>';const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='AIOU-assignment.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
 </script>
 <script src="../js/pwa.js" defer></script>

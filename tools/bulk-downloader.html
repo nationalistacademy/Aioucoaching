@@ -114,6 +114,7 @@ input:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(5
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body>
 
@@ -122,13 +123,13 @@ input:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(5
 <div class="blob blob-3"></div>
 
 <div class="wrap">
-  <h1>📥 Bulk Assignment Downloader</h1>
+  <h1><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Bulk Assignment Downloader</h1>
   <p class="sub">Generate multiple MS Word files and download them all in one ZIP folder.</p>
 
   <div class="grid">
     <!-- Input Section -->
     <div class="glass-card">
-      <h2>👨‍🎓 Students List</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">‍<img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">Students List</h2>
       
       <div id="studentsContainer" class="student-list-container">
         <!-- Student rows will be added here -->
@@ -137,7 +138,7 @@ input:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(5
       <button class="btn btn-add" onclick="addStudentRow()">+ Add Another Student</button>
       
       <button class="btn btn-download" id="generateBtn" onclick="generateZIP()">
-        <span>📦</span> Generate ZIP File
+        <span><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span> Generate ZIP File
       </button>
       
       <div id="status" class="status"></div>
@@ -145,12 +146,12 @@ input:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 10px rgba(5
 
     <!-- Info Section -->
     <div class="glass-card" style="border-left: 4px solid #10b981;">
-      <h2>💡 How it works?</h2>
+      <h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">How it works?</h2>
       <ul style="list-style-type: none; line-height: 1.8; color: #cbd5e1; font-size: 0.95rem;">
-        <li>✅ <b>Step 1:</b> Add student details (Name, Roll No, Course).</li>
-        <li>✅ <b>Step 2:</b> Paste their assignment text.</li>
-        <li>✅ <b>Step 3:</b> Click Generate.</li>
-        <li>✅ <b>Result:</b> The tool will create separate MS Word files for each student and pack them into a single ZIP file for you.</li>
+        <li><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"><b>Step 1:</b> Add student details (Name, Roll No, Course).</li>
+        <li><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"><b>Step 2:</b> Paste their assignment text.</li>
+        <li><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"><b>Step 3:</b> Click Generate.</li>
+        <li><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"><b>Result:</b> The tool will create separate MS Word files for each student and pack them into a single ZIP file for you.</li>
       </ul>
       <br>
       <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); padding: 15px; border-radius: 8px; font-size: 0.85rem; color: #93c5fd;">

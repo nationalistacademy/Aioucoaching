@@ -2,14 +2,125 @@
 <style>
 .tp-wrap{--tp-p:var(--jt-primary,#f67938);--tp-ph:var(--jt-btn-primary-hover,#f46013);margin:0 0 1.5rem}.tp-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1.25rem}.tp-chip{border:1px solid var(--glass-border,rgba(255,255,255,.7));background:var(--glass-bg-soft,rgba(255,255,255,.4));color:inherit;border-radius:999px;padding:7px 18px;font-weight:700;font-size:14px;cursor:pointer}.tp-chip:hover,.tp-chip.on{background:var(--tp-p);color:#fff;border-color:var(--tp-p)}.tp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.1rem;margin:0 0 2rem}.tp-card{display:flex;flex-direction:column;background:var(--glass-bg,rgba(255,255,255,.55));backdrop-filter:blur(18px);border:1px solid var(--glass-border,rgba(255,255,255,.7));border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.1);padding:1.25rem;transition:transform .25s,box-shadow .25s}.tp-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.14)}.tp-card[hidden]{display:none}.tp-ic{width:46px;height:46px;border-radius:14px;background:var(--tp-p);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:.8rem;font-size:24px}.entry-text .tp-card h3{padding-top:0;margin:0 0 .4rem;font-size:19px}.tp-card p{margin:0 0 .8rem;font-size:14.5px}.tp-card ul{margin:0 0 1rem;padding:0;list-style:none;font-size:13.5px}.entry-text .tp-card li{margin:0 0 .35rem;padding-left:18px;position:relative}.tp-card li:before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--tp-p)}.tp-tags{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 .9rem}.tp-tag{font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7))}.tp-go{display:inline-block;text-align:center;background:var(--tp-p);color:#fff!important;font-weight:700;border-radius:999px;padding:9px 22px}.tp-steps{counter-reset:s;list-style:none;margin:0 0 2rem;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}.entry-text .tp-steps li{counter-increment:s;margin:0;padding:1rem 1rem 1rem 3.4rem;position:relative;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));border-radius:16px}.tp-steps li:before{content:counter(s);position:absolute;left:1rem;top:1rem;width:30px;height:30px;border-radius:50%;background:var(--tp-p);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}.tp-note{font-size:13.5px;opacity:.85}.tp-soon{display:inline-block;text-align:center;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px dashed var(--tp-p);color:var(--tp-p);font-weight:700;border-radius:999px;padding:9px 22px}
 </style>
-<div class="tp-wrap" id="tp-wrap"><p>Yeh page AIOU ke students aur tutors ke liye banaya gaya hai. Har tool browser mein chalta hai aur mobile par bhi use kiya ja sakta hai.</p>
+<div class="tp-wrap" id="tp-wrap">
+<style id="aiou-glass">
+/* AIOU Coaching — scoped glassmorphism layer for Blogger page/post fragments.
+ * The root selector on each line below is substituted by
+ * scripts/apply-glass.py, so nothing here leaves the page's own scope.
+ *
+ * Only cards and collapsible FAQ items become translucent surfaces. Tables are
+ * left alone: a radius on a collapsed table clips its grid, and the theme's own
+ * table frame already gives it a surface. Loose `.item`/`.q` classes are not
+ * matched either, because they mean a list row or a quiz option on the pages
+ * that use them.
+ */
+
+.tp-wrap {
+  --glass-bg: rgba(255, 255, 255, .58);
+  --glass-bg-strong: rgba(255, 255, 255, .84);
+  --glass-line: rgba(255, 255, 255, .72);
+  --glass-shadow: 0 22px 50px -28px rgba(15, 32, 64, .45);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(15, 32, 64, .5);
+  --glass-blur: 16px;
+  --glass-radius: 20px;
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .14), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .14), transparent 60%),
+    radial-gradient(32rem 24rem at 62% 104%, rgba(246, 121, 56, .12), transparent 62%);
+  border-radius: 24px;
+}
+
+/* Translucent surfaces: existing cards keep their layout, padding and colours;
+   only the surface, border, blur and depth change. */
+.tp-wrap [class~="card"],
+.tp-wrap [class$="-card"],
+.tp-wrap [class*="-card "],
+.tp-wrap .panel,
+.tp-wrap .stat,
+.tp-wrap details[class] {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(148%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--glass-radius);
+}
+
+.tp-wrap [class~="card"]:hover,
+.tp-wrap [class$="-card"]:hover,
+.tp-wrap [class*="-card "]:hover {
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Nested surfaces stay flat so stacked cards do not blur twice. */
+.tp-wrap [class~="card"] [class~="card"],
+.tp-wrap [class~="card"] [class$="-card"],
+.tp-wrap [class$="-card"] [class~="card"],
+.tp-wrap [class$="-card"] [class$="-card"],
+.tp-wrap .panel .panel,
+.tp-wrap .panel [class~="card"],
+.tp-wrap [class~="card"] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--glass-bg-strong);
+  box-shadow: none;
+}
+
+/* Favicon icon used instead of emoji. */
+.tp-wrap .ico {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  object-fit: contain;
+  opacity: .9;
+  margin-inline-end: .35em;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  .tp-wrap [class~="card"],
+  .tp-wrap [class$="-card"],
+  .tp-wrap [class*="-card "],
+  .tp-wrap .panel,
+  .tp-wrap .stat,
+  .tp-wrap details[class] {
+    background-color: var(--glass-bg-strong);
+  }
+}
+
+/* Dark mode follows the theme's .dark-mode class only. The theme toggles that
+   class and has no prefers-color-scheme rules, so a media query here would
+   darken the cards of a visitor who reads the light theme. */
+.dark-mode .tp-wrap {
+  --glass-bg: rgba(24, 32, 50, .55);
+  --glass-bg-strong: rgba(24, 32, 50, .86);
+  --glass-line: rgba(255, 255, 255, .16);
+  --glass-shadow: 0 22px 50px -28px rgba(0, 0, 0, .6);
+  --glass-shadow-hover: 0 30px 60px -26px rgba(0, 0, 0, .65);
+  background-image:
+    radial-gradient(34rem 24rem at 4% -8%, rgba(49, 94, 251, .22), transparent 62%),
+    radial-gradient(30rem 22rem at 98% 2%, rgba(32, 184, 166, .18), transparent 60%);
+}
+
+.dark-mode .tp-wrap .ico { filter: brightness(0) invert(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-wrap [class~="card"],
+  .tp-wrap [class$="-card"],
+  .tp-wrap details[class] { transition: none !important; }
+}
+
+@media (max-width: 640px) {
+  .tp-wrap { --glass-blur: 10px; --glass-radius: 16px; }
+}
+</style><p>Yeh page AIOU ke students aur tutors ke liye banaya gaya hai. Har tool browser mein chalta hai aur mobile par bhi use kiya ja sakta hai.</p>
 <div class="tp-filter" role="group" aria-label="Filter tools"><button type="button" class="tp-chip on" data-f="all">All Tools</button><button type="button" class="tp-chip" data-f="paper">Papers</button><button type="button" class="tp-chip" data-f="quiz">Quiz</button><button type="button" class="tp-chip" data-f="form">Forms</button><button type="button" class="tp-chip" data-f="cover">Cover Pages</button><button type="button" class="tp-chip" data-f="calc">Calculators</button></div>
 <div class="tp-grid" id="tp-grid" data-aiou-pagination="load-more" data-aiou-page-size="3">
-<article class="tp-card" data-page-item data-c="paper"><div class="tp-ic">📄</div><h3>Guess Paper Generator</h3><p>Urdu ya English mein sawalon ka paper banayein, apna logo aur watermark lagayein.</p><ul><li>Sawal add, edit aur tarteeb badalna</li><li>Urdu aur English medium</li><li>Watermark aur multi-page PDF</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">Word</span><span class="tp-tag">JPG</span></div><a class="tp-go" href="/p/aiou-guess-paper-generator.html">Open Guess Paper Tool</a></article>
-<article class="tp-card" data-c="paper"><div class="tp-ic">📚</div><h3>BS and BBA Guess Paper</h3><p>MCQs, short aur long sawalon ka tayyar paper.</p><ul><li>Part I MCQs</li><li>Subjective sections</li><li>Course, code, semester aur marks</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">Word</span><span class="tp-tag">SVG</span></div><a class="tp-go" href="/p/aiou-bsbba-guess-paper-generator.html">Open BS and BBA Tool</a></article>
-<article class="tp-card" data-c="quiz"><div class="tp-ic">📝</div><h3>Quiz Generator</h3><p>Apne MCQs se practice quiz banayein aur foran score hasil karein.</p><ul><li>5, 10, 15 ya 20 questions</li><li>4 options per question</li><li>Instant score aur percentage</li><li>Browser-only, no login</li></ul><div class="tp-tags"><span class="tp-tag">MCQ</span><span class="tp-tag">Practice</span><span class="tp-tag">Free</span></div><span class="tp-soon">Jald aa raha hai</span></article>
-<article class="tp-card" data-c="form"><div class="tp-ic">📋</div><h3>Mashqi Form Generator</h3><p>AIOU ka mashqi form details ke saath bhar kar print ke liye tayyar karein.</p><ul><li>Student aur tutor details</li><li>Semester aur dates</li><li>A4 print aur PDF</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">JPG</span><span class="tp-tag">Print</span></div><span class="tp-soon">Jald aa raha hai</span></article>
-<article class="tp-card" data-c="cover"><div class="tp-ic">📘</div><h3>Assignment Cover Page</h3><p>BBA, BS aur dusre programmes ke liye professional cover page.</p><ul><li>Student, ID, programme, course</li><li>Multiple templates</li><li>Colour aur table styling</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">JPG</span><span class="tp-tag">PNG</span></div><a class="tp-go" href="/p/aiou-assignment-cover-page-generator.html">Open Cover Page Tool</a></article>
+<article class="tp-card" data-page-item data-c="paper"><div class="tp-ic"><img class="ico" src="/favicon.ico" alt="" aria-hidden="true" loading="lazy"></div><h3>Guess Paper Generator</h3><p>Urdu ya English mein sawalon ka paper banayein, apna logo aur watermark lagayein.</p><ul><li>Sawal add, edit aur tarteeb badalna</li><li>Urdu aur English medium</li><li>Watermark aur multi-page PDF</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">Word</span><span class="tp-tag">JPG</span></div><a class="tp-go" href="/p/aiou-guess-paper-generator.html">Open Guess Paper Tool</a></article>
+<article class="tp-card" data-c="paper"><div class="tp-ic"><img class="ico" src="/favicon.ico" alt="" aria-hidden="true" loading="lazy"></div><h3>BS and BBA Guess Paper</h3><p>MCQs, short aur long sawalon ka tayyar paper.</p><ul><li>Part I MCQs</li><li>Subjective sections</li><li>Course, code, semester aur marks</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">Word</span><span class="tp-tag">SVG</span></div><a class="tp-go" href="/p/aiou-bsbba-guess-paper-generator.html">Open BS and BBA Tool</a></article>
+<article class="tp-card" data-c="quiz"><div class="tp-ic"><img class="ico" src="/favicon.ico" alt="" aria-hidden="true" loading="lazy"></div><h3>Quiz Generator</h3><p>Apne MCQs se practice quiz banayein aur foran score hasil karein.</p><ul><li>5, 10, 15 ya 20 questions</li><li>4 options per question</li><li>Instant score aur percentage</li><li>Browser-only, no login</li></ul><div class="tp-tags"><span class="tp-tag">MCQ</span><span class="tp-tag">Practice</span><span class="tp-tag">Free</span></div><span class="tp-soon">Jald aa raha hai</span></article>
+<article class="tp-card" data-c="form"><div class="tp-ic"><img class="ico" src="/favicon.ico" alt="" aria-hidden="true" loading="lazy"></div><h3>Mashqi Form Generator</h3><p>AIOU ka mashqi form details ke saath bhar kar print ke liye tayyar karein.</p><ul><li>Student aur tutor details</li><li>Semester aur dates</li><li>A4 print aur PDF</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">JPG</span><span class="tp-tag">Print</span></div><span class="tp-soon">Jald aa raha hai</span></article>
+<article class="tp-card" data-c="cover"><div class="tp-ic"><img class="ico" src="/favicon.ico" alt="" aria-hidden="true" loading="lazy"></div><h3>Assignment Cover Page</h3><p>BBA, BS aur dusre programmes ke liye professional cover page.</p><ul><li>Student, ID, programme, course</li><li>Multiple templates</li><li>Colour aur table styling</li></ul><div class="tp-tags"><span class="tp-tag">PDF</span><span class="tp-tag">JPG</span><span class="tp-tag">PNG</span></div><a class="tp-go" href="/p/aiou-assignment-cover-page-generator.html">Open Cover Page Tool</a></article>
 </div><h2>Tool kaise istemal karein</h2><ol class="tp-steps"><li><strong>Tool chunein.</strong> Apni zarurat ka tool kholein.</li><li><strong>Details likhein.</strong> Questions ya student information enter karein.</li><li><strong>Preview/quiz run karein.</strong> Result check karein.</li><li><strong>Download ya save karein.</strong> Jahan supported ho PDF/image export karein.</li></ol>
 <h2>Aksar pooche jane wale sawalat</h2><details><summary>Kya yeh tools free hain?</summary><p>Ji, tamam listed tools free hain aur account ki zarurat nahi.</p></details><details><summary>Kya Quiz Generator AIOU ka official tool hai?</summary><p>Nahi. AIOU Coaching independent service hai. Course answers ko official study material se verify karein.</p></details><details><summary>Meri quiz details kahan save hoti hain?</summary><p>Quiz Generator browser mein locally process karta hai; questions server par upload nahi hote.</p></details><p class="tp-note">Hidayat: Guess papers aur quizzes study practice ke liye hain, asli imtehan ke sawal nahi.</p></div>
 <script>(function(){var c=document.querySelectorAll('#tp-wrap .tp-chip'),a=document.querySelectorAll('#tp-grid .tp-card');for(var i=0;i<c.length;i++)c[i].addEventListener('click',function(){var f=this.getAttribute('data-f');for(var j=0;j<c.length;j++)c[j].className='tp-chip'+(c[j].getAttribute('data-f')===f?' on':'');for(var k=0;k<a.length;k++)a[k].setAttribute('data-filtered-out',(f!=='all'&&a[k].getAttribute('data-c')!==f)?'true':'false');var pager=document.getElementById('tp-grid')._aiouPagination||window.AIOU.pagination.mount(document.getElementById('tp-grid'),{pageSize:3,mode:'load-more'});pager.refresh(true)})})();</script>

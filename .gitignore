@@ -48,5 +48,9 @@ cms/supabase/.temp/
 cms/supabase/.branches/
 cms/supabase/.env
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Supabase CLI machine state (link and version cache); never committed
 supabase/.temp/
