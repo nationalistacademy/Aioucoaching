@@ -9,13 +9,11 @@
 .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .calc-key{min-height:58px;border:0;border-radius:16px;background:#edf0f5;box-shadow:6px 6px 12px #c8ced8,-6px -6px 12px #fff;color:#252a32;font:700 19px system-ui;cursor:pointer;touch-action:manipulation}
 .calc-key:active{box-shadow:inset 5px 5px 9px #c8ced8,inset -5px -5px 9px #fff}
-.calc-key.op{color:#d65d20}.calc-key.utility{color:#687383}.calc-key.equals{background:#f67938;color:#fff;box-shadow:5px 5px 12px rgba(177,83,32,.25),-4px -4px 10px rgba(255,255,255,.7)}.calc-key.zero{grid-column:span 2}
+.calc-key.op{color:#d65d20}.calc-key.utility{color:#687383}.calc-key.equals{background:var(--aio-accent,#f67938);color:#fff;box-shadow:5px 5px 12px rgba(177,83,32,.25),-4px -4px 10px rgba(255,255,255,.7)}.calc-key.zero{grid-column:span 2}
 .calc-foot{text-align:center;margin:16px 0 0;color:#737d89;font-size:11px}
 @media(max-width:360px){.calc-shell{padding:16px}.calc-keys{gap:9px}.calc-key{min-height:54px}}
 @media(prefers-reduced-motion:reduce){.calc-key{transition:none}}
-</style>
-<link rel="stylesheet" href="../css/glass.css">
-</head><body>
+</style><script src="../js/palette-theme.js"></script></head><body>
 <main class="calc-shell" aria-label="AIOU Coaching calculator">
 <header class="calc-head"><h1>AIOU Coaching Calculator</h1><p>Neumorphic · Mobile friendly · Keyboard supported</p></header>
 <label for="display" class="sr-only">Calculator display</label><input id="display" class="calc-display" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Calculator display" value="0" readonly>

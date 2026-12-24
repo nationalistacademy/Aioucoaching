@@ -4,8 +4,8 @@
   --ink: #1b1815;
   --muted: #6b635b;
   --line: #e3d9ce;
-  --accent: #f67938;
-  --accent-dark: #a33f0d;
+  --accent: var(--aio-accent,#f67938);
+  --accent-dark: var(--aio-accent-dark,#a33f0d);
   --accent-soft: #fff0e6;
   --leaf: #1d6b57;
   --leaf-soft: #e8f4ef;
@@ -232,3 +232,9 @@ main { width: min(1120px, 100%); margin: 0 auto; padding: 0 clamp(14px, 4vw, 34p
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* All pages list */
+.all-pages { margin-top: 24px; }
+.all-pages input { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; border: 1px solid #ccc; border-radius: 12px; }
+.all-pages ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.all-pages a { display: block; padding: 12px; border: 1px solid rgba(128,128,128,.3); border-left: 4px solid var(--accent); border-radius: 12px; color: inherit; text-decoration: none; }

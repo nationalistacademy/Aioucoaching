@@ -1203,8 +1203,8 @@ body { background: #fff !important; }
 
 
 /* AIOUCOACHING_EDITORIAL_UX_V1 — UI UX Pro Max content-first Swiss/editorial system */
-:root{--aio-canvas:#f6f7f9;--aio-surface:#fff;--aio-ink:#202938;--aio-muted:#596579;--aio-line:#e4e8ee;--aio-primary:#b84b16;--aio-primary-strong:#92390f;--aio-brand:#f67938;--aio-link:#92390f;--aio-link-hover:#7d2f0d;--aio-navy:#17243a;--aio-teal:#0d9488;--aio-radius:14px;--aio-shadow:0 2px 12px rgba(23,36,58,.045);--glass-bg:rgba(255,255,255,.96);--glass-bg-soft:rgba(248,250,252,.98);--glass-bg-strong:rgba(255,255,255,.99);--glass-header:rgba(255,255,255,.98);--glass-border:var(--aio-line);--glass-filter:none;--glass-shadow:var(--aio-shadow);--glass-shadow-hover:0 8px 24px rgba(23,36,58,.09);--glass-radius:var(--aio-radius);--glass-radius-sm:11px}
-.dark-mode{--aio-canvas:#101827;--aio-surface:#172337;--aio-ink:#e8edf5;--aio-muted:#b4c0d0;--aio-line:#334155;--aio-primary:#c6531c;--aio-primary-strong:#b84b16;--aio-brand:#ff955d;--aio-link:#ffb184;--aio-link-hover:#ffd1b5;--aio-navy:#0b1422;--aio-teal:#5eead4;--aio-shadow:0 2px 14px rgba(0,0,0,.18);--glass-bg:rgba(23,35,55,.97);--glass-bg-soft:rgba(30,43,64,.98);--glass-bg-strong:rgba(23,35,55,.99);--glass-header:rgba(16,24,39,.98);--glass-border:var(--aio-line);--glass-filter:none;--glass-shadow:var(--aio-shadow);--glass-shadow-hover:0 8px 24px rgba(0,0,0,.28)}
+:root{--aio-canvas:#f6f7f9;--aio-surface:#fff;--aio-ink:#202938;--aio-muted:#596579;--aio-line:#e4e8ee;--aio-primary:var(--aio-accent-dark,#b84b16);--aio-primary-strong:#92390f;--aio-brand:var(--aio-accent,#f67938);--aio-link:#92390f;--aio-link-hover:#7d2f0d;--aio-navy:#17243a;--aio-teal:#0d9488;--aio-radius:14px;--aio-shadow:0 2px 12px rgba(23,36,58,.045);--glass-bg:rgba(255,255,255,.96);--glass-bg-soft:rgba(248,250,252,.98);--glass-bg-strong:rgba(255,255,255,.99);--glass-header:rgba(255,255,255,.98);--glass-border:var(--aio-line);--glass-filter:none;--glass-shadow:var(--aio-shadow);--glass-shadow-hover:0 8px 24px rgba(23,36,58,.09);--glass-radius:var(--aio-radius);--glass-radius-sm:11px}
+.dark-mode{--aio-canvas:#101827;--aio-surface:#172337;--aio-ink:#e8edf5;--aio-muted:#b4c0d0;--aio-line:#334155;--aio-primary:#c6531c;--aio-primary-strong:var(--aio-accent-dark,#b84b16);--aio-brand:#ff955d;--aio-link:#ffb184;--aio-link-hover:#ffd1b5;--aio-navy:#0b1422;--aio-teal:#5eead4;--aio-shadow:0 2px 14px rgba(0,0,0,.18);--glass-bg:rgba(23,35,55,.97);--glass-bg-soft:rgba(30,43,64,.98);--glass-bg-strong:rgba(23,35,55,.99);--glass-header:rgba(16,24,39,.98);--glass-border:var(--aio-line);--glass-filter:none;--glass-shadow:var(--aio-shadow);--glass-shadow-hover:0 8px 24px rgba(0,0,0,.28)}
 #header::before{display:none!important}#header::after{opacity:.32}
 #navbar .navbar-nav>.menu-item>.nav-link{min-height:44px;display:inline-flex;align-items:center;padding:.62rem .82rem;border-radius:10px;font-size:14px;font-weight:650;transition:background-color .18s ease,color .18s ease}
 #navbar .dropdown-menu,#search-header .dropdown-menu{background:var(--aio-surface)!important;border:1px solid var(--aio-line);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1253,7 +1253,7 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 #footer #footer-widget{row-gap:2rem;align-items:start}
 #footer #footer-widget>.widget{min-width:0;margin-bottom:0!important}
 #footer .widget-title{color:#f3f6fb;font-weight:750;letter-spacing:-.02em}
-#footer .widget-title:after{background:var(--aio-brand,#f67938)}
+#footer .widget-title:after{background:var(--aio-brand,var(--aio-accent,#f67938))}
 #footer .social-media{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #footer .social-media>a{
   display:inline-flex!important;align-items:center;justify-content:center;
@@ -1264,7 +1264,7 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 }
 #footer .social-media>a .jt-icon{width:21px;height:21px;fill:currentColor;opacity:1}
 #footer .social-media>a:hover,#footer .social-media>a:focus-visible{
-  background:var(--aio-brand,#f67938)!important;border-color:var(--aio-brand,#f67938)!important;
+  background:var(--aio-brand,var(--aio-accent,#f67938))!important;border-color:var(--aio-brand,var(--aio-accent,#f67938))!important;
   color:#17243a!important;transform:translateY(-2px)
 }
 #footer .follow-by-email{min-width:0}
@@ -1304,7 +1304,7 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 
 /* ===== AIOU Premium Polish (Phase 1) ===== */
 /* Reading progress bar */
-.aio-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:1040;background:linear-gradient(90deg,#f67938,#b84b16);transition:width .1s linear;pointer-events:none}
+.aio-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:1040;background:linear-gradient(90deg,var(--aio-accent,#f67938),var(--aio-accent-dark,#b84b16));transition:width .1s linear;pointer-events:none}
 /* Sticky header polish */
 #header{transition:box-shadow .2s ease,background .2s ease}
 /* Dark mode: only the tokens the Answer Sheet layer does not set */
@@ -1316,13 +1316,13 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
    is active or important, corners are paper-sharp, and long-form reading
    gets a measured column with a marked margin.
    Palette stays brand-fixed: paper #fff, desk #eef1f5, ink #16233a,
-   rule #d9e0ea, pen #f67938, pen-deep #b0470f.
+   rule #d9e0ea, pen var(--aio-accent,#f67938), pen-deep #b0470f.
    Type: Bricolage Grotesque for headings only (loaded above, latin),
    system sans for body so Urdu text keeps a local face.
    ==================================================================== */
 :root{
   --aio-canvas:#eef1f5;--aio-surface:#fff;--aio-ink:#16233a;--aio-muted:#5a6678;
-  --aio-line:#d9e0ea;--aio-navy:#16233a;--aio-brand:#f67938;
+  --aio-line:#d9e0ea;--aio-navy:#16233a;--aio-brand:var(--aio-accent,#f67938);
   --aio-primary:#b0470f;--aio-primary-strong:#8f3a0c;--aio-link:#9c3f0e;--aio-link-hover:#7a3009;
   --aio-radius:3px;--aio-shadow:none;
   --glass-bg:#fff;--glass-bg-soft:#f4f6f9;--glass-bg-strong:#fff;--glass-header:#fff;
@@ -1333,7 +1333,7 @@ body:has(.ct) .ct a:hover,body:has(.fq) .fq a:hover,body:has(.hiw) .hiw a:hover,
 }
 .dark-mode{
   --aio-canvas:#0c1420;--aio-surface:#131e2e;--aio-ink:#e9eef6;--aio-muted:#a9b6c8;
-  --aio-line:#2b3a50;--aio-navy:#0c1420;--aio-brand:#f67938;
+  --aio-line:#2b3a50;--aio-navy:#0c1420;--aio-brand:var(--aio-accent,#f67938);
   --glass-bg:#131e2e;--glass-bg-soft:#172438;--glass-bg-strong:#131e2e;--glass-header:#0c1420;
   --glass-shadow-hover:0 14px 28px -22px rgba(0,0,0,.9)
 }
@@ -2321,7 +2321,7 @@ width: 50%;
       <b:widget-setting name='content'><![CDATA[<style>
 /* ===== AIOU About Card – matches JetTheme glass system ===== */
 .glass-about {
-  --about-accent: var(--jt-primary, #f67938);
+  --about-accent: var(--jt-primary, var(--aio-accent,#f67938));
   --about-accent-soft: rgba(246, 121, 56, 0.12);
   --about-accent-border: rgba(246, 121, 56, 0.28);
   font-family: inherit;
@@ -3836,27 +3836,27 @@ function jtCallback(){
 /* ===== JetTheme Header Pro (jh-) — theme variables + .dark-mode ke saath ===== */
 #header{--jh-h:68px}
 #header #header-main{min-height:var(--jh-h);align-items:center}
-#header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--jt-primary,#f67938),transparent);opacity:.55}
+#header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--jt-primary,var(--aio-accent,#f67938)),transparent);opacity:.55}
 #header.jh-scrolled{box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .logo-wrap img{max-height:46px;width:auto;object-fit:contain;transition:transform .3s ease}
 .logo-wrap a:hover img,a.navbar-brand:hover img{transform:scale(1.04)}
  
 /* round icon buttons */
 #dark-toggler,#search-toggler,#navbar-toggler{padding:0;font:inherit;color:inherit;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));cursor:pointer;transition:background-color .2s,color .2s,transform .2s}
-#dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover{background:var(--jt-primary,#f67938);color:#fff;transform:translateY(-1px)}
+#dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover{background:var(--jt-primary,var(--aio-accent,#f67938));color:#fff;transform:translateY(-1px)}
  
 /* menu icon + badge */
 .jh-mi{display:none;margin-right:8px;opacity:.85}
 .jh-mi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
-.jh-bd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--jt-primary,#f67938);color:#fff;font:700 9.5px/1.5 inherit;font-style:normal;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;animation:jhPulse 2.4s ease-in-out infinite}
+.jh-bd{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--jt-primary,var(--aio-accent,#f67938));color:#fff;font:700 9.5px/1.5 inherit;font-style:normal;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;animation:jhPulse 2.4s ease-in-out infinite}
 @keyframes jhPulse{0%,100%{box-shadow:0 0 0 0 rgba(246,121,56,.5)}50%{box-shadow:0 0 0 6px rgba(246,121,56,0)}}
  
 @media (min-width:992px){
 #navbar .navbar-nav{gap:2px;align-items:center}
 #navbar .navbar-nav>.menu-item{align-items:center}
 #navbar .navbar-nav>.menu-item>.nav-link{padding:.5rem .8rem;border-radius:999px;font-size:14px;white-space:nowrap;transition:background-color .2s,color .2s}
-#navbar .navbar-nav>.menu-item:hover>.nav-link{background:var(--glass-bg-soft,rgba(255,255,255,.4));color:var(--jt-primary,#f67938)}
-#navbar .navbar-nav>.menu-item>.nav-link.active{background:var(--jt-primary,#f67938);color:#fff}
+#navbar .navbar-nav>.menu-item:hover>.nav-link{background:var(--glass-bg-soft,rgba(255,255,255,.4));color:var(--jt-primary,var(--aio-accent,#f67938))}
+#navbar .navbar-nav>.menu-item>.nav-link.active{background:var(--jt-primary,var(--aio-accent,#f67938));color:#fff}
 #navbar .navbar-nav>.menu-item:has(>.dropdown-toggle)>.nav-link{padding-right:1.55rem}
 #navbar .navbar-nav>.menu-item>.dropdown-toggle{top:50%;bottom:auto;right:.6rem;transform:translateY(-50%)}
 #navbar .navbar-nav>.menu-item>.nav-link.active ~ .dropdown-toggle{color:#fff}
@@ -3876,7 +3876,7 @@ function jtCallback(){
 @media (max-width:991.98px){
 .jh-mi{display:inline-block}
 #navbar .nav-link{display:flex;align-items:center;margin-bottom:8px;padding:.8rem 1rem;border:0!important;border-radius:14px;background:var(--glass-bg-soft,rgba(255,255,255,.4));font-weight:600}
-#navbar .nav-link.active{background:var(--jt-primary,#f67938);color:#fff!important}
+#navbar .nav-link.active{background:var(--jt-primary,var(--aio-accent,#f67938));color:#fff!important}
 #navbar .dropdown-menu{padding-left:.6rem}
 }
 @media (prefers-reduced-motion:reduce){.jh-bd{animation:none}}
@@ -3899,11 +3899,11 @@ function jtCallback(){
 .wp .wp-panel,.wp .wp-msg,.wp .wp-note{background:var(--glass-bg-soft,rgba(255,255,255,.4))!important;border:0!important;border-radius:18px!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important}
 .wp .wp-tabs{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important}
 .wp .wp-tab,.wp .wp-chip{border:0!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important}
-.wp .wp-tab.on,.wp .wp-chip.on,.wp .wp-btn{background:var(--jt-primary,#f67938)!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important}
+.wp .wp-tab.on,.wp .wp-chip.on,.wp .wp-btn{background:var(--jt-primary,var(--aio-accent,#f67938))!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important}
 .wp select,.wp input[type=text],.wp input[type=number],.wp input[type=date],.wp input[type=time],.wp textarea{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important;border:0!important;border-radius:12px!important}
 #ap .card,#ap .panel,#ap .stat,#ap .record,#ap .course,#ap .plan,#ap .empty,#ap .kv{background:var(--glass-bg-soft,rgba(255,255,255,.4))!important;border:0!important;box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))!important;border-radius:16px!important}
 #ap input:not([type=checkbox]):not([type=radio]),#ap select,#ap textarea{box-shadow:var(--aio-neu-inset,inset 4px 4px 9px rgba(163,177,198,.24),inset -4px -4px 9px rgba(255,255,255,.7))!important;border:0!important;border-radius:12px!important}
-#ap .btn{background:var(--jt-primary,#f67938)!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important;border-radius:13px!important}
+#ap .btn{background:var(--jt-primary,var(--aio-accent,#f67938))!important;color:#fff!important;border:0!important;box-shadow:5px 5px 12px rgba(177,83,32,.2),-4px -4px 10px rgba(255,255,255,.4)!important;border-radius:13px!important}
 #ap .top,#ap .side{box-shadow:var(--aio-neu-shadow,7px 7px 16px rgba(163,177,198,.32),-7px -7px 16px rgba(255,255,255,.82))}
 
 /*]]>*/</style>
@@ -4125,6 +4125,30 @@ function jtCallback(){
 </script>
 <!-- End AIOU Premium Polish JS -->
 
-<b:if cond='!data:view.isPreview'>&lt;textarea disabled readonly id=&quot;element-b&quot; style=&quot;display:none&quot;&gt;&lt;style&gt;/*</b:if></body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>
+<b:if cond='!data:view.isPreview'>&lt;textarea disabled readonly id=&quot;element-b&quot; style=&quot;display:none&quot;&gt;&lt;style&gt;/*</b:if><script>/*<![CDATA[*/
+(function(){
+  if(window.aioPalette)return;
+  var P={teal:['Teal Mint','#115e59','#0b3d3b','#f0fdfa'],neutral:['Modern Neutral','#374151','#111827','#f9fafb'],nordic:['Nordic Blue','#1d4ed8','#0f172a','#f8faff'],crimson:['Crimson Rose','#dc2626','#7f1d1d','#fff5f5'],violet:['Royal Violet','#7c3aed','#4c1d95','#faf5ff'],blush:['Blush Pink','#db2777','#9d174d','#fff1f6']};
+  var A=['--aio-accent','--jt-primary','--jt-heading-hover','--aio-brand','--aio-primary','--accent','--aio-neu-accent'],D=['--aio-accent-dark','--jt-primary-hover','--aio-primary-strong','--aio-link','--aio-link-hover','--accent-dark'];
+  function apply(k){var s=document.documentElement.style,p=P[k];
+    A.forEach(function(n){p?s.setProperty(n,p[1]):s.removeProperty(n)});
+    D.forEach(function(n){p?s.setProperty(n,p[2]):s.removeProperty(n)});
+    p?s.setProperty('--accent-soft',p[3]):s.removeProperty('--accent-soft');}
+  window.aioPalette=apply;
+  var saved;try{saved=localStorage.getItem('ap_theme')}catch(e){}
+  apply(saved);
+  function ui(){
+    var box=document.createElement('select');box.setAttribute('aria-label','Colour theme');
+    box.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1030;max-width:140px;padding:6px;border-radius:99px;border:1px solid #ccc;background:#fff;color:#222;font:12px system-ui';
+    box.add(new Option('Theme: Default','orange'));
+    for(var k in P)box.add(new Option(P[k][0],k));
+    box.value=P[saved]?saved:'orange';
+    box.onchange=function(){saved=box.value;try{localStorage.setItem('ap_theme',saved)}catch(e){}apply(saved);};
+    document.body.appendChild(box);
+  }
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ui):ui();
+})();
+/*]]>*/</script>
+</body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>
 &lt;/body&gt;</b:if>
 </html>

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../css/neumorphic-tools.css">
 <title>AIOU Coaching LMS — Student Dashboard</title>
 <style>
-:root{--bg:#fff;--card:#fff;--text:#171717;--muted:#5f5f5f;--line:#e5e5e5;--brand:#f67938;--soft:#fff1e8;--green:#16834a}
+:root{--bg:#fff;--card:#fff;--text:#171717;--muted:#5f5f5f;--line:#e5e5e5;--brand:var(--aio-accent,#f67938);--soft:#fff1e8;--green:#16834a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .shell{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 35px #00000008}
 .brand{font-size:12px;letter-spacing:.12em;font-weight:900;color:#c45118}.top h1{font-size:clamp(24px,4vw,34px);margin:6px 0}.muted,small{color:var(--muted)}.logout{border:0;border-radius:12px;padding:12px 18px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}.logout:disabled{opacity:.6}
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./glass-ui.css">
 <link rel="stylesheet" href="./dashboard-ui.css">
 <link rel="stylesheet" href="./announcements-ui.css">
-</head>
+<script src="../js/palette-theme.js"></script></head>
 <body>
 <main class="shell lms-dashboard" id="app">
 <aside class="side-rail" aria-label="Student dashboard navigation">

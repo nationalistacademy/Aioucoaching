@@ -9,7 +9,7 @@
 <title>Interactive Student Handbook | AIOU Coaching</title>
 <style>
 body{margin:0;background:#f5f5f5;color:#171717;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-.shb-root{--shb-orange:#f67938;--shb-ink:#171717;--shb-muted:#666;--shb-line:#e8e1dc;min-height:100vh;padding:24px 16px 48px}
+.shb-root{--shb-orange:var(--aio-accent,#f67938);--shb-ink:#171717;--shb-muted:#666;--shb-line:#e8e1dc;min-height:100vh;padding:24px 16px 48px}
 .shb-root *{box-sizing:border-box}
 .shb-shell{max-width:1120px;margin:0 auto}
 .shb-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
@@ -68,8 +68,7 @@ body{margin:0;background:#f5f5f5;color:#171717;font:16px/1.6 system-ui,-apple-sy
 }
 @media(prefers-reduced-motion:reduce){.shb-leaf,.shb-progress span{transition:none}}
 </style>
-<link rel="stylesheet" href="../css/glass.css">
-</head>
+<script src="../js/palette-theme.js"></script></head>
 <body>
 <div class="shb-root">
  <div class="shb-shell">
@@ -84,7 +83,7 @@ body{margin:0;background:#f5f5f5;color:#171717;font:16px/1.6 system-ui,-apple-sy
    <div class="shb-tip">Page palatne ke liye Next/Previous buttons use karein. Keyboard par ← aur → keys bhi kaam karti hain.</div>
   </section>
   <section class="shb-reader" aria-label="Interactive handbook reader">
-   <div class="shb-reader-head"><h2><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AIOU Student Guide</h2><span class="shb-counter" id="shb-counter" aria-live="polite">Page 1 of 10</span></div>
+   <div class="shb-reader-head"><h2>📖 AIOU Student Guide</h2><span class="shb-counter" id="shb-counter" aria-live="polite">Page 1 of 10</span></div>
    <div class="shb-book-wrap">
     <div class="shb-book" id="shb-book">
      <aside class="shb-left">

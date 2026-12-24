@@ -1,0 +1,7 @@
+{
+  "name": "aiou-coaching-mobile",
+  "private": true,
+  "scripts": { "prepare-web": "node prepare.js" },
+  "dependencies": { "@capacitor/android": "7.6.11", "@capacitor/core": "7.6.11" },
+  "devDependencies": { "@capacitor/cli": "7.6.11" }
+}

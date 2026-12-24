@@ -83,3 +83,13 @@ academic-library/index.html ──► programmes/index.html ──► eight leve
 ```
 
 The directory is the site-wide index; the app is the student hub. Blogger body fragments keep absolute Blogger links, so the footer injector deliberately skips them.
+
+## Automation
+| Path | Purpose |
+|---|---|
+| `config/brand.json` | Brand name source |
+| `automation/run.js` | `npm run build` and `npm run check` |
+| `automation/scripts/` | Individual generators and validators |
+| `.github/workflows/quality.yml` | Runs `npm run check` on pull requests |
+
+Public page paths are not moved, because published links depend on them.

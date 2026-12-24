@@ -1,0 +1,12 @@
+{
+  "name": "aiou-coaching-desktop",
+  "productName": "AIOU Coaching",
+  "version": "1.0.0",
+  "description": "AIOU — All In One University Coaching",
+  "author": "AIOU Coaching",
+  "private": true,
+  "main": "main.js",
+  "scripts": { "start": "node ../mobile/prepare.js ../desktop/www && electron .", "exe": "node ../mobile/prepare.js ../desktop/www && electron-builder --win portable --x64 --publish never" },
+  "devDependencies": { "electron": "39.8.10", "electron-builder": "26.18.1" },
+  "build": { "appId": "com.aioucoaching.desktop", "files": ["main.js", "www/**/*"], "win": { "signAndEditExecutable": false }, "portable": { "artifactName": "AIOU-Coaching.exe" } }
+}

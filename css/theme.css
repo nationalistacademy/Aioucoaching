@@ -1,5 +1,5 @@
 /* AIOU Coaching shared brand layer — aligned with Blogger JetTheme palette. */
-:root{--ac:#f67938;--ac2:#b8470f;--ink:#181716;--mut:#6d6a67;--soft:#f7f4f1;--paper:#fff;--line:#e9e5e1;--glass:rgba(255,255,255,.94);--ok:#16834b;--err:#b42318;--warn:#925400;--r:22px;--r-sm:12px;color-scheme:light}
+:root{--ac:var(--aio-accent,#f67938);--ac2:#b8470f;--ink:#181716;--mut:#6d6a67;--soft:#f7f4f1;--paper:#fff;--line:#e9e5e1;--glass:rgba(255,255,255,.94);--ok:#16834b;--err:#b42318;--warn:#925400;--r:22px;--r-sm:12px;color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:#f7f4f1;color:var(--ink);min-height:100vh;overflow-x:hidden;line-height:1.6;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
@@ -21,7 +21,7 @@ a{color:var(--ac2)}
 .panel+.panel{margin-top:18px}
 .tcard{display:flex;flex-direction:column;padding:20px;transition:transform .22s,box-shadow .22s,border-color .22s}
 .tcard:hover{transform:translateY(-3px);border-color:#f2b28f;box-shadow:0 15px 34px rgba(184,71,15,.1)}
-.tcard .tic{width:46px;height:46px;border-radius:15px;background:#fff0e6;color:#a33f0d;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:12px}
+.tcard .tic{width:46px;height:46px;border-radius:15px;background:#fff0e6;color:var(--aio-accent-dark,#a33f0d);display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:12px}
 .tcard h3{margin-bottom:5px}.tcard p{font-size:.87rem;color:var(--mut);margin-bottom:12px}.tcard .tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tcard .go{margin-top:auto}
 .topnav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:11px 14px;border-radius:18px;background:rgba(255,255,255,.88);border:1px solid var(--line);box-shadow:0 6px 24px rgba(24,23,22,.04)}
 .topnav .brand{color:var(--ink);font-weight:850;letter-spacing:-.03em;text-decoration:none;font-size:1.08rem}.topnav .brand span{color:var(--ac)}

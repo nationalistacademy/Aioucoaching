@@ -6,7 +6,7 @@ Read this file before making any change. Then read `docs/AI-PROJECT-MEMORY.md`, 
 The immediate top-level mission is to make the existing public Blogger site genuinely AdSense-ready through original, accurate, useful, transparent, accessible, navigable and policy-compliant content and page experience, then grow its trusted reach among students across Pakistan. Approval and rankings are never guaranteed. Help AIOU learners understand course material, practise, plan, and produce their own work. Do not chase word counts, mass-publish AI pages, buy traffic, use click exchanges, fabricate trust signals or encourage ad clicks.
 
 ## Product identity
-- Public-facing brand: **AIOU Coaching**.
+- Public-facing brand: **AIOU Coaching**. Here AIOU stands for **All In One University** (full name: AIOU — All In One University Coaching; source: `config/brand.json`).
 - Repository: `nationalistacademy/AIOUN-Coaching`.
 - GitHub organization/owner is the code host, not the student-facing product brand.
 - Public Blogger site: https://aioucoaching.blogspot.com/

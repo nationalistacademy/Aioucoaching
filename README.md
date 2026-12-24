@@ -1,5 +1,13 @@
 # AIOU Coaching
 
+**AIOU — All In One University Coaching** — independent study support. Not affiliated with Allama Iqbal Open University.
+
+```bash
+npm run build   # regenerate pages
+npm run check   # verify before every pull request
+```
+
+
 Independent study-support tools, Blogger resources, and a separate Supabase-backed LMS for AIOU students. This project is not affiliated with AIOU.
 
 - Study app (installable, offline-ready): [app/index.html](app/index.html)
