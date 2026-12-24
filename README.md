@@ -64,6 +64,15 @@ Check GitHub Actions before claiming deployment or browser tests passed: [Browse
 
 Use `p/<slug>.html` for Blogger Page body fragments and `post/<topic>/post.html` for Blogger Post sources. Keep standalone application documents in `tools/`. Read the compatibility and QA rules before generating page/post HTML. Commits do not publish to Blogger.
 
+## Automation and SEO content
+
+All automation now lives under [`automation/`](automation/README.md):
+
+- `automation/scripts/` — build and validation scripts (portal generators, `validate-data.js`, `check-inline-scripts.js`, `check-links.js`, `copy-vendor.js`, `build-site-directory.js`).
+- `automation/content/` — SEO content pipeline. Reviewed article briefs live in [`automation/content/queue.json`](automation/content/queue.json); `npm run content:check`, `npm run content:generate` and `npm run content:publish` validate, render and publish due approved guides. The daily [`seo-content.yml`](.github/workflows/seo-content.yml) workflow publishes due guides to `site/blog/` and `post/<slug>/post.html`. Blogger live publishing still needs a manual paste; no automation touches Blogger, Supabase or Vercel.
+
+SEO, Search Console and GEO guides moved to [`docs/seo/`](docs/seo/README.md). The legacy `posts/`, `pages/`, `seo/`, `google-search/` and `geo/` folders were removed; canonical sources are `post/`, `p/` and `docs/seo/`. Full map: [`docs/REPO-STRUCTURE.md`](docs/REPO-STRUCTURE.md).
+
 ## AI agent memory and contribution rules
 Start with the copy/paste [AI prompt](AI-PROMPT.md) when handing this repository to another AI model.
 

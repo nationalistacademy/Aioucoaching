@@ -121,7 +121,7 @@ label/link theek karein.
 3. **Sitemaps** → `sitemap.xml` submit karein (Blogger khud banata hai; live hai).
 4. Naye post/page ke liye **URL Inspection → Request indexing**.
 
-Detail: [`../google-search/README.md`](../google-search/README.md).
+Detail: [`seo/google-search.md`](seo/google-search.md).
 
 ---
 

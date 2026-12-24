@@ -1,0 +1,514 @@
+{
+  "_meta": {
+    "schemaVersion": 1,
+    "description": "Reviewed SEO article briefs. The pipeline renders these into Blogger fragments and static blog pages. A human must review facts and links and set approved=true before anything can publish. Never invent official AIOU dates, fees, marks or policies.",
+    "timezone": "Asia/Karachi",
+    "lastUpdated": "2026-12-20"
+  },
+  "items": [
+    {
+      "id": "study-timetable",
+      "slug": "aiou-study-timetable-guide",
+      "title": "How to Build a Realistic AIOU Study Timetable That You Can Keep",
+      "meta_description": "Build a weekly AIOU study timetable around your job, family and assignment deadlines with a simple, realistic planning method you can actually follow.",
+      "primary_keyword": "AIOU study timetable",
+      "secondary_keywords": [
+        "distance learning study plan",
+        "AIOU study schedule",
+        "working student planner"
+      ],
+      "search_intent": "A distance learner wants a practical weekly study plan that fits around work and family.",
+      "category": "study-skills",
+      "status": "published",
+      "scheduled_for": "2026-12-20",
+      "approved": true,
+      "updated": "2026-12-20",
+      "quick_answer": "A good AIOU study timetable starts from the hours you really have, not from an ideal week. Plan two or three short study blocks per course, put assignment milestones on fixed dates, and keep one extra block free each week for catch-up.",
+      "sections": [
+        {
+          "heading": "1. Start with your real week, not an ideal week",
+          "paragraphs": [
+            "Most study timetables fail in the first month because they assume a student has empty days. Distance learners usually balance a job, family work, travel and sometimes a second course. Before you copy a timetable from anywhere, count the hours you can protect without damaging your health, work or family duties.",
+            "Write your fixed commitments first: work shifts, college or tuition, prayer times, meals and sleep. Mark the gaps that are at least 40 minutes long. Those gaps are your raw study time. If the total is less than you hoped, that is useful information, not a failure. It tells you how many courses you can realistically carry this semester."
+          ],
+          "bullets": [
+            "Fixed commitments: work, classes, travel, family duties, sleep.",
+            "Usable gaps: slots of 40 minutes or longer that repeat every week.",
+            "Protected catch-up slot: one optional block each week for missed study."
+          ]
+        },
+        {
+          "heading": "2. Match study blocks to the kind of work",
+          "paragraphs": [
+            "Not every task needs the same energy. Reading a new unit requires quiet concentration. Making practice questions or checking an assignment draft needs less energy and can fit into shorter gaps. Put hard reading in your strongest hours and light review in weaker gaps."
+          ],
+          "table": {
+            "headers": [
+              "Task",
+              "Best block length",
+              "Example placement"
+            ],
+            "rows": [
+              [
+                "Read a new unit and take notes",
+                "50 to 75 minutes",
+                "Your most alert time of day"
+              ],
+              [
+                "Make practice questions",
+                "30 to 40 minutes",
+                "Short evening gap"
+              ],
+              [
+                "Review earlier notes",
+                "15 to 20 minutes",
+                "Before sleep or after breakfast"
+              ],
+              [
+                "Work on an assignment draft",
+                "60 minutes",
+                "A quiet weekend slot"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "3. Plan each course with two sessions per week",
+          "paragraphs": [
+            "A common mistake is to plan six hours for one subject on one day and none for the rest of the week. Memory improves when you return to a subject more than once. Two sessions per course per week, each 40 to 60 minutes, usually works better than one long session.",
+            "For each course, write down three deliverables for the month: one unit read and summarised, one set of practice questions completed, and one assignment milestone. Turn each deliverable into a small task with a date. Then place the tasks into the blocks you found in step one."
+          ],
+          "steps": [
+            "List each course and its next unit or assignment.",
+            "Break the work into tasks of 40 to 60 minutes.",
+            "Place two tasks per course in your weekly gaps.",
+            "Mark the assignment milestone two weeks before the submission date."
+          ]
+        },
+        {
+          "heading": "4. Keep the plan simple enough to restart",
+          "paragraphs": [
+            "A timetable is a tool, not a contract. Life will interrupt it. Decide in advance how you will restart: for example, if you miss a block, do not move everything, just use the weekly catch-up slot. If you miss two weeks, drop the lowest-priority task instead of abandoning the whole plan.",
+            "At the end of each week, spend ten minutes checking what you finished. Do not aim for a perfect record. Aim for steady progress and a clear next step for every course. Your notes and practice questions will also make revision easier later in the semester."
+          ],
+          "bullets": [
+            "Miss one block: use the catch-up slot.",
+            "Miss a whole week: reduce the plan instead of quitting it.",
+            "Weekly review: ten minutes to choose the next three tasks."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "q": "How many hours should an AIOU student study each week?",
+          "a": "There is no single number for every learner. It depends on your programme, course load and prior background. Choose two study blocks per course per week and adjust after two weeks based on what you actually complete."
+        },
+        {
+          "q": "Should I make a daily or weekly study timetable?",
+          "a": "Start with a weekly plan. A weekly plan is easier to keep and to repair after a busy day. Write the specific task for each block so you do not lose time deciding what to study."
+        },
+        {
+          "q": "How do I study when I have very little time?",
+          "a": "Protect short blocks of 20 to 40 minutes, focus on one small task per block, and keep a running list of questions for your tutor or study group. A steady habit of short blocks is more useful than waiting for a free weekend."
+        }
+      ],
+      "internal_links": [
+        {
+          "label": "Free AIOU study tools",
+          "url": "https://aioucoaching.blogspot.com/p/tools.html"
+        },
+        {
+          "label": "AIOU programme directory",
+          "url": "https://aioucoaching.blogspot.com/p/programmes.html"
+        },
+        {
+          "label": "How AIOU Coaching works",
+          "url": "https://aioucoaching.blogspot.com/p/how-it-works.html"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Allama Iqbal Open University official website",
+          "url": "https://www.aiou.edu.pk/"
+        }
+      ],
+      "published_at": "2026-12-20"
+    },
+    {
+      "id": "assignment-command-words",
+      "slug": "assignment-command-words-explained",
+      "title": "Assignment Command Words Explained: Discuss, Explain and Evaluate",
+      "meta_description": "Learn what assignment command words such as discuss, explain, compare and evaluate ask you to do, with a simple checklist you can apply to your own draft.",
+      "primary_keyword": "assignment command words",
+      "secondary_keywords": [
+        "AIOU assignment help",
+        "discuss explain evaluate",
+        "academic writing keywords"
+      ],
+      "search_intent": "A student wants to understand what an assignment question is asking before writing an answer.",
+      "category": "writing",
+      "status": "published",
+      "scheduled_for": "2026-12-21",
+      "approved": true,
+      "updated": "2026-12-20",
+      "quick_answer": "Command words tell you what kind of thinking the question needs. Explain asks for reasons and how something works. Discuss asks for different sides and a reasoned view. Evaluate asks for a judgement supported by evidence and criteria. Underline the command word before you start writing.",
+      "sections": [
+        {
+          "heading": "Why command words matter more than the topic",
+          "paragraphs": [
+            "Many students lose marks not because they do not know the topic, but because they answer a different question than the one asked. Learning the common assignment command words helps you read the question correctly before you write. A question that says describe needs a clear account of features. A question that says evaluate needs a judgement with reasons. If you only describe when the question asks you to evaluate, you leave most of the marks untouched.",
+            "Before planning an answer, read the question twice and underline the command word and the limits. Limits include the number of points, the time period, the country or context, and the word limit. Every paragraph of your answer should serve that command word."
+          ]
+        },
+        {
+          "heading": "Common command words and what they ask for",
+          "paragraphs": [
+            "Below is a practical guide to common command words. Use it as a checklist, not as a formula for copying sentences. Your own subject teacher or tutor may use slightly different wording, so check your course materials too."
+          ],
+          "table": {
+            "headers": [
+              "Command word",
+              "What your answer should do",
+              "Common mistake"
+            ],
+            "rows": [
+              [
+                "Define / State",
+                "Give a clear, precise meaning or fact",
+                "Writing a long story instead of a definition"
+              ],
+              [
+                "Describe",
+                "Give the main features or steps in order",
+                "Giving opinions where facts are asked"
+              ],
+              [
+                "Explain",
+                "Say why or how something happens, with reasons",
+                "Listing points without linking reasons"
+              ],
+              [
+                "Compare / Contrast",
+                "Show similarities and differences across clear points",
+                "Describing two things separately with no comparison"
+              ],
+              [
+                "Discuss",
+                "Present different views and reach a reasoned position",
+                "Only giving one side"
+              ],
+              [
+                "Evaluate / Assess",
+                "Make a judgement against clear criteria and support it",
+                "Giving a summary with no judgement"
+              ],
+              [
+                "Analyse",
+                "Break an idea into parts and show how they relate",
+                "Summarising the whole topic without structure"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "A five-step method you can use on any question",
+          "paragraphs": [
+            "The method below works for short and long answers. It keeps your own ideas and words at the centre and helps you check the question again before you submit.",
+            "Step two is the most important: write the plan in your own words. If you cannot state the plan in one or two sentences, you probably have not understood the question yet."
+          ],
+          "steps": [
+            "Underline the command word, the topic and any limits in the question.",
+            "Write a one-sentence answer to the question in your own words.",
+            "Choose three or four points and find evidence or examples for each.",
+            "Draft each point with explanation, evidence and a link back to the question.",
+            "Re-read the command word and check that the final answer actually does that job."
+          ]
+        },
+        {
+          "heading": "Use AI tools without losing your own work",
+          "paragraphs": [
+            "A writing tool can help you brainstorm points, check grammar or test whether your draft answers the command word. It must not replace your own explanation or produce a final assessed answer for you. Academic rules in your institution treat submitted work as your own, so you remain responsible for every claim, citation and sentence.",
+            "A sensible workflow is to write your plan first, then your draft, then use a checking tool for spelling and clarity. Ask a tutor or classmate to read the draft and tell you whether the answer matches the command word."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "q": "What is the difference between explain and discuss?",
+          "a": "Explain asks you to show how or why something happens with clear reasons. Discuss asks you to consider more than one perspective and reach a reasoned position. A discuss answer usually needs both explanation and comparison."
+        },
+        {
+          "q": "How do I evaluate something in an assignment?",
+          "a": "State the criteria you are using, weigh strengths and weaknesses with evidence, and give a clear judgement that follows from those points. Do not simply list facts and leave the reader to decide."
+        },
+        {
+          "q": "Can I use an AI tool to check my assignment?",
+          "a": "You can use it for grammar, clarity and checking that your draft answers the question, if your institution allows it. Keep the ideas and wording your own and never ask a tool to fabricate sources or data."
+        }
+      ],
+      "internal_links": [
+        {
+          "label": "Free AIOU study tools",
+          "url": "https://aioucoaching.blogspot.com/p/tools.html"
+        },
+        {
+          "label": "About AIOU Coaching",
+          "url": "https://aioucoaching.blogspot.com/p/about.html"
+        },
+        {
+          "label": "How AIOU Coaching works",
+          "url": "https://aioucoaching.blogspot.com/p/how-it-works.html"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Allama Iqbal Open University official website",
+          "url": "https://www.aiou.edu.pk/"
+        }
+      ],
+      "published_at": "2026-12-21"
+    },
+    {
+      "id": "guess-paper-vs-past-paper",
+      "slug": "guess-paper-vs-past-paper-exam-practice",
+      "title": "Guess Paper vs Past Paper: How to Use Both for Better Exam Practice",
+      "meta_description": "Understand the difference between a guess paper and a past paper, and learn how to turn both into active practice questions without relying on leaks or shortcuts.",
+      "primary_keyword": "guess paper vs past paper",
+      "secondary_keywords": [
+        "AIOU past papers",
+        "exam practice questions",
+        "AIOU exam preparation"
+      ],
+      "search_intent": "A student wants to know whether to rely on guess papers or past papers and how to practise effectively.",
+      "category": "exam-prep",
+      "status": "scheduled",
+      "scheduled_for": "2026-12-22",
+      "approved": true,
+      "updated": "2026-12-20",
+      "quick_answer": "A past paper is an actual exam paper from an earlier term, so it shows the real question style and structure. A guess paper is a set of expected or practice questions, not an official exam. Use past papers to understand format, and use guess-paper style questions to add extra practice across the whole syllabus.",
+      "sections": [
+        {
+          "heading": "What each paper is and what it is not",
+          "paragraphs": [
+            "The guess paper vs past paper question comes up before almost every exam season. Past papers are previous exam papers. They are useful because they show how questions are worded, how many questions appear, and how marks are divided. A past paper is still not a guarantee that the next exam will look the same, because syllabus details and question styles can change.",
+            "A guess paper is a collection of questions that someone expects may be important. It is not an official document and it cannot tell you what will appear in your exam. Treat guessed questions as practice prompts, not as a shortlist of what to memorise. Never buy or trust claims that a paper is leaked or guaranteed."
+          ]
+        },
+        {
+          "heading": "Build a practice plan that covers the whole course",
+          "paragraphs": [
+            "The safest way to prepare is to practise across the full syllabus, then use both types of paper to check yourself. Start with your course units and official course materials. Make a list of topics and mark how confident you feel on each one. Then use past papers and practice questions to test the weaker topics more often.",
+            "When you practise, write full answers under time pressure at least once a week. Reading model answers feels easy but does not build recall. Writing an answer, checking it against your notes, and noting what you missed is much more useful."
+          ],
+          "steps": [
+            "List every unit or topic in the course and rate your confidence from 1 to 5.",
+            "Read two or three recent past papers to learn the paper structure.",
+            "Turn each past-paper question into a timed practice task.",
+            "Use guess-paper style questions only as extra practice on the full syllabus.",
+            "After each attempt, write two lines on what to revise next."
+          ]
+        },
+        {
+          "heading": "Use practice questions as active recall",
+          "paragraphs": [
+            "Active recall means trying to remember an answer before you look at it. It is harder than re-reading notes and works better. Make a simple question bank from your units, class notes and practice papers. Keep answers in a separate place so you can test yourself without seeing them."
+          ],
+          "table": {
+            "headers": [
+              "Study method",
+              "Effort",
+              "What it helps"
+            ],
+            "rows": [
+              [
+                "Re-reading notes",
+                "Low",
+                "Familiarity only"
+              ],
+              [
+                "Writing a timed answer",
+                "High",
+                "Recall and exam timing"
+              ],
+              [
+                "Making short questions from notes",
+                "Medium",
+                "Understanding and active recall"
+              ],
+              [
+                "Checking a model answer",
+                "Low",
+                "Spotting missing points after your attempt"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Keep your practice honest and calm",
+          "paragraphs": [
+            "Exam preparation is not only about content. Sleep, short breaks and a steady routine help your memory. Avoid groups that share 'guaranteed' papers or leaked questions; they add stress and may be false or harmful. If you are unsure about exam rules or syllabus scope, check official AIOU notices or ask your tutor.",
+            "A week before the exam, stop adding new topics. Review your mistakes, practise a mixed set of questions, and keep your notes organised so you can look things up quickly. Confidence comes from practice you can see."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Is a guess paper official?",
+          "a": "No. A guess paper is usually a set of expected or practice questions prepared by a teacher or website. It is not an official AIOU exam paper. Use it for practice, not as a promise of exam content."
+        },
+        {
+          "q": "How many past papers should I practise?",
+          "a": "Quality matters more than quantity. Two or three recent papers practised properly, with timed written answers and a check of your mistakes, are more useful than skimming many papers."
+        },
+        {
+          "q": "Can I practise only the questions that repeat in past papers?",
+          "a": "No. Repeated questions can be useful practice, but the exam may cover other units too. Cover the full syllabus and use past papers to learn question style and timing."
+        }
+      ],
+      "internal_links": [
+        {
+          "label": "Free AIOU study tools",
+          "url": "https://aioucoaching.blogspot.com/p/tools.html"
+        },
+        {
+          "label": "AIOU programme directory",
+          "url": "https://aioucoaching.blogspot.com/p/programmes.html"
+        },
+        {
+          "label": "Frequently asked questions",
+          "url": "https://aioucoaching.blogspot.com/p/faqs.html"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Allama Iqbal Open University official website",
+          "url": "https://www.aiou.edu.pk/"
+        }
+      ]
+    },
+    {
+      "id": "free-study-tools-guide",
+      "slug": "how-to-use-aiou-coaching-study-tools",
+      "title": "How to Use AIOU Coaching Free Study Tools for Study and Exams",
+      "meta_description": "A clear guide to AIOU Coaching free study tools: what each browser tool is for, how to keep your own authorship and how to work safely on a phone.",
+      "primary_keyword": "AIOU Coaching free study tools",
+      "secondary_keywords": [
+        "free AIOU tools",
+        "student report builder",
+        "practice quiz generator"
+      ],
+      "search_intent": "A learner wants to know which AIOU Coaching tools exist and how to use them responsibly.",
+      "category": "tools-guide",
+      "status": "scheduled",
+      "scheduled_for": "2026-12-23",
+      "approved": true,
+      "updated": "2026-12-20",
+      "quick_answer": "AIOU Coaching tools run in your browser and help you organise study work: plan documents, build reports, create practice questions, make cover pages and convert files. They support your own work. You still write, check and submit the final answer yourself.",
+      "sections": [
+        {
+          "heading": "What tools are available and what they do",
+          "paragraphs": [
+            "The AIOU Coaching free study tools page groups browser utilities for common student tasks. Some tools work fully offline on your device after the page loads. Tools that use an AI feature may send text to a configured provider, so check the notice on each tool before pasting personal details or unpublished work.",
+            "Always open tools from the official AIOU Coaching pages. Avoid look-alike links shared in messages. The full list of pages in the project is in the site directory, and the study app gives a simple filtered list of tools for quick access."
+          ],
+          "table": {
+            "headers": [
+              "Task",
+              "Tool type",
+              "How it fits your study"
+            ],
+            "rows": [
+              [
+                "Plan an assignment structure",
+                "Report and document builders",
+                "Outline headings before you write"
+              ],
+              [
+                "Prepare for exams",
+                "Practice quiz and guess-paper tools",
+                "Create questions for active recall"
+              ],
+              [
+                "Format a submission",
+                "Cover page and cover sheet tools",
+                "Prepare the front page and details"
+              ],
+              [
+                "Change file format",
+                "PDF and image utilities",
+                "Export or compress study files"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Keep your authorship and follow your institution rules",
+          "paragraphs": [
+            "A tool can help you outline, check or format, but the ideas you submit must be yours. Do not use a generator to produce a complete assessed answer and submit it as your own. That breaks academic integrity rules and also removes the practice that helps you learn.",
+            "When you use an AI-assisted feature, read the disclosure on that page first. Do not paste another student's personal data, private documents or somebody else's copyrighted work into a tool. If you are unsure whether a use is allowed, ask your tutor before you rely on it."
+          ],
+          "bullets": [
+            "Write the core answer in your own words.",
+            "Use tools for planning, practice, formatting and checking.",
+            "Check every fact, date and citation against a reliable source.",
+            "Follow the rules of your course and institution."
+          ]
+        },
+        {
+          "heading": "Working safely on a phone or shared computer",
+          "paragraphs": [
+            "Most tools are designed to work on a mobile browser. Use landscape view or zoom out when editing large tables, and save your work before closing the tab. Avoid storing personal documents on shared computers, and sign out of any account when you finish.",
+            "Keep copies of your important files in your own drive or notebook. Browser storage can be cleared by you or by the device, so an exported file is safer than leaving work only in the tool. If a page is slow on mobile data, open the tools page when you have a stable connection and use offline features where available."
+          ],
+          "steps": [
+            "Open the tools page on a stable connection.",
+            "Read the short description and privacy notice for that tool.",
+            "Prepare your content in your own words and import or paste it.",
+            "Export the file and check it on the device where you will submit."
+          ]
+        },
+        {
+          "heading": "Independent support, not an official university service",
+          "paragraphs": [
+            "AIOU Coaching is an independent study-support project. It is not affiliated with, endorsed by, or an official representative of Allama Iqbal Open University. The tools are offered to help learners practise and organise their work, not to replace official prospectuses, schedules or tutor guidance.",
+            "For admission dates, fees, course codes, results and policies, always use official AIOU sources. If you notice a broken tool or an unclear statement, use the contact page so it can be reviewed."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Do AIOU Coaching tools cost money?",
+          "a": "The public study tools are offered free of charge. Do not enter payment details on any page that asks for them. If a feature needs an account or an external service, the page should say so before you use it."
+        },
+        {
+          "q": "Can I submit a generated assignment directly?",
+          "a": "No. Use tools to plan, practise, format and check your own work. Submitting generated text as your own breaks academic integrity rules. You are responsible for your submission."
+        },
+        {
+          "q": "Are my files uploaded to a server?",
+          "a": "It depends on the tool. Many tools process files in your browser only. Tools with AI features may send text to a configured provider after you consent. Read the notice on the specific tool page."
+        }
+      ],
+      "internal_links": [
+        {
+          "label": "Free AIOU study tools",
+          "url": "https://aioucoaching.blogspot.com/p/tools.html"
+        },
+        {
+          "label": "AIOU Tool Kit",
+          "url": "https://aioucoaching.blogspot.com/p/aiou-tool-kit.html"
+        },
+        {
+          "label": "Privacy notice",
+          "url": "https://aioucoaching.blogspot.com/p/privacy.html"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Allama Iqbal Open University official website",
+          "url": "https://www.aiou.edu.pk/"
+        }
+      ]
+    }
+  ]
+}

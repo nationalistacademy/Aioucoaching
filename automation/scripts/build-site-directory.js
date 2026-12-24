@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /* Builds site-directory.html (every HTML file, grouped) and adds a small
    "All pages" footer to every standalone HTML document.
-   Blogger body fragments (p/, post/, posts/, geo/, workshop/ and the root
-   home fragment) are listed but not modified, because their relative paths
-   resolve against Blogger, not this repository.
-   Run: node scripts/build-site-directory.js */
+   Blogger body fragments (p/, post/, workshop/ and the root home fragment)
+   are listed but not modified, because their relative paths resolve against
+   Blogger, not this repository.
+   Run: node automation/scripts/build-site-directory.js [--no-footer] */
 const fs = require('node:fs');
 const path = require('node:path');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '..', '..');
 const IGNORE = new Set(['node_modules', '.git', '.next', 'dist', 'build', 'out', 'artifacts', 'vendor']);
 const EXCLUDE_FILES = new Set(['site-directory.html']);
 const GROUPS = [
@@ -19,20 +19,17 @@ const GROUPS = [
   ['lms', 'LMS'],
   ['p', 'Blogger page sources'],
   ['post', 'Blogger post sources'],
-  ['posts', 'Blogger post templates'],
   ['ui', 'Student hub UI'],
   ['workshop', 'Workshops'],
-  ['geo', 'GEO / quick answers'],
+  ['site', 'Generated SEO blog'],
+  ['docs', 'Documentation'],
+  ['automation', 'Automation scripts'],
   ['firebase', 'Firebase starter (inactive)'],
-  ['pages', 'Redirect / page helpers'],
   ['cms', 'College management (separate product)'],
   ['supabase', 'LMS database files'],
   ['theme', 'Blogger theme'],
-  ['seo', 'SEO files'],
-  ['google-search', 'Search Console files'],
   ['worker', 'Cloudflare worker (paused)'],
   ['functions', 'Firebase functions'],
-  ['scripts', 'Build scripts'],
   ['tests', 'Tests']
 ];
 
@@ -107,7 +104,7 @@ footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:v
 <input class="search" id="filter" type="search" placeholder="Filter pages… e.g. guess paper, MPhil, privacy" aria-label="Filter pages">
 <p class="muted" id="status" aria-live="polite"></p>
 ${sections}
-<footer><b>Linking policy:</b> Standalone pages carry an "All pages" footer link back to this directory. Blogger body-fragment sources (<code>p/</code>, <code>post/</code>, <code>posts/</code>, <code>geo/</code>, <code>workshop/</code>) are listed here but keep their Blogger-safe absolute links because relative paths resolve against Blogger, not this repository.<br>
+<footer><b>Linking policy:</b> Standalone pages carry an "All pages" footer link back to this directory. Blogger body-fragment sources (<code>p/</code>, <code>post/</code>, <code>workshop/</code>) are listed here but keep their Blogger-safe absolute links because relative paths resolve against Blogger, not this repository.<br>
 AIOU Coaching is an independent study-support project, not affiliated with or endorsed by Allama Iqbal Open University. <a href="p/disclaimer.html">Disclaimer source</a> · <a href="p/privacy.html">Privacy source</a> · <a href="docs/REPO-STRUCTURE.md">Repository structure</a></footer>
 </main><script>
 (function(){var input=document.getElementById('filter'),status=document.getElementById('status'),items=[].slice.call(document.querySelectorAll('li[data-name]')),sections=[].slice.call(document.querySelectorAll('main section'));
@@ -139,8 +136,10 @@ function lastBodyCloseOutsideScripts(html) {
   return bodyClose;
 }
 
+const noFooter = process.argv.includes('--no-footer');
 let injected = 0;
 for (const item of items) {
+  if (noFooter) break;
   if (!item.standalone || EXCLUDE_FILES.has(item.rel)) continue;
   const file = path.join(root, item.rel);
   let html = fs.readFileSync(file, 'utf8');

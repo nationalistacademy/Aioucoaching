@@ -29,7 +29,7 @@ Do not claim that a tool is free, private, account-free, or entirely browser-bas
 
 ## 3. FAQs and structured data
 
-Use a short FAQ when it answers real questions readers have. The [Google Search guide](../google-search/README.md) includes example structured data. Structured data must accurately match visible page content; it does not guarantee a rich result or AI citation. Do not add fabricated testimonials, ratings, authors, dates, or FAQs.
+Use a short FAQ when it answers real questions readers have. The [Google Search guide](google-search.md) includes example structured data. Structured data must accurately match visible page content; it does not guarantee a rich result or AI citation. Do not add fabricated testimonials, ratings, authors, dates, or FAQs.
 
 ## 4. Publishing checklist
 
@@ -41,15 +41,15 @@ Use a short FAQ when it answers real questions readers have. The [Google Search 
 - [ ] A reviewed/updated date is shown only when the page was actually reviewed.
 - [ ] Images have meaningful alternative text.
 - [ ] The page is mobile-readable and does not require horizontal scrolling unnecessarily.
-- [ ] SEO basics and indexing are checked using [the SEO guide](../seo/README.md).
+- [ ] SEO basics and indexing are checked using [the SEO guide](README.md).
 - [ ] The final published URL is opened and checked after editing Blogger.
 
 ## 5. Related project guides
 
-- [SEO checklist](../seo/README.md)
-- [Google Search Console and structured data](../google-search/README.md)
-- [Blogger Pages](../p/README.md)
-- [Blogger Posts](../post/README.md)
-- [AIOU Coaching About page source](../p/about.html)
+- [SEO checklist](README.md)
+- [Google Search Console and structured data](google-search.md)
+- [Blogger Pages](../../p/README.md)
+- [Blogger Posts](../../post/README.md)
+- [AIOU Coaching About page source](../../p/about.html)
 
 **Reminder:** GEO is a content-quality practice, not a promise of ranking or AI search visibility.

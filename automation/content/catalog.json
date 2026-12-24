@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "generator": "automation/content/pipeline.js",
+    "note": "Snapshot for the CMS Content Schedule panel. Edit automation/content/queue.json, not this file.",
+    "timezone": "Asia/Karachi",
+    "schemaVersion": 1
+  },
+  "published": [
+    {
+      "slug": "assignment-command-words-explained",
+      "title": "Assignment Command Words Explained: Discuss, Explain and Evaluate",
+      "url": "https://nationalistacademy.github.io/AIOUN-Coaching/site/blog/assignment-command-words-explained.html",
+      "path": "site/blog/assignment-command-words-explained.html",
+      "keyword": "assignment command words",
+      "category": "writing",
+      "published_at": "2026-12-21",
+      "updated": "2026-12-20"
+    },
+    {
+      "slug": "aiou-study-timetable-guide",
+      "title": "How to Build a Realistic AIOU Study Timetable That You Can Keep",
+      "url": "https://nationalistacademy.github.io/AIOUN-Coaching/site/blog/aiou-study-timetable-guide.html",
+      "path": "site/blog/aiou-study-timetable-guide.html",
+      "keyword": "AIOU study timetable",
+      "category": "study-skills",
+      "published_at": "2026-12-20",
+      "updated": "2026-12-20"
+    }
+  ],
+  "scheduled": [
+    {
+      "slug": "guess-paper-vs-past-paper-exam-practice",
+      "title": "Guess Paper vs Past Paper: How to Use Both for Better Exam Practice",
+      "keyword": "guess paper vs past paper",
+      "category": "exam-prep",
+      "scheduled_for": "2026-12-22",
+      "status": "scheduled",
+      "preview": "automation/content/drafts/guess-paper-vs-past-paper-exam-practice.html"
+    },
+    {
+      "slug": "how-to-use-aiou-coaching-study-tools",
+      "title": "How to Use AIOU Coaching Free Study Tools for Study and Exams",
+      "keyword": "AIOU Coaching free study tools",
+      "category": "tools-guide",
+      "scheduled_for": "2026-12-23",
+      "status": "scheduled",
+      "preview": "automation/content/drafts/how-to-use-aiou-coaching-study-tools.html"
+    }
+  ]
+}

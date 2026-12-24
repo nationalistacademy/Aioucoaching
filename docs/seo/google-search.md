@@ -17,7 +17,7 @@ Blogger normally generates its sitemap. Do not upload a manually created sitemap
 
 ## 2. Inspect technical SEO in the theme
 
-The Blogger theme source is [theme/AIOUCOACHING.XML](../theme/AIOUCOACHING.XML). Its exact line numbers can change; search the current file before editing.
+The Blogger theme source is [theme/Blogger XML/aioucoaching.xml](../../theme/Blogger%20XML/aioucoaching.xml). Its exact line numbers can change; search the current file before editing.
 
 | Item | What to verify |
 | --- | --- |
