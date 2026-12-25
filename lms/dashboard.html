@@ -74,6 +74,17 @@ const showError = message => {
   errorBox.hidden = false;
 };
 const moneyOrText = value => value == null || value === '' ? '—' : esc(value);
+let availableCourses = [];
+let visibleCourses = [];
+
+function filterCourses(query = '') {
+  const term = String(query).trim().toLowerCase();
+  visibleCourses = availableCourses.filter(course =>
+    [course.course_code, course.course_title, course.programme, course.level]
+      .some(value => String(value || '').toLowerCase().includes(term))
+  );
+  renderCourses(availableCourses);
+}
 
 function renderRecords(records, semesters) {
   const box = document.getElementById('records');
@@ -196,6 +207,8 @@ async function initializeDashboard() {
     const records = take(recordRes, 'Academic record');
     const plans = take(planRes, 'Study planner');
     const courses = take(courseRes, 'Course catalogue');
+    availableCourses = courses;
+    filterCourses(document.getElementById('courseSearch')?.value || '');
     const enrollments = enrollmentRes.error ? [] : (enrollmentRes.data || []);
 
     const name = profile?.full_name || user.user_metadata?.full_name || 'Student';
@@ -264,7 +277,7 @@ logoutButton.addEventListener('click', async () => {
     window.location.replace('./signin-signup.html?logged_out=1');
   }
 });
-document.getElementById('courseSearch')?.addEventListener('input', () => renderCourses(availableCourses));
+document.getElementById('courseSearch')?.addEventListener('input', event => filterCourses(event.target.value));
 initializeDashboard();
 </script>
 <script src="./cms-announcements.js"></script>
