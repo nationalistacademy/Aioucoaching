@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f67938"><meta name="description" content="A focused study workspace with a Pomodoro timer, private notes and flashcards.">
+<title>Study Workspace — Nationalist Academy AIOU Coaching</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./study-design-system.css"><link rel="stylesheet" href="./study-workspace.css">
+</head><body class="study-workspace">
+<main class="sw-shell">
+<header class="sw-header"><div><a class="sw-brand" href="./learning-hub.html">NATIONALIST ACADEMY · AIOU COACHING</a><p class="sw-muted">Your personal study space · This device only</p></div><div class="sw-header-actions"><button class="study-theme-toggle" type="button" data-theme-toggle aria-pressed="false">◐<span class="theme-label">Dark mode</span></button><a class="sw-back" href="./learning-hub.html">← Learning Hub</a></div></header>
+<section class="sw-hero"><span class="sw-kicker">FOCUS MODE</span><h1>Make space for focused learning.</h1><p>Study in short, manageable sessions. Keep your notes and revise key ideas without leaving this workspace.</p><div class="sw-disclosure">Timer, notes and flashcard progress are stored locally in this browser. They are not submitted as official academic records.</div></section>
+<div class="sw-grid">
+<section class="sw-card" aria-labelledby="timer-title"><div class="sw-card-head"><div><span class="sw-kicker">01 · FOCUS SESSION</span><h2 id="timer-title">Pomodoro timer</h2></div><span class="sw-status" id="timerStatus" role="status">Ready when you are</span></div>
+<div class="sw-presets" role="group" aria-label="Choose session length"><button type="button" class="sw-preset is-active" data-minutes="25" aria-pressed="true">Focus · 25 min</button><button type="button" class="sw-preset" data-minutes="5" aria-pressed="false">Short break · 5 min</button><button type="button" class="sw-preset" data-minutes="15" aria-pressed="false">Long break · 15 min</button></div>
+<div class="sw-clock" id="timerDisplay" aria-live="off">25:00</div><p class="sw-timer-hint" id="timerHint">One task. One session. Start when ready.</p>
+<div class="sw-actions"><button class="sw-primary" type="button" id="timerStart">Start focus</button><button class="sw-secondary" type="button" id="timerReset">Reset</button></div><p class="sw-small" id="sessionCount">Completed focus sessions: 0 · This browser only</p></section>
+<section class="sw-card" aria-labelledby="notes-title"><div class="sw-card-head"><div><span class="sw-kicker">02 · QUICK NOTES</span><h2 id="notes-title">Study notes</h2></div><span class="sw-status" id="notesStatus" role="status">Saved on this device</span></div>
+<label class="sw-label" for="studyNotes">Your private study notes</label><textarea id="studyNotes" rows="8" maxlength="12000" placeholder="Write a key idea, question or summary…"></textarea>
+<div class="sw-note-footer"><span class="sw-small" id="noteCount">0 / 12000</span><button class="sw-text-button" type="button" id="clearNotes">Clear notes</button></div><p class="sw-small">Notes stay in this browser. Avoid entering passwords or sensitive personal information.</p></section>
+<section class="sw-card sw-flashcards" aria-labelledby="flash-title"><div class="sw-card-head"><div><span class="sw-kicker">03 · ACTIVE RECALL</span><h2 id="flash-title">Flashcards</h2></div><span class="sw-status" id="cardPosition">Card 1 of 4</span></div><p class="sw-muted">Try to recall the answer before revealing it.</p>
+<button class="sw-flashcard" type="button" id="flashcard" aria-pressed="false" aria-label="Reveal flashcard answer"><span class="sw-card-side" id="flashSide">QUESTION</span><span class="sw-card-copy" id="flashText">What is education?</span><span class="sw-card-action" id="flashAction">Tap to reveal answer</span></button>
+<div class="sw-actions sw-card-nav"><button class="sw-secondary" type="button" id="prevCard">← Previous</button><button class="sw-primary" type="button" id="nextCard">Next card →</button></div><p class="sw-small" id="flashProgress" aria-live="polite">0 of 4 cards reviewed in this session.</p></section>
+</div>
+<footer class="sw-footer"><span>Independent coaching support · Not affiliated with AIOU.</span><a href="./course-detail.html">Return to course overview →</a></footer>
+</main><script src="./study-preferences.js"></script><script src="./study-workspace.js"></script></body></html>
