@@ -1,13 +1,13 @@
 /* AIOU Coaching Study App — app-scoped offline shell.
    LMS, Firebase account, CMS and Supabase routes are never cached. */
-const VERSION = 'aiou-study-app-v3';
+const VERSION = 'aiou-study-app-v4';
 const CORE = [
   './',
   './index.html',
-  './app.css',
-  './app.js',
-  './pages.js',
-  './guess.js',
+  './app.css?v=4',
+  './app.js?v=4',
+  './pages.js?v=4',
+  './guess.js?v=4',
   './data.js',
   './offline.html',
   './icon.svg'

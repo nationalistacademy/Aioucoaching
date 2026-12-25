@@ -4,7 +4,7 @@ This folder adds Firebase Web SDK scaffolding for the public study-tools compani
 
 ## Included
 - `config.example.js`: empty template; copy to `config.js` and fill from Firebase Console.
-- `client.js`: modular SDK helpers for email/password Auth, profile creation, password reset, notification reads, private uploads, and FCM token registration.
+- `client.js`: modular SDK helpers for email/password Auth, profile creation, profile picture upload, password reset, notification reads, real-time notification listener, mark-as-read, private uploads, and FCM token registration.
 - `index.html`: responsive account, upload and notifications starter UI.
 - `messaging-sw.js`: background notification worker, separate from the root PWA worker.
 - Root `firestore.rules` and `storage.rules`: deny-by-default starter rules.
@@ -19,10 +19,59 @@ This folder adds Firebase Web SDK scaffolding for the public study-tools compani
 6. Test in a non-production Firebase project: two users, cross-user read denial, unauthorized writes, upload restrictions, token ownership, and admin-only sender denial for non-admin users.
 7. Add App Check where practical and review the rules before production.
 
+## Emulator rules tests
+
+The emulator ports are set in the root `firebase.json` (Auth 9099, Firestore 8080, Storage 9199, UI 4000). Use a demo project ID so nothing reaches the live project.
+
+1. Install the Firebase CLI and Java, then start the emulators from the repository root:
+
+   ```bash
+   firebase emulators:start --only auth,firestore,storage --project demo-aiou
+   ```
+
+2. In a second terminal, run the rule checks:
+
+   ```bash
+   npm run test:firebase-rules
+   ```
+
+3. The script signs up two test users in the Auth emulator and checks Firestore and Storage rules through the local REST endpoints. It prints PASS/FAIL for each case. It stops with exit code 2 when the emulators are not running. It never touches a live project and needs no Firebase config or API key.
+
+## Test the page (sign up, sign in, profile form) with the emulators
+
+1. Start the emulators from the repository root (needs Firebase CLI and Java 25+):
+
+   ```bash
+   firebase emulators:start --only auth,firestore,storage --project demo-aiou
+   ```
+
+2. Create `firebase/config.js` (ignored by Git) with demo values and the emulator switch:
+
+   ```js
+   self.AIOU_FIREBASE_CONFIG = Object.freeze({
+     apiKey: "demo-key",
+     authDomain: "demo-aiou.firebaseapp.com",
+     projectId: "demo-aiou",
+     storageBucket: "demo-aiou.appspot.com",
+     messagingSenderId: "1",
+     appId: "1:1:web:demo",
+     vapidKey: "",
+     useEmulator: true
+   });
+   ```
+
+   Keep `useEmulator: false` (or remove it) in the real config. The page connects to Auth 9099, Firestore 8080 and Storage 9199 on `127.0.0.1`.
+
+3. Serve the `firebase/` folder over HTTP, for example `npx serve firebase` or the VS Code Live Server extension. Open `index.html` from that server, not with `file://`. Sign up with any fake email and a password of 6+ characters, then edit display name and photo URL and click **Save profile**.
+
+4. Check the result in the Emulator Suite UI at http://127.0.0.1:4000: the Auth tab shows the user, and the Firestore tab shows `users/<uid>` with `displayName`, `photoURL`, `createdAt` and `updatedAt`. The Storage tab is empty unless you upload a file.
+
+The script does not test admin custom-claim rules (those need the Admin SDK) or the push sender. Review the emulator UI at http://127.0.0.1:4000 for extra checks.
+
 ## Security boundaries
 - Admin rules require a trusted custom claim (`admin: true`) set server-side with the Admin SDK. Never trust a client-editable role.
 - Push tokens are registered by the signed-in user's client. The callable `sendUserNotification` function targets one user per call and requires a trusted `admin: true` custom claim. Never put server credentials in browser code.
-- Uploads are limited to 10 MB and an allow-list. MIME checks are not malware scanning.
+- Uploads are limited to 10 MB and an allow-list. The profile picture is fixed at `users/{uid}/profile_pic.png`, PNG only, under 5 MB. MIME checks are not malware scanning.
 - Firebase Storage download URLs are bearer links; keep them private.
 - These rules intentionally exclude LMS data, enrollment, quizzes, scores and staff/student authorization. Do not point LMS pages at this module without separate security design and tests.
 - Never commit service-account JSON, private keys or Cloudflare API tokens.

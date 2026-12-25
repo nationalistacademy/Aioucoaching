@@ -7,6 +7,7 @@
     "check:inline-scripts": "node --experimental-vm-modules automation/scripts/check-inline-scripts.js",
     "test": "npm run build:vendor && playwright test",
     "test:lms-security": "playwright test tests/lms-security.spec.js",
+    "test:firebase-rules": "node tests/firebase-rules.test.mjs",
     "build": "node automation/run.js build",
     "check": "node automation/run.js check"
   },

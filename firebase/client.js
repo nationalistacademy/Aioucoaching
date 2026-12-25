@@ -23,10 +23,45 @@ async function sdk() {
       import(SDK + "/firebase-functions.js")
     ]).then(([appApi, authApi, firestore, storage, messaging, functionsApi]) => {
       const app = appApi.getApps().length ? appApi.getApp() : appApi.initializeApp(config);
-      return { app, authApi, auth: authApi.getAuth(app), firestore, storage, messaging, functionsApi };
+      const auth = authApi.getAuth(app);
+      const db = firestore.getFirestore(app);
+      const bucket = storage.getStorage(app);
+      if (config.useEmulator) {
+        // Local testing only. Never set useEmulator in the deployed config.
+        const host = config.emulatorHost || "127.0.0.1";
+        authApi.connectAuthEmulator(auth, "http://" + host + ":" + (config.authEmulatorPort || 9099), { disableWarnings: true });
+        firestore.connectFirestoreEmulator(db, host, config.firestoreEmulatorPort || 8080);
+        storage.connectStorageEmulator(bucket, host, config.storageEmulatorPort || 9199);
+      }
+      return { app, authApi, auth, firestore, storage, messaging, functionsApi };
     });
   }
   return sdkPromise;
+}
+
+const AUTH_ERRORS = {
+  "invalid-credential": "Email or password is not correct.",
+  "wrong-password": "Email or password is not correct.",
+  "user-not-found": "Email or password is not correct.",
+  "invalid-email": "Enter a valid email address.",
+  "missing-email": "Enter your email address.",
+  "missing-password": "Enter your password.",
+  "weak-password": "Use a password with at least 6 characters.",
+  "email-already-in-use": "This email already has an account. Sign in instead.",
+  "user-disabled": "This account is disabled. Contact the site admin.",
+  "too-many-requests": "Too many attempts. Wait a few minutes and try again.",
+  "network-request-failed": "Network problem. Check your connection and try again.",
+  "operation-not-allowed": "Email/password sign-in is not enabled in the Firebase Console.",
+  "requires-recent-login": "Sign in again before you do this."
+};
+export function friendlyAuthError(error) {
+  const code = error && error.code ? String(error.code).replace(/^auth\//, "") : "";
+  if (AUTH_ERRORS[code]) {
+    const friendly = new Error(AUTH_ERRORS[code]);
+    friendly.code = error.code;
+    return friendly;
+  }
+  return error;
 }
 
 export async function getCurrentUser() {
@@ -37,21 +72,44 @@ export async function getCurrentUser() {
   });
 }
 
+export async function subscribeAuth(callback) {
+  const s = await sdk();
+  return s.authApi.onAuthStateChanged(s.auth, callback, (error) => {
+    console.error("Firebase auth state error", error);
+  });
+}
+
 export async function signUp(email, password, displayName) {
   const s = await sdk();
-  const credential = await s.authApi.createUserWithEmailAndPassword(s.auth, email.trim(), password);
+  let credential;
+  try {
+    credential = await s.authApi.createUserWithEmailAndPassword(s.auth, email.trim(), password);
+  } catch (error) {
+    throw friendlyAuthError(error);
+  }
   const name = displayName?.trim() || "";
   if (name) await s.authApi.updateProfile(credential.user, { displayName: name });
   const db = s.firestore.getFirestore(s.app);
-  await s.firestore.setDoc(s.firestore.doc(db, "users", credential.user.uid), {
-    displayName: name, email: credential.user.email || email.trim(),
-    createdAt: s.firestore.serverTimestamp(), updatedAt: s.firestore.serverTimestamp()
-  }, { merge: false });
-  return credential.user;
+  let profileError = null;
+  try {
+    await s.firestore.setDoc(s.firestore.doc(db, "users", credential.user.uid), {
+      displayName: name, email: credential.user.email || email.trim(),
+      createdAt: s.firestore.serverTimestamp(), updatedAt: s.firestore.serverTimestamp()
+    }, { merge: false });
+  } catch (error) {
+    // The Auth account exists already. Return it with the error so the page can
+    // tell the user instead of pretending sign-up failed completely.
+    profileError = error;
+  }
+  return { user: credential.user, profileError };
 }
 export async function signIn(email, password) {
   const s = await sdk();
-  return (await s.authApi.signInWithEmailAndPassword(s.auth, email.trim(), password)).user;
+  try {
+    return (await s.authApi.signInWithEmailAndPassword(s.auth, email.trim(), password)).user;
+  } catch (error) {
+    throw friendlyAuthError(error);
+  }
 }
 export async function signOut() {
   const s = await sdk();
@@ -59,13 +117,131 @@ export async function signOut() {
 }
 export async function sendPasswordReset(email) {
   const s = await sdk();
-  return s.authApi.sendPasswordResetEmail(s.auth, email.trim());
+  try {
+    return await s.authApi.sendPasswordResetEmail(s.auth, email.trim());
+  } catch (error) {
+    throw friendlyAuthError(error);
+  }
 }
 export async function readOwnProfile() {
   const s = await sdk(), user = s.auth.currentUser;
   if (!user) throw new Error("Please sign in first.");
   const snap = await s.firestore.getDoc(s.firestore.doc(s.firestore.getFirestore(s.app), "users", user.uid));
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+export async function updateOwnProfile({ displayName, photoURL }) {
+  const s = await sdk(), user = s.auth.currentUser;
+  if (!user) throw new Error("Please sign in first.");
+  const data = { updatedAt: s.firestore.serverTimestamp() };
+  if (displayName !== undefined) {
+    const name = String(displayName).trim();
+    if (name.length > 80) throw new Error("Display name must be 80 characters or less.");
+    data.displayName = name;
+  }
+  if (photoURL !== undefined) {
+    const url = String(photoURL).trim();
+    if (url && !/^https?:\/\/[^\s]+$/i.test(url)) throw new Error("Photo URL must be a full http:// or https:// link without spaces.");
+    if (url.length > 500) throw new Error("Photo URL must be 500 characters or less.");
+    data.photoURL = url;
+  }
+  const db = s.firestore.getFirestore(s.app);
+  try {
+    await s.firestore.updateDoc(s.firestore.doc(db, "users", user.uid), data);
+  } catch (error) {
+    const code = error && error.code ? String(error.code).replace(/^firestore\//, "") : "";
+    if (code === "not-found") throw new Error("Your profile record was not found, so it could not be saved. Sign out and sign up again, or ask the site admin to check your account.");
+    if (code === "permission-denied") throw new Error("Firestore refused the profile update. Check that the Firestore rules are deployed and allow displayName, photoURL and updatedAt.");
+    throw error;
+  }
+  try {
+    await s.authApi.updateProfile(user, {
+      displayName: data.displayName !== undefined ? data.displayName : (user.displayName || ""),
+      photoURL: data.photoURL !== undefined ? (data.photoURL || null) : (user.photoURL || null)
+    });
+  } catch (_) {
+    // The Firestore profile is saved. Auth display name/photo is a mirror only.
+  }
+  return {
+    displayName: data.displayName !== undefined ? data.displayName : (user.displayName || ""),
+    photoURL: data.photoURL !== undefined ? data.photoURL : (user.photoURL || "")
+  };
+}
+function loadImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read this image. Choose a PNG, JPEG or WebP image.")); };
+    img.src = url;
+  });
+}
+export async function uploadOwnProfilePicture(file) {
+  const s = await sdk(), user = s.auth.currentUser;
+  if (!user) throw new Error("Please sign in first.");
+  if (!(file instanceof Blob)) throw new Error("Choose an image file first.");
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) throw new Error("Profile picture must be a PNG, JPEG or WebP image.");
+  if (file.size >= 10 * 1024 * 1024) throw new Error("Profile picture must be smaller than 10 MB.");
+  const img = await loadImageFile(file);
+  const width = img.naturalWidth || img.width, height = img.naturalHeight || img.height;
+  if (!width || !height) throw new Error("Could not read this image size. Choose another image.");
+  const scale = Math.min(1, 512 / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser cannot resize images.");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("Could not convert the image to PNG. Try another image.");
+  const path = "users/" + user.uid + "/profile_pic.png";
+  const storageRef = s.storage.ref(s.storage.getStorage(s.app), path);
+  try {
+    await s.storage.uploadBytes(storageRef, blob, { contentType: "image/png" });
+  } catch (error) {
+    const code = error && error.code ? String(error.code).replace(/^storage\//, "") : "";
+    if (code === "unauthorized") throw new Error("Storage refused the profile picture. Check that the Storage rules are deployed and allow users/{uid}/profile_pic.png.");
+    throw error;
+  }
+  const photoURL = await s.storage.getDownloadURL(storageRef);
+  // updateOwnProfile saves photoURL in Firestore and mirrors it to the Auth profile.
+  const saved = await updateOwnProfile({ photoURL });
+  return { photoURL: saved.photoURL, path, size: blob.size };
+}
+export async function listenToNotifications(uid, callback, onError = null) {
+  const s = await sdk(), user = s.auth.currentUser;
+  if (!user) throw new Error("Please sign in first.");
+  if (uid !== user.uid) throw new Error("You can only listen to your own notifications.");
+  const db = s.firestore.getFirestore(s.app);
+  const q = s.firestore.query(s.firestore.collection(db, "users", user.uid, "notifications"), s.firestore.limit(50));
+  return s.firestore.onSnapshot(q, (snapshot) => {
+    const rows = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    rows.sort((a, b) => {
+      const at = a.createdAt && typeof a.createdAt.toMillis === "function" ? a.createdAt.toMillis() : 0;
+      const bt = b.createdAt && typeof b.createdAt.toMillis === "function" ? b.createdAt.toMillis() : 0;
+      return bt - at;
+    });
+    callback(rows);
+  }, (error) => {
+    if (typeof onError === "function") onError(error);
+    else console.error("Notification listener error", error);
+  });
+}
+export async function markNotificationRead(uid, notificationId) {
+  const s = await sdk(), user = s.auth.currentUser;
+  if (!user) throw new Error("Please sign in first.");
+  if (uid !== user.uid) throw new Error("You can only mark your own notifications as read.");
+  if (!notificationId) throw new Error("Notification ID is missing.");
+  const db = s.firestore.getFirestore(s.app);
+  try {
+    await s.firestore.updateDoc(s.firestore.doc(db, "users", user.uid, "notifications", String(notificationId)), {
+      isRead: true, readAt: s.firestore.serverTimestamp()
+    });
+  } catch (error) {
+    const code = error && error.code ? String(error.code).replace(/^firestore\//, "") : "";
+    if (code === "permission-denied") throw new Error("Firestore refused this update. Check that the Firestore rules are deployed and allow isRead and readAt.");
+    if (code === "not-found") throw new Error("This notification was not found. Refresh the list.");
+    throw error;
+  }
 }
 export async function listOwnNotifications(limitCount = 20) {
   const s = await sdk(), user = s.auth.currentUser;
