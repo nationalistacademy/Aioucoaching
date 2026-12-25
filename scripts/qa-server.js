@@ -9,7 +9,7 @@ const server=http.createServer((req,res)=>{
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname)}catch{res.writeHead(400).end("Bad request");return;}
  let file;
  if(pathname==="/")file=path.join(root,"index.html");
- else if(pathname==="/study"||pathname.startsWith("/study/"))file=path.join(dist,"index.html");
+ else if(pathname==="/study"||pathname.startsWith("/study/")){const assetAt=pathname.indexOf("/assets/");file=assetAt>=0?safeFile(dist,pathname.slice(assetAt)):path.join(dist,"index.html");}
  else{
   file=safeFile(root,pathname);
   if((!file||!fs.existsSync(file)||!fs.statSync(file).isFile())&&pathname.startsWith("/assets/"))file=safeFile(dist,pathname);
