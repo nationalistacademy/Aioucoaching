@@ -60,4 +60,12 @@ These are local contract/unit tests. They do not prove live database policy corr
 
 ## Preview and CI observation
 
-At the latest review, the PR head has no reported GitHub Actions run in the workflow-run lookup. The two Vercel status contexts (`aioucoaching-lms` and `aioucoaching`) report a build-rate-limit failure. The previously accessible CMS-root preview was an older deployment and returned 404 for the React `/student` and `/p/about.html` routes. Therefore the React UI has not been browser-verified on a current preview deployment. Do not treat the adapter contract tests as passed until CI reports a successful run, and do not change Vercel project roots or create a new project without separate approval.
+At commit `ee2fd05087687ac1daf99f222a0d55b02fa1d44f`, the following repository workflows completed successfully:
+
+| Workflow | Run ID | Result |
+|---|---:|---|
+| React frontend build | `51855977666` | Passed |
+| Node.js CI (18.x, 20.x, 22.x) | `51855977575` | All matrix jobs passed |
+| Browser QA | `51855977639` | Passed |
+
+These checks validate the repository build, automated tests and browser QA for that exact commit. They do **not** establish that a current Vercel preview deployment is available, that the separate LMS Vercel project is accessible, or that live authentication/data isolation works. The adapter remains uninstantiated and the project-ownership blocker remains unresolved. Every later PR head must pass its own checks; do not change Vercel project roots or create a new project without separate approval.
