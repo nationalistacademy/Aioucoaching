@@ -1,99 +1,14 @@
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
-
-const workspaces = [
-  { to: "/", label: "Overview", short: "OV", description: "Migration foundation and product map." },
-  { to: "/public", label: "Public website", short: "PB", description: "Blogger pages, posts, programmes and public resources." },
-  { to: "/student", label: "Student", short: "ST", description: "Study dashboard, courses, lessons, quizzes and progress." },
-  { to: "/tutor", label: "Tutor", short: "TU", description: "Assigned learners, batches, lessons and assessment review." },
-  { to: "/admin", label: "Admin", short: "AD", description: "People, roles, programmes, reporting and governance." },
-  { to: "/cms", label: "Coaching CMS", short: "CM", description: "Existing CMS/ERP workspace with its separate data boundary." },
-  { to: "/tools", label: "Study tools", short: "TL", description: "Academic library, writing tools, practice and exports." },
+import {NavLink,Route,Routes,useLocation} from "react-router-dom";
+import StudyApp from "./StudyApp.jsx";
+const workspaces=[
+{to:"/",label:"Public home",short:"PB",description:"Public information, programmes and student resources."},
+{to:"/study",label:"Study app",short:"ST",description:"Searchable tools, academic library and local saved items."},
+{to:"/student",label:"Student LMS",short:"LM",description:"Student dashboard, courses, lessons, quizzes and progress."},
+{to:"/tutor",label:"Tutor",short:"TU",description:"Assigned learners, batches, lessons and assessment review."},
+{to:"/admin",label:"Admin",short:"AD",description:"People, roles, programmes, reporting and governance."},
+{to:"/cms",label:"Coaching CMS",short:"CM",description:"Existing CMS/ERP workspace with its separate data boundary."}
 ];
-
-function Sidebar() {
-  return (
-    <aside className="sidebar" aria-label="Migration preview navigation">
-      <a className="brand" href="/" aria-label="AIOU Coaching home">
-        <span className="brand-mark">A</span>
-        <span><strong>AIOU Coaching</strong><small>Learning ecosystem</small></span>
-      </a>
-      <p className="nav-label">WORKSPACES</p>
-      <nav className="nav-list">
-        {workspaces.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>
-            <span className="nav-icon" aria-hidden="true">{item.short}</span>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-      <div className="sidebar-note">
-        <span className="status-dot" />
-        <span><strong>Migration preview</strong><small>No live data connected</small></span>
-      </div>
-    </aside>
-  );
-}
-
-function Overview() {
-  return (
-    <>
-      <div className="eyebrow">REACT MIGRATION · PHASE 0</div>
-      <h1>One learning experience.<br /><span>Clear workspaces for everyone.</span></h1>
-      <p className="lead">A shared React foundation for AIOU Coaching. Existing websites and portals remain live while each route is migrated, tested and approved.</p>
-      <div className="notice"><strong>Preview only</strong><span>This shell contains no student records, authentication or live database actions.</span></div>
-      <section className="workspace-grid" aria-label="Product workspaces">
-        {workspaces.slice(1).map((item, index) => (
-          <article className="workspace-card" key={item.to}>
-            <div className="card-top"><span className="nav-icon large">{item.short}</span><span className="phase">PHASE {index + 1}</span></div>
-            <h2>{item.label}</h2>
-            <p>{item.description}</p>
-            <NavLink className="text-link" to={item.to}>Explore workspace <span aria-hidden="true">→</span></NavLink>
-          </article>
-        ))}
-      </section>
-    </>
-  );
-}
-
-function WorkspacePage() {
-  const location = useLocation();
-  const item = workspaces.find((entry) => entry.to === location.pathname) ?? workspaces[0];
-  return (
-    <section className="workspace-page">
-      <div className="eyebrow">MIGRATION PREVIEW</div>
-      <span className="nav-icon large">{item.short}</span>
-      <h1>{item.label}</h1>
-      <p className="lead">{item.description}</p>
-      <div className="notice"><strong>Not migrated yet</strong><span>This route is a foundation placeholder. The current production interface remains the source of truth until feature parity and security tests pass.</span></div>
-      <h2>Migration requirements</h2>
-      <ul className="requirements">
-        <li>Preserve existing URLs, content and supported workflows.</li>
-        <li>Connect only to the owning backend and its existing authorization rules.</li>
-        <li>Verify mobile, keyboard, accessibility and Urdu/RTL behaviour.</li>
-        <li>Pass feature-specific regression and access-isolation tests.</li>
-      </ul>
-    </section>
-  );
-}
-
-export default function App() {
-  return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <Sidebar />
-      <main className="main-area" id="main-content">
-        <header className="topbar">
-          <div><span className="topbar-kicker">NATIONALIST ACADEMY</span><strong>Student-first digital campus</strong></div>
-          <span className="preview-pill"><span className="status-dot" /> Preview environment</span>
-        </header>
-        <div className="page-content">
-          <Routes>
-            <Route path="/" element={<Overview />} />
-            <Route path="*" element={<WorkspacePage />} />
-          </Routes>
-          <footer className="footer"><span>© AIOU Coaching</span><span>Independent study support · Not affiliated with AIOU</span></footer>
-        </div>
-      </main>
-    </div>
-  );
-}
+function Sidebar(){return <aside className="sidebar" aria-label="AIOU Coaching navigation"><a className="brand" href="/" aria-label="AIOU Coaching home"><span className="brand-mark">A</span><span><strong>AIOU Coaching</strong><small>Learning ecosystem</small></span></a><p className="nav-label">WORKSPACES</p><nav className="nav-list">{workspaces.map(item=><NavLink key={item.to} to={item.to} end={item.to==="/"} className={({isActive})=>isActive?"nav-link active":"nav-link"}><span className="nav-icon" aria-hidden="true">{item.short}</span><span>{item.label}</span></NavLink>)}</nav><div className="sidebar-note"><span className="status-dot"/><span><strong>Migration preview</strong><small>Legacy services remain live</small></span></div></aside>}
+function PublicHome(){return <><div className="eyebrow">NATIONALIST ACADEMY · AIOU COACHING</div><section className="public-hero"><div><span className="public-kicker">YOUR INDEPENDENT STUDY COMPANION</span><h1>Study with clarity.<br/><span>Move forward with confidence.</span></h1><p className="lead">AIOU students ke liye study tools, programme guidance, academic resources aur learning support — ek connected experience mein.</p><div className="public-actions"><NavLink className="public-primary" to="/study">Open Study App <span>→</span></NavLink><a className="public-secondary" href="https://aioucoaching.blogspot.com/p/programmes.html">Explore programmes ↗</a></div><div className="public-trust"><span>✓ Free study resources</span><span>✓ Urdu + English guidance</span><span>✓ Independent student support</span></div></div><div className="public-feature"><div className="public-feature-top"><span>STUDY SPACE</span><span className="public-live-dot">● Ready to explore</span></div><div className="public-feature-number">20<span>+</span></div><b>Study tools & helpers</b><p>Assignments, reports, practice quizzes, cover pages and file utilities.</p><div className="public-feature-divider"/><div className="public-feature-row"><span>📚 Academic library</span><b>Matric → PhD</b></div><div className="public-feature-row"><span>🎓 Student LMS</span><b>Separate portal</b></div></div></section><section className="public-section"><div className="public-section-heading"><div><div className="eyebrow">START HERE</div><h2>Everything has its place.</h2></div><p>Choose the space that matches what you need to do today.</p></div><div className="public-cards"><article><span className="public-card-icon">🧰</span><h3>Study tools</h3><p>Draft, format, practise and prepare using browser-based student tools.</p><NavLink to="/study">Explore tools →</NavLink></article><article><span className="public-card-icon">📖</span><h3>Academic library</h3><p>Programme paths, course-code navigation and links to official book resources.</p><NavLink to="/study">Browse library →</NavLink></article><article><span className="public-card-icon">🎓</span><h3>Student LMS</h3><p>Continue to the existing learning portal for enrolled courses and lessons.</p><a href="/lms/signin-signup.html">Open LMS →</a></article></div></section><section className="public-bottom"><div><div className="eyebrow">IMPORTANT</div><h2>Independent support. Official-source aware.</h2><p>AIOU Coaching is not affiliated with or endorsed by Allama Iqbal Open University. Verify current dates, policies, course codes and admissions information through official AIOU channels.</p></div><a href="https://www.aiou.edu.pk/" target="_blank" rel="noreferrer">Visit official AIOU website ↗</a></section></>}
+function WorkspacePage(){const location=useLocation();const item=workspaces.find(entry=>entry.to===location.pathname)||workspaces[0];return <section className="workspace-page"><div className="eyebrow">MIGRATION PREVIEW</div><span className="nav-icon large">{item.short}</span><h1>{item.label}</h1><p className="lead">{item.description}</p><div className="notice"><strong>Next migration phase</strong><span>The existing production interface remains the source of truth until its React replacement passes feature-parity, accessibility and security tests.</span></div><h2>Migration requirements</h2><ul className="requirements"><li>Preserve existing URLs, content and supported workflows.</li><li>Connect only to the owning backend and its existing authorization rules.</li><li>Verify mobile, keyboard, accessibility and Urdu/RTL behaviour.</li><li>Pass feature-specific regression and access-isolation tests.</li></ul></section>}
+export default function App(){return <div className="app-shell"><a className="skip-link" href="#main-content">Skip to content</a><Sidebar/><main className="main-area" id="main-content"><header className="topbar"><div><span className="topbar-kicker">NATIONALIST ACADEMY</span><strong>Student-first digital campus</strong></div><span className="preview-pill"><span className="status-dot"/> Preview environment</span></header><div className="page-content"><Routes><Route path="/" element={<PublicHome/>}/><Route path="/public" element={<PublicHome/>}/><Route path="/study/*" element={<StudyApp/>}/><Route path="*" element={<WorkspacePage/>}/></Routes><footer className="footer"><span>© AIOU Coaching</span><span>Independent study support · Not affiliated with AIOU</span></footer></div></main></div>}
