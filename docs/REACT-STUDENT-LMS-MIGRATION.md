@@ -31,6 +31,10 @@
 
 ## Backend ownership and blocking verification
 
+A client-injected adapter contract now exists at `frontend/src/data/lmsRepository.js`, with unit coverage in `frontend/tests/lms-repository.test.mjs`. It mirrors the existing Auth, dashboard, course, lesson, progress, quiz, attempt and result operations. It is not imported by the workspace, creates no Supabase client, and has no project URL/key. See `docs/REACT-LMS-BACKEND-ADAPTER.md` for the full source map and verification record.
+
+
+
 The checked-in `lms/supabase-config.js` currently points to project ref `tjfqkawhojobdartjoki`. The checked-in `lms/README.md` names `tjfqkawhojobdartjoki` in its Auth setup and callback examples, but also warns that the first LMS migration header records that ref while a later configuration guide names `ktmeipbspavgvgecqzwg`. These conflicting references must be reconciled against the actual deployed LMS and approved project owner before any React auth or data adapter is added.
 
 Until verified:
