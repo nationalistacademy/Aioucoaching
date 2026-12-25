@@ -6,7 +6,8 @@
     "build:site-directory": "node scripts/build-site-directory.js",
     "check:inline-scripts": "node --experimental-vm-modules automation/scripts/check-inline-scripts.js",
     "test": "npm run build:vendor && playwright test",
-    "test:lms-security": "playwright test tests/lms-security.spec.js"
+    "test:lms-security": "playwright test tests/lms-security.spec.js",
+    "test:portal-contract": "node --test tests/portal-foundation-contract.test.mjs"
   },
   "dependencies": {
     "@vercel/speed-insights": "^2.1.1",
