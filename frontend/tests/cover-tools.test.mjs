@@ -10,8 +10,8 @@ const catalog=read("../src/data/studyCatalog.js");
 
 test("both React cover tools are connected to direct routes and Study App navigation",()=>{
  for(const route of ["/study/cover-page","/study/cover-sheet"])assert.ok(catalog.includes(route));
- assert.ok(study.includes('path.endsWith("/cover-page")'));
- assert.ok(study.includes('path.endsWith("/cover-sheet")'));
+ assert.ok(study.includes('"cover-page":"cover-page"'));
+ assert.ok(study.includes('"cover-sheet":"cover-sheet"'));
  assert.ok(study.includes("<CoverPageWorkspace/>"));
  assert.ok(study.includes("<CoverSheetWorkspace/>"));
  assert.ok(app.includes('path="/study/cover-page" element={<StudyApp initialViewOverride="cover-page"/>}'));
