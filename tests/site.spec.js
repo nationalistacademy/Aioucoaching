@@ -334,3 +334,32 @@ test('React Assignment Cover Sheet preserves Urdu tutor form, uploaded logo and 
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('React Image Tools route supports local image preview, aspect-ratio resize and PNG download', async ({ page }) => {
+  test.skip(Number(process.versions.node.split('.')[0]) < 20, 'Vite 7 browser preview requires Node 20+; covered by Node 20/22 and Browser QA.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/study/image-tools');
+  await expect(page.getByRole('heading', { name: 'Image Tools' })).toBeVisible();
+  await page.getByLabel('Choose image file').setInputFiles({
+    name: 'tiny.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p2sAAAAASUVORK5CYII=', 'base64')
+  });
+  await expect(page.getByAltText('Selected image preview')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Image ready');
+  await page.getByLabel('Width (px)').fill('2');
+  await expect(page.getByLabel('Height (px)')).toHaveValue('2');
+  await page.getByLabel('Output format').selectOption('image/png');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Convert & Download' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('aiou-image-converted.png');
+  const filePath = await download.path();
+  expect(filePath).toBeTruthy();
+  const bytes = fs.readFileSync(filePath);
+  expect(bytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  await expect(page.getByRole('status')).toContainText('Download ready');
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
