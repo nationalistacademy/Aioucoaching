@@ -194,7 +194,7 @@ test('PWA manifest and offline shell are wired without exposing LMS routes to ca
 test('React Assignment Writer route supports outline editing and editable HTML export', async ({ page }) => {
   test.skip(Number(process.versions.node.split('.')[0]) < 20, 'Vite 7 browser preview requires Node 20+; covered by Node 20/22 and Browser QA.');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:4174/study/assignment');
+  await page.goto('/study/assignment');
   await expect(page.getByRole('heading', { name: 'Assignment Writer' })).toBeVisible();
   await page.getByLabel('Assignment questions / task instructions').fill('Q1. Explain the topic.\\nQ2. Give one practical example.');
   await page.getByRole('button', { name: 'Build my outline' }).click();
@@ -212,7 +212,7 @@ test('React Assignment Writer route supports outline editing and editable HTML e
 test('React Report Builder route supports section drafting, HTML export and print preview', async ({ page, context }) => {
   test.skip(Number(process.versions.node.split('.')[0]) < 20, 'Vite 7 browser preview requires Node 20+; covered by Node 20/22 and Browser QA.');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:4174/study/report');
+  await page.goto('/study/report');
   await expect(page.getByRole('heading', { name: 'Academic Report Builder' })).toBeVisible();
   await page.getByLabel('Programme / department').fill('BS English');
   await page.getByLabel('Topic (approved or proposed)').fill('A student-proposed research topic');
