@@ -22,9 +22,15 @@ test('profile page has no role, student-id, marks or marketing-consent inputs', 
 
 test('profile migration grants updates only to learner pathway fields', async () => {
   const sql = fs.readFileSync(migrationPath, 'utf8');
-  const executableSql = sql.replace(/--[^\\r\\n]*/g, '').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
-  expect(executableSql).toContain('grant update (');
-  for (const field of ['education_level','institution_type','institution_name','academic_session','subjects']) expect(executableSql).toContain(field);
-  expect(executableSql).not.toMatch(/grant update\\s+on\\s+table\\s+public\\.profiles\\s+to\\s+authenticated/i);
-  expect(executableSql).not.toMatch(/\\b(role|student_id|password_changed_at)\\s*,/i);
+  const executableSql = sql.split(String.fromCharCode(10))
+    .filter(line => !line.trimStart().startsWith('--'))
+    .join(String.fromCharCode(10));
+  const grantPrefix = 'grant update (';
+  const grantStart = executableSql.toLowerCase().indexOf(grantPrefix);
+  expect(grantStart).toBeGreaterThanOrEqual(0);
+  const grantEnd = executableSql.indexOf(')', grantStart);
+  const grantedColumns = executableSql.slice(grantStart + grantPrefix.length, grantEnd)
+    .split(',').map(column => column.trim()).sort();
+  expect(grantedColumns).toEqual(['academic_session','education_level','institution_name','institution_type','subjects'].sort());
+  expect(executableSql.toLowerCase()).not.toContain('grant update on table public.profiles to authenticated');
 });
