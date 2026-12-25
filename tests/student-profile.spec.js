@@ -6,7 +6,8 @@ const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '2026
 
 test('student profile fails closed on a mismatched Supabase project', async ({ page }) => {
   const html = fs.readFileSync(pagePath, 'utf8');
-  await page.setContent(html.replace(/<script src="[^"]+"><\\/script>/g, ''));
+  const safeHtml = html.replaceAll('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', '').replaceAll('<script src="./supabase-config.js"></script>', '');
+  await page.setContent(safeHtml);
   await expect(page.locator('#notice')).toContainText('Profile saving temporarily disabled');
   await expect(page.locator('#profileForm')).toBeHidden();
 });
