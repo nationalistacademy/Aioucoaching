@@ -24,7 +24,7 @@
 
 ## React-native tool workspaces currently linked
 
-Fifteen catalogue workflows now have React-native routes/workspaces on this branch:
+Seventeen catalogue workflows now have React-native routes/workspaces on this branch:
 
 1. Quiz Builder (`/study/quiz`)
 2. Assignment Writer (`/study/assignment`)
@@ -41,9 +41,9 @@ Fifteen catalogue workflows now have React-native routes/workspaces on this bran
 13. Solved Assignment Builder (`/study/solved-assignment`)
 14. Diagram Studio (`/study/diagram`)
 15. Bulk Assignment Downloader (`/study/bulk-downloader`)
-16. Draft Clarity Checker (`/study/text-clarity`) — replaces the legacy Text Humanizer catalogue destination with a browser-local writing review; detector-bypass claims are excluded.
+16. Draft Clarity Checker (`/study/text-clarity`) — replaces the legacy Text Humanizer catalogue destination with a browser-local writing review; detector-bypass claims are excluded.\n17. Matric to Master (`/study/matric-to-master`) — React-native local calculators and study planning tools; grade/GPA values are explicitly estimates, not official AIOU policy.
 
-This is a route/workspace inventory, not a claim that every legacy capability has full parity. The Diagram Studio, Bulk Assignment Downloader and Draft Clarity Checker are browser-local previews. Bulk Downloader creates individual DOCX files and a ZIP without uploads; Draft Clarity Checker reviews sentence length, repetition and structure without auto-rewriting or detector-bypass claims. The legacy HTML tools remain unchanged. Other catalogue entries still use legacy destinations, and each new PR head must pass its own build, Node.js and Browser QA checks before being considered verified.
+This is a route/workspace inventory, not a claim that every legacy capability has full parity. The Diagram Studio, Bulk Assignment Downloader, Draft Clarity Checker and Matric to Master are browser-local previews. Bulk Downloader creates individual DOCX files and a ZIP without uploads; Draft Clarity Checker reviews sentence length, repetition and structure without auto-rewriting or detector-bypass claims; Matric to Master provides locally calculated estimates and planning helpers without claiming official grading or admission eligibility. The legacy HTML tools remain unchanged. Other catalogue entries still use legacy destinations, and each new PR head must pass its own build, Node.js and Browser QA checks before being considered verified.
 
 ## Known remaining work (not claimed complete)
 
@@ -53,7 +53,7 @@ This is a route/workspace inventory, not a claim that every legacy capability ha
 - Restore installable PWA parity for the React app only after defining a safe, app-specific service-worker scope and cache allowlist. The existing `/app/` service worker is untouched.
 - Add route-level SEO metadata, sitemap/robots strategy, structured data review and canonical/redirect matrix.
 - Verify all tool/library links and content parity, including Urdu/RTL and dark-mode needs.
-- Complete route-level SEO, canonical/redirect, PWA and accessibility reviews. At commit `ee2fd05087687ac1daf99f222a0d55b02fa1d44f`, React frontend build, Node.js CI and Browser QA passed; checks must be rerun on every later PR head. These workflows do not prove live Vercel deployment or production parity.
+- Complete route-level SEO, canonical/redirect, PWA and accessibility reviews. At commit `78b48c77a8b0e3006594c84fb0a72feb895936bf`, React frontend build, Node.js CI (18.x/20.x/22.x) and Browser QA passed; checks must be rerun on every later PR head. These workflows do not prove live Vercel deployment or production parity.
 
 ## Safety and change boundaries
 
