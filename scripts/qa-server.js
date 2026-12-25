@@ -8,7 +8,8 @@ function safeFile(base,pathname){const target=path.resolve(base,"."+pathname);re
 const server=http.createServer((req,res)=>{
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname)}catch{res.writeHead(400).end("Bad request");return;}
  let file;
- if(pathname==="/study"||pathname.startsWith("/study/"))file=path.join(dist,"index.html");
+ if(pathname==="/")file=path.join(root,"index.html");
+ else if(pathname==="/study"||pathname.startsWith("/study/"))file=path.join(dist,"index.html");
  else{
   file=safeFile(root,pathname);
   if((!file||!fs.existsSync(file)||!fs.statSync(file).isFile())&&pathname.startsWith("/assets/"))file=safeFile(dist,pathname);
