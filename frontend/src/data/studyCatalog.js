@@ -45,3 +45,14 @@ export const portals=[
   {icon:"💬",name:"WhatsApp channel",desc:"Study updates and reminders.",href:"https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a"},
   {icon:"🧭",name:"All pages",desc:"Complete site directory.",href:"/site-directory.html"}
 ];
+
+
+const legacySite="https://aioucoaching.blogspot.com";
+const publishedToolPages={
+  "guess-paper":"/p/aiou-guess-paper-generator.html",
+  "bs-bba":"/p/aiou-bsbba-guess-paper-generator.html",
+  "cover-page":"/p/aiou-assignment-cover-page-generator.html",
+  "cover-sheet":"/p/aiou-assignment-cover-sheet-generator.html"
+};
+export function getToolHref(item){return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
+export function getLibraryHref(item){return item.id==="book-finding"?"https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp":"/p/programmes.html"}
