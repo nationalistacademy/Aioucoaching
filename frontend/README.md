@@ -40,6 +40,6 @@ The existing `tools/quiz-generator.html` workflow has been migrated into the Rea
 ## Phase 6 increment — Assignment Writer and Report Builder
 
 - Added React Assignment Writer at `/study/assignment`: assignment metadata, question-line outline, editable student-authored draft, copy and editable HTML export.
-- Added React Academic Report Builder at `/study/report`: capstone, internship, thesis and proposal structures, editable sections, verified notes/source log, submission checklist, editable HTML export and browser print-to-PDF.
+- Added React Academic Report Builder at `/study/report`: capstone, internship, thesis and proposal structures, editable sections, verified notes/source log, submission checklist, editable HTML export, DOCX download and browser print-to-PDF.
 - Both tools are local-only and do not call the legacy AI Worker, instantiate Supabase, upload drafts or persist private content. The legacy HTML tools remain unchanged as rollback sources.
-- The old Assignment Writer's AI-generated answer flow and Report Builder's DOCX/AI section-drafting parity are intentionally not claimed. Secure AI service and DOCX parity remain separate review items.
+- The old Assignment Writer's AI-generated answer flow and Report Builder's AI-assisted section-drafting parity is intentionally not claimed. Secure AI service review remains a separate item.
