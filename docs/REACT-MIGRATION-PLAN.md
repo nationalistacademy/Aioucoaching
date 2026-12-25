@@ -119,3 +119,8 @@ Phase 3 student backend activation remains blocked on verifying the intended LMS
 ## Phase 5 — Admin workspace discovery preview (in progress)
 
 A React `/admin` discovery preview now documents the current CMS admin navigation (Dashboard, Students, Invoices, Payments and Expenses) and the role-routing map observed in `cms/web/src/app/portal/page.tsx` and `portal/layout.tsx`. It contains no live CMS/LMS clients, student or financial records, role mutations or database writes. CMS and LMS remain separate. See [Admin workspace evidence and activation gates](REACT-ADMIN-WORKSPACE-MIGRATION.md). Functional activation remains blocked on per-route authorization/RLS review and non-production role-isolation tests.
+
+
+## Phase 6 — Tools and academic library (in progress)
+
+First React-native migration slice: the existing custom MCQ Quiz Generator workflow is available at `/study/quiz` and from the Study App navigation/catalogue. It preserves the legacy six-field input format, four choices, A–D key, configurable count, sample questions, practice attempt, instant score/percentage and retry. Input is rendered safely as React text and no server, account, database or external AI call is involved. The original `tools/quiz-generator.html` remains unchanged. Automated contract tests cover validation, core flows, safe rendering and responsive/accessibility contracts. Remaining tools, academic-library content parity, document exports, print parity and offline behaviour remain future Phase 6 slices; do not count the phase complete yet.
