@@ -282,6 +282,8 @@ test('React Assignment Cover Sheet preserves Urdu tutor form, uploaded logo and 
   await page.getByLabel('Course title').fill('English');
   await page.getByLabel('Course code').fill('8601');
   await page.getByLabel('Tutor name').fill('Tutor Example');
+  await page.getByLabel('Tutor phone').fill('03001234567');
+  await page.getByLabel('Student phone').fill('03111234567');
   await page.getByLabel('Optional logo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z9sAAAAASUVORK5CYII=', 'base64') });
   await expect(page.locator('.cover-sheet-paper')).toContainText('Muhammad Example');
   await expect(page.locator('.cover-sheet-paper')).toContainText('Tutor Example');
@@ -293,6 +295,8 @@ test('React Assignment Cover Sheet preserves Urdu tutor form, uploaded logo and 
   expect(download.suggestedFilename()).toBe('aiou-assignment-cover-sheet.html');
   const html = fs.readFileSync(await download.path(), 'utf8');
   expect(html).toContain('Tutor Example');
+  expect(html).toContain('03001234567');
+  expect(html).toContain('03111234567');
   expect(html).toContain('حاصل کردہ نمبر');
   expect(html).toContain('data:image/png;base64');
   await page.evaluate(() => { window.print = () => { window.__printed = true; }; });
