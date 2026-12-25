@@ -34,7 +34,9 @@ test('practice quiz provides explanations and can be retried', async ({ page }) 
 });
 
 test('course, lesson and quiz screens support persistent dark mode', async ({ page }) => {
+  await page.goto('/lms/learning-hub.html');
   for (const path of ['/lms/course-detail.html', '/lms/lesson-reader.html', '/lms/quiz-player.html']) {
+    await page.evaluate(() => localStorage.removeItem('aio-coaching-study-theme'));
     await page.goto(path);
     const toggle = page.locator('[data-theme-toggle]');
     await expect(toggle).toBeVisible();
