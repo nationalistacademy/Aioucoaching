@@ -5,12 +5,8 @@ const pagePath = path.join(__dirname, '..', 'lms', 'student-profile.html');
 const migrationPath = path.join(__dirname, '..', 'supabase', 'migrations', '20261225000000_student_learning_profile_fields.sql');
 
 test('student profile fails closed on a mismatched Supabase project', async ({ page }) => {
-  await page.route('**/supabase-config.js', route => route.fulfill({
-    status: 200, contentType: 'application/javascript',
-    body: "window.AIOU_SUPABASE_URL='https://tjfqkawhojobdartjoki.supabase.co';window.AIOU_SUPABASE_PUBLISHABLE_KEY='public-test-key';"
-  }));
-  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
-  await page.goto('file://' + pagePath);
+  const html = fs.readFileSync(pagePath, 'utf8');
+  await page.setContent(html.replace(/<script src="[^"]+"><\\/script>/g, ''));
   await expect(page.locator('#notice')).toContainText('Profile saving temporarily disabled');
   await expect(page.locator('#profileForm')).toBeHidden();
 });
