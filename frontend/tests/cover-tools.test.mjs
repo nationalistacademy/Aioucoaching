@@ -44,3 +44,11 @@ test("cover exports escape user-entered text and avoid network or server persist
  assert.ok(css.includes("@media print"));
  assert.ok(css.includes("@page{size:A4"));
 });
+
+test("cover page and sheet support raster and PDF exports with pinned libraries",()=>{
+ assert.equal(pkg.dependencies.html2canvas,"1.4.1");
+ assert.equal(pkg.dependencies.jspdf,"2.5.1");
+ assert.ok(component.includes("exportRaster(paperRef"));
+ assert.ok(component.includes("exportPdf(paperRef"));
+ for(const format of ["Download PDF","Download PNG","Download JPG"])assert.ok(component.includes(format));
+});
