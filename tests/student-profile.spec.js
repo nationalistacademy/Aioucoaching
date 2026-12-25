@@ -22,8 +22,9 @@ test('profile page has no role, student-id, marks or marketing-consent inputs', 
 
 test('profile migration grants updates only to learner pathway fields', async () => {
   const sql = fs.readFileSync(migrationPath, 'utf8');
-  expect(sql).toContain('grant update (');
-  for (const field of ['education_level','institution_type','institution_name','academic_session','subjects']) expect(sql).toContain(field);
-  expect(sql).not.toMatch(/grant update\s+on\s+table\s+public\.profiles\s+to\s+authenticated/i);
-  expect(sql).not.toMatch(/\b(role|student_id|password_changed_at)\s*,/i);
+  const executableSql = sql.replace(/--[^\\r\\n]*/g, '').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '');
+  expect(executableSql).toContain('grant update (');
+  for (const field of ['education_level','institution_type','institution_name','academic_session','subjects']) expect(executableSql).toContain(field);
+  expect(executableSql).not.toMatch(/grant update\\s+on\\s+table\\s+public\\.profiles\\s+to\\s+authenticated/i);
+  expect(executableSql).not.toMatch(/\\b(role|student_id|password_changed_at)\\s*,/i);
 });
