@@ -31,7 +31,7 @@ test("calculator uses a safe extracted parser without eval", () => {
   assert.doesNotMatch(source, /eval\s*\(|new Function/);
 });
 test("calculator decimal key passes a valid decimal character", () => {
-  assert.match(source, /\["\.", "\.", ""\]/);
+  assert.match(source, /\["\."\s*,\s*"\."\s*,\s*""\]/);
 });
 test("calculator exposes accessible display, live hint and keyboard-ready controls", () => {
   assert.match(source, /aria-label="Calculator display"/);
