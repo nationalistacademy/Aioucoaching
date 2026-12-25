@@ -27,3 +27,7 @@
 
 ### Cover tools migration note
 The React cover tools now provide standalone HTML and browser print-to-PDF. Legacy PNG/JPG rendering via html2canvas/jsPDF has not been ported in this slice. Existing legacy pages remain unchanged for rollback/reference.
+
+
+### Cover export parity update
+The React cover tools now include browser-local PDF/PNG/JPG rendering through `html2canvas` and `jsPDF`, alongside standalone editable HTML and print-to-PDF. Export signature checks are included in Playwright browser tests.
