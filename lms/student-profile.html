@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Manage your Nationalist Academy learning pathway and student profile.">
+<title>My Learning Profile — Nationalist Academy</title>
+<link rel="stylesheet" href="./glass-ui.css">
+<style>
+:root{--brand:#f67938;--ink:#191919;--muted:#656565;--line:#e6e7eb;--soft:#fff4ed}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fffaf6,#f5f7fb);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(900px,100%);margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.brand{font-size:12px;font-weight:900;letter-spacing:.12em;color:#a84413}.top a{color:#9c3f11;font-weight:800;text-decoration:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 18px 48px #1717170b}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:6px 0 8px}.intro{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:grid;gap:6px}.wide{grid-column:1/-1}label{font-weight:800;font-size:13px}
+input,select,textarea{width:100%;min-height:46px;padding:11px 12px;border:1px solid #cfd3da;border-radius:11px;background:#fff;color:#191919;font:inherit}
+textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid #f6793833;border-color:var(--brand)}
+.help{color:var(--muted);font-size:12px}.notice{padding:12px 14px;margin:0 0 18px;border-radius:12px;background:var(--soft);color:#7a3510;font-size:13px}.notice[hidden]{display:none}.notice.ok{background:#edf8f0;color:#175b31}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.button{min-height:46px;padding:11px 18px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:900;cursor:pointer}.button:disabled{opacity:.55;cursor:wait}.button.secondary{background:#252525}
+.disclaimer{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:620px){main{padding:16px 12px 40px}.top{align-items:flex-start}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.actions{display:grid;grid-template-columns:1fr}.button{width:100%}}
+</style></head><body><main>
+<header class="top"><div><div class="brand">NATIONALIST ACADEMY · AIOU COACHING</div><strong>Student Workspace</strong></div><a href="./dashboard.html">← Dashboard</a></header>
+<section class="card"><h1>My learning profile</h1>
+<p class="intro">Apna education pathway update karein. Aapki details sirf aapke account ke sath linked rahengi.</p>
+<div class="notice" id="notice" role="status" aria-live="polite">Account aur database configuration verify ho rahi hai…</div>
+<form id="profileForm" hidden><div class="grid">
+<div class="field wide"><label for="fullName">Full name</label><input id="fullName" maxlength="120" autocomplete="name" required></div>
+<div class="field"><label for="level">Education level</label><select id="level" required><option value="">Select level</option><option value="matric">Matric / SSC</option><option value="intermediate">Intermediate / HSSC</option><option value="undergraduate">Undergraduate</option><option value="graduate">Graduate</option><option value="postgraduate">Postgraduate</option><option value="mphil">MPhil</option><option value="other">Other</option></select></div>
+<div class="field"><label for="institutionType">Institution category</label><select id="institutionType" required><option value="">Select category</option><option value="board">Education board</option><option value="university">University</option><option value="open_learning">Open / distance learning</option><option value="other">Other</option></select></div>
+<div class="field wide"><label for="institutionName">Institution name</label><input id="institutionName" maxlength="160" placeholder="Enter your board or university"></div>
+<div class="field"><label for="programme">Programme / class</label><input id="programme" maxlength="120" placeholder="e.g. BS English, Class 10"></div>
+<div class="field"><label for="session">Academic session</label><input id="session" maxlength="60" placeholder="e.g. 2026 / Autumn 2026"></div>
+<div class="field wide"><label for="subjects">Subjects / course codes</label><textarea id="subjects" maxlength="2000" placeholder="One subject or course code per line"></textarea><span class="help">Ye learning preferences hain, official enrolment ya verified syllabus ka proof nahi.</span></div>
+</div><div class="actions"><button class="button secondary" id="backButton" type="button">Back to dashboard</button><button class="button" id="saveButton" type="submit">Save profile</button></div></form>
+<p class="disclaimer">Nationalist Academy – AIOU Coaching is an independent learning service. Institution names and programme details are learner-entered and are not represented as official or verified.</p>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
+<script>
+(() => {
+  const EXPECTED_PROJECT_REF = 'ktmeipbspavgvgecqzwg';
+  const notice=document.getElementById('notice'), form=document.getElementById('profileForm'), saveButton=document.getElementById('saveButton');
+  const show=(message,ok=false)=>{notice.textContent=message;notice.hidden=false;notice.classList.toggle('ok',ok);};
+  const byId=id=>document.getElementById(id);
+  byId('backButton').addEventListener('click',()=>location.assign('./dashboard.html'));
+  // Fail closed: never send student data to the legacy/mismatched project.
+  let configuredRef='';try{configuredRef=new URL(window.AIOU_SUPABASE_URL).hostname.split('.')[0];}catch{}
+  if(configuredRef!==EXPECTED_PROJECT_REF){show('Profile saving temporarily disabled: LMS database configuration abhi verify nahi hui. Aapki details kisi database ko send nahi ki gayi. Administrator ko intended project configuration verify karni hogi.');return;}
+  if(!window.supabase?.createClient||!window.AIOU_SUPABASE_PUBLISHABLE_KEY){show('Secure profile service load nahi hui. Refresh karein ya administrator se rabta karein.');return;}
+  const client=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+  async function initialize(){
+    try{
+      const {data,error}=await client.auth.getUser();if(error||!data?.user){location.replace('./signin-signup.html');return;}
+      const user=data.user;if(!user.email_confirmed_at){show('Profile save karne se pehle email verification complete karein.');return;}
+      const {data:profile,error:profileError}=await client.from('profiles').select('id,full_name,programme,education_level,institution_type,institution_name,academic_session,subjects').eq('id',user.id).maybeSingle();
+      if(profileError)throw profileError;
+      if(!profile){show('Aapka student profile record abhi create nahi hua. Support team se rabta karein; duplicate record automatically create nahi hoga.');return;}
+      byId('fullName').value=profile.full_name||user.user_metadata?.full_name||'';
+      byId('level').value=profile.education_level||'';byId('institutionType').value=profile.institution_type||'';
+      byId('institutionName').value=profile.institution_name||'';byId('programme').value=profile.programme||'';
+      byId('session').value=profile.academic_session||'';byId('subjects').value=Array.isArray(profile.subjects)?profile.subjects.join('\\n'):'';
+      form.hidden=false;show('Profile load ho gaya. Sirf apni learning details update karein.',true);
+    }catch(error){show(error?.message||'Profile load nahi ho saka. RLS aur migration status verify karein.');}
+  }
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();if(saveButton.disabled)return;
+    const subjects=byId('subjects').value.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean).slice(0,40);
+    const payload={full_name:byId('fullName').value.trim(),education_level:byId('level').value,institution_type:byId('institutionType').value,institution_name:byId('institutionName').value.trim()||null,programme:byId('programme').value.trim()||null,academic_session:byId('session').value.trim()||null,subjects};
+    if(payload.full_name.length<2){show('Full name kam az kam 2 characters ka hona chahiye.');byId('fullName').focus();return;}
+    saveButton.disabled=true;saveButton.textContent='Saving…';
+    try{
+      const {data:authData,error:authError}=await client.auth.getUser();if(authError||!authData?.user?.email_confirmed_at)throw new Error('Verified student session required.');
+      const {data,error}=await client.from('profiles').update(payload).eq('id',authData.user.id).select('id').maybeSingle();
+      if(error)throw error;if(!data)throw new Error('Profile update blocked by database policy. No profile row was changed.');
+      show('Learning profile successfully save ho gaya.',true);
+    }catch(error){show(error?.message||'Profile save nahi ho saka. Dobara koshish karein.');}
+    finally{saveButton.disabled=false;saveButton.textContent='Save profile';}
+  });
+  initialize();
+})();
+</script></body></html>
