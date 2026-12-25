@@ -1,6 +1,6 @@
 # AIOU Coaching — React interface migration plan
 
-**Status:** Phase 0 foundation, Phase 1 public landing/Study App, Phase 2 Blogger public-page routes, and Phase 3 Student LMS UI preview are in progress; not production-ready.  
+**Status:** Phase 0 foundation, Phase 1 public landing/Study App, Phase 2 Blogger public-page routes, Phase 3 Student LMS UI preview, and Phase 4 tutor workspace discovery preview are in progress; not production-ready.  
 **Branch:** `feat/react-everywhere-foundation`  
 **Scope:** public website, student LMS, tutor workspace, admin workspace, and coaching CMS.
 
@@ -107,3 +107,10 @@ Initial React routes are implemented for the canonical Blogger Page paths. See [
 ## Phase 3 — Student LMS React preview (in progress)
 
 The first student workspace UI increment is implemented at `/student` with overview, course search, planner and announcements views. All visible metrics and course records are sample-only; no auth, Supabase client, real student data or writes are connected. A client-injected repository adapter and contract tests now document the existing LMS Auth, dashboard, course, lesson, quiz and result operations, but the adapter is not instantiated by the UI. The LMS Supabase project reference remains a hard blocker pending owner/deployment verification. See [Student LMS route and safety map](REACT-STUDENT-LMS-MIGRATION.md) and [backend adapter contract](REACT-LMS-BACKEND-ADAPTER.md). The connected Vercel account currently exposes the CMS-root project, whose preview returns 404 for `/student`; the separate LMS Vercel project is not accessible through the current connection. No project settings were changed.
+
+
+## Phase 4 — Tutor workspace discovery preview (in progress)
+
+An evidence-led React preview is now available at `/tutor`. It maps only the three staff authoring workflows observed in `lms/admin.html` (course creation, quiz creation and question creation), documents the protected answer-key RPC boundary, and lists learner assignment, batch scope, grading/review, attendance and messaging as unverified. The preview contains no Auth client, Supabase client, student records, staff writes or role grants. The existing LMS staff page remains the operational source of truth. See [Tutor workspace evidence and activation gates](REACT-TUTOR-WORKSPACE-MIGRATION.md).
+
+Phase 3 student backend activation remains blocked on verifying the intended LMS Supabase project and the separate LMS Vercel deployment. Phase 4 discovery can proceed in parallel, but a functional tutor portal cannot be connected until the same project-ownership and non-production authorization gates are satisfied.
