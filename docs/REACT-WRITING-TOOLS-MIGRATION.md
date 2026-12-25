@@ -9,7 +9,7 @@
 - The old HTML tool remains unchanged for rollback. Export is HTML, matching the legacy tool's actual export type; it is not described as DOCX.
 
 ## Academic Report Builder — `/study/report`
-- Supports capstone, internship, thesis and proposal planning structures, project metadata, verified notes/source log, editable section text, a six-item final review checklist, editable HTML export and browser print-to-PDF.
+- Supports capstone, internship, thesis and proposal planning structures, project metadata, verified notes/source log, editable section text, a six-item final review checklist, editable HTML export, genuine DOCX export via the existing docx library dependency, and browser print-to-PDF.
 - It does not reproduce the old AI section-drafting or DOCX export. Those require a separately reviewed secure service / export dependency and are not claimed as complete.
 - Programme-specific chapter order, word counts and formatting remain manual-verification items.
 
