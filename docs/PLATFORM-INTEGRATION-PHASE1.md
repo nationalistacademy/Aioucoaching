@@ -37,5 +37,5 @@ This phase is implemented on an isolated feature branch. It does not merge, depl
 - No Firebase project settings or Hosting sites were changed. The standalone Firebase SDK page remains unconfigured and is not deployed by these CMS/LMS Hosting targets.
 - No Firebase deployment or rules deployment was run.
 - No Supabase migration, SQL write, data import, or production DB operation was run.
-- No Vercel or Netlify deployment, environment variable write, domain change or production promotion was run.
+- No manual Vercel/Netlify deployment, environment-variable write, domain change or production promotion was initiated. Creating the PR automatically triggered provider preview checks; their latest status must be read from the PR checks.
 - No existing PR was merged or modified.
