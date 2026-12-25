@@ -56,9 +56,15 @@ export function createLmsRepository(client) {
     }
   };
 
+  async function signedInStudentId() {
+    const user = await auth.getCurrentUser();
+    if (!user?.id) throw new Error("Sign in is required for student data.");
+    return user.id;
+  }
+
   const students = {
-    async getDashboard(userId) {
-      requireId(userId, "userId");
+    async getDashboard() {
+      const userId = await signedInStudentId();
       const [profile, semesters, academicRecords, studyPlans, publishedCourses, enrollments] = await Promise.all([
         client.from("profiles")
           .select("full_name,student_id,programme,role,password_changed_at")
@@ -89,9 +95,9 @@ export function createLmsRepository(client) {
       };
     },
 
-    async getCourse({ courseId, userId }) {
+    async getCourse({ courseId }) {
       requireId(courseId, "courseId");
-      requireId(userId, "userId");
+      const userId = await signedInStudentId();
       const course = await client.from("courses")
         .select("id,title,description")
         .eq("id", courseId).eq("published", true).single();
@@ -117,9 +123,9 @@ export function createLmsRepository(client) {
       };
     },
 
-    async getLesson({ lessonId, userId }) {
+    async getLesson({ lessonId }) {
       requireId(lessonId, "lessonId");
-      requireId(userId, "userId");
+      const userId = await signedInStudentId();
       const [lesson, progress] = await Promise.all([
         client.from("lessons")
           .select("id,title,content,video_url,course_id,courses(title)")
@@ -131,9 +137,9 @@ export function createLmsRepository(client) {
       return { lesson: unwrap(lesson), progress: unwrap(progress) };
     },
 
-    async setLessonCompleted({ lessonId, userId, completed }) {
+    async setLessonCompleted({ lessonId, completed }) {
       requireId(lessonId, "lessonId");
-      requireId(userId, "userId");
+      const userId = await signedInStudentId();
       if (typeof completed !== "boolean") throw new TypeError("completed must be a boolean.");
       return unwrap(await client.from("lesson_progress").upsert({
         student_id: userId,
@@ -143,9 +149,9 @@ export function createLmsRepository(client) {
       }, { onConflict: "student_id,lesson_id" }));
     },
 
-    async getQuiz({ quizId, userId }) {
+    async getQuiz({ quizId }) {
       requireId(quizId, "quizId");
-      requireId(userId, "userId");
+      await signedInStudentId();
       const quiz = await client.from("quizzes")
         .select("id,title,description,course_id")
         .eq("id", quizId).eq("published", true).single();
@@ -157,6 +163,7 @@ export function createLmsRepository(client) {
 
     async submitQuizAttempt({ quizId, answers }) {
       requireId(quizId, "quizId");
+      await signedInStudentId();
       if (!Array.isArray(answers)) throw new TypeError("answers must be an array.");
       // The trusted RPC performs grading; the browser never reads answer keys.
       return unwrap(await client.rpc("submit_quiz_attempt", {
@@ -165,9 +172,9 @@ export function createLmsRepository(client) {
       }));
     },
 
-    async getQuizResult({ attemptId, userId }) {
+    async getQuizResult({ attemptId }) {
       requireId(attemptId, "attemptId");
-      requireId(userId, "userId");
+      const userId = await signedInStudentId();
       return unwrap(await client.from("quiz_attempts")
         .select("id,score,quiz_id,quizzes(course_id)")
         .eq("id", attemptId).eq("student_id", userId).single());
