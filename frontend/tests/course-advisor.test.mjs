@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
+const component=read("../src/CourseAdvisor.jsx"),css=read("../src/course-advisor.css"),app=read("../src/App.jsx"),catalog=read("../src/data/studyCatalog.js");
+test("course advisor React route and catalogue link are connected",()=>{assert.ok(app.includes('path="/study/course-advisor"'));assert.ok(catalog.includes('id:"course-advisor"'));assert.ok(catalog.includes('href:"/study/course-advisor"'));});
+test("planner collects qualification, interest, mode and optional planning notes",()=>{for(const value of ["qualifications","fields","studyMode","subjectNotes","marks","budget"])assert.ok(component.includes(value));});
+test("checklist covers official admission verification rather than predicting eligibility",()=>{for(const value of ["Programme availability","Eligibility and minimum marks","Subject prerequisites","Equivalence documents","Study mode and study centre","Current fee and payment","Admission dates","Required documents","does not decide admission eligibility","does not predict"])assert.ok(component.includes(value));});
+test("profile and checklist are stored locally with copy and print options",()=>{for(const value of ["localStorage.setItem","localStorage.removeItem","navigator.clipboard.writeText","window.print","Saved locally","Copy summary"])assert.ok(component.includes(value));assert.ok(component.includes("CNIC"));});
+test("planner is responsive, keyboard accessible and print friendly",()=>{for(const value of ["@media(max-width:600px)",":focus-visible","@media print","prefers-reduced-motion:reduce"])assert.ok(css.includes(value));});
