@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nationalist Academy unified education pathway foundation preview.">
+<title>Education Pathway | Nationalist Academy</title>
+<style>
+:root{color-scheme:light;--ink:#20232b;--muted:#707784;--line:#e8e9ed;--paper:#fff;--canvas:#f5f6f8;--orange:#f67938;--orange-dark:#c95119;--soft:#fff0e7;--green:#16845b;--shadow:0 14px 40px #20232b0c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% 0,#f6793815,transparent 32%),var(--canvas);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}.layout{min-height:100vh;max-width:1500px;margin:auto;padding:22px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px}
+.sidebar{position:sticky;top:22px;height:calc(100vh - 44px);min-height:620px;padding:22px 16px;border-radius:24px;background:linear-gradient(155deg,#f67938,#c84c18 48%,#20232b);color:#fff;display:flex;flex-direction:column;box-shadow:0 18px 45px #20232b24}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 20px;border-bottom:1px solid #ffffff30}.mark{width:42px;height:42px;border-radius:14px;background:#ffffff22;border:1px solid #ffffff50;display:grid;place-items:center;font-weight:900;font-size:20px}.brand strong{font-size:11px;letter-spacing:.08em}.brand small{display:block;margin-top:4px;color:#ffe0cf;font-size:9px;letter-spacing:.12em}
+.nav-label{margin:25px 10px 9px;color:#ffdfce;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.nav{display:grid;gap:6px}.nav a{padding:12px;border-radius:12px;color:#fff;font-size:12px;font-weight:700;display:flex;gap:11px;align-items:center}.nav a.active,.nav a:hover{background:#ffffff20}.nav-icon{width:19px;text-align:center;font-size:16px}.sidebar-note{margin-top:auto;border:1px solid #ffffff30;background:#ffffff12;border-radius:15px;padding:13px;color:#ffede4;font-size:10px;line-height:1.7}
+.main{min-width:0;padding:4px 2px 36px}.topline{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}.eyebrow{color:var(--orange-dark);font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}.topline h1{margin:6px 0;font-size:clamp(26px,3vw,36px);letter-spacing:-.05em}.sub{color:var(--muted);font-size:13px;line-height:1.65;margin:0}.status{white-space:nowrap;border:1px solid #f1c5ac;background:var(--soft);color:#9e451c;padding:8px 11px;border-radius:99px;font-size:10px;font-weight:850}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#fff 0%,#fff8f3 100%);border:1px solid #f0e4dc;border-radius:22px;padding:24px 26px;box-shadow:var(--shadow);margin-bottom:17px}.hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #f6793830;border-radius:50%;right:-70px;top:-110px;box-shadow:0 0 0 25px #f6793808,0 0 0 52px #f6793806}.hero h2{font-size:19px;margin:0 0 7px;letter-spacing:-.03em}.hero p{max-width:700px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:20px}.step{display:flex;gap:9px;align-items:center;font-size:10px;font-weight:800;color:#656b75}.step b{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;background:#fff;border:1px solid #f2c7af;color:#b94f1a}
+.columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:21px;box-shadow:var(--shadow)}.panel h2{margin:0 0 6px;font-size:16px;letter-spacing:-.025em}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}.panel-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:850;color:#424751}.field input,.field select{width:100%;height:44px;padding:0 12px;border:1px solid #dfe2e7;border-radius:11px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f679381a}.hint{font-size:10px;color:var(--muted);line-height:1.5}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px}.primary{border:0;border-radius:11px;background:linear-gradient(120deg,#fa884b,#e85e20);color:#fff;padding:12px 17px;font-size:11px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px #dd5b2125}.secondary{border:1px solid var(--line);background:#fff;color:#4a505a;border-radius:11px;padding:11px 15px;font-size:11px;font-weight:800;cursor:pointer}
+.preview{position:sticky;top:22px}.preview-card{padding:17px;border:1px solid var(--line);border-radius:15px;background:#fff}.preview-label{font-size:9px;font-weight:900;letter-spacing:.14em;color:var(--orange-dark);text-transform:uppercase}.preview-card h3{font-size:18px;margin:9px 0 5px;letter-spacing:-.03em}.preview-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}.tag{padding:6px 8px;border-radius:8px;background:#f5f6f8;color:#555d68;font-size:9px;font-weight:800}
+.notice{margin-top:13px;border:1px dashed #e5c3ae;background:#fff9f5;border-radius:13px;padding:12px;color:#754a32;font-size:10px;line-height:1.65}.notice strong{display:block;margin-bottom:4px;color:#91421c}
+.next{margin-top:16px}.next ul{padding-left:17px;margin:12px 0 0;color:var(--muted);font-size:11px;line-height:1.9}
+.footer{margin-top:17px;color:#858b94;font-size:10px;line-height:1.6}
+@media(max-width:980px){.layout{grid-template-columns:205px minmax(0,1fr);padding:14px;gap:13px}.columns{grid-template-columns:1fr}.preview{position:static}}
+@media(max-width:700px){.layout{display:block;padding:12px}.sidebar{position:static;height:auto;min-height:0;padding:14px;border-radius:18px;margin-bottom:14px}.brand{padding-bottom:11px}.nav-label,.sidebar-note{display:none}.nav{display:flex;overflow:auto;margin-top:10px}.nav a{white-space:nowrap;padding:9px;font-size:10px}.main{padding:0 0 20px}.topline{align-items:flex-start;flex-direction:column}.hero{padding:19px}.steps{grid-template-columns:repeat(2,1fr);row-gap:12px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.status{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="mark">N</div><div><strong>NATIONALIST ACADEMY</strong><small>LEARNING NETWORK</small></div></div>
+  <div class="nav-label">Student workspace</div>
+  <nav class="nav" aria-label="Student navigation">
+    <a href="./dashboard.html"><span class="nav-icon">⌂</span>Dashboard</a>
+    <a class="active" href="./education-pathway-preview.html" aria-current="page"><span class="nav-icon">▦</span>Education pathway</a>
+    <a href="./dashboard.html#my-courses"><span class="nav-icon">▤</span>My learning</a>
+    <a href="./dashboard.html#course-catalog"><span class="nav-icon">◫</span>Explore courses</a>
+  </nav>
+  <div class="sidebar-note">One account for multiple education pathways. Learn, practise and get guidance in one place.</div>
+</aside>
+<main class="main">
+  <header class="topline"><div><div class="eyebrow">Unified student foundation · Phase 1</div><h1>Choose your education pathway</h1><p class="sub">Tell us what you are studying. This helps the portal organise the right courses, resources and practice tools for your level.</p></div><span class="status">Prototype · not connected to student data</span></header>
+  <section class="hero">
+    <h2>One learning profile. Many education pathways.</h2>
+    <p class="sub">From Matric to MPhil, from education boards to open universities. Start with your current study track; you can add more pathways later.</p>
+    <div class="steps"><div class="step"><b>1</b> Education level</div><div class="step"><b>2</b> Institution</div><div class="step"><b>3</b> Programme</div><div class="step"><b>4</b> Subjects</div></div>
+  </section>
+  <div class="columns">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Your study details</h2><p>Fields are a first-pass profile design, not an official institution catalogue.</p></div></div>
+      <form id="pathwayForm">
+        <div class="form-grid">
+          <div class="field"><label for="level">Education level</label><select id="level" required><option value="">Select level</option><option>Matric / SSC</option><option>Intermediate / HSSC</option><option>O-Level / A-Level</option><option>Associate Degree</option><option>Undergraduate / BS</option><option>B.Ed</option><option>Graduate / MA / MSc</option><option>MS</option><option>MPhil</option><option>Other equivalent</option></select></div>
+          <div class="field"><label for="institutionType">Institution type</label><select id="institutionType" required><option value="">Select institution type</option><option>Education board</option><option>University</option><option>Open / distance-learning university</option><option>School / college</option><option>Other recognised institution</option></select></div>
+          <div class="field full"><label for="institution">Board / university / institution name</label><input id="institution" maxlength="140" placeholder="Enter the exact institution name" required><span class="hint">Use the name printed on your official enrolment or registration record. Verification will be added in the catalogue workflow.</span></div>
+          <div class="field"><label for="programme">Programme / class / group</label><input id="programme" maxlength="120" placeholder="e.g. SSC Part II, BS English" required></div>
+          <div class="field"><label for="session">Academic session</label><input id="session" maxlength="50" placeholder="e.g. 2026–2028"></div>
+          <div class="field full"><label for="subjects">Subjects / course codes</label><input id="subjects" maxlength="300" placeholder="Separate subjects or course codes with commas"></div>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Preview my pathway</button><button class="secondary" type="reset" id="reset">Clear form</button></div>
+        <p class="hint" id="formStatus" role="status" aria-live="polite">Preview only. Nothing is sent to a server or saved to an account.</p>
+      </form>
+    </section>
+    <aside class="preview">
+      <section class="panel">
+        <div class="panel-head"><div><h2>Pathway preview</h2><p>Your selected study identity</p></div></div>
+        <div class="preview-card" aria-live="polite">
+          <div class="preview-label">My education pathway</div><h3 id="previewTitle">Your programme will appear here</h3><p id="previewInstitution">Choose your level and institution to preview your learning profile.</p>
+          <div class="tags" id="previewTags"><span class="tag">Not selected</span></div>
+        </div>
+        <div class="notice"><strong>Catalogue verification is essential</strong>Institution names, course codes and syllabuses will only be marked official after a source URL, reviewer and checked date are recorded. This preview does not verify institutions.</div>
+      </section>
+      <section class="panel next">
+        <h2>What this unlocks next</h2><p class="sub">Once the secure profile and catalogue APIs are connected:</p>
+        <ul><li>Relevant course and subject recommendations</li><li>Notes and permitted study resources</li><li>Practice quizzes and mock exams</li><li>AI explanations and tutor support</li></ul>
+      </section>
+    </aside>
+  </div>
+  <p class="footer">Nationalist Academy – AIOU Coaching is an independent learning and coaching service. Institution names are used for identification only; no affiliation or endorsement is implied. This page is a non-persistent prototype and must not be used to submit real student information.</p>
+</main>
+</div>
+<script>
+(() => {
+  const form = document.getElementById('pathwayForm');
+  const $ = id => document.getElementById(id);
+  const fields = ['level','institutionType','institution','programme','session','subjects'];
+  const update = () => {
+    const v = Object.fromEntries(fields.map(id => [id,$(id).value.trim()]));
+    $('previewTitle').textContent = v.programme || 'Your programme will appear here';
+    $('previewInstitution').textContent = [v.level,v.institution,v.session].filter(Boolean).join(' · ') || 'Choose your level and institution to preview your learning profile.';
+    const tags = [v.institutionType,v.level,v.session,...(v.subjects ? v.subjects.split(',').map(s=>s.trim()).filter(Boolean).slice(0,4) : [])].filter(Boolean);
+    $('previewTags').replaceChildren(...(tags.length ? tags.map(label => {const el=document.createElement('span');el.className='tag';el.textContent=label;return el;}) : [Object.assign(document.createElement('span'),{className:'tag',textContent:'Not selected'})]));
+  };
+  form.addEventListener('input',update);
+  form.addEventListener('change',update);
+  form.addEventListener('submit',event=>{event.preventDefault();update();$('formStatus').textContent='Preview updated in this page only. No account or server data has been changed.';});
+  form.addEventListener('reset',()=>{setTimeout(()=>{$('formStatus').textContent='Preview only. Nothing is sent to a server or saved to an account.';update();},0);});
+})();
+</script>
+</body>
+</html>
