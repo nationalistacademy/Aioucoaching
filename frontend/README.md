@@ -50,3 +50,5 @@ The existing `tools/quiz-generator.html` workflow has been migrated into the Rea
 - `/study/cover-sheet`: Urdu student/tutor assignment form with ten-digit ID layout, student/tutor details, due/dispatch dates, 12-question marking grid, optional logo, standalone HTML export and browser print-to-PDF.
 - The cover tools are local-only. They do not submit official AIOU forms or connect to an account. The cover sheet is clearly identified as an independent printable aid, not an official AIOU-issued form.
 - PNG/JPG raster export parity from the legacy tools is not claimed; vector/HTML and browser print-to-PDF are provided in this React slice.
+
+- Dedicated React Router entries explicitly mount the Cover Page and Cover Sheet workspaces with their initial view selected, including normalized trailing-slash path handling.
