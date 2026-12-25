@@ -11,6 +11,20 @@ test('unified learning hub presents the student workspace and real LMS destinati
   await expect(page.getByRole('link', { name: 'Notices', exact: true })).toHaveAttribute('href', './dashboard.html#announcements');
 });
 
+test('learning hub theme preference toggles and survives reload', async ({ page }) => {
+  await page.goto('/lms/learning-hub.html');
+  const toggle = page.locator('[data-theme-toggle]');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveAttribute('aria-label', 'Switch to light mode');
+  await page.reload();
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+  await toggle.click();
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
+});
+
 test('learning hub remains usable on a narrow mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/lms/learning-hub.html');
