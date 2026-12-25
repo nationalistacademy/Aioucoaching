@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const study=readFileSync(new URL("../src/StudyApp.jsx",import.meta.url),"utf8");
 const catalog=readFileSync(new URL("../src/data/studyCatalog.js",import.meta.url),"utf8");
-const catalog=readFileSync(new URL("../src/data/studyCatalog.js",import.meta.url),"utf8");
 
 test("academic library keeps its existing twelve catalogue entries",()=>{
  assert.equal((catalog.match(/id:"(?:library-home|programme-directory|matric|matric-codes|intermediate|associate|bs|bed|masters|research|diplomas|book-finding)"/g)||[]).length,12);
