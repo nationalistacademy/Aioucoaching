@@ -147,3 +147,5 @@ First React-native migration slice: the existing custom MCQ Quiz Generator workf
 - Raster PNG/JPG export parity remains open; no third-party image rendering service or backend was added.
 
 - Follow-up QA: explicit React Router entries and initial-view overrides were added after the first cover-page browser run did not find its heading. Node 18's legacy static-server matrix now skips React-preview-only tests; Node 20/22 and dedicated Browser QA own those cases.
+
+- Completed export follow-up: both cover tools now support local PDF, PNG and JPG rendering in addition to standalone editable HTML and print-to-PDF. No remote conversion API is used.
