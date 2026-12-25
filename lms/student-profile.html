@@ -56,13 +56,13 @@ textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focu
       byId('fullName').value=profile.full_name||user.user_metadata?.full_name||'';
       byId('level').value=profile.education_level||'';byId('institutionType').value=profile.institution_type||'';
       byId('institutionName').value=profile.institution_name||'';byId('programme').value=profile.programme||'';
-      byId('session').value=profile.academic_session||'';byId('subjects').value=Array.isArray(profile.subjects)?profile.subjects.join('\\n'):'';
+      byId('session').value=profile.academic_session||'';byId('subjects').value=Array.isArray(profile.subjects)?profile.subjects.join('\n'):'';
       form.hidden=false;show('Profile load ho gaya. Sirf apni learning details update karein.',true);
     }catch(error){show(error?.message||'Profile load nahi ho saka. RLS aur migration status verify karein.');}
   }
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(saveButton.disabled)return;
-    const subjects=byId('subjects').value.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean).slice(0,40);
+    const subjects=byId('subjects').value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).slice(0,40);
     const payload={full_name:byId('fullName').value.trim(),education_level:byId('level').value,institution_type:byId('institutionType').value,institution_name:byId('institutionName').value.trim()||null,programme:byId('programme').value.trim()||null,academic_session:byId('session').value.trim()||null,subjects};
     if(payload.full_name.length<2){show('Full name kam az kam 2 characters ka hona chahiye.');byId('fullName').focus();return;}
     saveButton.disabled=true;saveButton.textContent='Saving…';
