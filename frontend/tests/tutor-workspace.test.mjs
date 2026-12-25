@@ -8,30 +8,23 @@ const app=read("../src/App.jsx");
 const css=read("../src/tutor-workspace.css");
 
 test("tutor discovery workspace is reachable at /tutor",()=>{
- assert.match(app,/path="\/tutor"/);
- assert.match(app,/TutorWorkspace/);
+ assert.ok(app.includes('path="/tutor"'));
+ assert.ok(app.includes("TutorWorkspace"));
 });
 
 test("tutor preview only presents source-observed authoring capabilities",()=>{
- assert.match(tutor,/Create a learning course/);
- assert.match(tutor,/Create a practice quiz/);
- assert.match(tutor,/set_quiz_question_key/);
- assert.match(tutor,/lms\/admin\.html/);
+ for(const text of ["Create a learning course","Create a practice quiz","set_quiz_question_key","lms/admin.html"]) assert.ok(tutor.includes(text));
 });
 
 test("unverified tutor permissions remain visibly gated",()=>{
- assert.match(tutor,/Assigned learner roster/);
- assert.match(tutor,/Tutor-to-course or tutor-to-batch/);
- assert.match(tutor,/Permission and scope checklist/);
- assert.match(tutor,/No staff account or database connected/);
+ for(const text of ["Assigned learner roster","Tutor-to-course or tutor-to-batch","Permission and scope checklist","No staff account or database connected"]) assert.ok(tutor.includes(text));
 });
 
 test("tutor preview does not connect auth, database or mutation actions",()=>{
- assert.doesNotMatch(tutor,/@supabase\\/|createClient|signInWithPassword|localStorage|fetch\\(|\\.insert\\(|\\.update\\(|\\.delete\\(/i);
- assert.doesNotMatch(tutor,/dangerouslySetInnerHTML/);
+ assert.doesNotMatch(tutor,/createClient|signInWithPassword|localStorage|fetch\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|dangerouslySetInnerHTML/i);
 });
 
 test("tutor preview has responsive and reduced-motion styles",()=>{
- assert.match(css,/@media\(max-width:760px\)/);
- assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ assert.ok(css.includes("@media(max-width:760px)"));
+ assert.ok(css.includes("@media(prefers-reduced-motion:reduce)"));
 });
