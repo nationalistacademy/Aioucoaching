@@ -54,5 +54,5 @@ const publishedToolPages={
   "cover-page":"/p/aiou-assignment-cover-page-generator.html",
   "cover-sheet":"/p/aiou-assignment-cover-sheet-generator.html"
 };
-export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
+export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";if(item.id==="cover-page")return "/study/cover-page";if(item.id==="cover-sheet")return "/study/cover-sheet";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
 export function getLibraryHref(item){return item.id==="book-finding"?"https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp":"/p/programmes.html"}
