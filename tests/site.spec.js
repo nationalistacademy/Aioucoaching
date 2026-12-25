@@ -415,14 +415,14 @@ test('React Calculator supports real keypad arithmetic, decimal input, errors an
   await page.getByRole('button', { name: 'Equals' }).click();
   await expect(display).toHaveText('1.75');
 
-  await page.getByRole('button', { name: 'AC' }).click();
+  await page.getByRole('button', { name: 'AC', exact: true }).click();
   await page.getByRole('button', { name: '8', exact: true }).click();
   await page.getByRole('button', { name: 'Divide' }).click();
   await page.getByRole('button', { name: '0', exact: true }).click();
   await page.getByRole('button', { name: 'Equals' }).click();
   await expect(page.locator('.calc-hint')).toContainText('zero');
 
-  await page.getByRole('button', { name: 'AC' }).click();
+  await page.getByRole('button', { name: 'AC', exact: true }).click();
   await page.keyboard.type('7+5');
   await page.keyboard.press('Enter');
   await expect(display).toHaveText('12');
