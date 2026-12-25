@@ -57,3 +57,7 @@ Before connecting the adapter, the owner must verify the actual LMS Vercel proje
 `frontend/tests/lms-repository.test.mjs` covers the adapter's client injection requirement, student ownership filters, active enrollment, lesson progress upsert key, trusted quiz RPC, student-scoped result lookup, and Auth delegation.
 
 These are local contract/unit tests. They do not prove live database policy correctness, schema compatibility, real authentication, or student isolation.
+
+## Preview and CI observation
+
+At the latest review, the PR head has no reported GitHub Actions run in the workflow-run lookup. The two Vercel status contexts (`aioucoaching-lms` and `aioucoaching`) report a build-rate-limit failure. The previously accessible CMS-root preview was an older deployment and returned 404 for the React `/student` and `/p/about.html` routes. Therefore the React UI has not been browser-verified on a current preview deployment. Do not treat the adapter contract tests as passed until CI reports a successful run, and do not change Vercel project roots or create a new project without separate approval.
