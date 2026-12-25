@@ -124,3 +124,11 @@ A React `/admin` discovery preview now documents the current CMS admin navigatio
 ## Phase 6 — Tools and academic library (in progress)
 
 First React-native migration slice: the existing custom MCQ Quiz Generator workflow is available at `/study/quiz` and from the Study App navigation/catalogue. It preserves the legacy six-field input format, four choices, A–D key, configurable count, sample questions, practice attempt, instant score/percentage and retry. Input is rendered safely as React text and no server, account, database or external AI call is involved. The original `tools/quiz-generator.html` remains unchanged. Automated contract tests cover validation, core flows, safe rendering and responsive/accessibility contracts. Remaining tools, academic-library content parity, document exports, print parity and offline behaviour remain future Phase 6 slices; do not count the phase complete yet.
+
+
+### Phase 6 implementation update — Assignment Writer and Report Builder
+- Added `/study/assignment` and `/study/report` React workspaces, linked from the existing Study App tool catalogue.
+- Assignment Writer provides metadata, question-wise outline scaffolding, editable student-authored content, copy and HTML export.
+- Report Builder provides four report-type structures, editable sections, verified notes/source log, a final review checklist, HTML export and browser print-to-PDF.
+- Both tools avoid the legacy browser-side AI Worker configuration and do not connect to a backend or persist draft data. Legacy HTML tools remain unchanged.
+- DOCX export and secure AI-assisted drafting are not yet at parity; they remain explicitly open rather than being represented as complete.
