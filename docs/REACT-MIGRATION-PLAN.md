@@ -128,6 +128,8 @@ A React `/admin` discovery preview now documents the current CMS admin navigatio
 
 ## Phase 6 — Tools and academic library (in progress)
 
+The Study App catalogue currently contains 21 tool entries, 12 academic-library entries and 8 portal links. Twelve tool workflows have React-native workspaces/routes; remaining catalogue entries still resolve to legacy destinations. Catalogue presence alone is not evidence of React migration.
+
 First React-native migration slice: the existing custom MCQ Quiz Generator workflow is available at `/study/quiz` and from the Study App navigation/catalogue. It preserves the legacy six-field input format, four choices, A–D key, configurable count, sample questions, practice attempt, instant score/percentage and retry. Input is rendered safely as React text and no server, account, database or external AI call is involved. The original `tools/quiz-generator.html` remains unchanged. Automated contract tests cover validation, core flows, safe rendering and responsive/accessibility contracts. Remaining tools, academic-library content parity, document exports, print parity and offline behaviour remain future Phase 6 slices; do not count the phase complete yet.
 
 
