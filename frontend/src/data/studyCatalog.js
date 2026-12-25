@@ -8,7 +8,7 @@ export const tools = [
   {id:"academic-report",group:"reports",icon:"🎓",name:"Academic Report Generator",desc:"Workspace for chapters, review and final export.",href:"/tools/academic-report-generator.html",tags:["Internship","Word"]},
   {id:"report-builder",group:"reports",icon:"📚",name:"Capstone / Thesis Builder",desc:"Section-by-section report builder for final-year projects.",href:"/study/report",tags:["Report","PDF"]},
   {id:"generator",group:"reports",icon:"🧠",name:"AI SEO Post Studio",desc:"Draft and structure study posts with review-first AI help.",href:"/tools/generator.html",tags:["Content","Blog"]},
-  {id:"guess-paper",group:"papers",icon:"📄",name:"Guess Paper Generator",desc:"Build a revision paper with watermark and PDF export.",href:"/tools/guess-paper.html",tags:["PDF","Revision"]},
+  {id:"guess-paper",group:"papers",icon:"📄",name:"Guess Paper Generator",desc:"Build a revision paper with watermark and PDF export.",href:"/study/guess-paper",tags:["PDF","Revision"]},
   {id:"bs-bba",group:"papers",icon:"✅",name:"BS & BBA Guess Paper",desc:"MCQs plus short and long questions in one paper.",href:"/tools/bs-bba-guess-paper.html",tags:["MCQ","Paper"]},
   {id:"quiz-generator",group:"papers",icon:"🧪",name:"Quiz Generator",desc:"Create a practice quiz from your own questions.",href:"/tools/quiz-generator.html",tags:["Practice","Score"]},
   {id:"course-advisor",group:"papers",icon:"🧭",name:"Course Advisor",desc:"Plan a semester by programme and course load.",href:"/tools/aiou-course-advisor-spring-2027.html",tags:["Planning","Courses"]},
@@ -55,5 +55,5 @@ const publishedToolPages={
   "cover-page":"/p/aiou-assignment-cover-page-generator.html",
   "cover-sheet":"/p/aiou-assignment-cover-sheet-generator.html"
 };
-export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";if(item.id==="cover-page")return "/study/cover-page";if(item.id==="cover-sheet")return "/study/cover-sheet";if(item.id==="front-page")return "/study/front-page";if(item.id==="image-tools")return "/study/image-tools";if(item.id==="pdf-tools")return "/study/pdf-tools";if(item.id==="calculator")return "/study/calculator";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
+export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";if(item.id==="cover-page")return "/study/cover-page";if(item.id==="cover-sheet")return "/study/cover-sheet";if(item.id==="front-page")return "/study/front-page";if(item.id==="image-tools")return "/study/image-tools";if(item.id==="pdf-tools")return "/study/pdf-tools";if(item.id==="calculator")return "/study/calculator";if(item.id==="guess-paper")return "/study/guess-paper";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
 export function getLibraryHref(item){return item.id==="book-finding"?"https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp":"/p/programmes.html"}
