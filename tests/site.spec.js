@@ -189,3 +189,43 @@ test('PWA manifest and offline shell are wired without exposing LMS routes to ca
   await expect(page.locator('script[src="../js/pwa.js"]')).toHaveCount(1);
   await expect.poll(() => page.evaluate(async () => Boolean(await navigator.serviceWorker.getRegistration()))).toBe(true);
 });
+
+
+test('React Assignment Writer route supports outline editing and editable HTML export', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/study/assignment');
+  await expect(page.getByRole('heading', { name: 'Assignment Writer' })).toBeVisible();
+  await page.getByLabel('Assignment questions / task instructions').fill('Q1. Explain the topic.\\nQ2. Give one practical example.');
+  await page.getByRole('button', { name: 'Build my outline' }).click();
+  const editor = page.getByLabel('Draft content');
+  await expect(editor).toContainText('Question 1: Q1. Explain the topic.');
+  await editor.fill('My own verified draft content.');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download editable HTML' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('aiou-assignment-draft.html');
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
+
+test('React Report Builder route supports section drafting, HTML export and print preview', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/study/report');
+  await expect(page.getByRole('heading', { name: 'Academic Report Builder' })).toBeVisible();
+  await page.getByLabel('Programme / department').fill('BS English');
+  await page.getByLabel('Topic (approved or proposed)').fill('A student-proposed research topic');
+  await page.getByRole('button', { name: 'Build section workspace' }).click();
+  const section = page.getByLabel(/01 · Introduction and background/);
+  await section.fill('My verified introduction notes.');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download editable HTML' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('aiou-report-draft.html');
+  const popupPromise = context.waitForEvent('page');
+  await page.getByRole('button', { name: 'Print / Save PDF' }).click();
+  const popup = await popupPromise;
+  await popup.waitForLoadState('domcontentloaded');
+  await expect(popup.locator('body')).toContainText('My verified introduction notes.');
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
