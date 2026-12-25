@@ -1,6 +1,6 @@
 # AIOU Coaching — React interface migration plan
 
-**Status:** Phase 0 foundation plus Phase 1 initial implementation and Phase 2 public-page routes/content migration in progress; not production-ready.  
+**Status:** Phase 0 foundation, Phase 1 public landing/Study App, Phase 2 Blogger public-page routes, and Phase 3 Student LMS UI preview are in progress; not production-ready.  
 **Branch:** `feat/react-everywhere-foundation`  
 **Scope:** public website, student LMS, tutor workspace, admin workspace, and coaching CMS.
 
@@ -49,28 +49,28 @@ Move user-facing interfaces to React while using semantic HTML5 and modern CSS3.
 - Validate SEO, sitemap, robots, structured data, mobile, Urdu/RTL and link parity.
 - Keep Blogger live until a separately approved cutover.
 
-### Phase 2 — Student LMS
+### Phase 3 — Student LMS
 - Migrate sign-in, password reset, dashboard, course, lesson, quiz, result and student profile interfaces.
 - Reuse existing LMS Auth and data contracts; do not modify schema or project references.
 - Add Student A/Student B isolation tests and forbidden-write tests before release.
 
-### Phase 3 — Tutor workspace
+### Phase 4 — Tutor workspace
 - Map the actual trusted tutor/staff roles and existing permissions.
 - Migrate only supported workflows; do not invent permissions or bypass RLS.
 - Test assigned-student/course scope and negative access cases.
 
-### Phase 4 — Admin and CMS
+### Phase 5 — Admin and CMS
 - Migrate admin and staff experiences in their owning apps.
 - Keep CMS/ERP data in its dedicated Supabase project.
 - Review all privileged actions and server-side authorization.
 - Preserve audit trails and approval workflows.
 
-### Phase 5 — Tools and academic library
+### Phase 6 — Tools and academic library
 - Migrate tools in small groups with before/after behaviour tests.
 - Preserve downloads, print output, DOCX/PDF exports, local drafts, source attribution and academic-integrity notices.
 - Keep legacy pages available until parity is proven.
 
-### Phase 6 — Cutover readiness
+### Phase 7 — Cutover readiness
 - Full route/link inventory and redirect matrix.
 - Accessibility, responsive, RTL/LTR, performance, security and browser regression.
 - Preview deployments only; explicit owner approval required for each production cutover.
@@ -102,3 +102,8 @@ Move user-facing interfaces to React while using semantic HTML5 and modern CSS3.
 ## Phase 2 — Blogger public pages and URL continuity (in progress)
 
 Initial React routes are implemented for the canonical Blogger Page paths. See [the route/content map](REACT-PUBLIC-SITE-MIGRATION.md). BrowserRouter and Vercel rewrites preserve the existing `/p/<slug>.html` route pattern inside the preview. The preview is explicitly noindex. Privacy and Terms remain review-required; the contact form and student authentication are not reimplemented. Blogger Posts remain unported because the repository currently has only a post template and no post body inventory. Build and browser QA are running; no production domain cutover, redirect, Blogger publish, or deployment has been performed.
+
+
+## Phase 3 — Student LMS React preview (in progress)
+
+The first student workspace UI increment is implemented at `/student` with overview, course search, planner and announcements views. All visible metrics and course records are sample-only; no auth, Supabase client, real student data or writes are connected. The current LMS remains live at its existing URL. The checked-in LMS project references are inconsistent and must be verified against the deployed portal and approved project ownership before any React authentication/data adapter work. See [Student LMS route and safety map](REACT-STUDENT-LMS-MIGRATION.md). Repository-wide CI exposed a Vite source-entrypoint false positive in the root link checker; the resolver was fixed on this branch and the rerun is pending.
