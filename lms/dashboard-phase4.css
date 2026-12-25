@@ -57,3 +57,7 @@
  .lms-dashboard .catalog-panel .catalog{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.lms-dashboard .welcome-strip{animation:none}}
+
+/* Mobile usability pass */
+@media(max-width:700px){.lms-dashboard{padding:calc(10px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom))}.lms-dashboard .welcome-strip{gap:12px}.lms-dashboard .welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lms-dashboard .welcome-primary,.lms-dashboard .welcome-secondary{min-height:46px;padding:0 10px;text-align:center;font-size:11px}.lms-dashboard .rail-nav a,.lms-dashboard .mobile-nav a,.lms-dashboard button{min-height:44px}.lms-dashboard .catalog-search{min-height:48px}.lms-dashboard .catalog-search input{font-size:16px}.lms-dashboard .panel,.lms-dashboard .stat{min-width:0}.lms-dashboard .workspace{padding-bottom:24px}}
+@media(max-width:380px){.lms-dashboard{padding-left:9px;padding-right:9px}.lms-dashboard .welcome-copy h2{font-size:24px}.lms-dashboard .welcome-actions{grid-template-columns:1fr}.lms-dashboard .top{padding:15px 13px}}
