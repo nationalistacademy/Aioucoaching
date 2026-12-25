@@ -138,3 +138,10 @@ First React-native migration slice: the existing custom MCQ Quiz Generator workf
 - Added the existing `docx` library as a frontend dependency and implemented a genuine `.docx` export for the React Academic Report Builder.
 - Browser QA now inspects the generated Office ZIP and confirms the supplied section text is present in `word/document.xml`.
 - Remaining unimplemented legacy parity is secure AI-assisted section drafting; the old browser-side Worker integration remains intentionally disconnected.
+
+
+### Phase 6 follow-up — Cover Page and Cover Sheet
+- Migrated the assignment cover designer and Urdu cover sheet into React routes: `/study/cover-page` and `/study/cover-sheet`.
+- Added six cover design templates, custom colors/type sizing, optional logo upload, editable student/course metadata, A4 preview, and standalone HTML/print export.
+- Cover sheet includes Urdu student/tutor sections, student ID digit boxes, due/dispatch dates, and 12-question marks grid.
+- Raster PNG/JPG export parity remains open; no third-party image rendering service or backend was added.
