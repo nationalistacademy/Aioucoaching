@@ -1,6 +1,6 @@
 # AIOU Coaching — React interface migration plan
 
-**Status:** Phase 0 foundation, Phase 1 public landing/Study App, Phase 2 Blogger public-page routes, Phase 3 Student LMS UI preview, and Phase 4 tutor workspace discovery preview are in progress; not production-ready.  
+**Status:** Phase 0 foundation is established. Phases 1–6 have partial React previews, discovery work or tool migrations in progress; none is a production cutover. Phase 7 release readiness remains pending.  
 **Branch:** `feat/react-everywhere-foundation`  
 **Scope:** public website, student LMS, tutor workspace, admin workspace, and coaching CMS.
 
@@ -48,6 +48,11 @@ Move user-facing interfaces to React while using semantic HTML5 and modern CSS3.
 - Migrate the installable study app with its offline scope and local-only data.
 - Validate SEO, sitemap, robots, structured data, mobile, Urdu/RTL and link parity.
 - Keep Blogger live until a separately approved cutover.
+
+### Phase 2 — Blogger public pages and URL continuity
+- Preserve Blogger Page/Post URLs, content, metadata and canonical behaviour in a parallel React preview.
+- Keep privacy/terms review-required until current practices and source wording are verified.
+- Do not publish, redirect the live domain or claim SEO continuity before a complete inventory and approved cutover.
 
 ### Phase 3 — Student LMS
 - Migrate sign-in, password reset, dashboard, course, lesson, quiz, result and student profile interfaces.
@@ -101,7 +106,7 @@ Move user-facing interfaces to React while using semantic HTML5 and modern CSS3.
 
 ## Phase 2 — Blogger public pages and URL continuity (in progress)
 
-Initial React routes are implemented for the canonical Blogger Page paths. See [the route/content map](REACT-PUBLIC-SITE-MIGRATION.md). BrowserRouter and Vercel rewrites preserve the existing `/p/<slug>.html` route pattern inside the preview. The preview is explicitly noindex. Privacy and Terms remain review-required; the contact form and student authentication are not reimplemented. Blogger Posts remain unported because the repository currently has only a post template and no post body inventory. Build and browser QA are running; no production domain cutover, redirect, Blogger publish, or deployment has been performed.
+Initial React routes are implemented for the canonical Blogger Page paths. See [the route/content map](REACT-PUBLIC-SITE-MIGRATION.md). BrowserRouter and Vercel rewrites preserve the existing `/p/<slug>.html` route pattern inside the preview. The preview is explicitly noindex. Privacy and Terms remain review-required; the contact form and student authentication are not reimplemented. Blogger Posts remain unported because the repository currently has only a post template and no post body inventory. At commit `ee2fd05087687ac1daf99f222a0d55b02fa1d44f`, React frontend build, Node.js CI and Browser QA all passed. A later documentation/UI commit must pass its own checks. No production domain cutover, redirect, Blogger publish, or deployment has been performed.
 
 
 ## Phase 3 — Student LMS React preview (in progress)
@@ -131,7 +136,7 @@ First React-native migration slice: the existing custom MCQ Quiz Generator workf
 - Assignment Writer provides metadata, question-wise outline scaffolding, editable student-authored content, copy and HTML export.
 - Report Builder provides four report-type structures, editable sections, verified notes/source log, a final review checklist, HTML export and browser print-to-PDF.
 - Both tools avoid the legacy browser-side AI Worker configuration and do not connect to a backend or persist draft data. Legacy HTML tools remain unchanged.
-- DOCX export and secure AI-assisted drafting are not yet at parity; they remain explicitly open rather than being represented as complete.
+- Report Builder supports DOCX export through the existing `docx` library. Secure AI-assisted drafting remains unimplemented; the legacy browser-side Worker integration stays disconnected.
 
 
 ### Phase 6 follow-up — Report Builder Word export
@@ -144,8 +149,15 @@ First React-native migration slice: the existing custom MCQ Quiz Generator workf
 - Migrated the assignment cover designer and Urdu cover sheet into React routes: `/study/cover-page` and `/study/cover-sheet`.
 - Added six cover design templates, custom colors/type sizing, optional logo upload, editable student/course metadata, A4 preview, and standalone HTML/print export.
 - Cover sheet includes Urdu student/tutor sections, student ID digit boxes, due/dispatch dates, and 12-question marks grid.
-- Raster PNG/JPG export parity remains open; no third-party image rendering service or backend was added.
+- No third-party image rendering service or backend was added.
 
 - Follow-up QA: explicit React Router entries and initial-view overrides were added after the first cover-page browser run did not find its heading. Node 18's legacy static-server matrix now skips React-preview-only tests; Node 20/22 and dedicated Browser QA own those cases.
 
 - Completed export follow-up: both cover tools now support local PDF, PNG and JPG rendering in addition to standalone editable HTML and print-to-PDF. No remote conversion API is used.
+
+
+### Phase 6 follow-up — Guess Paper, BS/BBA and Course Advisor
+- Added React-native Guess Paper Generator and BS & BBA Guess Paper workspaces with separate routes, catalogue entries, local browser persistence and export/print support.
+- Added the Course & Admission Planner at `/study/course-advisor`. It uses a verification checklist rather than stale eligibility/fee predictions; its legacy Blogger tool remains unchanged.
+- The planner does not decide admission eligibility or predict programme availability. Current AIOU requirements must be checked against official session sources.
+- These tools remain browser-local previews; no account, backend write or production Blogger change is part of this migration.
