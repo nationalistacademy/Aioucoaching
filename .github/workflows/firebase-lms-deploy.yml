@@ -1,4 +1,4 @@
-name: Firebase LMS Deploy (manual)
+name: Firebase CMS and LMS Hosting Deploy (manual)
 
 on:
   workflow_dispatch:
@@ -61,27 +61,6 @@ jobs:
           npm install
           npm --prefix functions install
           npm install --global firebase-tools
-
-      - name: Generate LMS Firebase Web App configuration from repository variables
-        env:
-          FIREBASE_API_KEY: ${{ vars.AIOU_FIREBASE_API_KEY }}
-          FIREBASE_AUTH_DOMAIN: ${{ vars.AIOU_FIREBASE_AUTH_DOMAIN }}
-          FIREBASE_DATABASE_URL: ${{ vars.AIOU_FIREBASE_DATABASE_URL }}
-          FIREBASE_PROJECT_ID: ${{ vars.AIOU_FIREBASE_PROJECT_ID }}
-          FIREBASE_STORAGE_BUCKET: ${{ vars.AIOU_FIREBASE_STORAGE_BUCKET }}
-          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.AIOU_FIREBASE_MESSAGING_SENDER_ID }}
-          FIREBASE_APP_ID: ${{ vars.AIOU_FIREBASE_APP_ID }}
-          FIREBASE_MEASUREMENT_ID: ${{ vars.AIOU_FIREBASE_MEASUREMENT_ID }}
-        run: |
-          set -euo pipefail
-          for name in FIREBASE_API_KEY FIREBASE_AUTH_DOMAIN FIREBASE_PROJECT_ID FIREBASE_APP_ID; do
-            if [ -z "${!name}" ]; then echo "::error::Missing repository variable AIOU_${name}"; exit 1; fi
-          done
-          if [ "$FIREBASE_PROJECT_ID" != "aioucoaching-5c106" ]; then
-            echo "::error::AIOU_FIREBASE_PROJECT_ID must be exactly aioucoaching-5c106 for this workflow."
-            exit 1
-          fi
-          node -e 'const fs=require("node:fs"); const c={apiKey:process.env.FIREBASE_API_KEY,authDomain:process.env.FIREBASE_AUTH_DOMAIN,databaseURL:process.env.FIREBASE_DATABASE_URL||"",projectId:process.env.FIREBASE_PROJECT_ID,storageBucket:process.env.FIREBASE_STORAGE_BUCKET||"",messagingSenderId:process.env.FIREBASE_MESSAGING_SENDER_ID||"",appId:process.env.FIREBASE_APP_ID,measurementId:process.env.FIREBASE_MEASUREMENT_ID||""}; fs.mkdirSync("firebase-lms",{recursive:true}); fs.writeFileSync("firebase-lms/config.js","window.AIOU_FIREBASE_CONFIG = Object.freeze("+JSON.stringify(c)+");"+String.fromCharCode(10))'
 
       - name: Validate Firebase project and Hosting target mappings
         run: |
