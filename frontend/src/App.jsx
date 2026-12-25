@@ -4,7 +4,6 @@ import PublicPages from "./PublicPages.jsx";
 import StudentWorkspace from "./StudentWorkspace.jsx";
 import TutorWorkspace from "./TutorWorkspace.jsx";
 import AdminWorkspace from "./AdminWorkspace.jsx";
-import GuessPaperWorkspace from "./GuessPaper.jsx";
 const workspaces=[
 {to:"/",label:"Public home",short:"PB",description:"Public information, programmes and student resources."},
 {to:"/study",label:"Study app",short:"ST",description:"Searchable tools, academic library and local saved items."},
