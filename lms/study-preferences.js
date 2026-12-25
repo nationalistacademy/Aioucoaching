@@ -7,7 +7,8 @@
   try { saved = localStorage.getItem(key) || ""; } catch (_) {}
   const apply = theme => {
     const value = theme === "dark" ? "dark" : "light";
-    root.dataset.theme = value;\n    document.documentElement.style.colorScheme = value;
+    root.dataset.theme = value;
+    document.documentElement.style.colorScheme = value;
     const toggle = document.querySelector("[data-theme-toggle]");
     if (toggle) {
       toggle.setAttribute("aria-pressed", String(value === "dark"));
