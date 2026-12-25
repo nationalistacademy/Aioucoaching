@@ -6,7 +6,7 @@
   --card: #ffffff;
   --line: #e7ded4;
   --muted: #756d66;
-  --accent: #f67938;
+  --accent: var(--aio-accent,#f67938);
   --accent-deep: #b8470f;
   --ink: #191614;
   --soft: #fbf8f4;
@@ -140,7 +140,7 @@ body.cms-nav-open {
   flex: 0 0 44px;
   place-items: center;
   border-radius: 15px;
-  background: linear-gradient(140deg, #ff9a63, #f67938 55%, #d95a1b);
+  background: linear-gradient(140deg, #ff9a63, var(--aio-accent,#f67938) 55%, #d95a1b);
   box-shadow: 0 12px 26px -12px rgba(246, 121, 56, 0.85);
   color: #fff;
   font-family: var(--font-display);

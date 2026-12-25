@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#17151a">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
-:root{--paper:#f6f1ea;--card:#fffdfa;--ink:#1b1815;--muted:#6b635b;--line:#e3d9ce;--accent:#f67938;--dark:#17151a}
+:root{--paper:#f6f1ea;--card:#fffdfa;--ink:#1b1815;--muted:#6b635b;--line:#e3d9ce;--accent:var(--aio-accent,#f67938);--dark:#17151a}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background-image:radial-gradient(rgba(27,24,21,.045) 1px,transparent 1px);background-size:22px 22px}
 .card{width:min(560px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,6vw,44px);box-shadow:0 24px 60px -40px rgba(27,24,21,.6)}
@@ -18,7 +18,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;margin-top:1
 a.btn:hover{background:#b8470f}
 small{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
 </style>
-</head>
+<script src="../js/palette-theme.js"></script></head>
 <body>
 <main class="card">
   <div class="mark">AIOU</div>

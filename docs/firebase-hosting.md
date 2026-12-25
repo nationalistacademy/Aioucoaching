@@ -1,6 +1,6 @@
 # Firebase Hosting: separate CMS and LMS sites
 
-Project: `aioucoaching-5c106`
+Project: `aioucoaching`
 
 The repository keeps Supabase as the application backend. Firebase Hosting serves the existing static frontends only:
 - CMS source: `cms/` (CMS Supabase project remains unchanged)
@@ -13,7 +13,7 @@ From the repository root, with Firebase CLI installed:
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use aioucoaching-5c106
+firebase use aioucoaching
 firebase projects:list
 ```
 
@@ -29,14 +29,14 @@ Suggested IDs:
 CLI alternative (run only for sites that do not already exist):
 
 ```bash
-firebase hosting:sites:create aioucoaching-cms --project aioucoaching-5c106
-firebase hosting:sites:create aioucoaching-lms --project aioucoaching-5c106
+firebase hosting:sites:create aioucoaching-cms --project aioucoaching
+firebase hosting:sites:create aioucoaching-lms --project aioucoaching
 ```
 
 A Firebase project must have a default Hosting site before its first Hosting deployment. If Hosting has not yet created a default site, create it first:
 
 ```bash
-firebase hosting:sites:create aioucoaching-5c106 --project aioucoaching-5c106
+firebase hosting:sites:create aioucoaching --project aioucoaching
 ```
 
 Do not delete the default site.
@@ -46,8 +46,8 @@ Do not delete the default site.
 Run from the repository root:
 
 ```bash
-firebase target:apply hosting cms aioucoaching-cms --project aioucoaching-5c106
-firebase target:apply hosting lms aioucoaching-lms --project aioucoaching-5c106
+firebase target:apply hosting cms aioucoaching-cms --project aioucoaching
+firebase target:apply hosting lms aioucoaching-lms --project aioucoaching
 ```
 
 These commands write the actual site mappings into `.firebaserc`. If Firebase reports that a suggested site ID is unavailable, create an available site ID in the Console and substitute that exact ID in the matching command.
@@ -55,8 +55,8 @@ These commands write the actual site mappings into `.firebaserc`. If Firebase re
 ## 4. Deploy separately
 
 ```bash
-firebase deploy --only hosting:cms --project aioucoaching-5c106
-firebase deploy --only hosting:lms --project aioucoaching-5c106
+firebase deploy --only hosting:cms --project aioucoaching
+firebase deploy --only hosting:lms --project aioucoaching
 ```
 
 The LMS root path `/` is configured to open `signin-signup.html`. Other LMS HTML pages remain available as separate paths.

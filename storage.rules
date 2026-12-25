@@ -15,6 +15,15 @@ service firebase.storage {
         || request.resource.contentType.matches('text/plain');
     }
 
+    // Fixed profile-picture path used by uploadOwnProfilePicture in firebase/client.js.
+    match /users/{uid}/profile_pic.png {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType == 'image/png';
+      allow delete: if isOwner(uid);
+    }
+
     match /users/{uid}/uploads/{fileName} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
@@ -23,7 +32,7 @@ service firebase.storage {
       allow delete: if isOwner(uid);
     }
 
-    // All other object paths are denied.
+    // All other object paths are denied. Keep in sync with tests/firebase-rules.test.mjs.
     match /{path=**} {
       allow read, write: if false;
     }

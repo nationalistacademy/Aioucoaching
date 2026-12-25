@@ -1,0 +1,25 @@
+name: Windows EXE
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['desktop/**']
+permissions:
+  contents: read
+jobs:
+  exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiou-coaching-windows
+          path: desktop/dist/AIOU-Coaching.exe

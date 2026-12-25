@@ -124,6 +124,93 @@
     if (!box) return;
     box.textContent = '';
     nodes.forEach(function (n) { if (n) box.appendChild(n); });
+    decorate(box);
+  }
+
+  /* ---------- motion ---------- */
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var revealObserver = null;
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+  }
+  var REVEAL = '.block-head, .page-head, .tool-card, .lib-card, .quick a, .portal-list a, .recent a, .callout, .guess-block';
+  var SPOT = '.tool-card, .lib-card, .quick a, .portal-list a, .recent a';
+
+  function decorate(root) {
+    var scope = root || document;
+    Array.prototype.forEach.call(scope.querySelectorAll(SPOT), function (node) {
+      node.classList.add('spotlight');
+    });
+    if (!revealObserver) return;
+    Array.prototype.forEach.call(scope.querySelectorAll(REVEAL), function (node, i) {
+      if (node.classList.contains('reveal')) return;
+      node.classList.add('reveal');
+      node.style.setProperty('--d', String(i % 6));
+      revealObserver.observe(node);
+    });
+  }
+
+  function bindSpotlight() {
+    if (reduceMotion) return;
+    var frame = null;
+    var target = null;
+    var px = 0;
+    var py = 0;
+    document.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') return;
+      var card = event.target && event.target.closest ? event.target.closest('.spotlight') : null;
+      if (!card) return;
+      target = card; px = event.clientX; py = event.clientY;
+      if (frame) return;
+      frame = requestAnimationFrame(function () {
+        frame = null;
+        if (!target) return;
+        var rect = target.getBoundingClientRect();
+        target.style.setProperty('--mx', (px - rect.left) + 'px');
+        target.style.setProperty('--my', (py - rect.top) + 'px');
+      });
+    }, { passive: true });
+  }
+
+  function bindProgress() {
+    var ticking = false;
+    function paint() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      doc.style.setProperty('--scroll-progress', value.toFixed(3));
+    }
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(paint);
+    }, { passive: true });
+    window.addEventListener('resize', paint, { passive: true });
+    paint();
+  }
+
+  function renderStats() {
+    var box = document.getElementById('hero-stats');
+    if (!box) return;
+    box.textContent = '';
+    [
+      [DATA.tools.length, 'free study tools'],
+      [DATA.library.length, 'library guides'],
+      ['No login', 'open and use']
+    ].forEach(function (item) {
+      var stat = el('div', 'stat');
+      stat.appendChild(el('b', '', String(item[0])));
+      stat.appendChild(el('span', '', item[1]));
+      box.appendChild(stat);
+    });
   }
 
   /* ---------- render ---------- */
@@ -210,6 +297,15 @@
     if (view === 'tools') {
       var input = document.getElementById('tool-search');
       if (input && state.query && input.value !== state.query) input.value = state.query;
+    }
+    var panel = document.querySelector('[data-panel="' + view + '"]');
+    if (panel) {
+      if (!reduceMotion) {
+        panel.classList.remove('view-enter');
+        void panel.offsetWidth;
+        panel.classList.add('view-enter');
+      }
+      decorate(panel);
     }
     window.scrollTo(0, 0);
   }
@@ -304,8 +400,13 @@
   }
 
   /* ---------- boot ---------- */
+  document.documentElement.classList.add('motion');
   setDate();
   renderAll();
+  renderStats();
+  decorate(document);
+  bindSpotlight();
+  bindProgress();
   bindSearch();
   bindInstall();
   bindNetwork();
@@ -315,5 +416,6 @@
   if (c1) c1.addEventListener('click', clearRecents);
   if (c2) c2.addEventListener('click', clearRecents);
   window.addEventListener('hashchange', route);
+  window.addEventListener('load', function () { decorate(document); bindProgress(); });
   route();
 })();

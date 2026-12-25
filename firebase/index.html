@@ -5,18 +5,19 @@
 <meta name="theme-color" content="#f67938"><title>AIOU Coaching — Firebase Account & Files</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light;--orange:#f67938;--ink:#252321;--cream:#faf7f3;--line:#e8dfd7;--muted:#756d66}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(960px,100% - 28px);margin:24px auto 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:850;font-size:1.2rem;text-decoration:none;color:var(--ink)}.brand span{color:var(--orange)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:.82rem;background:white}.hero,.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);margin-top:16px;box-shadow:0 8px 30px #3c2a1908}.hero{background:linear-gradient(120deg,#fff 35%,#fff0e6)}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.12;margin:.4rem 0 .7rem}h2{font-size:1.15rem;margin:0 0 12px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:grid;gap:6px;margin:10px 0}input{width:100%;min-width:0;border:1px solid #d9cec5;border-radius:12px;padding:12px;font:inherit;background:#fff}button,.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--orange);color:white;font:700 .95rem system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}button.secondary,.btn.secondary{background:#f5eee8;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{border-radius:12px;padding:12px;background:#f5eee8;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{background:#fff0ef;color:#8d2118}.status.ok{background:#edf8ef;color:#1b6530}progress{width:100%;accent-color:var(--orange)}ul{padding-left:20px}.small{font-size:.86rem}.hidden{display:none!important}footer{padding:22px 4px;color:var(--muted);font-size:.85rem}a{color:#9d481b}@media(max-width:680px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.hero,.panel{border-radius:16px}.actions button{flex:1}}
+:root{color-scheme:light;--orange:var(--aio-accent,#f67938);--ink:#252321;--cream:#faf7f3;--line:#e8dfd7;--muted:#756d66}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(960px,100% - 28px);margin:24px auto 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{font-weight:850;font-size:1.2rem;text-decoration:none;color:var(--ink)}.brand span{color:var(--orange)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:.82rem;background:white}.hero,.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);margin-top:16px;box-shadow:0 8px 30px #3c2a1908}.hero{background:linear-gradient(120deg,#fff 35%,#fff0e6)}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.12;margin:.4rem 0 .7rem}h2{font-size:1.15rem;margin:0 0 12px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:grid;gap:6px;margin:10px 0}input{width:100%;min-width:0;border:1px solid #d9cec5;border-radius:12px;padding:12px;font:inherit;background:#fff}button,.btn{border:0;border-radius:12px;padding:11px 15px;background:var(--orange);color:white;font:700 .95rem system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}button.secondary,.btn.secondary{background:#f5eee8;color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{border-radius:12px;padding:12px;background:#f5eee8;white-space:pre-wrap;overflow-wrap:anywhere}.status.error{background:#fff0ef;color:#8d2118}.status.ok{background:#edf8ef;color:#1b6530}progress{width:100%;accent-color:var(--orange)}ul{padding-left:20px}.small{font-size:.86rem}.hidden{display:none!important}#notifications{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}#notifications li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffaf6;display:grid;gap:6px;justify-items:start}#notifications li.muted{border:0;background:none;padding:0;display:block}#notifications button{justify-self:start}footer{padding:22px 4px;color:var(--muted);font-size:.85rem}a{color:#9d481b}@media(max-width:680px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.hero,.panel{border-radius:16px}.actions button{flex:1}}
 </style>
-</head>
+<script src="../js/palette-theme.js"></script></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="../index.html">AIOU <span>Coaching</span></a><span class="pill">Firebase setup · Non-LMS</span></header>
 <section class="hero"><p class="pill">ACCOUNT · FILES · NOTIFICATIONS</p><h1>Your study companion, connected.</h1><p class="muted">Firebase account, private file uploads and opt-in push notifications for the standalone study-tools app. This page does not change or replace LMS sign-in.</p><div id="status" class="status" role="status" aria-live="polite">Checking Firebase configuration…</div></section>
-<section class="grid">
+<section class="grid" id="auth-panels">
 <div class="panel"><h2>Create an account</h2><form id="signup"><label class="field">Display name<input name="name" autocomplete="name" maxlength="80" required></label><label class="field">Email<input name="email" type="email" autocomplete="email" required></label><label class="field">Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button type="submit">Create account</button></form></div>
 <div class="panel"><h2>Sign in</h2><form id="signin"><label class="field">Email<input name="email" type="email" autocomplete="username" required></label><label class="field">Password<input name="password" type="password" autocomplete="current-password" required></label><div class="actions"><button type="submit">Sign in</button><button class="secondary" id="reset" type="button">Reset password</button></div></form><div class="actions"><button id="signout" class="secondary" type="button" disabled>Sign out</button></div></div>
 </section>
 <section id="admin-notify" class="panel hidden"><h2>Admin: send a notification</h2><p class="muted">Only appears when this signed-in account has the trusted Firebase admin custom claim. The callable function checks the claim again on the server.</p><form id="notify-form"><label class="field">Target user UID<input name="targetUid" required maxlength="128"></label><label class="field">Title<input name="title" required maxlength="120"></label><label class="field">Message<textarea name="body" required maxlength="500" rows="3" style="width:100%;border:1px solid #d9cec5;border-radius:12px;padding:12px;font:inherit"></textarea></label><label class="field">Relative in-app URL<input name="url" value="../" maxlength="300"></label><button type="submit">Send notification</button></form></section>
-<section class="panel"><h2>My account</h2><p id="account" class="muted">Sign in to view your profile.</p><div class="actions"><button id="push" type="button" disabled>Enable push notifications</button><button id="refresh-notifications" type="button" class="secondary" disabled>Refresh notifications</button></div><ul id="notifications"><li class="muted">Notifications appear here after sign-in.</li></ul></section>
+<section class="panel"><h2>My account</h2><p id="account" class="muted">Sign in to view your profile.</p><form id="profile-form" class="hidden" novalidate><h3 style="margin:18px 0 4px;font-size:1rem">Profile</h3><p class="small muted" style="margin:0 0 4px">You can change your display name and profile picture. Your email is managed by Firebase sign-in and cannot be edited here.</p><label class="field">Display name<input name="displayName" maxlength="80" autocomplete="name" placeholder="Your name"></label><label class="field">Profile picture<input id="profile-pic-input" type="file" accept="image/*"></label><div class="small muted" style="display:flex;align-items:center;gap:10px;margin:2px 0 4px"><img id="profile-preview" alt="Profile picture" width="64" height="64" class="hidden" style="border-radius:50%;object-fit:cover;border:1px solid var(--line)"><span>PNG, JPEG or WebP. The image is resized, saved as a PNG, and set as your photo URL.</span></div><div class="actions"><button id="profile-save" type="submit">Save profile</button><button id="profile-reload" class="secondary" type="button">Reload profile</button></div><p id="profile-status" class="small muted" role="status" aria-live="polite"></p></form><div class="actions"><button id="push" type="button" disabled>Enable push notifications</button></div></section>
+<section class="panel" id="notifications-panel"><h2>Notifications</h2><p class="muted">Your account notifications appear here in real time after sign-in. Each unread notification has a Mark as Read button.</p><div class="actions"><button id="refresh-notifications" type="button" class="secondary" disabled>Refresh notifications</button></div><ul id="notifications"><li class="muted">Notifications appear here after sign-in.</li></ul></section>
 <section class="panel"><h2>Private file storage</h2><p class="muted">Upload PDF, Office files, PNG/JPEG/WebP or plain text. Maximum 10 MB per file. File paths are restricted to your own user ID.</p><form id="upload"><label class="field">Choose a file<input id="file" type="file" required accept=".pdf,.doc,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.txt"></label><progress id="progress" max="1" value="0" class="hidden"></progress><button id="upload-button" type="submit" disabled>Upload private file</button></form><div id="upload-result" class="small"></div><p class="small muted">Download links from Firebase Storage are bearer links. Do not post them publicly.</p></section>
 <section class="panel"><h2>Before production</h2><ul class="muted"><li>Set up the Firebase Web App and authorized domain in Firebase Console.</li><li>Deploy and test the repository Firestore and Storage rules.</li><li>FCM delivery to groups requires a trusted server/Cloud Function; this page only registers this browser's token.</li><li>Do not use this module for LMS enrollment, quiz scores, staff roles, or authorization.</li></ul><a href="README.md">Open Firebase setup guide →</a></section>
 <footer>AIOU Coaching is an independent study-support project and is not affiliated with AIOU. <a href="../index.html">Back to study tools</a></footer>
@@ -29,22 +30,123 @@ if (!window.AIOU_FIREBASE_CONFIG || !window.AIOU_FIREBASE_CONFIG.apiKey) {
 }
 </script>
 <script type="module">
-import {signUp,signIn,signOut,sendPasswordReset,getCurrentUser,listOwnNotifications,uploadOwnFile,enablePushNotifications,isTrustedAdmin,sendUserNotification} from "./client.js";
+import {signUp,signIn,signOut,sendPasswordReset,subscribeAuth,readOwnProfile,updateOwnProfile,uploadOwnProfilePicture,listenToNotifications,markNotificationRead,listOwnNotifications,uploadOwnFile,enablePushNotifications,isTrustedAdmin,sendUserNotification} from "./client.js";
 const $=id=>document.getElementById(id), status=$("status");
-let user=null;
+let user=null, firstAuth=true, profileLoaded=null;
 function say(message,kind=""){status.textContent=message;status.className="status"+(kind?" "+kind:"")}
-function setSignedIn(next){user=next;$("signout").disabled=!user;$("push").disabled=!user;$("refresh-notifications").disabled=!user;$("upload-button").disabled=!user;$("account").textContent=user?("Signed in as "+(user.email||user.uid)+" · UID: "+user.uid):"Sign in to view your profile.";refreshAdminPanel() }
+function messageOf(error){return error&&error.message?error.message:String(error)}
+function renderAccount(){const text=user?((user.displayName?user.displayName+" · " : "")+"Signed in as "+(user.email||user.uid)+" · UID: "+user.uid):"Sign in to view your profile.";$("account").textContent=text;}
+function setSignedIn(next){
+  user=next;
+  $("auth-panels").classList.toggle("hidden",!!user);
+  $("signout").disabled=!user;
+  $("push").disabled=!user;
+  $("refresh-notifications").disabled=!user;
+  $("upload-button").disabled=!user;
+  renderAccount();
+  $("profile-form").classList.toggle("hidden",!user);
+  $("profile-save").disabled=!user;
+  $("profile-reload").disabled=!user;
+  if(!user){$("profile-form").reset();setProfileStatus("","");setProfilePreview("");profileLoaded=null;stopNotifications();}
+  refreshAdminPanel();
+}
+function setProfileStatus(text,kind){const node=$("profile-status");node.textContent=text;node.className="small "+(kind==="error"?"status error":kind==="ok"?"status ok":"muted")}
+function setProfilePreview(url){const img=$("profile-preview");if(url&&/^https?:\/\//i.test(url)){img.src=url;img.classList.remove("hidden");}else{img.removeAttribute("src");img.classList.add("hidden");}}
+async function loadProfile(){if(!user)return;setProfileStatus("Loading profile…","");try{const profile=await readOwnProfile();if(!user)return;const form=$("profile-form");if(!profile){form.elements.displayName.value=user.displayName||"";setProfilePreview(user.photoURL||"");setProfileStatus("No profile record found. Sign out and sign up again so your profile can be created.","error");return;}form.elements.displayName.value=profile.displayName||user.displayName||"";setProfilePreview(profile.photoURL||user.photoURL||"");setProfileStatus("Profile loaded.","ok");}catch(error){setProfileStatus(messageOf(error),"error");}}
 async function refreshAdminPanel(){const panel=$("admin-notify");panel.classList.add("hidden");if(user){try{if(await isTrustedAdmin())panel.classList.remove("hidden")}catch(_){}}}
-async function run(fn){try{say("Working…");const result=await fn();say(result||"Done.","ok");return true}catch(error){say(error&&error.message?error.message:String(error),"error");return false}}
-$("signup").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const ok=await run(async()=>{const u=await signUp(f.get("email"),f.get("password"),f.get("name"));setSignedIn(u);return "Account created. Verify your email if email verification is enabled.";});if(ok)e.currentTarget.reset()});
-$("signin").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);await run(async()=>{const u=await signIn(f.get("email"),f.get("password"));setSignedIn(u);return "Signed in successfully.";})});
-$("signout").addEventListener("click",()=>run(async()=>{await signOut();setSignedIn(null);$("notifications").replaceChildren();return "Signed out."}));
+async function run(fn){try{say("Working…");const result=await fn();say(result||"Done.","ok");return true}catch(error){say(messageOf(error),"error");return false}}
+let notificationsUnsub=null;
+function emptyNotifications(text){$("notifications").replaceChildren();const li=document.createElement("li");li.className="muted";li.textContent=text;$("notifications").append(li);}
+function stopNotifications(){if(notificationsUnsub){try{notificationsUnsub()}catch(_){}notificationsUnsub=null;}}
+function renderNotifications(rows){
+  const list=$("notifications");list.replaceChildren();
+  if(!rows.length){emptyNotifications("No notifications yet.");return;}
+  for(const item of rows){
+    const li=document.createElement("li");
+    const title=document.createElement("strong");title.textContent=item.title||"Update";li.append(title);
+    if(item.body){const p=document.createElement("p");p.className="small";p.style.margin="0";p.textContent=item.body;li.append(p);}
+    if(item.isRead){const tag=document.createElement("span");tag.className="small muted";tag.textContent="Read";li.append(tag);}
+    else{const btn=document.createElement("button");btn.type="button";btn.className="secondary mark-read";btn.dataset.id=item.id;btn.textContent="Mark as Read";btn.setAttribute("aria-label","Mark as read: "+(item.title||"Update"));li.append(btn);}
+    list.append(li);
+  }
+}
+async function startNotifications(uid){
+  stopNotifications();
+  emptyNotifications("Loading notifications…");
+  try{
+    const unsub=await listenToNotifications(uid,renderNotifications,error=>say(messageOf(error),"error"));
+    if(!user||user.uid!==uid){unsub();return;}
+    notificationsUnsub=unsub;
+  }catch(error){emptyNotifications("Notifications could not load.");say(messageOf(error),"error");}
+}
+async function loadNotifications(showStatus=true){
+  try{const rows=await listOwnNotifications();renderNotifications(rows);if(showStatus)say("Loaded "+rows.length+" notification(s).","ok");}
+  catch(error){if(showStatus)say(messageOf(error),"error");}
+}
+$("notifications").addEventListener("click",async e=>{
+  const btn=e.target.closest("button.mark-read");
+  if(!btn||!user)return;
+  btn.disabled=true;
+  try{await markNotificationRead(user.uid,btn.dataset.id);say("Notification marked as read.","ok");}
+  catch(error){btn.disabled=false;say(messageOf(error),"error");}
+});
+$("signup").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,f=new FormData(form),btn=form.querySelector("button[type=submit]");
+  btn.disabled=true;say("Creating your account…");
+  try{
+    const result=await signUp(f.get("email"),f.get("password"),f.get("name"));
+    form.reset();setSignedIn(result.user);
+    if(result.profileError)say("Account created and signed in, but your profile could not be saved: "+messageOf(result.profileError)+" Check that the Firestore rules are deployed.","error");
+    else say("Account created. Welcome, "+(result.user.displayName||result.user.email)+".","ok");
+  }catch(error){say(messageOf(error),"error")}
+  finally{btn.disabled=false}
+});
+$("signin").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,f=new FormData(form),btn=form.querySelector("button[type=submit]");
+  btn.disabled=true;say("Signing in…");
+  try{
+    const next=await signIn(f.get("email"),f.get("password"));
+    form.elements.password.value="";setSignedIn(next);say("Signed in as "+next.email+".","ok");
+  }catch(error){say(messageOf(error),"error")}
+  finally{btn.disabled=false}
+});
+$("signout").addEventListener("click",()=>run(async()=>{await signOut();setSignedIn(null);emptyNotifications("Notifications appear here after sign-in.");return "Signed out."}));
 $("notify-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);await run(async()=>{const result=await sendUserNotification(f.get("targetUid"),f.get("title"),f.get("body"),f.get("url"));return "Notification saved. Push sent: "+result.sent+"; failed: "+result.failed+"; stale tokens removed: "+result.removed+".";})});
 $("reset").addEventListener("click",()=>{const email=$("signin").elements.email.value.trim();if(!email){say("Enter your email in the sign-in form first.","error");return}run(async()=>{await sendPasswordReset(email);return "If the address is registered, Firebase will send a password reset email."})});
 $("push").addEventListener("click",()=>run(async()=>{await enablePushNotifications();return "This browser's push token is registered. Server-side sending still needs a trusted Firebase backend."}));
-$("refresh-notifications").addEventListener("click",()=>run(async()=>{const rows=await listOwnNotifications();$("notifications").replaceChildren();if(!rows.length){const li=document.createElement("li");li.textContent="No notifications yet.";$("notifications").append(li)}else for(const item of rows){const li=document.createElement("li");li.textContent=[item.title||"Update",item.body||"",item.isRead?"(read)":"(unread)"].filter(Boolean).join(" — ");$("notifications").append(li)}return "Loaded "+rows.length+" notification(s)."}));
+$("profile-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,btn=$("profile-save"),picInput=$("profile-pic-input"),pic=picInput.files&&picInput.files[0];
+  btn.disabled=true;setProfileStatus("Saving profile…","");
+  try{
+    const saved=await updateOwnProfile({displayName:form.elements.displayName.value});
+    let photoURL=saved.photoURL||"";
+    if(pic){setProfileStatus("Uploading profile picture…","");const uploaded=await uploadOwnProfilePicture(pic);photoURL=uploaded.photoURL;picInput.value="";}
+    form.elements.displayName.value=saved.displayName||"";
+    if(user){user.displayName=saved.displayName||null;user.photoURL=photoURL||null;}
+    renderAccount();setProfilePreview(photoURL);
+    setProfileStatus(pic?"Profile and picture saved.":"Profile saved.","ok");
+  }catch(error){setProfileStatus(messageOf(error),"error")}
+  finally{btn.disabled=false}
+});
+$("profile-reload").addEventListener("click",()=>loadProfile());
+$("refresh-notifications").addEventListener("click",()=>run(async()=>{await loadNotifications(false);return "Notifications refreshed."}));
 $("upload").addEventListener("submit",async e=>{e.preventDefault();const file=$("file").files[0];if(!file)return;const progress=$("progress");progress.classList.remove("hidden");progress.value=0;$("upload-button").disabled=true;const ok=await run(async()=>{const result=await uploadOwnFile(file,v=>progress.value=v);const row=document.createElement("p");row.textContent="Uploaded: "+result.name+" ("+Math.ceil(result.size/1024)+" KB) · private path: "+result.path;$("upload-result").replaceChildren(row);return "Upload complete. The file is stored under your account.";});$("upload-button").disabled=!user;if(ok)e.currentTarget.reset()});
-if(!window.AIOU_FIREBASE_CONFIG||!window.AIOU_FIREBASE_CONFIG.apiKey){say("Firebase is not configured yet. Copy config.example.js to config.js and fill the actual Firebase Web App values. No credentials have been invented.","error")}else{try{const current=await getCurrentUser();setSignedIn(current);say("Firebase configuration loaded. Auth/Firestore/Storage/FCM calls are available; deploy and test security rules before production.","ok")}catch(error){say(error&&error.message?error.message:String(error),"error")}}
+if(!window.AIOU_FIREBASE_CONFIG||!window.AIOU_FIREBASE_CONFIG.apiKey){
+  say("Firebase is not configured yet. Copy config.example.js to config.js and fill the actual Firebase Web App values. No credentials have been invented.","error");
+}else{
+  try{
+    subscribeAuth(next=>{
+      setSignedIn(next);
+      const uid=next?next.uid:null;
+      if(uid&&profileLoaded!==uid){profileLoaded=uid;loadProfile();}
+      if(uid){startNotifications(uid);}
+      if(firstAuth){firstAuth=false;say(next?"Signed in as "+next.email+".":"Firebase is ready. Sign up or sign in to continue.","ok");}
+    });
+  }catch(error){say(messageOf(error),"error")}
+}
 </script>
 <footer data-aiou-footer="1" style="max-width:1080px;margin:28px auto 0;padding:16px 18px;border-top:1px solid #dce4ef;font:14px/1.6 system-ui,Segoe UI,Arial,sans-serif;color:#58677d;text-align:center">
 <p style="margin:0 0 6px">AIOU Coaching · Independent study support · Not affiliated with Allama Iqbal Open University.</p>

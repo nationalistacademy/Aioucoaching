@@ -2,7 +2,7 @@
    Scoped to the LMS dashboard only. Existing Supabase/auth/data logic is untouched. */
 :root{
   --dash-bg:#f4f5f7;--dash-paper:#fff;--dash-ink:#17191f;--dash-muted:#747b86;
-  --dash-line:#e8e9ec;--dash-orange:#f67938;--dash-orange-deep:#c94f18;
+  --dash-line:#e8e9ec;--dash-orange:var(--aio-accent,#f67938);--dash-orange-deep:#c94f18;
   --dash-orange-soft:#fff0e7;--dash-green:#16845b;--dash-shadow:0 12px 34px rgba(20,24,32,.065);
 }
 body:has(.lms-dashboard){
@@ -19,7 +19,7 @@ body:has(.lms-dashboard){
 .lms-dashboard .side-rail{
   position:sticky;top:20px;min-height:calc(100vh - 40px);padding:23px 16px;
   display:flex;flex-direction:column;gap:25px;border:1px solid rgba(255,255,255,.2);
-  border-radius:24px;color:#fff;background:linear-gradient(155deg,#f67938 0%,#c94e18 48%,#17191f 100%);
+  border-radius:24px;color:#fff;background:linear-gradient(155deg,var(--aio-accent,#f67938) 0%,#c94e18 48%,#17191f 100%);
   box-shadow:0 18px 42px rgba(28,24,22,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
 }
 .lms-dashboard .rail-brand{display:flex;align-items:center;gap:11px;padding:3px 7px 19px;border-bottom:1px solid rgba(255,255,255,.2)}

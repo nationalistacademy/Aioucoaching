@@ -50,3 +50,11 @@ cms/supabase/.env
 
 # Supabase CLI machine state (link and version cache); never committed
 supabase/.temp/
+
+test-results/
+mobile/node_modules/
+mobile/www/
+mobile/android/
+desktop/node_modules/
+desktop/www/
+desktop/dist/
