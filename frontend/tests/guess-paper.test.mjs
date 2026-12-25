@@ -42,4 +42,6 @@ test("guess paper styles support mobile, focus and reduced motion",()=>{
  assert.ok(css.includes("@media(max-width:760px)"));
  assert.ok(css.includes(":focus-visible"));
  assert.ok(css.includes("prefers-reduced-motion:reduce"));
+ assert.ok(css.includes(".guess-paper *{visibility:hidden!important}"));
+ assert.ok(!css.includes("body *{visibility:hidden!important}"),"print visibility must not leak into other study tools");
 });
