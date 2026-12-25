@@ -28,7 +28,7 @@ test("cover page keeps six template choices, customizable fields and A4 live pre
 });
 
 test("cover sheet retains Urdu student/tutor sections and 12-question marks grid",()=>{
- for(const text of ["یہ حصہ طالب علم پُر کریں","یہ حصہ ٹیوٹر پُر کریں گے","مقررہ تاریخ","روانگی کی تاریخ","sheet-marks","length:12","sheetRows.map","sheetBlankMarks"])assert.ok(component.includes(text),text);
+ for(const text of ["یہ حصہ طالب علم پُر کریں","یہ حصہ ٹیوٹر پُر کریں گے","مقررہ تاریخ","روانگی کی تاریخ","sheet-marks","length:12","sheetRows.map","sheetBlankMarks","data.tutorPhone","data.studentPhone"])assert.ok(component.includes(text),text);
  assert.ok(component.includes("cover-sheet-paper"));
  assert.ok(component.includes("not an official AIOU-issued form"));
 });
