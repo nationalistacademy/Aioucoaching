@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const read=path=>readFile(new URL(path,import.meta.url),"utf8");
+test("bulk assignment workspace exposes a browser-local multi-entry DOCX ZIP flow",async()=>{const source=await read("../src/BulkAssignmentDownloader.jsx");assert.match(source,/makeZip\(entries\)/);assert.match(source,/Packer\.toBlob\(doc\)/);assert.match(source,/AIOU-Coaching-Assignments\.zip/);assert.match(source,/rows\.filter\(row=>row\.text\.trim\(\)\)/);assert.match(source,/Closing or refreshing the page clears them/);assert.match(source,/not uploaded, saved to an account, or written to a database/);});
+test("ZIP writer emits UTF-8 filenames and local/central directory signatures",async()=>{const source=await read("../src/BulkAssignmentDownloader.jsx");assert.match(source,/0x04034b50/);assert.match(source,/0x02014b50/);assert.match(source,/0x06054b50/);assert.match(source,/0x0800/);assert.match(source,/crc32\(data\)/);});
+test("workspace has accessible labels, status and responsive reduced-motion styles",async()=>{const source=await read("../src/BulkAssignmentDownloader.jsx"),css=await read("../src/bulk-assignment-downloader.css");assert.match(source,/aria-labelledby="bulk-entries-title"/);assert.match(source,/aria-live="polite"/);assert.match(source,/aria-label=\{\`Remove assignment/);assert.match(css,/@media\(max-width:850px\)/);assert.match(css,/@media\(max-width:520px\)/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);});
