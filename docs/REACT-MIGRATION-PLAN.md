@@ -1,6 +1,6 @@
 # AIOU Coaching — React interface migration plan
 
-**Status:** Phase 0 proposal + isolated React shell; not production-ready.  
+**Status:** Phase 0 foundation plus Phase 1 initial implementation (public landing + Study App shell); not production-ready.  
 **Branch:** `feat/react-everywhere-foundation`  
 **Scope:** public website, student LMS, tutor workspace, admin workspace, and coaching CMS.
 
@@ -41,6 +41,7 @@ Move user-facing interfaces to React while using semantic HTML5 and modern CSS3.
 - No existing production interface is replaced.
 
 ### Phase 1 — Public website and study app
+**Progress:** initial React landing page and Study App workspace are implemented on the migration branch. Blogger content parity, full route inventory, PWA/offline parity and SEO validation remain open. See `docs/REACT-PHASE-1-STATUS.md`.
 - Inventory every Blogger page/post, current slug, canonical URL, metadata and internal link.
 - Rebuild public layouts and reusable content components in React.
 - Preserve independent-site disclosure, privacy/terms/disclaimer, authoring standards and official-source links.
