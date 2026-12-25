@@ -87,6 +87,6 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
-          firebase deploy --project aioucoaching --only hosting,functions,firestore:rules,firestore:indexes --non-interactive
+          firebase deploy --project aioucoaching --only hosting,functions,firestore:rules,firestore:indexes,storage --non-interactive
       - name: Report deployed Hosting URL
         run: echo "Firebase Hosting default URL: https://aioucoaching.web.app"
