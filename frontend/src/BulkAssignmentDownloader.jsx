@@ -12,11 +12,11 @@ function makeZip(entries){
     const name=encoder.encode(entry.name),data=entry.bytes,crc=crc32(data);
     const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
     lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
-    lv.setUint16(10,0,true);lv.setUint16(12,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(10,0,true);lv.setUint16(12,33,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
     lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);
     const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
     cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
-    cv.setUint16(12,0,true);cv.setUint16(14,0,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(12,0,true);cv.setUint16(14,33,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
     cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);
     cv.setUint32(38,0,true);cv.setUint32(42,offset,true);central.set(name,46);
     locals.push(local,data);centrals.push(central);offset+=local.length+data.length;
@@ -44,7 +44,7 @@ export default function BulkAssignmentDownloader(){
   const [rows,setRows]=useState(()=>[emptyRow()]),[busy,setBusy]=useState(false),[status,setStatus]=useState(null);
   const ready=useMemo(()=>rows.filter(row=>row.text.trim()).length,[rows]);
   const update=(id,key,value)=>setRows(current=>current.map(row=>row.id===id?{...row,[key]:value}:row));
-  const add=()=>{setRows(current=>[...current,emptyRow()]);setStatus(null)};
+  const add=()=>{if(rows.length>=50){setStatus({kind:"error",message:"Aik ZIP mein maximum 50 assignments add ki ja sakti hain."});return}setRows(current=>[...current,emptyRow()]);setStatus(null)};
   const remove=id=>{setRows(current=>current.length===1?current:[...current.filter(row=>row.id!==id)]);setStatus(null)};
   async function generate(){
     if(!ready){setStatus({kind:"error",message:"Kam az kam ek assignment ka text enter karein."});return}
@@ -77,7 +77,7 @@ export default function BulkAssignmentDownloader(){
             <label className="bulk-content">Assignment text<textarea value={row.text} onChange={event=>update(row.id,"text",event.target.value)} rows={7} placeholder="Paste the draft text for this document…"/></label>
           </div>
         </fieldset>)}</div>
-        <div className="bulk-actions"><button className="bulk-secondary" type="button" onClick={add} disabled={busy}>+ Add another assignment</button><button className="bulk-primary" type="button" onClick={generate} disabled={busy||!ready}>{busy?"Preparing files…":`Generate ZIP · ${ready}`}</button></div>
+        <div className="bulk-actions"><button className="bulk-secondary" type="button" onClick={add} disabled={busy||rows.length>=50}>+ Add another assignment</button><button className="bulk-primary" type="button" onClick={generate} disabled={busy||!ready}>{busy?"Preparing files…":`Generate ZIP · ${ready}`}</button></div>
         {status&&<p className={`bulk-status ${status.kind}`} role="status" aria-live="polite">{status.message}</p>}
       </section>
       <aside className="bulk-panel bulk-guide"><span className="bulk-kicker">02 / HOW IT WORKS</span><h2>One ZIP. Separate Word files.</h2><ol><li>Add a separate entry for each assignment.</li><li>Enter the details you want printed in the document.</li><li>Paste the draft text. Empty entries are skipped.</li><li>Generate and download the ZIP archive.</li></ol><div className="bulk-privacy"><strong><span aria-hidden="true">🔒</span> Browser-only processing</strong><p>Entries are held in this page's memory only. They are not uploaded, saved to an account, or written to a database. Closing or refreshing the page clears them.</p><p>Only process records you are authorized to use. Avoid adding unnecessary personal or sensitive information.</p></div><p className="bulk-note">This tool formats text you provide. It does not create answers, verify academic work, or guarantee university acceptance.</p></aside>
