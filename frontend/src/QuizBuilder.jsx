@@ -1,5 +1,6 @@
 import {useMemo,useState} from "react";
 import "./quiz-builder.css";
+import {letters,parseQuestionLines} from "./data/quizParser.js";
 
 const sampleQuestions=[
  {q:"Pakistan ka dar-ul-hukumat kya hai?",options:["Lahore","Karachi","Islamabad","Quetta"],answer:2},
@@ -8,16 +9,6 @@ const sampleQuestions=[
  {q:"Pakistan ki qaumi zaban kya hai?",options:["Punjabi","Sindhi","Urdu","Pashto"],answer:2},
  {q:"Water ka chemical formula kya hai?",options:["CO2","O2","H2O","NaCl"],answer:2}
 ];
-const letters=["A","B","C","D"];
-function parseQuestionLines(raw){
- return raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map((line,index)=>{
-  const cells=line.split("|").map(cell=>cell.trim());
-  if(cells.length!==6) return {error:index+1,message:"6 fields required"};
-  const answer=letters.indexOf(cells[5].toUpperCase());
-  if(!cells[0]||cells.slice(1,5).some(x=>!x)||answer<0) return {error:index+1,message:"Question, four options and correct option A–D are required"};
-  return {q:cells[0],options:cells.slice(1,5),answer};
- });
-}
 export default function QuizBuilder(){
  const [subject,setSubject]=useState("");
  const [raw,setRaw]=useState("");
