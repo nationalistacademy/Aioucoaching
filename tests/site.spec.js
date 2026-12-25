@@ -36,9 +36,13 @@ test('repository-local HTML links and in-page anchors resolve', async () => {
       }
       let target;
       try {
-        target = clean.startsWith('/')
-          ? path.resolve(root, decodeURIComponent(clean).slice(1))
-          : path.resolve(path.dirname(file), decodeURIComponent(clean));
+        // Vite entrypoints are source files under frontend/, not root-level public assets.
+        const relativeFile = path.relative(root, file).split(path.sep).join('/');
+        target = relativeFile === 'frontend/index.html' && clean.startsWith('/src/')
+          ? path.resolve(root, 'frontend', decodeURIComponent(clean).slice(1))
+          : clean.startsWith('/')
+            ? path.resolve(root, decodeURIComponent(clean).slice(1))
+            : path.resolve(path.dirname(file), decodeURIComponent(clean));
       } catch {
         missing.push(path.relative(root, file) + ' -> invalid path ' + raw);
         continue;
