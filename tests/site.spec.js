@@ -223,6 +223,15 @@ test('React Report Builder route supports section drafting, HTML export and prin
   await page.getByRole('button', { name: 'Download editable HTML' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('aiou-report-draft.html');
+  const docxDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Word (.docx)' }).click();
+  const wordDownload = await docxDownloadPromise;
+  expect(wordDownload.suggestedFilename()).toBe('aiou-report-draft.docx');
+  const wordPath = await wordDownload.path();
+  expect(fs.readFileSync(wordPath).subarray(0, 2).toString()).toBe('PK');
+  const documentXml = execFileSync('unzip', ['-p', wordPath, 'word/document.xml'], { encoding: 'utf8' });
+  expect(documentXml).toContain('My verified introduction notes.');
+
   const popupPromise = context.waitForEvent('page');
   await page.getByRole('button', { name: 'Print / Save PDF' }).click();
   const popup = await popupPromise;
