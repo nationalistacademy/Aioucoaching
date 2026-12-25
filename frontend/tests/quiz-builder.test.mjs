@@ -6,16 +6,22 @@ const component=read("../src/QuizBuilder.jsx");
 const css=read("../src/quiz-builder.css");
 const catalog=read("../src/data/studyCatalog.js");
 const app=read("../src/App.jsx");
+const study=read("../src/StudyApp.jsx");
+const parser=read("../src/data/quizParser.js");
 
-test("React quiz builder is reachable from the study app route",()=>{
+test("React quiz builder is reachable from the Study App",()=>{
  assert.ok(app.includes('path="/study/*"'));
  assert.ok(catalog.includes('id:"quiz-generator"'));
  assert.ok(component.includes("Practice Quiz Builder"));
+ assert.ok(study.includes("QuizBuilder"));
+ assert.ok(study.includes("Quiz builder"));
+ assert.ok(study.includes('view==="quiz"'));
 });
 
 test("quiz builder validates six fields and A-D answer keys",()=>{
- assert.ok(component.includes("cells.length!==6"));
- assert.ok(component.includes('letters.indexOf(cells[5].toUpperCase())'));
+ assert.ok(component.includes("parseQuestionLines"));
+ assert.ok(parser.includes("cells.length!==6"));
+ assert.ok(parser.includes("letters.indexOf(cells[5].toUpperCase())"));
  assert.ok(component.includes("invalid.length"));
 });
 
@@ -37,4 +43,13 @@ test("quiz builder is responsive, keyboard-visible and reduced-motion aware",()=
  assert.ok(css.includes("@media(max-width:620px)"));
  assert.ok(css.includes(":focus-visible"));
  assert.ok(css.includes("prefers-reduced-motion:reduce"));
+});
+
+test("question parser accepts valid rows and rejects malformed answer keys",async()=>{
+ const {parseQuestionLines}=await import("../src/data/quizParser.js");
+ const rows=parseQuestionLines("Capital? | A | B | C | D | c\nBroken row");
+ assert.deepEqual(rows[0],{q:"Capital?",options:["A","B","C","D"],answer:2});
+ assert.equal(rows[1].error,2);
+ assert.equal(parseQuestionLines("Q | A | B | C | D | X")[0].error,1);
+ assert.equal(parseQuestionLines("Q | A | B | C | D | A")[0].answer,0);
 });
