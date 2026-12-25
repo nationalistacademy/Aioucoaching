@@ -1,0 +1,98 @@
+# AIOU Coaching — React interface migration plan
+
+**Status:** Phase 0 proposal + isolated React shell; not production-ready.  
+**Branch:** `feat/react-everywhere-foundation`  
+**Scope:** public website, student LMS, tutor workspace, admin workspace, and coaching CMS.
+
+## Goal
+
+Move user-facing interfaces to React while using semantic HTML5 and modern CSS3. Deliver one coherent, responsive design system without forcing all products into one database or changing live services.
+
+## Existing surfaces verified in the repository
+
+| Surface | Current implementation | Migration target |
+|---|---|---|
+| Public website | Blogger theme XML + Blogger Page/Post fragments | React public site with preserved content, canonical URLs, metadata and redirects |
+| Student app | Plain HTML/CSS/JS PWA under `app/` | React PWA; retain offline scope and local-only favourites/history |
+| Study tools + academic library | Standalone HTML/JS pages | Reusable React tool shells and progressively migrated feature modules |
+| Student LMS | Static HTML pages + Supabase browser client | React routes for auth, dashboard, courses, lessons, quizzes, results and staff tools |
+| Tutor workspace | Currently distributed across staff/teacher capabilities | Role-aware React workspace using existing authorized LMS/CMS capabilities; no new role grants |
+| Admin workspace | Static LMS admin + CMS role dashboards | React admin surfaces, preserving separate product/data boundaries |
+| Coaching CMS / ERP | Existing Next.js 16 + React 19 app and legacy static CMS | Continue React/Next.js; consolidate UX only where data ownership and authorization remain explicit |
+
+## Architecture rules
+
+1. **React is a presentation migration, not a database migration.** Keep the LMS Supabase project and CMS Supabase project separate. Never point one product's queries or migrations at the other product's database.
+2. **Preserve authorization.** RLS and trusted server-side role checks remain the source of truth. Hiding a route or button is not authorization.
+3. **No client secrets.** Only publishable/anon keys may reach browser code. Service-role keys stay server-side and are never exposed through `NEXT_PUBLIC_*`.
+4. **Progressive replacement.** Keep current HTML/Blogger routes working until their React equivalents pass parity and regression tests.
+5. **URL and SEO continuity.** Build a route inventory, preserve canonical URLs and metadata, and use explicit redirects only after destination verification. Do not remove Blogger pages or upload a new theme as part of this branch.
+6. **PWA safety.** Preserve the existing app's service-worker scope. Authenticated LMS/CMS routes, student records and private files must never enter public/offline caches.
+7. **Accessibility and performance.** Semantic HTML5, keyboard support, visible focus, reduced motion, responsive 320–1440px layouts, low-bandwidth assets, Urdu/English and RTL/LTR support.
+8. **No fake functionality.** The new shell is labelled as a migration preview. A route is not considered migrated until it is connected to its real data/actions and tested.
+9. **No provider changes.** No production deployment, DNS, Blogger publication, Supabase configuration, schema migration, role grant, or student-data operation in this phase.
+
+## Delivery phases
+
+### Phase 0 — Foundation (this PR)
+- Establish the isolated React app shell and route map.
+- Define shared visual and accessibility contracts.
+- Record existing surfaces and migration boundaries.
+- No existing production interface is replaced.
+
+### Phase 1 — Public website and study app
+- Inventory every Blogger page/post, current slug, canonical URL, metadata and internal link.
+- Rebuild public layouts and reusable content components in React.
+- Preserve independent-site disclosure, privacy/terms/disclaimer, authoring standards and official-source links.
+- Migrate the installable study app with its offline scope and local-only data.
+- Validate SEO, sitemap, robots, structured data, mobile, Urdu/RTL and link parity.
+- Keep Blogger live until a separately approved cutover.
+
+### Phase 2 — Student LMS
+- Migrate sign-in, password reset, dashboard, course, lesson, quiz, result and student profile interfaces.
+- Reuse existing LMS Auth and data contracts; do not modify schema or project references.
+- Add Student A/Student B isolation tests and forbidden-write tests before release.
+
+### Phase 3 — Tutor workspace
+- Map the actual trusted tutor/staff roles and existing permissions.
+- Migrate only supported workflows; do not invent permissions or bypass RLS.
+- Test assigned-student/course scope and negative access cases.
+
+### Phase 4 — Admin and CMS
+- Migrate admin and staff experiences in their owning apps.
+- Keep CMS/ERP data in its dedicated Supabase project.
+- Review all privileged actions and server-side authorization.
+- Preserve audit trails and approval workflows.
+
+### Phase 5 — Tools and academic library
+- Migrate tools in small groups with before/after behaviour tests.
+- Preserve downloads, print output, DOCX/PDF exports, local drafts, source attribution and academic-integrity notices.
+- Keep legacy pages available until parity is proven.
+
+### Phase 6 — Cutover readiness
+- Full route/link inventory and redirect matrix.
+- Accessibility, responsive, RTL/LTR, performance, security and browser regression.
+- Preview deployments only; explicit owner approval required for each production cutover.
+
+## Acceptance gate for every migrated route
+
+- [ ] Existing URL or approved redirect is documented.
+- [ ] Real feature parity is verified; no placeholder-only route is counted as complete.
+- [ ] Loading, empty, error, success and unauthorized states exist.
+- [ ] Keyboard, focus, reduced-motion and screen-reader labels are checked.
+- [ ] 320px, 375px, 768px and desktop layouts pass.
+- [ ] Urdu/English and RTL/LTR are checked where applicable.
+- [ ] Authenticated data stays out of public caches.
+- [ ] RLS/server authorization is tested independently of UI visibility.
+- [ ] Existing exports, print, offline and deep links pass regression tests.
+- [ ] Build, lint and relevant Playwright tests pass.
+- [ ] Rollback path is documented.
+- [ ] No production change was made without separate approval.
+
+## Explicitly out of scope for this foundation
+
+- Merging existing open PRs.
+- Applying SQL migrations or changing database grants/RLS.
+- Changing Supabase project references, Auth settings or user roles.
+- Publishing Blogger pages/theme or changing domain/DNS.
+- Production deployment or student data import.
