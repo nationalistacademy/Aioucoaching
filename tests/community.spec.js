@@ -26,7 +26,7 @@ test('course filters and search update discussion results', async ({ page }) => 
 test('student can add a local demo question and helpful vote is reversible', async ({ page }) => {
   await page.goto('/lms/community.html');
   await page.getByRole('button', { name: /Ask a question/ }).click();
-  await page.getByLabel('Course').selectOption('8602');
+  await page.getByLabel('Course', { exact: true }).selectOption('8602');
   await page.getByLabel('Question title').fill('How can I plan a revision session?');
   await page.getByLabel('Details').fill('I want to break a large topic into smaller tasks. What is a clear way to begin?');
   await page.getByRole('button', { name: 'Post question' }).click();
