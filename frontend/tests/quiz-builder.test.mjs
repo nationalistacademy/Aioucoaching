@@ -26,7 +26,7 @@ test("quiz builder validates six fields and A-D answer keys",()=>{
 });
 
 test("quiz builder supports sample load, attempt, score and retry",()=>{
- for(const text of ["Load sample questions","Start practice quiz","Submit answers","Practice result","Try again","Create another quiz"]) assert.ok(component.includes(text));
+ for(const text of ["Load sample questions","Start practice quiz","Submit answers","PRACTICE RESULT","Try again","Create another quiz"]) assert.ok(component.includes(text));
  assert.ok(component.includes("Math.round(score/questions.length*100)"));
 });
 
