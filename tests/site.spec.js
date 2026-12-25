@@ -401,7 +401,7 @@ test('React Calculator supports real keypad arithmetic, decimal input, errors an
   await page.getByRole('button', { name: '4', exact: true }).click();
   await page.getByRole('button', { name: 'Equals' }).click();
   await expect(display).toHaveText('14');
-  await expect(page.getByRole('status')).toContainText('Calculated');
+  await expect(page.locator('.calc-hint')).toContainText('Calculated');
 
   await page.getByRole('button', { name: 'AC' }).click();
   await page.getByRole('button', { name: '0', exact: true }).click();
