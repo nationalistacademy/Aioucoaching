@@ -14,7 +14,7 @@ test('Pomodoro timer starts, pauses and resets selected duration', async ({ page
 test('study notes autosave and restore locally', async ({ page }) => {
  await page.goto('/lms/study-workspace.html');
  await page.locator('#studyNotes').fill('Revision: formative assessment');
- await expect(page.locator('#noteCount')).toHaveText('32 / 12000');
+ await expect(page.locator('#noteCount')).toHaveText('30 / 12000');
  await page.reload();
  await expect(page.locator('#studyNotes')).toHaveValue('Revision: formative assessment');
  await page.getByRole('button',{name:'Clear notes'}).click();
