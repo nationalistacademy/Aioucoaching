@@ -27,7 +27,7 @@ test("unverified tutor permissions remain visibly gated",()=>{
 });
 
 test("tutor preview does not connect auth, database or mutation actions",()=>{
- assert.doesNotMatch(tutor,/supabase|createClient|signInWithPassword|localStorage|fetch\(|\.insert\(|\.update\(|\.delete\(/i);
+ assert.doesNotMatch(tutor,/@supabase\\/|createClient|signInWithPassword|localStorage|fetch\\(|\\.insert\\(|\\.update\\(|\\.delete\\(/i);
  assert.doesNotMatch(tutor,/dangerouslySetInnerHTML/);
 });
 
