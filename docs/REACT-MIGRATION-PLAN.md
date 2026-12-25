@@ -1,6 +1,6 @@
 # AIOU Coaching — React interface migration plan
 
-**Status:** Phase 0 foundation plus Phase 1 initial implementation (public landing + Study App shell); not production-ready.  
+**Status:** Phase 0 foundation plus Phase 1 initial implementation and Phase 2 public-page routes/content migration in progress; not production-ready.  
 **Branch:** `feat/react-everywhere-foundation`  
 **Scope:** public website, student LMS, tutor workspace, admin workspace, and coaching CMS.
 
@@ -97,3 +97,8 @@ Move user-facing interfaces to React while using semantic HTML5 and modern CSS3.
 - Changing Supabase project references, Auth settings or user roles.
 - Publishing Blogger pages/theme or changing domain/DNS.
 - Production deployment or student data import.
+
+
+## Phase 2 — Blogger public pages and URL continuity (in progress)
+
+Initial React routes are implemented for the canonical Blogger Page paths. See [the route/content map](REACT-PUBLIC-SITE-MIGRATION.md). BrowserRouter and Vercel rewrites preserve the existing `/p/<slug>.html` route pattern inside the preview. The preview is explicitly noindex. Privacy and Terms remain review-required; the contact form and student authentication are not reimplemented. Blogger Posts remain unported because the repository currently has only a post template and no post body inventory. Build and browser QA are running; no production domain cutover, redirect, Blogger publish, or deployment has been performed.
