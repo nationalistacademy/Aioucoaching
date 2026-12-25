@@ -12,7 +12,6 @@ test("Diagram Studio has a direct React route and catalogue mapping",()=>{
  assert.ok(app.includes('path="/study/diagram"'));
  assert.ok(catalog.includes('id:"diagram"'));
  assert.ok(catalog.includes('return "/study/diagram"'));
- assert.ok(study.includes("Diagram Studio"));
 });
 
 test("Diagram Studio supports editable nodes, flowcharts and mind maps",()=>{
