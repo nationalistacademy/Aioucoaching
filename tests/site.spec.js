@@ -363,3 +363,22 @@ test('React Image Tools route supports local image preview, aspect-ratio resize 
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('React PDF Tools route creates an A4 PDF from selected local images', async ({ page }) => {
+  test.skip(Number(process.versions.node.split('.')[0]) < 20, 'Vite 7 browser preview requires Node 20+; covered by Node 20/22 and Browser QA.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/study/pdf-tools');
+  await expect(page.getByRole('heading', { name: 'PDF Tools' })).toBeVisible();
+  await page.getByLabel('Choose JPG or PNG images').setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z9sAAAAASUVORK5CYII=', 'base64') });
+  await expect(page.getByText(/1 image\(s\) ready/)).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Create & Download PDF' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('aiou-images-to-pdf.pdf');
+  const bytes = fs.readFileSync(await download.path());
+  expect(bytes.subarray(0, 4).toString()).toBe('%PDF');
+  expect(bytes.length).toBeGreaterThan(800);
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
