@@ -35,3 +35,11 @@ The tutor discovery preview and remaining placeholders deliberately do not authe
 ## Phase 6 increment — React Quiz Builder
 
 The existing `tools/quiz-generator.html` workflow has been migrated into the React Study App at `/study/quiz`. It preserves the six-field question format, four options, A–D answer key, configurable question limit, sample set, quiz attempt, score/percentage, restart and browser-only processing. User-entered question text is rendered as React text (not HTML). The legacy HTML tool remains unchanged and available. This is the first feature-parity slice, not completion of all 20 catalogue tools or the academic library.
+
+
+## Phase 6 increment — Assignment Writer and Report Builder
+
+- Added React Assignment Writer at `/study/assignment`: assignment metadata, question-line outline, editable student-authored draft, copy and editable HTML export.
+- Added React Academic Report Builder at `/study/report`: capstone, internship, thesis and proposal structures, editable sections, verified notes/source log, submission checklist, editable HTML export and browser print-to-PDF.
+- Both tools are local-only and do not call the legacy AI Worker, instantiate Supabase, upload drafts or persist private content. The legacy HTML tools remain unchanged as rollback sources.
+- The old Assignment Writer's AI-generated answer flow and Report Builder's DOCX/AI section-drafting parity are intentionally not claimed. Secure AI service and DOCX parity remain separate review items.
