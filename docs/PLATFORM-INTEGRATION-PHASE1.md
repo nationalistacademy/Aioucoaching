@@ -12,7 +12,7 @@ This phase is implemented on an isolated feature branch. It does not merge, depl
 - Firebase Web SDK code is a separate non-LMS PWA starter. It is not proof that Firebase Auth, Firestore, Storage or FCM are enabled in the live project. Real web app settings and the FCM VAPID key are supplied through repository variables/configuration; no credentials are committed.
 - CMS and LMS use separate browser-visible Supabase publishable keys and separate project URLs in their respective config files. No service-role or secret key is added to browser code. The CMS project `rumigitmputjpemgwpza` is currently `ACTIVE_HEALTHY`; the configured LMS project `tjfqkawhojobdartjoki` is currently `INACTIVE`. The LMS README also names a different project ref (`ktmeipbspavgvgecqzwg`), so the intended LMS database identity is unresolved and must not be changed until the owner verifies it.
 - The Vercel team currently exposes two matching projects: `aioucoaching` (CMS, project `prj_hrHElBEZYK8yfv6N86mb2wI13mSA`) and `aiou-coaching` (LMS, project `prj_JB6hhO8nmBdHgo6PtejGGXJRmLHo`). Their latest deployments report `READY`, but `target` is `null`; provider root-directory and Git-source settings were not proven by the project summary. The repository mapping document identifies roots `cms` and `lms`, respectively. Do not promote or alter domains.
-- Netlify's repository build configuration exists, but the connected Netlify account, production site, deploy context and environment variables have not been verified in this phase.
+- Netlify's repository build configuration exists and GitHub reported a `netlify/aioucoaching/deploy-preview` check for this PR (pending at the first status snapshot). The connected Netlify account, production site settings, deploy context and environment variables have not been independently verified.
 
 ## Required provider-side verification before enabling live workflows
 
@@ -21,7 +21,7 @@ This phase is implemented on an isolated feature branch. It does not merge, depl
 3. Configure the matching Firebase repository Actions variables and the service-account secret in GitHub. The manual workflow fails closed if the project ID or Hosting target mappings do not match.
 4. Resolve the LMS Supabase project identity conflict: `lms/supabase-config.js` points to `tjfqkawhojobdartjoki`, while `lms/README.md` names `ktmeipbspavgvgecqzwg`. The configured project is currently `INACTIVE`. Verify the intended project in the Supabase dashboard and confirm it is healthy before changing config or running live LMS tests. CMS project `rumigitmputjpemgwpza` is `ACTIVE_HEALTHY`. No migrations are applied here.
 5. Verify Vercel project IDs, root directories, GitHub connection and environment variable names against live project settings. The team has separate `aioucoaching` (CMS) and `aiou-coaching` (LMS) projects; their latest deployment summaries are `READY`, but production target and root-directory settings still require verification. Never print or copy secret values into logs or browser files.
-6. Verify the Netlify site ID, linked repository/branch, build command, publish directory, deploy contexts and required environment variable names from the connected Netlify account.
+6. Wait for the Netlify deploy-preview check to finish, then verify the Netlify site ID, linked repository/branch, build command, publish directory, deploy contexts and required environment variable names from the connected Netlify account.
 
 ## End-to-end test plan (staging only)
 
