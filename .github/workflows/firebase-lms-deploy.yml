@@ -1,10 +1,10 @@
-name: Firebase LMS Deploy (manual)
+name: Firebase CMS and LMS Hosting Deploy (manual)
 
 on:
   workflow_dispatch:
     inputs:
       confirm_project:
-        description: "Type exactly aioucoaching to authorize this manual deployment"
+        description: "Type exactly aioucoaching-5c106 to authorize this manual deployment"
         required: true
         type: string
 
@@ -17,20 +17,22 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ inputs.confirm_project == 'aioucoaching' }}
+    if: ${{ inputs.confirm_project == 'aioucoaching-5c106' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout repository
+      - name: Checkout selected workflow ref
         uses: actions/checkout@v4
         with:
-          ref: feature/assignment-rich-editor-automation
+          ref: ${{ github.ref }}
+
       - name: Verify deployment credential is configured
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AIOUCOACHING }}
         run: |
+          set -euo pipefail
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "::error::Set repository Actions secret FIREBASE_SERVICE_ACCOUNT_AIOUCOACHING to a service-account JSON for project aioucoaching before deploying."
+            echo "::error::Set repository Actions secret FIREBASE_SERVICE_ACCOUNT_AIOUCOACHING to a service-account JSON for project aioucoaching-5c106 before deploying."
             exit 1
           fi
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | node -e '
@@ -40,53 +42,54 @@ jobs:
             process.stdin.on("end", () => {
               try {
                 const key = JSON.parse(s);
-                if (key.type !== "service_account" || key.project_id !== "aioucoaching" || !key.client_email || !key.private_key) {
-                  throw new Error("service-account project/type/fields do not match aioucoaching");
+                if (key.type !== "service_account" || key.project_id !== "aioucoaching-5c106" || !key.client_email || !key.private_key) {
+                  throw new Error("service-account project/type/fields do not match aioucoaching-5c106");
                 }
               } catch (e) {
-                console.error("::error::Firebase service-account secret is not valid JSON for project aioucoaching.");
+                console.error("::error::Firebase service-account secret is not valid JSON for project aioucoaching-5c106.");
                 process.exit(1);
               }
             });'
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install Firebase CLI and Functions dependencies
         run: |
           npm install
           npm --prefix functions install
           npm install --global firebase-tools
-      - name: Generate LMS Firebase Web App configuration from repository variables
-        env:
-          FIREBASE_API_KEY: ${{ vars.AIOU_FIREBASE_API_KEY }}
-          FIREBASE_AUTH_DOMAIN: ${{ vars.AIOU_FIREBASE_AUTH_DOMAIN }}
-          FIREBASE_DATABASE_URL: ${{ vars.AIOU_FIREBASE_DATABASE_URL }}
-          FIREBASE_PROJECT_ID: ${{ vars.AIOU_FIREBASE_PROJECT_ID }}
-          FIREBASE_STORAGE_BUCKET: ${{ vars.AIOU_FIREBASE_STORAGE_BUCKET }}
-          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.AIOU_FIREBASE_MESSAGING_SENDER_ID }}
-          FIREBASE_APP_ID: ${{ vars.AIOU_FIREBASE_APP_ID }}
-          FIREBASE_MEASUREMENT_ID: ${{ vars.AIOU_FIREBASE_MEASUREMENT_ID }}
+
+      - name: Validate Firebase project and Hosting target mappings
         run: |
           set -euo pipefail
-          for name in FIREBASE_API_KEY FIREBASE_AUTH_DOMAIN FIREBASE_PROJECT_ID FIREBASE_APP_ID; do
-            if [ -z "${!name}" ]; then echo "::error::Missing repository variable AIOU_${name}"; exit 1; fi
-          done
-          if [ "$FIREBASE_PROJECT_ID" != "aioucoaching" ]; then
-            echo "::error::AIOU_FIREBASE_PROJECT_ID must be exactly aioucoaching for this workflow."
-            exit 1
-          fi
-          node -e 'const fs=require("node:fs"); const c={apiKey:process.env.FIREBASE_API_KEY,authDomain:process.env.FIREBASE_AUTH_DOMAIN,databaseURL:process.env.FIREBASE_DATABASE_URL||"",projectId:process.env.FIREBASE_PROJECT_ID,storageBucket:process.env.FIREBASE_STORAGE_BUCKET||"",messagingSenderId:process.env.FIREBASE_MESSAGING_SENDER_ID||"",appId:process.env.FIREBASE_APP_ID,measurementId:process.env.FIREBASE_MEASUREMENT_ID||""}; fs.writeFileSync("firebase-lms/config.js","window.AIOU_FIREBASE_CONFIG = Object.freeze("+JSON.stringify(c)+");"+String.fromCharCode(10))'
-      - name: Validate source and configuration
-        run: |
           node --check functions/index.js
-          node -e "JSON.parse(require('node:fs').readFileSync('firebase.json','utf8')); JSON.parse(require('node:fs').readFileSync('firestore.indexes.json','utf8')); JSON.parse(require('node:fs').readFileSync('.firebaserc','utf8'))"
-      - name: Deploy isolated LMS hosting and required Firebase backend
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const config = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+          const rc = JSON.parse(fs.readFileSync(".firebaserc", "utf8"));
+          const project = "aioucoaching-5c106";
+          if (rc.projects?.default !== project) throw new Error(".firebaserc default project does not match " + project);
+          const targets = rc.targets?.[project]?.hosting || {};
+          for (const name of ["cms", "lms"]) {
+            if (!Array.isArray(targets[name]) || targets[name].length !== 1 || !targets[name][0]) {
+              throw new Error("Firebase Hosting target '" + name + "' is not mapped to exactly one verified site in .firebaserc");
+            }
+            if (!config.hosting?.some(site => site.target === name)) {
+              throw new Error("firebase.json is missing Hosting target '" + name + "'");
+            }
+          }
+          JSON.parse(fs.readFileSync("firestore.indexes.json", "utf8"));
+          console.log("Firebase project and CMS/LMS Hosting target mappings passed preflight.");
+          NODE
+
+      - name: Deploy Firebase Hosting and backend rules
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AIOUCOACHING }}
         run: |
+          set -euo pipefail
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-service-account.json"
-          firebase deploy --project aioucoaching --only hosting,functions,firestore:rules,firestore:indexes --non-interactive
-      - name: Report deployed Hosting URL
-        run: echo "Firebase Hosting default URL: https://aioucoaching.web.app"
+          firebase deploy --project aioucoaching-5c106 --only hosting,functions,firestore:rules,firestore:indexes,storage --non-interactive
