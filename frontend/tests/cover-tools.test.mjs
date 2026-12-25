@@ -6,6 +6,7 @@ const component=read("../src/CoverTools.jsx");
 const css=read("../src/cover-tools.css");
 const study=read("../src/StudyApp.jsx");
 const app=read("../src/App.jsx");
+const pkg=JSON.parse(read("../package.json"));
 const catalog=read("../src/data/studyCatalog.js");
 
 test("both React cover tools are connected to direct routes and Study App navigation",()=>{
@@ -37,6 +38,7 @@ test("cover exports escape user-entered text and avoid network or server persist
  assert.ok(component.includes("esc(v)"));
  assert.ok(component.includes("Download editable HTML"));
  assert.ok(component.includes("window.print()"));
+ for(const format of ["Download PDF","Download PNG","Download JPG"])assert.ok(component.includes(format));
  assert.ok(!component.includes("fetch("));
  assert.ok(!component.includes("localStorage"));
  assert.ok(css.includes("@media print"));
