@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
+const component=read("../src/BsBbaGuessPaper.jsx"),css=read("../src/bs-bba-guess-paper.css"),app=read("../src/App.jsx"),catalog=read("../src/data/studyCatalog.js");
+test("BS and BBA paper workspace is directly reachable from the catalogue",()=>{assert.ok(app.includes('path="/study/bs-bba-guess-paper"'));assert.ok(catalog.includes('id:"bs-bba"'));assert.ok(catalog.includes('href:"/study/bs-bba-guess-paper"'));});
+test("paper supports MCQs and separate short and long question sections",()=>{for(const value of ["mcqs","subs","sampleMcqs","sampleSubs","part2","part3","Part II","Part III","Option A","Option B","Option C","Option D"])assert.ok(component.includes(value));});
+test("paper includes local save, load, images and export options",()=>{for(const value of ["localStorage.setItem(KEY","localStorage.getItem(KEY","exportPdf","exportImage","exportWord","window.print","html2canvas","jspdf","docx"])assert.ok(component.includes(value));assert.ok(component.includes("5*1024*1024"));});
+test("paper renders text safely and explains academic integrity",()=>{assert.doesNotMatch(component,/dangerouslySetInnerHTML|innerHTML\s*=/i);assert.ok(component.includes("does not predict exams"));assert.ok(component.includes("No account, server upload or backend connection"));});
+test("paper styles support mobile, keyboard focus, print and reduced motion",()=>{for(const value of ["@media(max-width:760px)",":focus-visible","@media print","prefers-reduced-motion:reduce"])assert.ok(css.includes(value));});
