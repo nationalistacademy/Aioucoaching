@@ -1,12 +1,12 @@
 export const tools = [
   {id:"solved-builder",group:"write",icon:"📝",name:"Solved Assignment Builder",desc:"Guided assignment draft with sections, references and Word export.",href:"/tools/Aiou-solved-assignment-builder.html",tags:["Assignment","Word"]},
-  {id:"writer",group:"write",icon:"✍️",name:"Assignment Writer",desc:"APA-style assignment drafting with a clean print layout.",href:"/tools/assignment-writer.html",tags:["APA","Draft"]},
+  {id:"writer",group:"write",icon:"✍️",name:"Assignment Writer",desc:"APA-style assignment drafting with a clean print layout.",href:"/study/assignment",tags:["APA","Draft"]},
   {id:"humanizer",group:"write",icon:"🪄",name:"Text Humanizer",desc:"Rewrite your own draft in clearer, more natural English.",href:"/tools/humanizer.html",tags:["Rewrite","Clarity"]},
   {id:"studio",group:"write",icon:"🤖",name:"Multi-ID AI Studio",desc:"Send one prompt to several worker IDs and compare answers.",href:"/tools/studio.html",tags:["AI","Compare"]},
   {id:"diagram",group:"write",icon:"🎨",name:"Diagram Generator",desc:"Turn a topic into a flowchart or Mermaid diagram.",href:"/tools/diagram-generator.html",tags:["Mermaid","PNG"]},
   {id:"report-engine",group:"reports",icon:"🏛️",name:"Policy-Aware Report Engine",desc:"Build a structured capstone or thesis draft from your own topic.",href:"/tools/aiou-report-engine.html",tags:["Capstone","Thesis"]},
   {id:"academic-report",group:"reports",icon:"🎓",name:"Academic Report Generator",desc:"Workspace for chapters, review and final export.",href:"/tools/academic-report-generator.html",tags:["Internship","Word"]},
-  {id:"report-builder",group:"reports",icon:"📚",name:"Capstone / Thesis Builder",desc:"Section-by-section report builder for final-year projects.",href:"/tools/report-builder.html",tags:["Report","PDF"]},
+  {id:"report-builder",group:"reports",icon:"📚",name:"Capstone / Thesis Builder",desc:"Section-by-section report builder for final-year projects.",href:"/study/report",tags:["Report","PDF"]},
   {id:"generator",group:"reports",icon:"🧠",name:"AI SEO Post Studio",desc:"Draft and structure study posts with review-first AI help.",href:"/tools/generator.html",tags:["Content","Blog"]},
   {id:"guess-paper",group:"papers",icon:"📄",name:"Guess Paper Generator",desc:"Build a revision paper with watermark and PDF export.",href:"/tools/guess-paper.html",tags:["PDF","Revision"]},
   {id:"bs-bba",group:"papers",icon:"✅",name:"BS & BBA Guess Paper",desc:"MCQs plus short and long questions in one paper.",href:"/tools/bs-bba-guess-paper.html",tags:["MCQ","Paper"]},
@@ -54,5 +54,5 @@ const publishedToolPages={
   "cover-page":"/p/aiou-assignment-cover-page-generator.html",
   "cover-sheet":"/p/aiou-assignment-cover-sheet-generator.html"
 };
-export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
+export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
 export function getLibraryHref(item){return item.id==="book-finding"?"https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp":"/p/programmes.html"}
