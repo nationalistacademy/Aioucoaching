@@ -33,11 +33,13 @@ test('practice quiz provides explanations and can be retried', async ({ page }) 
   await expect(page.locator('input[name="q0"]:checked')).toHaveCount(0);
 });
 
-test('learning screens fit a narrow mobile viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  for (const path of ['/lms/course-detail.html','/lms/lesson-reader.html','/lms/quiz-player.html']) {
-    await page.goto(path);
-    const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
-    expect(dimensions.content, path).toBeLessThanOrEqual(dimensions.viewport);
+test('learning screens fit small phone, standard phone and tablet widths', async ({ page }) => {
+  for (const width of [320, 375, 430, 768]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const path of ['/lms/course-detail.html','/lms/lesson-reader.html','/lms/quiz-player.html']) {
+      await page.goto(path);
+      const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+      expect(dimensions.content, width + 'px ' + path).toBeLessThanOrEqual(dimensions.viewport);
+    }
   }
 });
