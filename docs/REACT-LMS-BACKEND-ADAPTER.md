@@ -23,7 +23,7 @@ Source pages inspected: `lms/auth.js`, `lms/reset-password.html`, `lms/dashboard
 
 - `frontend/src/data/lmsRepository.js` defines an injected-client repository; it does not instantiate Supabase or contain a URL/key.
 - Auth methods delegate to the existing Supabase Auth operations.
-- Student queries retain the current owner filters and published/active status filters.
+- Student queries derive the student ID from `client.auth.getUser()` inside the adapter; callers cannot pass an arbitrary student ID. Queries retain the current owner filters and published/active status filters.
 - Quiz submission uses only the existing `submit_quiz_attempt` RPC. The browser adapter does not read correct-answer keys or calculate grades.
 - Quiz results are filtered by both `attempt_id` and `student_id`.
 - Lesson completion uses the existing `student_id,lesson_id` upsert conflict key.
