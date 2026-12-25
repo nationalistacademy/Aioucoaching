@@ -23,3 +23,7 @@
 - Securely reviewed AI-assisted drafting, if still desired, must be server-mediated with authentication, rate limits and privacy review; no browser secret or static token.
 - True DOCX export parity and automated export-byte/browser regression tests remain open.
 - Full browser interaction QA and keyboard/mobile checks must pass on this commit before the slice is considered verified.
+
+
+### Cover tools migration note
+The React cover tools now provide standalone HTML and browser print-to-PDF. Legacy PNG/JPG rendering via html2canvas/jsPDF has not been ported in this slice. Existing legacy pages remain unchanged for rollback/reference.
