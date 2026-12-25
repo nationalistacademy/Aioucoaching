@@ -290,7 +290,7 @@ test('React Assignment Cover Sheet preserves Urdu tutor form, uploaded logo and 
   await page.goto('/study/cover-sheet');
   await expect(page.getByRole('heading', { name: 'Assignment Cover Sheet' })).toBeVisible();
   await page.getByLabel('Student name').fill('Muhammad Example');
-  await page.getByLabel('Student ID / registration').fill('1234567890');
+  await page.getByLabel('Student ID / registration').fill('123-456-7890');
   await page.getByLabel('Student full address').fill('Karachi');
   await page.getByLabel('Course title').fill('English');
   await page.getByLabel('Course code').fill('8601');
@@ -308,6 +308,8 @@ test('React Assignment Cover Sheet preserves Urdu tutor form, uploaded logo and 
   expect(download.suggestedFilename()).toBe('aiou-assignment-cover-sheet.html');
   const html = fs.readFileSync(await download.path(), 'utf8');
   expect(html).toContain('Tutor Example');
+  expect(html).toContain('1234567890');
+  expect(html).not.toContain('123-456-7890');
   expect(html).toContain('03001234567');
   expect(html).toContain('03111234567');
   expect(html).toContain('حاصل کردہ نمبر');
