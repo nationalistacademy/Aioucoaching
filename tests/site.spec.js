@@ -382,3 +382,52 @@ test('React PDF Tools route creates an A4 PDF from selected local images', async
   const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('React Calculator supports real keypad arithmetic, decimal input, errors and keyboard controls', async ({ page }) => {
+  test.skip(Number(process.versions.node.split('.')[0]) < 20, 'Vite 7 browser preview requires Node 20+; covered by Node 20/22 and Browser QA.');
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/study/calculator');
+  const display = page.getByLabel('Calculator display');
+  await expect(page.getByRole('heading', { name: 'AIOU Coaching Calculator' })).toBeVisible();
+  await expect(display).toHaveText('0');
+
+  await page.getByRole('button', { name: '2', exact: true }).click();
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: '3', exact: true }).click();
+  await page.getByRole('button', { name: 'Multiply' }).click();
+  await page.getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('button', { name: 'Equals' }).click();
+  await expect(display).toHaveText('14');
+  await expect(page.getByRole('status')).toContainText('Calculated');
+
+  await page.getByRole('button', { name: 'AC' }).click();
+  await page.getByRole('button', { name: '0', exact: true }).click();
+  await page.getByRole('button', { name: '.', exact: true }).click();
+  await page.getByRole('button', { name: '5', exact: true }).click();
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('button', { name: '1', exact: true }).click();
+  await page.getByRole('button', { name: '.', exact: true }).click();
+  await page.getByRole('button', { name: '2', exact: true }).click();
+  await page.getByRole('button', { name: '5', exact: true }).click();
+  await page.getByRole('button', { name: 'Equals' }).click();
+  await expect(display).toHaveText('1.75');
+
+  await page.getByRole('button', { name: 'AC' }).click();
+  await page.getByRole('button', { name: '8', exact: true }).click();
+  await page.getByRole('button', { name: 'Divide' }).click();
+  await page.getByRole('button', { name: '0', exact: true }).click();
+  await page.getByRole('button', { name: 'Equals' }).click();
+  await expect(page.locator('.calc-hint')).toContainText('zero');
+
+  await page.getByRole('button', { name: 'AC' }).click();
+  await page.keyboard.type('7+5');
+  await page.keyboard.press('Enter');
+  await expect(display).toHaveText('12');
+  await expect(page.locator('.calc-hint')).toContainText('Calculated');
+  const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+  expect(pageErrors, pageErrors.join('\\n')).toEqual([]);
+});
