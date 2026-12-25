@@ -5,6 +5,7 @@ const read=p=>readFileSync(new URL(p,import.meta.url),"utf8");
 const component=read("../src/CoverTools.jsx");
 const css=read("../src/cover-tools.css");
 const study=read("../src/StudyApp.jsx");
+const app=read("../src/App.jsx");
 const catalog=read("../src/data/studyCatalog.js");
 
 test("both React cover tools are connected to direct routes and Study App navigation",()=>{
@@ -13,6 +14,9 @@ test("both React cover tools are connected to direct routes and Study App naviga
  assert.ok(study.includes('path.endsWith("/cover-sheet")'));
  assert.ok(study.includes("<CoverPageWorkspace/>"));
  assert.ok(study.includes("<CoverSheetWorkspace/>"));
+ assert.ok(app.includes('path="/study/cover-page" element={<StudyApp initialViewOverride="cover-page"/>}'));
+ assert.ok(app.includes('path="/study/cover-sheet" element={<StudyApp initialViewOverride="cover-sheet"/>}'));
+ assert.ok(study.includes("initialViewOverride||initialView()"));
  assert.ok(study.includes('"cover-page","cover-sheet"'));
 });
 
