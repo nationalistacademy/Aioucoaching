@@ -41,8 +41,9 @@ Fifteen catalogue workflows now have React-native routes/workspaces on this bran
 13. Solved Assignment Builder (`/study/solved-assignment`)
 14. Diagram Studio (`/study/diagram`)
 15. Bulk Assignment Downloader (`/study/bulk-downloader`)
+16. Draft Clarity Checker (`/study/text-clarity`) — replaces the legacy Text Humanizer catalogue destination with a browser-local writing review; detector-bypass claims are excluded.
 
-This is a route/workspace inventory, not a claim that every legacy capability has full parity. The Diagram Studio and Bulk Assignment Downloader are browser-local previews; the latter creates individual DOCX files and a ZIP without server persistence or uploads. The legacy HTML tools remain unchanged. Other catalogue entries still use legacy destinations, and each new PR head must pass its own build, Node.js and Browser QA checks before being considered verified.
+This is a route/workspace inventory, not a claim that every legacy capability has full parity. The Diagram Studio, Bulk Assignment Downloader and Draft Clarity Checker are browser-local previews. Bulk Downloader creates individual DOCX files and a ZIP without uploads; Draft Clarity Checker reviews sentence length, repetition and structure without auto-rewriting or detector-bypass claims. The legacy HTML tools remain unchanged. Other catalogue entries still use legacy destinations, and each new PR head must pass its own build, Node.js and Browser QA checks before being considered verified.
 
 ## Known remaining work (not claimed complete)
 
