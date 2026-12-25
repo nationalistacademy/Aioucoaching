@@ -24,16 +24,25 @@
 
 ## React-native tool workspaces currently linked
 
-- Quiz Builder (`/study/quiz`)
-- Assignment Writer (`/study/assignment`)
-- Academic Report Builder (`/study/report`)
-- Cover Page and Cover Sheet (`/study/cover-page`, `/study/cover-sheet`)
-- Front Page, Image Tools, PDF Tools and Calculator
-- Guess Paper Generator (`/study/guess-paper`)
-- BS & BBA Guess Paper (`/study/bs-bba-guess-paper`)
-- Course & Admission Planner (`/study/course-advisor`)
+Fifteen catalogue workflows now have React-native routes/workspaces on this branch:
 
-The remaining catalogue entries still use legacy destinations. A catalogue card is not counted as migrated until its React workflow and parity tests exist.
+1. Quiz Builder (`/study/quiz`)
+2. Assignment Writer (`/study/assignment`)
+3. Academic Report Builder (`/study/report`)
+4. Assignment Cover Page (`/study/cover-page`)
+5. Assignment Cover Sheet (`/study/cover-sheet`)
+6. AIOU Front Page (`/study/front-page`)
+7. Image Tools (`/study/image-tools`)
+8. PDF Tools (`/study/pdf-tools`)
+9. Calculator (`/study/calculator`)
+10. Guess Paper Generator (`/study/guess-paper`)
+11. BS & BBA Guess Paper (`/study/bs-bba-guess-paper`)
+12. Course & Admission Planner (`/study/course-advisor`)
+13. Solved Assignment Builder (`/study/solved-assignment`)
+14. Diagram Studio (`/study/diagram`)
+15. Bulk Assignment Downloader (`/study/bulk-downloader`)
+
+This is a route/workspace inventory, not a claim that every legacy capability has full parity. The Diagram Studio and Bulk Assignment Downloader are browser-local previews; the latter creates individual DOCX files and a ZIP without server persistence or uploads. The legacy HTML tools remain unchanged. Other catalogue entries still use legacy destinations, and each new PR head must pass its own build, Node.js and Browser QA checks before being considered verified.
 
 ## Known remaining work (not claimed complete)
 
