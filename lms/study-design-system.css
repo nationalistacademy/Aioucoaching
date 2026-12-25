@@ -1,0 +1,43 @@
+/* AIOU Coaching Study Design System — shared tokens and accessible theme layer */
+:root{
+  color-scheme:light;
+  --study-font:Inter,"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --study-brand:#f67938;--study-brand-hover:#e96525;--study-brand-ink:#8e390d;
+  --study-ink:#171717;--study-muted:#626262;--study-line:#e7e3df;
+  --study-canvas:#f7f6f4;--study-surface:#fff;--study-surface-soft:#fff4ec;
+  --study-success:#176b43;--study-danger:#a32620;
+  --study-radius-sm:10px;--study-radius-md:16px;--study-radius-lg:22px;
+  --study-space-1:4px;--study-space-2:8px;--study-space-3:12px;--study-space-4:16px;--study-space-5:24px;--study-space-6:32px;--study-space-7:48px;
+  --study-shadow:0 14px 38px rgba(23,23,23,.07);
+  --study-focus:0 0 0 3px rgba(246,121,56,.28);
+}
+html{font-family:var(--study-font);scroll-behavior:smooth}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--study-brand);outline-offset:3px;box-shadow:var(--study-focus)}
+:where(button,a,[role=button]){-webkit-tap-highlight-color:transparent}
+:where(.lx-btn,.button,.logout,.welcome-primary,.welcome-secondary){min-height:44px}
+::selection{background:#ffd8c2;color:#4b210d}
+body[data-theme="dark"]{color-scheme:dark;--study-ink:#f4f1ee;--study-muted:#b5b0aa;--study-line:#3a3734;--study-canvas:#171615;--study-surface:#22201e;--study-surface-soft:#35271f;--study-brand-ink:#ffb58d;--study-shadow:0 14px 38px rgba(0,0,0,.24)}
+/* Learning Hub */
+body.app[data-theme="dark"],body[data-theme="dark"] .app{background:var(--study-canvas);color:var(--study-ink)}
+body[data-theme="dark"] .main{background:var(--study-canvas)}
+body[data-theme="dark"] .crumb,body[data-theme="dark"] .section-head p,body[data-theme="dark"] .section-head .hint,body[data-theme="dark"] .quick p,body[data-theme="dark"] .panel-sub{color:var(--study-muted)}
+body[data-theme="dark"] .status,body[data-theme="dark"] .button:not(.primary),body[data-theme="dark"] .quick,body[data-theme="dark"] .panel{background:var(--study-surface);border-color:var(--study-line);color:var(--study-ink)}
+body[data-theme="dark"] .quick-icon,body[data-theme="dark"] .path-icon{background:var(--study-surface-soft);color:#ffad7b}
+body[data-theme="dark"] .path{background:#292522;border-color:var(--study-line);color:var(--study-ink)}
+body[data-theme="dark"] .notice{background:#35271f;border-color:#65412d;color:#e9c7b2}
+body[data-theme="dark"] .notice b{color:#ffb58d}
+body[data-theme="dark"] .foot{border-color:var(--study-line);color:var(--study-muted)}
+/* Course, lesson and quiz screens */
+body.lx-body[data-theme="dark"]{background:var(--study-canvas);color:var(--study-ink)}
+body[data-theme="dark"] .lx-panel,body[data-theme="dark"] .lx-card{background:var(--study-surface);border-color:var(--study-line);color:var(--study-ink);box-shadow:var(--study-shadow)}
+body[data-theme="dark"] .lx-muted,body[data-theme="dark"] .lx-content p{color:var(--study-muted)}
+body[data-theme="dark"] .lx-row,body[data-theme="dark"] .lx-question,body[data-theme="dark"] .lx-option{background:#292522;border-color:var(--study-line);color:var(--study-ink)}
+body[data-theme="dark"] .lx-row:hover,body[data-theme="dark"] .lx-option:has(input:checked){background:#3a2b22;border-color:#b75a2b}
+body[data-theme="dark"] .lx-callout{background:#35271f;color:#f0d2bf}
+body[data-theme="dark"] .lx-feedback{background:#18382b;color:#b9e8d0}
+body[data-theme="dark"] .lx-progress{background:#403c38}
+body[data-theme="dark"] .lx-demo{background:#3a2a20;border-color:#65412d;color:#ffbd98}
+.study-theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 12px;border:1px solid var(--study-line);border-radius:12px;background:var(--study-surface);color:var(--study-ink);font:700 12px var(--study-font);cursor:pointer}
+.study-theme-toggle:hover{border-color:var(--study-brand)}
+@media(max-width:600px){.study-theme-toggle{min-width:44px;padding:9px 10px}.study-theme-toggle .theme-label{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
