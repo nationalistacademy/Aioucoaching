@@ -69,3 +69,16 @@ At commit `ee2fd05087687ac1daf99f222a0d55b02fa1d44f`, the following repository w
 | Browser QA | `51855977639` | Passed |
 
 These checks validate the repository build, automated tests and browser QA for that exact commit. They do **not** establish that a current Vercel preview deployment is available, that the separate LMS Vercel project is accessible, or that live authentication/data isolation works. The adapter remains uninstantiated and the project-ownership blocker remains unresolved. Every later PR head must pass its own checks; do not change Vercel project roots or create a new project without separate approval.
+
+
+## Read-only ownership recheck — 2026-12-26
+
+The connected provider listings were checked again after the latest React CI passed. This is an account-visibility check, not proof that a project does not exist outside the connected account/team.
+
+- Supabase `list_projects` returned two accessible projects: `tjfqkawhojobdartjoki` (name: `LMS`, status: `ACTIVE_HEALTHY`) and `rumigitmputjpemgwpza` (name: `Portal`, status: `ACTIVE_HEALTHY`). The owner-indicated `ktmeipbspavgvgecqzwg` was not present in that returned list; a direct project-detail lookup was not authorized by the connected provider.
+- The accessible LMS project detail confirms `tjfqkawhojobdartjoki` exists and is healthy. This does not override the owner's earlier instruction that `ktmeipbspavgvgecqzwg` is the intended LMS project.
+- Vercel `list_projects` returned only `aioucoaching` and `aiou-coaching`. A name search for `aioucoaching-lms` returned no project. Direct project detail for the two visible projects confirmed neither is named `aioucoaching-lms`.
+- Therefore, the separately named LMS Vercel project and owner-indicated Supabase project are still not verifiable from the currently connected provider scope. Do not infer non-existence, recreate either project, or repoint the application based on this result.
+- The feature branch and legacy LMS configuration remain unchanged by this check. No credentials, environment variables, Auth settings, deployments, database operations, or provider settings were modified.
+
+**Next activation dependency:** the owner must provide/confirm access to the correct LMS Vercel project and intended Supabase project (or explicitly reconcile the project reference in writing). Until then, continue only with isolated UI/contract work and keep the injected adapter inactive.
