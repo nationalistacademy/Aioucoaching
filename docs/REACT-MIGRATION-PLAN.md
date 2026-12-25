@@ -132,3 +132,9 @@ First React-native migration slice: the existing custom MCQ Quiz Generator workf
 - Report Builder provides four report-type structures, editable sections, verified notes/source log, a final review checklist, HTML export and browser print-to-PDF.
 - Both tools avoid the legacy browser-side AI Worker configuration and do not connect to a backend or persist draft data. Legacy HTML tools remain unchanged.
 - DOCX export and secure AI-assisted drafting are not yet at parity; they remain explicitly open rather than being represented as complete.
+
+
+### Phase 6 follow-up — Report Builder Word export
+- Added the existing `docx` library as a frontend dependency and implemented a genuine `.docx` export for the React Academic Report Builder.
+- Browser QA now inspects the generated Office ZIP and confirms the supplied section text is present in `word/document.xml`.
+- Remaining unimplemented legacy parity is secure AI-assisted section drafting; the old browser-side Worker integration remains intentionally disconnected.
