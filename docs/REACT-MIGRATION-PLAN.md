@@ -114,3 +114,8 @@ The first student workspace UI increment is implemented at `/student` with overv
 An evidence-led React preview is now available at `/tutor`. It maps only the three staff authoring workflows observed in `lms/admin.html` (course creation, quiz creation and question creation), documents the protected answer-key RPC boundary, and lists learner assignment, batch scope, grading/review, attendance and messaging as unverified. The preview contains no Auth client, Supabase client, student records, staff writes or role grants. The existing LMS staff page remains the operational source of truth. See [Tutor workspace evidence and activation gates](REACT-TUTOR-WORKSPACE-MIGRATION.md).
 
 Phase 3 student backend activation remains blocked on verifying the intended LMS Supabase project and the separate LMS Vercel deployment. Phase 4 discovery can proceed in parallel, but a functional tutor portal cannot be connected until the same project-ownership and non-production authorization gates are satisfied.
+
+
+## Phase 5 — Admin workspace discovery preview (in progress)
+
+A React `/admin` discovery preview now documents the current CMS admin navigation (Dashboard, Students, Invoices, Payments and Expenses) and the role-routing map observed in `cms/web/src/app/portal/page.tsx` and `portal/layout.tsx`. It contains no live CMS/LMS clients, student or financial records, role mutations or database writes. CMS and LMS remain separate. See [Admin workspace evidence and activation gates](REACT-ADMIN-WORKSPACE-MIGRATION.md). Functional activation remains blocked on per-route authorization/RLS review and non-production role-isolation tests.
