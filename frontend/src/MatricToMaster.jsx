@@ -3,7 +3,7 @@ import "./matric-to-master.css";
 
 export function calculateMarks(totalValue,obtainedValue){
   const total=Number(totalValue),obtained=Number(obtainedValue);
-  if(!Number.isFinite(total)||!Number.isFinite(obtained)||total<=0||obtained<0||obtained>total)return null;
+  if(String(totalValue).trim()===""||String(obtainedValue).trim()===""||!Number.isFinite(total)||!Number.isFinite(obtained)||total<=0||obtained<0||obtained>total)return null;
   const percentage=(obtained/total)*100;
   const grade=percentage>=80?"A+":percentage>=70?"A":percentage>=60?"B":percentage>=50?"C":percentage>=40?"D":"F";
   return {percentage,grade};
