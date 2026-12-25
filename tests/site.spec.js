@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const htmlFiles = [];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'theme') continue;
+    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'theme' || entry.name === 'dist') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) htmlFiles.push(full);
