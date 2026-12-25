@@ -17,7 +17,7 @@ test("React guess paper workspace is registered and directly reachable",()=>{
 });
 
 test("guess paper supports bilingual metadata, question editing and ordering",()=>{
- for(const value of ["setLanguage","university","semester","course","moveQuestion","editQuestion","removeQuestion","totalMarks","Load sample"]) assert.ok(component.includes(value));
+ for(const value of ["setLanguage","university","semester","course","moveQuestion","editQuestion","removeQuestion","totalMarks","useQuestionTotal","Load sample"]) assert.ok(component.includes(value));
  assert.ok(component.includes('value="ur"'));
 });
 
