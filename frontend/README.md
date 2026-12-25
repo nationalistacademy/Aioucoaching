@@ -30,3 +30,8 @@ npm run preview
 - `/tools` — tools/library migration placeholder
 
 The tutor discovery preview and remaining placeholders deliberately do not authenticate users, query Supabase, or perform writes. The tutor screen maps only workflows verified in the legacy LMS source; assigned-learner scope and additional staff permissions remain unverified. Do not connect this app to production until the corresponding phase's data contract, RLS tests and release gate are approved.
+
+
+## Phase 6 increment — React Quiz Builder
+
+The existing `tools/quiz-generator.html` workflow has been migrated into the React Study App at `/study/quiz`. It preserves the six-field question format, four options, A–D answer key, configurable question limit, sample set, quiz attempt, score/percentage, restart and browser-only processing. User-entered question text is rendered as React text (not HTML). The legacy HTML tool remains unchanged and available. This is the first feature-parity slice, not completion of all 20 catalogue tools or the academic library.
