@@ -33,6 +33,19 @@ test('practice quiz provides explanations and can be retried', async ({ page }) 
   await expect(page.locator('input[name="q0"]:checked')).toHaveCount(0);
 });
 
+test('course, lesson and quiz screens support persistent dark mode', async ({ page }) => {
+  for (const path of ['/lms/course-detail.html', '/lms/lesson-reader.html', '/lms/quiz-player.html']) {
+    await page.goto(path);
+    const toggle = page.locator('[data-theme-toggle]');
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(23, 22, 21)');
+    await page.reload();
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+  }
+});
+
 test('learning screens fit small phone, standard phone and tablet widths', async ({ page }) => {
   for (const width of [320, 375, 430, 768]) {
     await page.setViewportSize({ width, height: 850 });
