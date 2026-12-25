@@ -16,6 +16,7 @@ export const tools = [
   {id:"cover-sheet",group:"covers",icon:"📋",name:"Assignment Cover Sheet",desc:"Simple printable cover sheet for any assignment.",href:"/tools/assignment-cover-sheet.html",tags:["Print","A4"]},
   {id:"front-page",group:"covers",icon:"🖼️",name:"AIOU Front Page",desc:"A4 front page ready for PDF or print.",href:"/study/front-page",tags:["A4","PDF"]},
   {id:"image-tools",group:"files",icon:"🖼️",name:"Image Tools",desc:"Convert, resize and compress images in your browser.",href:"/study/image-tools",tags:["JPG","WebP"]},
+  {id:"pdf-tools",group:"files",icon:"📑",name:"PDF Tools",desc:"Images to PDF and selectable PDF text to Word.",href:"/study/pdf-tools",tags:["PDF","Word"]},
   {id:"pdf-tools",group:"files",icon:"📑",name:"PDF Tools",desc:"Images to PDF and selectable PDF text to Word.",href:"/tools/pdf-tools.html",tags:["PDF","Word"]},
   {id:"bulk",group:"files",icon:"📦",name:"Bulk Downloader",desc:"Download several generated documents at once.",href:"/tools/bulk-downloader.html",tags:["Word","ZIP"]},
   {id:"matric-master",group:"files",icon:"🗂️",name:"Matric to Master",desc:"Study resources arranged from Matric through Master level.",href:"/tools/matric-to-master.html",tags:["Levels","Guide"]}
@@ -54,5 +55,5 @@ const publishedToolPages={
   "cover-page":"/p/aiou-assignment-cover-page-generator.html",
   "cover-sheet":"/p/aiou-assignment-cover-sheet-generator.html"
 };
-export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";if(item.id==="cover-page")return "/study/cover-page";if(item.id==="cover-sheet")return "/study/cover-sheet";if(item.id==="front-page")return "/study/front-page";if(item.id==="image-tools")return "/study/image-tools";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
+export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";if(item.id==="cover-page")return "/study/cover-page";if(item.id==="cover-sheet")return "/study/cover-sheet";if(item.id==="front-page")return "/study/front-page";if(item.id==="image-tools")return "/study/image-tools";if(item.id==="pdf-tools")return "/study/pdf-tools";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
 export function getLibraryHref(item){return item.id==="book-finding"?"https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp":"/p/programmes.html"}
