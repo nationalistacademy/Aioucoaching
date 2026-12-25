@@ -22,7 +22,8 @@ npm run preview
 
 - `/` — migration overview
 - `/public` — public website migration placeholder
-- `/student` — student LMS migration placeholder
+- `/student` — sample-only student workspace preview (no live data/auth)
+- `src/data/lmsRepository.js` — injected-client LMS contract adapter; not activated until project ownership is verified
 - `/tutor` — tutor workspace migration placeholder
 - `/admin` — admin workspace migration placeholder
 - `/cms` — CMS migration placeholder
