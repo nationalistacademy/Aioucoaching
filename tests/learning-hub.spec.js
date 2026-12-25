@@ -6,9 +6,9 @@ test('unified learning hub presents the student workspace and real LMS destinati
   await expect(page.getByRole('heading', { name: /A clearer path to your next academic milestone/i })).toBeVisible();
   await expect(page.getByRole('link', { name: /Open student dashboard/i })).toHaveAttribute('href', './dashboard.html');
   await expect(page.getByRole('link', { name: 'Explore courses' })).toHaveAttribute('href', './dashboard.html#course-catalog');
-  await expect(page.getByRole('link', { name: 'Study planner' })).toHaveAttribute('href', './dashboard.html#study-planner');
-  await expect(page.getByRole('link', { name: 'Academic record' })).toHaveAttribute('href', './dashboard.html#academic-record');
-  await expect(page.getByRole('link', { name: 'Notices' })).toHaveAttribute('href', './dashboard.html#announcements');
+  await expect(page.getByRole('link', { name: 'Study planner', exact: true })).toHaveAttribute('href', './dashboard.html#study-planner');
+  await expect(page.getByRole('link', { name: 'Academic record', exact: true })).toHaveAttribute('href', './dashboard.html#academic-record');
+  await expect(page.getByRole('link', { name: 'Notices', exact: true })).toHaveAttribute('href', './dashboard.html#announcements');
 });
 
 test('learning hub remains usable on a narrow mobile viewport', async ({ page }) => {
