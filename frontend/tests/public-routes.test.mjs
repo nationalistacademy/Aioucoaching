@@ -39,7 +39,19 @@ test("preview is excluded from indexing until a cutover review",()=>{
 
 test("tool links preserve dedicated legacy destinations and use registered React routes",()=>{
   assert.match(catalog,/id:"guess-paper"[^\\n]*href:"\\/study\\/guess-paper"/);
-  assert.match(catalog,/export function getToolHref\\(item\\)\\{return reactToolRoutes\\[item\\.id\\]\\|\\|item\\.href\\}/);
-  assert.match(catalog,/export function getLibraryHref\\(item\\)\\{return item\\.href\\}/);
+  assert.ok(catalog.includes("export function getToolHref(item){return reactToolRoutes[item.id]||item.href}"));
+  assert.ok(catalog.includes("export function getLibraryHref(item){return item.href}"));
   assert.doesNotMatch(catalog,/publishedToolPages/);
+});
+
+
+test("RTL layout preview toggles direction at the app shell without claiming Urdu translation",()=>{
+  const source=read("../src/App.jsx");
+  assert.match(source,/useState\("ltr"\)/);
+  assert.match(source,/className="app-shell" dir=\{direction\}/);
+  assert.match(source,/direction==="rtl"\?"LTR layout":"RTL layout"/);
+  assert.match(source,/aria-pressed=\{direction==="rtl"\}/);
+  assert.match(source,/onClick=\{\(\)=>setDirection/);
+  assert.match(source,/className="direction-toggle"/);
+  assert.match(html,/<html lang="en">/);
 });
