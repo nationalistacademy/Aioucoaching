@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateMarks,calculateGpa,buildStudyPlan,buildAssignmentPlan} from "../src/MatricToMaster.js";
+import {calculateMarks,calculateGpa,buildStudyPlan,buildAssignmentPlan} from "../src/matric-to-master-utils.js";
 
 test("marks estimate validates bounds and calculates percentage bands",()=>{
   assert.deepEqual(calculateMarks("100","75"),{percentage:75,grade:"A"});
