@@ -46,11 +46,24 @@ export const portals=[
   {icon:"💬",name:"WhatsApp channel",desc:"Study updates and reminders.",href:"https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a"},
   {icon:"🧭",name:"All pages",desc:"Complete site directory.",href:"/site-directory.html"}
 ];
-const legacySite="https://aioucoaching.blogspot.com";
-const publishedToolPages={
-  "guess-paper":"/p/aiou-guess-paper-generator.html",
-  "cover-page":"/p/aiou-assignment-cover-page-generator.html",
-  "cover-sheet":"/p/aiou-assignment-cover-sheet-generator.html"
+const reactToolRoutes={
+  "quiz-generator":"/study/quiz",
+  writer:"/study/assignment",
+  "report-builder":"/study/report",
+  "cover-page":"/study/cover-page",
+  "cover-sheet":"/study/cover-sheet",
+  "front-page":"/study/front-page",
+  "image-tools":"/study/image-tools",
+  "pdf-tools":"/study/pdf-tools",
+  calculator:"/study/calculator",
+  "guess-paper":"/study/guess-paper",
+  "bs-bba":"/study/bs-bba-guess-paper",
+  "course-advisor":"/study/course-advisor",
+  "solved-builder":"/study/solved-assignment",
+  diagram:"/study/diagram",
+  bulk:"/study/bulk-downloader",
+  humanizer:"/study/text-clarity",
+  "matric-master":"/study/matric-to-master"
 };
-export function getToolHref(item){if(item.id==="quiz-generator")return "/study/quiz";if(item.id==="writer")return "/study/assignment";if(item.id==="report-builder")return "/study/report";if(item.id==="cover-page")return "/study/cover-page";if(item.id==="cover-sheet")return "/study/cover-sheet";if(item.id==="front-page")return "/study/front-page";if(item.id==="image-tools")return "/study/image-tools";if(item.id==="pdf-tools")return "/study/pdf-tools";if(item.id==="calculator")return "/study/calculator";if(item.id==="guess-paper")return "/study/guess-paper";if(item.id==="bs-bba")return "/study/bs-bba-guess-paper";if(item.id==="course-advisor")return "/study/course-advisor";if(item.id==="solved-builder")return "/study/solved-assignment";if(item.id==="diagram")return "/study/diagram";if(item.id==="bulk")return "/study/bulk-downloader";if(item.id==="humanizer")return "/study/text-clarity";if(item.id==="matric-master")return "/study/matric-to-master";return legacySite+(publishedToolPages[item.id]||"/p/tools.html")}
-export function getLibraryHref(item){return item.id==="book-finding"?"https://online.aiou.edu.pk/LIVE_SITE/books%20soft_NSII.asp":"/p/programmes.html"}
+export function getToolHref(item){return reactToolRoutes[item.id]||item.href}
+export function getLibraryHref(item){return item.href}
