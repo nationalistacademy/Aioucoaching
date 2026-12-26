@@ -48,3 +48,32 @@ test("book-finding card opens the guide first, not a bypass to the external book
   assert.ok(item);
   assert.equal(getLibraryHref(item),"/academic-library/books/book-finding-guide.html");
 });
+
+import {readFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {dirname,resolve} from "node:path";
+const here=dirname(fileURLToPath(import.meta.url));
+const appSource=readFileSync(resolve(here,"../src/App.jsx"),"utf8");
+const studyAppSource=readFileSync(resolve(here,"../src/StudyApp.jsx"),"utf8");
+
+test("every React tool destination is covered by an explicit route or the study wildcard",()=>{
+  const explicitRoutes=[...appSource.matchAll(/<Route path="([^"]+)"\s+element=/g)].map(match=>match[1]);
+  const hasStudyFallback=explicitRoutes.includes("/study/*");
+  assert.ok(hasStudyFallback,"App.jsx must keep the /study/* fallback route");
+  for(const item of tools){
+    const href=getToolHref(item);
+    if(!href.startsWith("/study/")) continue;
+    assert.ok(explicitRoutes.includes(href)||hasStudyFallback, `Missing route coverage for ${item.id}: ${href}`);
+  }
+});
+
+test("StudyApp direct-entry view mapping includes every route rendered inside StudyApp",()=>{
+  const routes=["/study/quiz","/study/assignment","/study/report","/study/cover-page","/study/cover-sheet","/study/front-page","/study/image-tools","/study/pdf-tools","/study/calculator","/study/guess-paper","/study/solved-assignment","/study/bulk-downloader","/study/text-clarity","/study/matric-to-master"];
+  const mapMatch=studyAppSource.match(/function initialView\(\)\{([\s\S]*?)\nfunction readStore/);
+  assert.ok(mapMatch,"initialView mapping must remain discoverable");
+  const mapBody=mapMatch[1];
+  for(const route of routes){
+    const segment=route.split("/").pop();
+    assert.ok(mapBody.includes(`${segment}:`), `Direct URL does not select the expected view: ${route}`);
+  }
+});
