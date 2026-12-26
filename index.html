@@ -188,6 +188,34 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
  .hm.js .hm-why .hm-card svg *{stroke-dasharray:none;stroke-dashoffset:0;transition:none}
  .hm.js .hm-step:before{transform:none;transition:none}
 }
+
+/* ---------- premium layer ---------- */
+.hm{font-family:var(--bs-body-font-family,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif)}
+.hm .hm-hero{background:#131316;border-radius:28px;overflow:hidden;color:#d6d3d1}
+.hm .hm-aur{display:none}
+.hm .hm-hin{padding:clamp(28px,5vw,64px) clamp(20px,4vw,56px)}
+.hm .hm-hero h1{color:#fff;font-size:clamp(34px,4.6vw,58px)!important;letter-spacing:-.03em;line-height:1.06;text-wrap:balance}
+.hm .hm-hero .hm-lead{color:#d6d3d1;max-width:56ch}
+.hm .hm-hero .hm-eb{color:#b9b4b0}
+.hm .hm-eb{text-transform:none;letter-spacing:0;font-size:14px}
+.hm .hm-hero .hm-dot{animation:none!important}
+.hm .hm-btn{border-radius:12px;box-shadow:none}
+.hm .hm-hero .hm-btn.g{background:transparent;border:1px solid #55555c;color:#fff}
+.hm .hm-hero .hm-btn.g:hover{border-color:var(--ac);color:#fff}
+.hm .hm-plan{background:#fff;color:#171717;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hm .hm-plan b{color:#171717}
+.hm .hm-plan small{color:#6b6560;text-transform:none;letter-spacing:0}
+.hm .hm-plan .hm-bar{background:#eeeae7}
+.hm .hm-badge{border-radius:12px;box-shadow:none}
+.hm .hm-tk{border-radius:14px}
+.hm .hm-sec{padding-top:clamp(56px,8vw,104px)}
+.hm .hm-card,.hm .hm-glass{background:var(--jt-card-bg,#fff);border:1px solid var(--jt-border-light,#e9e5e2);border-radius:16px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dark-mode .hm .hm-card,.dark-mode .hm .hm-glass{background:#1d1d21;border-color:#303036}
+.hm a.hm-card:hover{border-color:var(--ac);transform:none}
+.hm .hm-fact small{text-transform:none;letter-spacing:0;font-size:13px}
+@media(max-width:600px){.hm .hm-hero{border-radius:20px}.hm .hm-row .hm-btn{width:100%;justify-content:center}}
+.hm .hm-plan .hm-br,.hm .hm-plan .hm-br span{color:#3f3a36}
+.hm .hm-hero a.hm-btn.g,.hm .hm-hero a.hm-btn.g *{color:#fff!important}
 </style>
 
 <div id="hm-bar"></div>
@@ -218,7 +246,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
     <div class="hm-hin">
       <div class="hm-hl">
         <p class="hm-eb rv"><span class="hm-dot" style="animation:hmpulse 2s infinite"></span>Independent AIOU coaching · Admissions guidance</p>
-        <h1 class="rv">AIOU coaching online for assignments, exams and admission.</h1>
+        <h1 class="rv">AIOU coaching online for assignment guidance, exams and admission.</h1>
         <p class="hm-lead rv">Allama Iqbal Open University ke students ke liye clear study plans, assignment guidance aur exam preparation. Aap kahin bhi parhein, hum structure dete hain.</p>
         <div class="hm-row rv">
           <a class="hm-btn" href="https://wa.me/923702388998?text=Assalam-o-Alaikum!%20AIOU%20coaching%20chahiye" rel="noopener" target="_blank"><svg class="hm-i" aria-hidden="true"><use href="#hm-wa"/></svg>Start with WhatsApp</a>
@@ -257,7 +285,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
         <h2 class="hm-title">What is AIOU coaching?</h2>
       </div>
       <div class="rv">
-        <p class="hm-def">AIOU coaching is guided academic support for students of Allama Iqbal Open University: help with course planning, assignment writing, workshops and exam preparation, delivered online or in class.</p>
+        <p class="hm-def">AIOU coaching is guided academic support for students of Allama Iqbal Open University: help with course planning, assignment guidance, workshops and exam preparation, delivered online or in class.</p>
         <div class="hm-facts">
           <div class="hm-glass hm-fact"><small>City</small><b>Online (All Pakistan)</b></div>
           <div class="hm-glass hm-fact"><small>Mode</small><b>WhatsApp + Video Call</b></div>
@@ -274,7 +302,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
       <h2 class="hm-title">Everything you need, one tap away.</h2>
     </div>
     <div class="hm-grid">
-      <a class="hm-card hm-q rv" href="/p/get-solved-assignments.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-doc"/></svg></span><b>Solved Assignments</b><small>Browse assignment help, semester by semester.</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
+      <a class="hm-card hm-q rv" href="/p/assignment-readiness-checker.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-doc"/></svg></span><b>Assignment Help</b><small>Check your assignment details and checklist before you submit.</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
       <a class="hm-card hm-q rv" href="/p/aiou-admissions.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-user"/></svg></span><b>Admissions</b><small>Admission guidance and what to prepare.</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
       <a class="hm-card hm-q rv" href="/p/academic-calander.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-cal"/></svg></span><b>Academic Calendar</b><small>Important dates and schedules in one place.</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
       <a class="hm-card hm-q rv" href="https://assignmentwaly.blogspot.com/p/aiou-original-books.html" target="_blank" rel="noopener"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-book"/></svg></span><b>Original Books</b><small>AIOU soft books (opens in a new tab).</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
