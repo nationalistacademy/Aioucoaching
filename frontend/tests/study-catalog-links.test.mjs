@@ -74,6 +74,6 @@ test("StudyApp direct-entry view mapping includes every route rendered inside St
   const mapBody=mapMatch[1];
   for(const route of routes){
     const segment=route.split("/").pop();
-    assert.ok(mapBody.includes(`${segment}:`), `Direct URL does not select the expected view: ${route}`);
+    assert.ok(mapBody.includes(`${segment}:`)||mapBody.includes(`${segment}":`), `Direct URL does not select the expected view: ${route}`);
   }
 });
