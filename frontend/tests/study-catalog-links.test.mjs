@@ -83,3 +83,26 @@ test("standalone React workspaces keep their dedicated route components",()=>{
   const explicitRoutes=[...appSource.matchAll(/<Route path="([^"]+)"\s+element=/g)].map(match=>match[1]);
   for(const route of required) assert.ok(explicitRoutes.includes(route), `Missing dedicated workspace route: ${route}`);
 });
+
+
+const styleSource=readFileSync(resolve(here,"../src/styles.css"),"utf8");
+const htmlSource=readFileSync(resolve(here,"../index.html"),"utf8");
+
+test("application shell uses logical positioning so RTL direction mirrors the desktop sidebar",()=>{
+  assert.match(styleSource,/\.sidebar\s*\{[^}]*inset-block:\s*0;[^}]*inset-inline-start:\s*0;/);
+  assert.match(styleSource,/\.main-area\s*\{[^}]*margin-inline-start:\s*258px;/);
+  assert.match(styleSource,/\.main-area\s*\{[^}]*margin-inline-start:\s*0;/);
+  assert.match(styleSource,/\.study-card-main\{[^}]*padding-inline-end:\s*22px;/);
+  assert.match(styleSource,/\.study-star\{[^}]*inset-inline-end:\s*12px;/);
+});
+
+test("mobile navigation and keyboard access keep explicit scroll and focus affordances",()=>{
+  assert.match(styleSource,/\.nav-list\s*\{[^}]*overflow-x:\s*auto;/);
+  assert.match(styleSource,/a:focus-visible, button:focus-visible\s*\{[^}]*outline:/);
+  assert.match(appSource,/className="skip-link" href="#main-content"/);
+  assert.match(appSource,/id="main-content"/);
+});
+
+test("preview document declares its current English language instead of falsely claiming Urdu RTL",()=>{
+  assert.match(htmlSource,/<html lang="en">/);
+});
