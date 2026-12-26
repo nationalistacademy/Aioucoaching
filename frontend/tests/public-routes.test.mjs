@@ -38,12 +38,11 @@ test("preview is excluded from indexing until a cutover review",()=>{
 });
 
 test("tool links preserve dedicated legacy destinations and use registered React routes",()=>{
-  assert.match(catalog,/id:"guess-paper"[^\\n]*href:"\\/study\\/guess-paper"/);
+  assert.ok(catalog.includes('id:"guess-paper",group:"papers",icon:"📄",name:"Guess Paper Generator",desc:"Build a revision paper with watermark and PDF export.",href:"/study/guess-paper"'));
   assert.ok(catalog.includes("export function getToolHref(item){return reactToolRoutes[item.id]||item.href}"));
   assert.ok(catalog.includes("export function getLibraryHref(item){return item.href}"));
   assert.doesNotMatch(catalog,/publishedToolPages/);
 });
-
 
 test("RTL layout preview toggles direction at the app shell without claiming Urdu translation",()=>{
   const source=read("../src/App.jsx");
