@@ -28,8 +28,14 @@ test("React-migrated tool cards use their registered React workspace routes",()=
 });
 
 test("legacy tool cards retain their own original destinations",()=>{
+  const migrated=new Set([
+    "quiz-generator","writer","report-builder","cover-page","cover-sheet",
+    "front-page","image-tools","pdf-tools","calculator","guess-paper",
+    "bs-bba","course-advisor","solved-builder","diagram","bulk","humanizer",
+    "matric-master"
+  ]);
   for(const item of tools){
-    if(!item.href.startsWith("/study/")) assert.equal(getToolHref(item),item.href,item.id);
+    if(!migrated.has(item.id)) assert.equal(getToolHref(item),item.href,item.id);
   }
 });
 
