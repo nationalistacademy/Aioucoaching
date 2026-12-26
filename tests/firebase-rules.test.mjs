@@ -124,6 +124,23 @@ async function main() {
   }, userA.token);
   check('user can create their own profile with allowed fields', createOwn.ok, `HTTP ${createOwn.status}`);
 
+  const createWrongEmail = await fsCreate('users', `wrong-email-${seed}`, {
+    displayName: { stringValue: 'Mismatch' },
+    email: { stringValue: 'other@example.com' },
+    createdAt: now,
+    updatedAt: now
+  }, userA.token);
+  check('user cannot create a profile with a different email than their token', !createWrongEmail.ok, `HTTP ${createWrongEmail.status}`);
+
+  const createPhoneOnEmailUser = await fsCreate('users', `phone-mismatch-${seed}`, {
+    displayName: { stringValue: 'Mismatch' },
+    email: { stringValue: userB.email },
+    phoneNumber: { stringValue: '+923001234567' },
+    createdAt: now,
+    updatedAt: now
+  }, userB.token);
+  check('email user cannot claim a phone number that is not in the token', !createPhoneOnEmailUser.ok, `HTTP ${createPhoneOnEmailUser.status}`);
+
   const readOwn = await fsGet(`users/${userA.uid}`, userA.token);
   check('user can read their own profile', readOwn.status === 200, `HTTP ${readOwn.status}`);
 

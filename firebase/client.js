@@ -51,8 +51,21 @@ const AUTH_ERRORS = {
   "user-disabled": "This account is disabled. Contact the site admin.",
   "too-many-requests": "Too many attempts. Wait a few minutes and try again.",
   "network-request-failed": "Network problem. Check your connection and try again.",
-  "operation-not-allowed": "Email/password sign-in is not enabled in the Firebase Console.",
-  "requires-recent-login": "Sign in again before you do this."
+  "operation-not-allowed": "This sign-in method is not enabled in the Firebase Console.",
+  "requires-recent-login": "Sign in again before you do this.",
+  "popup-closed-by-user": "Google sign-in was closed before it finished. Try again.",
+  "popup-blocked": "The browser blocked the Google sign-in popup. Allow popups for this site and try again.",
+  "cancelled-popup-request": "Only one sign-in popup can be open. Close it and try again.",
+  "account-exists-with-different-credential": "This email already uses another sign-in method. Sign in with that method first.",
+  "unauthorized-domain": "This website domain is not authorized in the Firebase Console. Add it under Authentication > Settings > Authorized domains.",
+  "invalid-phone-number": "Enter a valid phone number with country code, for example +923001234567.",
+  "missing-phone-number": "Enter your phone number.",
+  "invalid-verification-code": "The SMS code is not correct.",
+  "missing-verification-code": "Enter the SMS code.",
+  "code-expired": "This SMS code expired. Send a new code.",
+  "captcha-check-failed": "The reCAPTCHA check failed. Reload the page and try again.",
+  "quota-exceeded": "The SMS limit is reached. Wait and try again later.",
+  "credential-already-in-use": "This sign-in is already linked to another account."
 };
 export function friendlyAuthError(error) {
   const code = error && error.code ? String(error.code).replace(/^auth\//, "") : "";
@@ -122,6 +135,86 @@ export async function sendPasswordReset(email) {
   } catch (error) {
     throw friendlyAuthError(error);
   }
+}
+// Google and phone sign-in create the users/{uid} document when it is missing.
+// The Firestore rules allow only these fields, and they must match the token.
+async function ensureUserProfile(user) {
+  const s = await sdk();
+  const db = s.firestore.getFirestore(s.app);
+  const ref = s.firestore.doc(db, "users", user.uid);
+  let profileError = null;
+  try {
+    const snap = await s.firestore.getDoc(ref);
+    if (!snap.exists()) {
+      const data = {
+        displayName: user.displayName || "",
+        createdAt: s.firestore.serverTimestamp(),
+        updatedAt: s.firestore.serverTimestamp()
+      };
+      if (user.email) data.email = user.email;
+      if (user.phoneNumber) data.phoneNumber = user.phoneNumber;
+      if (user.photoURL) data.photoURL = user.photoURL;
+      await s.firestore.setDoc(ref, data);
+    }
+  } catch (error) {
+    profileError = error;
+  }
+  return { profileError };
+}
+export async function signInWithGoogle() {
+  const s = await sdk();
+  const provider = new s.authApi.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  let result;
+  try {
+    result = await s.authApi.signInWithPopup(s.auth, provider);
+  } catch (error) {
+    throw friendlyAuthError(error);
+  }
+  const { profileError } = await ensureUserProfile(result.user);
+  return { user: result.user, profileError };
+}
+let phoneVerifier = null;
+let phoneConfirmation = null;
+export function clearPhoneVerification() {
+  phoneConfirmation = null;
+  if (phoneVerifier) {
+    try { phoneVerifier.clear(); } catch (_) {}
+    phoneVerifier = null;
+  }
+}
+export async function sendPhoneVerificationCode(phoneNumber, recaptchaContainerId = "recaptcha-container") {
+  const s = await sdk();
+  const number = String(phoneNumber || "").trim();
+  if (!/^\+[1-9]\d{7,14}$/.test(number)) throw new Error(AUTH_ERRORS["invalid-phone-number"]);
+  const container = document.getElementById(recaptchaContainerId);
+  if (!container) throw new Error("The reCAPTCHA container was not found on the page.");
+  clearPhoneVerification();
+  try {
+    phoneVerifier = new s.authApi.RecaptchaVerifier(s.auth, container, { size: "invisible" });
+    phoneConfirmation = await s.authApi.signInWithPhoneNumber(s.auth, number, phoneVerifier);
+    return true;
+  } catch (error) {
+    clearPhoneVerification();
+    throw friendlyAuthError(error);
+  }
+}
+export async function confirmPhoneVerificationCode(code) {
+  const s = await sdk();
+  const value = String(code || "").trim();
+  if (!phoneConfirmation) throw new Error("Send the SMS code first.");
+  if (!/^\d{6}$/.test(value)) throw new Error("Enter the 6-digit SMS code.");
+  let result;
+  try {
+    result = await phoneConfirmation.confirm(value);
+  } catch (error) {
+    const name = error && error.code ? String(error.code).replace(/^auth\//, "") : "";
+    if (name === "code-expired" || name === "too-many-requests") clearPhoneVerification();
+    throw friendlyAuthError(error);
+  }
+  clearPhoneVerification();
+  const { profileError } = await ensureUserProfile(result.user);
+  return { user: result.user, profileError };
 }
 export async function readOwnProfile() {
   const s = await sdk(), user = s.auth.currentUser;

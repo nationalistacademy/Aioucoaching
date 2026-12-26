@@ -14,13 +14,16 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
+      // Email/password and Google profiles store email, phone profiles store
+      // phoneNumber. Each field must match the verified sign-in token.
       allow create: if isSelf(uid)
-        && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'phoneNumber', 'photoURL', 'createdAt', 'updatedAt'])
+        && request.resource.data.get('email', null) == request.auth.token.get('email', null)
+        && request.resource.data.get('phoneNumber', null) == request.auth.token.get('phone_number', null);
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['displayName', 'photoURL', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'createdAt', 'updatedAt']);
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'phoneNumber', 'photoURL', 'createdAt', 'updatedAt']);
       allow delete: if false;
 
       match /notifications/{notificationId} {

@@ -1,4 +1,17 @@
 {
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "AIOU Coaching",
+        "supportEmail": "faiezhafeez@gmail.com",
+        "authorizedRedirectUris": [
+          "https://aioucoaching.firebaseapp.com/__/auth/handler",
+          "http://localhost"
+        ]
+      }
+    }
+  },
   "functions": [
     {
       "source": "functions",
