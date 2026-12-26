@@ -37,7 +37,9 @@ test("preview is excluded from indexing until a cutover review",()=>{
   assert.match(pages,/r\.content="noindex,nofollow"/);
 });
 
-test("tool links use documented published URLs or the existing tools directory",()=>{
-  assert.match(catalog,/"guess-paper":"\/p\/aiou-guess-paper-generator\.html"/);
-  assert.match(catalog,/publishedToolPages\[item\.id\]\|\|"\/p\/tools\.html"/);
+test("tool links preserve dedicated legacy destinations and use registered React routes",()=>{
+  assert.match(catalog,/id:"guess-paper"[^\\n]*href:"\\/study\\/guess-paper"/);
+  assert.match(catalog,/export function getToolHref\\(item\\)\\{return reactToolRoutes\\[item\\.id\\]\\|\\|item\\.href\\}/);
+  assert.match(catalog,/export function getLibraryHref\\(item\\)\\{return item\\.href\\}/);
+  assert.doesNotMatch(catalog,/publishedToolPages/);
 });
