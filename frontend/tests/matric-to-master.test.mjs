@@ -5,13 +5,15 @@ import {calculateMarks,calculateGpa,buildStudyPlan,buildAssignmentPlan} from "..
 test("marks estimate validates bounds and calculates percentage bands",()=>{
   assert.deepEqual(calculateMarks("100","75"),{percentage:75,grade:"A"});
   assert.equal(calculateMarks("0","0"),null);
-  assert.equal(calculateMarks("100","101"),null);\n  assert.equal(calculateMarks("100",""),null);
+  assert.equal(calculateMarks("100","101"),null);
+  assert.equal(calculateMarks("100",""),null);
   assert.equal(calculateMarks("100","0").grade,"F");
 });
 test("weighted GPA uses credit hours and rejects invalid values",()=>{
   assert.equal(calculateGpa([{point:4,credit:3},{point:2,credit:1}]),3.5);
   assert.equal(calculateGpa([{point:4,credit:0}]),null);
-  assert.equal(calculateGpa([{point:4.1,credit:3}]),null);\n  assert.equal(calculateGpa([{point:"",credit:3}]),null);
+  assert.equal(calculateGpa([{point:4.1,credit:3}]),null);
+  assert.equal(calculateGpa([{point:"",credit:3}]),null);
   assert.equal(calculateGpa([]),null);
 });
 test("study plan creates bounded one-hour subject blocks",()=>{
