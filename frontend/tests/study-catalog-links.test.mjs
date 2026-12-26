@@ -80,6 +80,6 @@ test("StudyApp direct-entry view mapping includes every route rendered inside St
 
 test("standalone React workspaces keep their dedicated route components",()=>{
   const required=["/study/diagram","/study/bulk-downloader","/study/text-clarity","/study/matric-to-master","/study/bs-bba-guess-paper","/study/course-advisor"];
-  const explicitRoutes=[...appSource.matchAll(/<Route path="([^"]+)"\\s+element=/g)].map(match=>match[1]);
+  const explicitRoutes=[...appSource.matchAll(/<Route path="([^"]+)"\s+element=/g)].map(match=>match[1]);
   for(const route of required) assert.ok(explicitRoutes.includes(route), `Missing dedicated workspace route: ${route}`);
 });
