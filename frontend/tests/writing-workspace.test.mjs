@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync,existsSync} from "node:fs";
+const component=readFileSync(new URL("../src/WritingWorkspace.jsx",import.meta.url),"utf8");
+const css=readFileSync(new URL("../src/writing-workspace.css",import.meta.url),"utf8");
+const study=readFileSync(new URL("../src/StudyApp.jsx",import.meta.url),"utf8");
+const catalog=readFileSync(new URL("../src/data/studyCatalog.js",import.meta.url),"utf8");
+test("Assignment Writer is a local, student-authored outline and editor",()=>{for(const text of ["AssignmentWorkspace","Build my outline","Editable assignment draft","Download editable HTML","Copy draft text","Academic integrity"])assert.ok(component.includes(text));assert.doesNotMatch(component,/fetch\s*\(|dangerouslySetInnerHTML|innerHTML|createClient|localStorage|WORKER_URL|AUTH_TOKEN/);});
+test("Report Builder supports four evidence-led report structures and a review checklist",()=>{for(const text of ["capstone","internship","thesis","proposal","Research integrity","Submission readiness checklist","Verified references / sources","Print / Save PDF","Download Word (.docx)","Packer.toBlob"])assert.ok(component.includes(text));assert.ok(component.includes("Do not invent participants"));assert.doesNotMatch(component,/fetch\s*\(|dangerouslySetInnerHTML|innerHTML|createClient|WORKER_URL|AUTH_TOKEN/);});
+test("both tools are reachable from Study App navigation and catalogue cards",()=>{assert.ok(study.includes('view==="assignment"'));assert.ok(study.includes('view==="report"'));assert.ok(catalog.includes('id:"writer"'));assert.ok(catalog.includes('id:"report-builder"'));assert.ok(catalog.includes('"/study/assignment"'));assert.ok(catalog.includes('"/study/report"'));});
+test("writing workspace supports mobile, visible focus and reduced motion",()=>{assert.ok(css.includes("@media(max-width:620px)"));assert.ok(css.includes(":focus-visible"));assert.ok(css.includes("prefers-reduced-motion:reduce"));});
+test("legacy source files remain the rollback source of truth",()=>{assert.ok(existsSync(new URL("../../tools/assignment-writer.html",import.meta.url)));assert.ok(existsSync(new URL("../../tools/report-builder.html",import.meta.url)));});

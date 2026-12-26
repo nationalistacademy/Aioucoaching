@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const component=readFileSync(new URL("../src/SolvedAssignmentBuilder.jsx",import.meta.url),"utf8");
+const css=readFileSync(new URL("../src/solved-assignment.css",import.meta.url),"utf8");
+const app=readFileSync(new URL("../src/App.jsx",import.meta.url),"utf8");
+const study=readFileSync(new URL("../src/StudyApp.jsx",import.meta.url),"utf8");
+const catalog=readFileSync(new URL("../src/data/studyCatalog.js",import.meta.url),"utf8");
+test("Solved Assignment Builder supports two separate editable assignment workspaces",()=>{for(const value of ["Assignment {n}","[1,2].map","addQuestion","editQuestion","removeQuestion","References","Your answer"])assert.ok(component.includes(value));});
+test("export paths include editable HTML, Word and browser print",()=>{for(const value of ["text/html;charset=utf-8","Packer.toBlob","aiou-assignment-","window.print()"])assert.ok(component.includes(value));});
+test("student work remains local and is not submitted to a server or AI",()=>{assert.doesNotMatch(component,/fetch\s*\(|XMLHttpRequest|createClient|WORKER_URL|AUTH_TOKEN|localStorage|sessionStorage|dangerouslySetInnerHTML|innerHTML/);assert.ok(component.includes("No account, AI request, upload or server save"));});
+test("the React workspace is directly routable and discoverable in Study App",()=>{assert.ok(app.includes('/study/solved-assignment'));assert.ok(study.includes('"solved-assignment":"solved-assignment"'));assert.ok(study.includes('<SolvedAssignmentBuilder/>'));assert.ok(study.includes('"solved-assignment"'));assert.ok(catalog.includes('"solved-builder":"/study/solved-assignment"'));});
+test("responsive, focus-visible and print styles are scoped to this workspace",()=>{assert.ok(css.includes("@media(max-width:620px)"));assert.ok(css.includes(":focus-visible"));assert.ok(css.includes("@media print"));assert.ok(css.includes(".sab-react"));});
