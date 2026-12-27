@@ -72,6 +72,7 @@ body:has(#ap) #page-content{max-width:none!important}
 #ap .dr{position:fixed;top:0;right:0;bottom:0;width:350px;max-width:100%;background:#fff;z-index:60;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 30px rgba(0,0,0,.25);overflow:auto;padding:18px}
 #ap .dr.on{transform:none}#ap .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}#ap .ov.on{display:block}
 #ap .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ap .th button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:600 12px inherit;font-family:inherit;cursor:pointer}#ap .th button.on{border-color:var(--ac)}#ap .th i{display:block;height:18px;border-radius:6px;margin-bottom:5px}
+#ap .cth{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}#ap .cth p{margin:0 0 4px;font-size:12px;color:var(--mut)}#ap .cth label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:12px;font-weight:700}#ap .cth input[type="color"]{width:46px;height:30px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
 /* card */
 #ap .sc{max-width:430px;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 #ap .sc .h{background:linear-gradient(135deg,var(--top),var(--side));color:#fff;padding:14px 18px}#ap .sc .h b{letter-spacing:.06em}#ap .sc .h small{display:block;opacity:.8;font-family:"Noto Nastaliq Urdu",serif}
@@ -114,6 +115,13 @@ body:has(#ap) #page-content{max-width:none!important}
 #ap[data-t="crimson"]{--ac:#dc2626;--ac2:#7f1d1d;--side:#7f1d1d;--top:#7f1d1d}#ap[data-t="crimson"] .btn{background:#dc2626!important}#ap[data-t="crimson"] .btn:hover{background:#7f1d1d!important}#ap[data-t="crimson"] .top{background:#7f1d1d!important}#ap[data-t="crimson"] .side{background:#7f1d1d!important}
 #ap[data-t="violet"]{--ac:#7c3aed;--ac2:#4c1d95;--side:#4c1d95;--top:#4c1d95}#ap[data-t="violet"] .btn{background:#7c3aed!important}#ap[data-t="violet"] .btn:hover{background:#4c1d95!important}#ap[data-t="violet"] .top{background:#4c1d95!important}#ap[data-t="violet"] .side{background:#4c1d95!important}
 #ap[data-t="blush"]{--ac:#db2777;--ac2:#9d174d;--side:#9d174d;--top:#9d174d}#ap[data-t="blush"] .btn{background:#db2777!important}#ap[data-t="blush"] .btn:hover{background:#9d174d!important}#ap[data-t="blush"] .top{background:#9d174d!important}#ap[data-t="blush"] .side{background:#9d174d!important}
+#ap[data-t="smoky"]{--ac:#292531;--ac2:#17151c;--side:#17151c;--top:#17151c}#ap[data-t="smoky"] .btn{background:#292531!important}#ap[data-t="smoky"] .btn:hover{background:#17151c!important}#ap[data-t="smoky"] .top{background:#17151c!important}#ap[data-t="smoky"] .side{background:#17151c!important}
+#ap[data-t="mocha"]{--ac:#382a28;--ac2:#211b1a;--side:#211b1a;--top:#211b1a}#ap[data-t="mocha"] .btn{background:#382a28!important}#ap[data-t="mocha"] .btn:hover{background:#211b1a!important}#ap[data-t="mocha"] .top{background:#211b1a!important}#ap[data-t="mocha"] .side{background:#211b1a!important}
+#ap[data-t="forest"]{--ac:#344b3a;--ac2:#17251f;--side:#17251f;--top:#17251f}#ap[data-t="forest"] .btn{background:#344b3a!important}#ap[data-t="forest"] .btn:hover{background:#17251f!important}#ap[data-t="forest"] .top{background:#17251f!important}#ap[data-t="forest"] .side{background:#17251f!important}
+#ap[data-t="slate"]{--ac:#1e263b;--ac2:#111522;--side:#111522;--top:#111522}#ap[data-t="slate"] .btn{background:#1e263b!important}#ap[data-t="slate"] .btn:hover{background:#111522!important}#ap[data-t="slate"] .top{background:#111522!important}#ap[data-t="slate"] .side{background:#111522!important}
+#ap[data-t="burgundy"]{--ac:#421b29;--ac2:#1d1015;--side:#1d1015;--top:#1d1015}#ap[data-t="burgundy"] .btn{background:#421b29!important}#ap[data-t="burgundy"] .btn:hover{background:#1d1015!important}#ap[data-t="burgundy"] .top{background:#1d1015!important}#ap[data-t="burgundy"] .side{background:#1d1015!important}
+#ap[data-t="custom"] .kv{background:var(--soft,#f3f4f6)!important}
+#ap[data-t="custom"] .btn:not(.blue):not(.d):not(.g){color:var(--ac-ink,#fff)!important}#ap[data-t="custom"] .btn:not(.blue):not(.d):not(.g):hover{color:var(--dark-ink,#fff)!important}
 </style>
 
 <div id="ap" data-t="orange">
@@ -139,7 +147,7 @@ body:has(#ap) #page-content{max-width:none!important}
   var D = document, root = D.getElementById('ap'), sb = null, U = null, P = null, ST = null, page = 'dash';
   var NAV = [['dash', 'Dashboard', '\ud83c\udfe0'], ['profile', 'My Profile', '\ud83d\udc64'], ['courses', 'My Courses', '\ud83d\udcda'], ['card', 'My Student Card', '\ud83e\udeaa'], ['act', 'My Activities', '\u2705'], ['chat', 'Chat', '\ud83d\udcac'], ['notif', 'Notifications', '\ud83d\udd14'], ['set', 'Settings', '\u2699\ufe0f']];
   var ADM = [['admin', 'Admin Dashboard', '\ud83d\udee1\ufe0f'], ['search', 'Student Search', '\ud83d\udd0e']];
-  var THEMES = [['orange', 'Orangutan Orange', '#f67938'], ['gray', 'Colorate Gray', '#6b7280'], ['green', 'Patina Green', '#3a7d5c'], ['brown', 'Brown Boots', '#8b5a3c'], ['cyan', 'Cyan Blue', '#0891b2'], ['blue', 'AIOU Blue', '#1e3a8a'], ['teal', 'Teal Mint Luxury', 'linear-gradient(90deg,#0b3d3b 0% 16%,#115e59 16% 33%,#14b8a6 33% 50%,#5eead4 50% 66%,#cffafe 66% 83%,#f0fdfa 83% 100%)'], ['neutral', 'Modern Neutral Luxury', 'linear-gradient(90deg,#111827 0% 16%,#374151 16% 33%,#6b7280 33% 50%,#d1d5db 50% 66%,#e5e7eb 66% 83%,#f9fafb 83% 100%)'], ['nordic', 'Nordic Blue Luxury', 'linear-gradient(90deg,#0f172a 0% 16%,#1d4ed8 16% 33%,#3b82f6 33% 50%,#93c5fd 50% 66%,#dbeafe 66% 83%,#f8faff 83% 100%)'], ['crimson', 'Crimson Rose Luxury', 'linear-gradient(90deg,#7f1d1d 0% 16%,#dc2626 16% 33%,#f87171 33% 50%,#fca5a5 50% 66%,#fee2e2 66% 83%,#fff5f5 83% 100%)'], ['violet', 'Royal Violet Luxury', 'linear-gradient(90deg,#4c1d95 0% 16%,#7c3aed 16% 33%,#a78bfa 33% 50%,#c4b5fd 50% 66%,#ede9fe 66% 83%,#faf5ff 83% 100%)'], ['blush', 'Blush Pink Luxury', 'linear-gradient(90deg,#9d174d 0% 16%,#db2777 16% 33%,#f472b6 33% 50%,#fda4af 50% 66%,#fbcfe8 66% 83%,#fff1f6 83% 100%)']];
+  var THEMES = [['orange', 'Orangutan Orange', '#f67938'], ['gray', 'Colorate Gray', '#6b7280'], ['green', 'Patina Green', '#3a7d5c'], ['brown', 'Brown Boots', '#8b5a3c'], ['cyan', 'Cyan Blue', '#0891b2'], ['blue', 'AIOU Blue', '#1e3a8a'], ['teal', 'Teal Mint Luxury', 'linear-gradient(90deg,#0b3d3b 0% 16%,#115e59 16% 33%,#14b8a6 33% 50%,#5eead4 50% 66%,#cffafe 66% 83%,#f0fdfa 83% 100%)'], ['neutral', 'Modern Neutral Luxury', 'linear-gradient(90deg,#111827 0% 16%,#374151 16% 33%,#6b7280 33% 50%,#d1d5db 50% 66%,#e5e7eb 66% 83%,#f9fafb 83% 100%)'], ['nordic', 'Nordic Blue Luxury', 'linear-gradient(90deg,#0f172a 0% 16%,#1d4ed8 16% 33%,#3b82f6 33% 50%,#93c5fd 50% 66%,#dbeafe 66% 83%,#f8faff 83% 100%)'], ['crimson', 'Crimson Rose Luxury', 'linear-gradient(90deg,#7f1d1d 0% 16%,#dc2626 16% 33%,#f87171 33% 50%,#fca5a5 50% 66%,#fee2e2 66% 83%,#fff5f5 83% 100%)'], ['violet', 'Royal Violet Luxury', 'linear-gradient(90deg,#4c1d95 0% 16%,#7c3aed 16% 33%,#a78bfa 33% 50%,#c4b5fd 50% 66%,#ede9fe 66% 83%,#faf5ff 83% 100%)'], ['blush', 'Blush Pink Luxury', 'linear-gradient(90deg,#9d174d 0% 16%,#db2777 16% 33%,#f472b6 33% 50%,#fda4af 50% 66%,#fbcfe8 66% 83%,#fff1f6 83% 100%)'], ['smoky', 'Smoky Lavender Luxury', 'linear-gradient(90deg,#17151c 0% 16%,#292531 16% 33%,#45404f 33% 50%,#716879 50% 66%,#aaa2b3 66% 83%,#e2dde7 83% 100%)'], ['mocha', 'Warm Mocha Luxury', 'linear-gradient(90deg,#211b1a 0% 16%,#382a28 16% 33%,#60433d 33% 50%,#916b60 50% 66%,#c1a094 66% 83%,#e8d8ce 83% 100%)'], ['forest', 'Forest & Olive Luxury', 'linear-gradient(90deg,#17251f 0% 16%,#344b3a 16% 33%,#65745a 33% 50%,#a6a078 50% 66%,#d6c99a 66% 83%,#f1ebdd 83% 100%)'], ['slate', 'Midnight Slate Luxury', 'linear-gradient(90deg,#111522 0% 16%,#1e263b 16% 33%,#303d59 33% 50%,#536684 50% 66%,#98a9c4 66% 83%,#dce3ef 83% 100%)'], ['burgundy', 'Burgundy Rose Luxury', 'linear-gradient(90deg,#1d1015 0% 16%,#421b29 16% 33%,#702b40 33% 50%,#a64c61 50% 66%,#d28b96 66% 83%,#f1dde0 83% 100%)']];
   function $(id) { return D.getElementById(id); }
   function h(t, c, x) { var e = D.createElement(t); if (c) { e.className = c; } if (x !== undefined && x !== null) { e.textContent = x; } return e; }
   function ls(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -149,8 +157,33 @@ body:has(#ap) #page-content{max-width:none!important}
   function btn(t, c, f) { var b = h('button', 'btn ' + (c || ''), t); b.type = 'button'; if (f) { b.addEventListener('click', f); } return b; }
 
   /* ---------- theme ---------- */
-  var THEME_DB = { orange: 'Orangutan Orange', gray: 'Colorate Gray', green: 'Patina Green', brown: 'Brown Boots', cyan: 'Cyan Blue', blue: 'AIOU Blue', teal: 'Teal Mint Luxury', neutral: 'Modern Neutral Luxury', nordic: 'Nordic Blue Luxury', crimson: 'Crimson Rose Luxury', violet: 'Royal Violet Luxury', blush: 'Blush Pink Luxury' };
+  var THEME_DB = { orange: 'Orangutan Orange', gray: 'Colorate Gray', green: 'Patina Green', brown: 'Brown Boots', cyan: 'Cyan Blue', blue: 'AIOU Blue', teal: 'Teal Mint Luxury', neutral: 'Modern Neutral Luxury', nordic: 'Nordic Blue Luxury', crimson: 'Crimson Rose Luxury', violet: 'Royal Violet Luxury', blush: 'Blush Pink Luxury', smoky: 'Smoky Lavender Luxury', mocha: 'Warm Mocha Luxury', forest: 'Forest & Olive Luxury', slate: 'Midnight Slate Luxury', burgundy: 'Burgundy Rose Luxury', custom: 'Customized' };
+  var CUSTOM_KEY = 'ap_custom_theme', CUSTOM_DEFAULT = { ac: '#292531', dark: '#17151c', soft: '#e2dde7' };
+  function hexOr(v, d) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : d; }
+  function readCustom() {
+    var c = {}; try { c = JSON.parse(ls(CUSTOM_KEY) || 'null') || {}; } catch (e) {}
+    return { ac: hexOr(c.ac, CUSTOM_DEFAULT.ac), dark: hexOr(c.dark, CUSTOM_DEFAULT.dark), soft: hexOr(c.soft, CUSTOM_DEFAULT.soft) };
+  }
+  function writeCustom(c) { ls(CUSTOM_KEY, JSON.stringify(c)); }
+  function luminance(h) {
+    var r = parseInt(h.substr(1, 2), 16) / 255, g = parseInt(h.substr(3, 2), 16) / 255, b = parseInt(h.substr(5, 2), 16) / 255;
+    function ch(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+  }
+  function readable(h) { return luminance(h) > 0.2 ? '#111827' : '#ffffff'; }
+  var CUSTOM_VARS = ['--ac', '--ac2', '--side', '--top', '--jt-primary', '--jt-primary-hover', '--jt-header-bg', '--soft', '--bg', '--ac-ink', '--dark-ink'];
+  function paintCustom() {
+    var c = readCustom();
+    root.style.setProperty('--ac', c.ac); root.style.setProperty('--ac2', c.dark);
+    root.style.setProperty('--side', c.dark); root.style.setProperty('--top', c.dark);
+    root.style.setProperty('--jt-primary', c.ac); root.style.setProperty('--jt-primary-hover', c.dark);
+    root.style.setProperty('--jt-header-bg', c.dark); root.style.setProperty('--soft', c.soft); root.style.setProperty('--bg', c.soft);
+    root.style.setProperty('--ac-ink', readable(c.ac)); root.style.setProperty('--dark-ink', readable(c.dark));
+  }
   function setTheme(t, persist) {
+    if (t !== 'custom' && !THEME_DB[t]) { t = 'orange'; }
+    if (t === 'custom') { paintCustom(); }
+    else { CUSTOM_VARS.forEach(function (n) { root.style.removeProperty(n); }); }
     root.setAttribute('data-t', t); ls('ap_theme', t); if (window.aioPalette) window.aioPalette(t);
     if (persist && sb && U && THEME_DB[t]) {
       sb.from('profiles').update({ theme: THEME_DB[t], updated_at: new Date().toISOString() }).eq('id', U.id)
@@ -193,7 +226,8 @@ body:has(#ap) #page-content{max-width:none!important}
     Promise.all([pr, st]).then(function () {
       $('ap-boot').hidden = true; $('ap-login').hidden = true; $('ap-app').hidden = false; root.scrollTop = 0;
       $('ap-who').textContent = (P && P.full_name) || (ST && ST.full_name) || U.email || '';
-      if (P && P.theme) {
+      if (P && P.theme === 'Customized') { setTheme('custom', false); }
+      else if (P && P.theme) {
         for (var ti = 0; ti < THEMES.length; ti++) { if (THEMES[ti][1] === P.theme) { setTheme(THEMES[ti][0], false); break; } }
       }
       buildNav(); go('dash');
@@ -331,11 +365,26 @@ body:has(#ap) #page-content{max-width:none!important}
     if (open) {
       d.innerHTML = ''; var hd = h('div', 'row'); hd.style.marginTop = '0'; hd.appendChild(h('h3', '', 'Settings')); hd.appendChild(btn('\u2715', 'g', function () { drawer(false); })); d.appendChild(hd);
       d.appendChild(h('h3', '', 'Theme')); var th = h('div', 'th');
-      THEMES.forEach(function (t) { var b = h('button', root.getAttribute('data-t') === t[0] ? 'on' : ''), s = h('i'); s.style.background = t[2]; b.appendChild(s); b.appendChild(D.createTextNode(t[1])); b.type = 'button'; b.addEventListener('click', function () {
-          setTheme(t[0], true);
-          var bs = th.children; for (var i = 0; i < bs.length; i++) { bs[i].classList.remove('on'); } b.classList.add('on');
+      var cbox = h('div', 'cth'), cin = {}, cbtn = null;
+      function markTheme(t) { var bs = th.children; for (var i = 0; i < bs.length; i++) { bs[i].classList.toggle('on', bs[i].getAttribute('data-t') === t); } }
+      function customGrad(c) { return 'linear-gradient(90deg,' + c.dark + ' 0% 33%,' + c.ac + ' 33% 66%,' + c.soft + ' 66% 100%)'; }
+      function syncCustom() { var c = readCustom(); cin.ac.value = c.ac; cin.dark.value = c.dark; cin.soft.value = c.soft; cbtn.firstChild.style.background = customGrad(c); }
+      function useCustom(persist) { syncCustom(); cbox.hidden = false; setTheme('custom', persist); markTheme('custom'); }
+      THEMES.forEach(function (t) { var b = h('button', root.getAttribute('data-t') === t[0] ? 'on' : ''), s = h('i'); b.type = 'button'; b.setAttribute('data-t', t[0]); s.style.background = t[2]; b.appendChild(s); b.appendChild(D.createTextNode(t[1])); b.addEventListener('click', function () {
+          setTheme(t[0], true); cbox.hidden = true; markTheme(t[0]);
         }); th.appendChild(b); });
-      d.appendChild(th); d.appendChild(h('hr'));
+      cbtn = h('button', root.getAttribute('data-t') === 'custom' ? 'on' : ''); cbtn.type = 'button'; cbtn.setAttribute('data-t', 'custom');
+      cbtn.appendChild(h('i')); cbtn.appendChild(D.createTextNode('Customized'));
+      cbtn.addEventListener('click', function () { syncCustom(); useCustom(true); });
+      th.appendChild(cbtn); d.appendChild(th);
+      cbox.hidden = root.getAttribute('data-t') !== 'custom';
+      cbox.appendChild(h('p', '', 'Apni pasand ke colours chunein. Custom theme is device par save hoti hai.'));
+      [['ac', 'Accent colour'], ['dark', 'Dark colour'], ['soft', 'Soft background']].forEach(function (f) {
+        var l = h('label'), i = h('input'); l.appendChild(D.createTextNode(f[1])); i.type = 'color'; i.value = readCustom()[f[0]]; i.setAttribute('aria-label', f[1]); cin[f[0]] = i; l.appendChild(i); cbox.appendChild(l);
+        i.addEventListener('input', function () { var c = readCustom(); c[f[0]] = hexOr(i.value, c[f[0]]); writeCustom(c); useCustom(false); });
+        i.addEventListener('change', function () { useCustom(true); });
+      });
+      syncCustom(); d.appendChild(cbox); d.appendChild(h('hr'));
       d.appendChild(h('h3', '', 'Change Password')); var cp = field('Current Password', '', false, 'password'), np = field('New Password', '', false, 'password'), cf = field('Confirm New Password', '', false, 'password'), box = h('div');
       [cp, np, cf].forEach(function (x) { x.w.style.marginBottom = '8px'; box.appendChild(x.w); });
       var sv = btn('Update password', '', function () {
