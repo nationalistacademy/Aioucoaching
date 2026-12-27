@@ -37,11 +37,15 @@ if ($path === '/health') {
     exit;
 }
 
-if ($path !== '/') {
+$site = require dirname(__DIR__) . '/src/content.php';
+$pages = ['/' => ['home', 'AIOU Coaching'], '/programmes' => ['programmes', 'Programmes | AIOU Coaching'], '/contact' => ['contact', 'Contact | AIOU Coaching']];
+if (!isset($pages[$path])) {
     http_response_code(404);
 }
+[$view, $title] = $pages[$path] ?? ['missing', 'Page not found'];
 
-$title = 'AIOU Coaching — PHP Platform';
-$status = http_response_code() === 404 ? 'Page not found' : 'Local development foundation';
+function e(string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
 
-require dirname(__DIR__) . '/views/home.php';
+require dirname(__DIR__) . '/views/partials/header.php';
+require dirname(__DIR__) . "/views/$view.php";
+require dirname(__DIR__) . '/views/partials/footer.php';
