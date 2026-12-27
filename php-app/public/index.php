@@ -15,6 +15,10 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if (PHP_SAPI === 'cli-server' && str_starts_with($path, '/assets/') && is_file(__DIR__ . $path)) {
     return false;
 }
+$path = rtrim($path, '/');
+if ($path === '') {
+    $path = '/';
+}
 
 if ($path === '/health') {
     header('Content-Type: application/json; charset=utf-8');
@@ -38,11 +42,31 @@ if ($path === '/health') {
 }
 
 $site = require dirname(__DIR__) . '/src/content.php';
-$pages = ['/' => ['home', 'AIOU Coaching'], '/programmes' => ['programmes', 'Programmes | AIOU Coaching'], '/contact' => ['contact', 'Contact | AIOU Coaching']];
-if (!isset($pages[$path])) {
-    http_response_code(404);
+require dirname(__DIR__) . '/src/programmes.php';
+
+$view = null;
+$title = '';
+if (preg_match('#^/programmes/([a-z0-9-]+)/([0-9A-Za-z]+)/([a-z0-9-]+)$#', $path, $match)) {
+    $programme = find_programme($match[1], $match[2], $match[3]);
+    if ($programme !== null) {
+        $view = 'programme';
+        $title = $programme['name'] . ' (' . $programme['code'] . ') | ' . $programme['level'] . ' | AIOU Coaching';
+    }
+} elseif (preg_match('#^/programmes/([a-z0-9-]+)/([0-9A-Za-z]+)$#', $path, $match)) {
+    $hits = programmes_for($match[1], $match[2]);
+    if (count($hits) === 1) {
+        header('Location: ' . programme_url($hits[0]), true, 301);
+        exit;
+    }
 }
-[$view, $title] = $pages[$path] ?? ['missing', 'Page not found'];
+
+if ($view === null) {
+    $pages = ['/' => ['home', 'AIOU Coaching'], '/programmes' => ['programmes', 'Programmes | AIOU Coaching'], '/contact' => ['contact', 'Contact | AIOU Coaching']];
+    if (!isset($pages[$path])) {
+        http_response_code(404);
+    }
+    [$view, $title] = $pages[$path] ?? ['missing', 'Page not found'];
+}
 
 function e(string $v): string { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); }
 
