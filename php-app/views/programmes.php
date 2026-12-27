@@ -8,7 +8,7 @@ foreach ($levels as $level => $rows) {
 }
 ?>
 <h1>AIOU programmes</h1>
-<p>Autumn 2026 ki official list se. Eligibility, fee aur dakhla khula hai ya nahi, AIOU se confirm karein:
+<p>Autumn 2026 ki official list se. <strong>Checked on:</strong> <time datetime="2026-12-28">28 December 2026</time>. Eligibility, fee aur dakhla khula hai ya nahi, AIOU se confirm karein:
   <a href="https://aiou.edu.pk/sites/default/files/2026-07/Eligibility%20&amp;%20Fee%20Autumn%202026.pdf">official eligibility aur fee PDF</a>.</p>
 <div id="programmes" data-items="<?= e((string) json_encode($flat)) ?>">
   <?php foreach ($levels as $level => $rows): ?>

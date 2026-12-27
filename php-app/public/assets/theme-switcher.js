@@ -50,7 +50,7 @@
   apply(saved==='custom'||P[saved]?saved:'orange');
   function ui(){
     var wrap=document.createElement('div');
-    wrap.style.cssText='position:fixed;left:12px;bottom:12px;z-index:1030;font:12px system-ui;display:flex;flex-direction:column;align-items:flex-start;gap:6px';
+    wrap.className='theme-controls';
     var panel=document.createElement('div');
     panel.setAttribute('aria-label','Custom theme colours');
     panel.style.cssText='display:none;background:#fff;color:#222;border:1px solid #ccc;border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.15)';
@@ -90,7 +90,7 @@
       if(saved==='custom'){var c=readCustom();inputs.ac.value=c.ac;inputs.dark.value=c.dark;inputs.soft.value=c.soft;}
       apply(saved);
     };
-    wrap.appendChild(panel);wrap.appendChild(box);document.body.appendChild(wrap);
+    wrap.appendChild(panel);wrap.appendChild(box);(document.querySelector('.top')||document.body).appendChild(wrap);
   }
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ui):ui();
 })();

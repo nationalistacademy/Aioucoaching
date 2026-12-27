@@ -15,3 +15,4 @@ footer{color:#666;font-size:.85rem}
 nav{display:flex;gap:16px}
 .top nav a{font-weight:600}
 .top nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.theme-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:12px system-ui,sans-serif}
