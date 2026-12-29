@@ -1,0 +1,44 @@
+{
+  "name": "AIOU Coaching — Local LMS/CMS Staging",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": true
+    }
+  },
+  "privileged": true,
+  "init": true,
+  "forwardPorts": [
+    54321,
+    54322,
+    54323,
+    54324,
+    54421,
+    54422,
+    54423,
+    54424
+  ],
+  "portsAttributes": {
+    "54321": { "label": "LMS local Supabase API", "onAutoForward": "notify" },
+    "54322": { "label": "LMS local Postgres", "onAutoForward": "silent" },
+    "54323": { "label": "LMS local Studio", "onAutoForward": "openBrowser" },
+    "54324": { "label": "LMS local Inbucket", "onAutoForward": "silent" },
+    "54421": { "label": "CMS local Supabase API", "onAutoForward": "notify" },
+    "54422": { "label": "CMS local Postgres", "onAutoForward": "silent" },
+    "54423": { "label": "CMS local Studio", "onAutoForward": "openBrowser" },
+    "54424": { "label": "CMS local Inbucket", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "npx --yes supabase@latest --version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-docker",
+        "GitHub.vscode-pull-request-github"
+      ]
+    }
+  }
+}
