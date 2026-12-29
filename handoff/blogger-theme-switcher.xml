@@ -1,0 +1,69 @@
+<script>
+//<![CDATA[
+(() => {
+  if (window.__aiouTheme) return;
+  window.__aiouTheme = true;
+  // name, dark, accent, soft, paper
+  const T = {
+    default: ['Original Orange'],
+    teal: ['Teal Mint', '#0B3D3B', '#115E59', '#CFFAFE', '#F0FDFA'],
+    neutral: ['Modern Neutral', '#111827', '#374151', '#E5E7EB', '#F9FAFB'],
+    blue: ['Nordic Blue', '#0F172A', '#1D4ED8', '#DBEAFE', '#F8FAFF'],
+    crimson: ['Crimson Rose', '#7F1D1D', '#DC2626', '#FEE2E2', '#FFF5F5'],
+    violet: ['Royal Violet', '#4C1D95', '#7C3AED', '#EDE9FE', '#FAF5FF'],
+    lavender: ['Smoky Lavender', '#17151C', '#716879', '#E2DDE7', '#F7F5F9'],
+    mocha: ['Warm Mocha', '#211B1A', '#60433D', '#E8D8CE', '#FBF6F3'],
+    forest: ['Forest & Olive', '#17251F', '#344B3A', '#F1EBDD', '#FAF8F1'],
+    slate: ['Midnight Slate', '#111522', '#536684', '#DCE3EF', '#F5F7FB'],
+    burgundy: ['Burgundy Rose', '#1D1015', '#702B40', '#F1DDE0', '#FCF5F6']
+  };
+  const KEY = 'aiou-color-theme';
+  const style = document.createElement('style');
+  const apply = (id) => {
+    const t = T[id];
+    style.textContent = !t || id === 'default' ? '' :
+      `:root,body,.hm{--ac:${t[2]}!important;--accent:${t[2]}!important;--orange:${t[2]}!important;--brand:${t[2]}!important;--jt-primary:${t[2]}!important;--ag-p:${t[2]}!important}
+       :root:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode){--paper:${t[4]}!important;--soft:${t[3]}!important;background-color:${t[4]}}`;
+  };
+  const start = () => {
+    let saved = 'default';
+    try { saved = localStorage.getItem(KEY) || saved; } catch (e) {}
+    if (!T[saved]) saved = 'default';
+    document.head.appendChild(style);
+    apply(saved);
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99999;font:14px system-ui,sans-serif';
+    const panel = document.createElement('div');
+    panel.hidden = true;
+    panel.style.cssText = 'background:#fff;color:#111;border:1px solid #ddd;border-radius:14px;padding:8px;margin-bottom:8px;max-height:60vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.2)';
+    const btn = (label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'font:inherit;cursor:pointer;border:1px solid #ddd;border-radius:10px;background:#fff;color:#111;padding:9px 12px';
+      return b;
+    };
+    const items = Object.entries(T).map(([id, t]) => {
+      const b = btn(t[0]);
+      b.style.cssText += `;display:block;width:100%;text-align:left;margin:4px 0;border-left:14px solid ${t[2] || '#f67938'}`;
+      b.setAttribute('aria-pressed', String(id === saved));
+      b.onclick = () => {
+        apply(id);
+        try { localStorage.setItem(KEY, id); } catch (e) {}
+        items.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        b.style.fontWeight = '';
+        panel.hidden = true;
+      };
+      panel.appendChild(b);
+      return b;
+    });
+    const open = btn('🎨 Theme');
+    open.setAttribute('aria-expanded', 'false');
+    open.onclick = () => { panel.hidden = !panel.hidden; open.setAttribute('aria-expanded', String(!panel.hidden)); };
+    box.append(panel, open);
+    document.body.appendChild(box);
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+//]]>
+</script>

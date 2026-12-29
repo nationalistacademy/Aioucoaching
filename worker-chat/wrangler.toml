@@ -1,0 +1,17 @@
+name = "aiou-chat"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+[vars]
+ALLOWED_ORIGINS = "https://nationalistacademy.github.io,https://aioucoaching.blogspot.com"

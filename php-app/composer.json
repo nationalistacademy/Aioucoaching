@@ -1,0 +1,22 @@
+{
+  "name": "aiou-coaching/php-platform",
+  "description": "PHP foundation for the AIOU Coaching platform",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.3",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Aiou\\": "src/"
+    }
+  },
+  "scripts": {
+    "serve": "php -S 127.0.0.1:8080 -t public"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}
