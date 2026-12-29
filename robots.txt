@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Private or application-only areas are not public search landing pages.
+Disallow: /cms/
+Disallow: /lms/
+Disallow: /firebase/
+Disallow: /p/
+Disallow: /post/
+Disallow: /posts/
+Disallow: /theme/
+Disallow: /ui/
+Disallow: /offline.html
+
+Sitemap: https://nationalistacademy.github.io/Aioucoaching/sitemap.xml
