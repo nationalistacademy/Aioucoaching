@@ -58,3 +58,15 @@ test("invalid queue input is rejected", async t => {
   await assert.rejects(f.queue.enqueue({ ...job(), idempotencyKey: "" }), /idempotencyKey/);
   await assert.rejects(f.queue.enqueue({ ...job(), scheduledAt: "tomorrow" }), /scheduledAt/);
 });
+test("expired processing leases recover jobs after a worker restart", async t => {
+  const f = await fixture(t, { leaseMs: 1000 });
+  await f.queue.enqueue(job());
+  await f.queue.resume({ explicitlyAuthorized: true });
+  const [first] = await f.queue.claimDue({ publishingEnabled: true, brandIdentityVerified: true, accountConnected: true });
+  assert.equal(first.attempts, 1);
+  f.advance(1000);
+  const [recovered] = await f.queue.claimDue({ publishingEnabled: true, brandIdentityVerified: true, accountConnected: true });
+  assert.equal(recovered.id, first.id);
+  assert.equal(recovered.attempts, 2);
+  assert.equal(recovered.status, "processing");
+});
