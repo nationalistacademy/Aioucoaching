@@ -50,4 +50,4 @@
 
 ## Change log
 - 2026-12-31: Added the first provider-neutral safety foundation and recorded the Metricool brand-identity blocker. Initial local test evidence: 17 passed, 0 failed.
-- 2026-12-31: Added persistent queue core, bounded retry controls, manual retry, cancellation and emergency pause. New queue tests: 6 passed, 0 failed. No Metricool adapter, account changes, live publishing, scheduling, merge or deployment performed.
+- 2026-12-31: Added persistent queue core, bounded retry controls, manual retry, cancellation and emergency pause. New queue tests: 7 passed, 0 failed. No Metricool adapter, account changes, live publishing, scheduling, merge or deployment performed.
