@@ -39,3 +39,12 @@ Run without installing dependencies:
 node --test tests/social-media-autopilot/*.test.js
 ```
 The tests use Node.js built-in test runner and do not call external services.
+
+## Supabase shared queue adapter (implementation in progress)
+- `SupabaseSocialQueue` calls server-side RPCs; it does not use the JSON file adapter.
+- Claim safety gates live in PostgreSQL, not in caller-supplied booleans.
+- Completion/failure calls require the lease token returned by the claim operation, preventing stale workers from completing a job reclaimed by another worker.
+- The SQL design and rollback-only staging test are currently review proposals under `docs/proposals/`; they are not migrations and have not been applied.
+- The connected Supabase tool currently denies access to the intended LMS project, so schema inventory, migration-history verification and staging execution are not yet possible.
+- The Supabase CLI is not available in this working environment. Generate the eventual migration with `supabase migration new social_autopilot_queue` in the checked-out repository, then review the SQL proposal before any staging application.
+- No production database, project branch, Edge Function, credential or live social account was changed.
