@@ -7,7 +7,8 @@ test("accepts a reviewed original evergreen draft", () => assert.equal(evaluateC
 test("blocks unverified factual claims and personal data", () => {
   assert.equal(evaluateContentDraft({ ...validDraft, requiresFactualVerification: true }).approvedForReview, false);
   assert.equal(evaluateContentDraft({ ...validDraft, containsPersonalData: true }).approvedForReview, false);
-  assert.equal(evaluateContentDraft(({ containsPersonalData, ...draft }) => draft)(validDraft).approvedForReview, false);
+  const { containsPersonalData, ...unchecked } = validDraft;
+  assert.equal(evaluateContentDraft(unchecked).approvedForReview, false);
 });
 test("blocks unsupported platforms and missing human approval", () => {
   assert.equal(evaluateContentDraft({ ...validDraft, platform: "youtube" }).approvedForReview, false);
