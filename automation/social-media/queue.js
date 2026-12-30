@@ -34,7 +34,7 @@ class FileQueueStore {
     await fs.mkdir(path.dirname(this.filePath), { recursive: true });
     const tempPath = `${this.filePath}.${process.pid}.${crypto.randomUUID()}.tmp`;
     try {
-      await fs.writeFile(tempPath, `${JSON.stringify(state, null, 2)}\\n`, { encoding: "utf8", mode: 0o600, flag: "wx" });
+      await fs.writeFile(tempPath, `${JSON.stringify(state, null, 2)}\n`, { encoding: "utf8", mode: 0o600, flag: "wx" });
       await fs.rename(tempPath, this.filePath);
     } catch (error) {
       await fs.rm(tempPath, { force: true }).catch(() => {});
