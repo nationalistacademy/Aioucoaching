@@ -23,7 +23,7 @@
 | Analytics normalization | Foundation added | Missing metrics remain null |
 | Weekly reports and recommendations | Pending | Requires real, authorized platform metrics |
 | WhatsApp ingestion | Pending / unavailable | Do not claim private group access |
-| Automated tests | Added | Node built-in test runner; CI workflow included |
+| Automated tests | 17/17 passed locally | Node built-in test runner; hosted GitHub Actions result not yet visible in commit checks |
 | YouTube | Paused | Excluded from current scope |
 
 ## Release gates
@@ -36,4 +36,4 @@
 - Do not merge or deploy this branch without owner review.
 
 ## Change log
-- 2026-12-31: Added the first provider-neutral safety foundation and recorded the Metricool brand-identity blocker. No publishing, scheduling, account changes, deployment or production operations performed.
+- 2026-12-31: Added the first provider-neutral safety foundation and recorded the Metricool brand-identity blocker. Local isolated Node test run: 17 passed, 0 failed. Vercel/Netlify checks shown on the draft PR are preview checks; no production deployment was performed. GitHub Actions test status is not yet confirmed. No publishing, scheduling or account changes performed.
