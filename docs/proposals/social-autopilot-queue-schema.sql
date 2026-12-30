@@ -52,7 +52,9 @@ create index if not exists social_autopilot_jobs_lease_idx
 
 alter table private.social_autopilot_control enable row level security;
 alter table private.social_autopilot_jobs enable row level security;
-revoke all on schema private from public, anon, authenticated;
+-- Do not revoke schema-level access from existing application roles: other LMS
+-- policies may already call private helper functions. Only this queue's tables
+-- remain inaccessible to public/anon/authenticated via table grants and RLS.
 grant usage on schema private to service_role;
 revoke all on table private.social_autopilot_control, private.social_autopilot_jobs
   from public, anon, authenticated;
