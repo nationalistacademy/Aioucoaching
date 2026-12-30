@@ -13,7 +13,7 @@ function evaluatePublishRequest(request, environment = {}) {
   if (request.verificationStatus !== "verified") errors.push("The content does not have verified source status.");
   if (request.containsPersonalData === true) errors.push("Personal or student-identifying data blocks publication.");
   if (typeof request.idempotencyKey !== "string" || !request.idempotencyKey.trim()) errors.push("A stable idempotency key is required.");
-  if (typeof request.publicationDate !== "string" || !/T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(request.publicationDate) || Number.isNaN(Date.parse(request.publicationDate))) errors.push("A valid publication date with timezone is required.");
+  if (typeof request.publicationDate !== "string" || !/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(request.publicationDate) || Number.isNaN(Date.parse(request.publicationDate))) errors.push("A valid publication date with timezone is required.");
   return { allowed: errors.length === 0, errors };
 }
 function createIdempotencyKey({ platform, contentId, publicationDate }) {
