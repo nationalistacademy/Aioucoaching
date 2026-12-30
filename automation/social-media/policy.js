@@ -19,7 +19,7 @@ function evaluateResearchItem(item, options = {}) {
   if (item.conflict === true) return { status: "needs_follow_up", publishable: false, reasons: ["Conflicting information requires human review."] };
   if (item.expiresOn && isIsoDate(item.expiresOn) && item.expiresOn < today) return { status: "rejected", publishable: false, reasons: ["The source item has expired."] };
   const sources = Array.isArray(item.sources) ? item.sources : [];
-  const officialSource = sources.find(source => source && isOfficialAIOUUrl(source.url) && isIsoDate(source.checkedAt) && source.checkedAt <= today);
+  const officialSource = sources.find(source => source && source.type === "official" && isOfficialAIOUUrl(source.url) && isIsoDate(source.checkedAt) && source.checkedAt <= today);
   if (!officialSource) return { status: "unverified", publishable: false, reasons: ["No current, dated official AIOU source was supplied; community messages are leads only."] };
   if (item.requiresFollowUp === true) return { status: "needs_follow_up", publishable: false, reasons: ["The item is marked for follow-up."] };
   return { status: "verified", publishable: true, reasons: [], verifiedSource: { url: officialSource.url, checkedAt: officialSource.checkedAt } };
