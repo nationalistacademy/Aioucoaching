@@ -52,3 +52,15 @@ test("invalid jobs and limits are rejected before calling Supabase", async () =>
   await assert.rejects(queue.claimDue({ limit: 1000 }), /limit/);
   assert.equal(client.calls.length, 0);
 });
+
+test("completion and failure operations require the fencing token returned by claim", async () => {
+  const client = fakeClient();
+  const queue = new SupabaseSocialQueue(client);
+  await assert.rejects(queue.markPublished("job-id"), /lease token/);
+  await assert.rejects(queue.markFailure("job-id", "timeout"), /lease token/);
+  await queue.markPublished("job-id", "claim-token");
+  assert.deepEqual(client.calls[0], {
+    name: "social_autopilot_mark_published",
+    args: { p_job_id: "job-id", p_lease_token: "claim-token" }
+  });
+});
