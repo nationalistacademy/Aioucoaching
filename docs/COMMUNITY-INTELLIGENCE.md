@@ -10,7 +10,7 @@
 | Resource | Link | Intended use | Publication rule |
 |---|---|---|---|
 | AIOU All Karachi HelpDesk WhatsApp Channel | https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a | Public announcements and student information research | May be included in public documentation. Verify claims against official AIOU sources. |
-| AIOU Karachi WhatsApp Group | Private invitation link supplied by project owner | Community questions and student feedback | Keep the invite private. Do not commit it to this public repository or publish it in posts. |
+| AIOU Karachi WhatsApp Group | https://chat.whatsapp.com/GEQArI23zboEZmO3ZmCVld?s=cl&p=a&iam=2 | Community questions and student feedback | Project owner explicitly approved storing this invitation in the repository. Treat it as a join link; share it only where intended and review/regenerate it if unwanted access becomes a concern. |
 
 ## 2. Social and distribution accounts currently identified
 
@@ -39,7 +39,7 @@ The following identifiers were previously confirmed in the connected Metricool b
 3. Label findings as **Verified**, **Unverified**, or **Needs follow-up** and record the official source URL plus the date checked.
 4. Never invent deadlines, links, programme details, fees, or announcements.
 5. Use simple Urdu / Roman Urdu and English where helpful. Keep student-facing language clear and accessible.
-6. Do not expose student personal data, phone numbers, private messages, or group invitation links in public posts or repository files.
+6. Do not expose student personal data, phone numbers, private messages, or group member information in public posts or repository files.
 7. Obtain appropriate approval before publishing sensitive, corrective, or potentially disputed information.
 8. Do not imply that Nationalist Academy – AIOU Coaching is affiliated with AIOU.
 
@@ -79,6 +79,6 @@ Suggested labels: `social`, `community-research`, `needs-verification`, `content
 
 ## 7. Maintenance
 
-Update this file whenever an account is newly connected, disconnected, renamed, or verified. Record only public handles and non-secret account identifiers. Never add passwords, API keys, access tokens, private invitation URLs, or personal student information.
+Update this file whenever an account is newly connected, disconnected, renamed, or verified. Record only public handles and non-secret account identifiers. Never add passwords, API keys, access tokens, or personal student information. The WhatsApp group invitation is included because the project owner explicitly requested it; treat it as a shareable access link, not a secret credential.
 
 **Last updated:** 2026-12-30
