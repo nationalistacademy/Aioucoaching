@@ -195,16 +195,32 @@
   if(!canManageCoachingBatches()){$('batchManageMessage').textContent='Admin, principal or coordinator access required.';return;}
   const start=$('batchManageStart').value,end=$('batchManageEnd').value;
   if(start>end){$('batchManageMessage').textContent='End date start date se pehle nahi ho sakti.';return;}
-  const submit=$('batchManageSubmit');submit.disabled=true;
-  const payload={session_id:$('batchManageSession').value,class_id:$('batchManageProgramme').value,section_id:$('batchManageSection').value,name:$('batchManageName').value.trim(),starts_on:start,ends_on:end,capacity:$('batchManageCapacity').value?Number($('batchManageCapacity').value):null,status:$('batchManageStatus').value};
-  let result;
-  if(coachingBatchEditingId){result=await client.from('academic_batches').update(payload).eq('id',coachingBatchEditingId);}
-  else{if(!accessContext?.person_id){submit.disabled=false;$('batchManageMessage').textContent='Staff identity verify nahi ho saki.';return;}result=await client.from('academic_batches').insert({...payload,created_by:accessContext.person_id});}
-  submit.disabled=false;
-  if(result.error){$('batchManageMessage').textContent='Save failed: '+result.error.message;return;}
-  $('batchManageMessage').textContent=coachingBatchEditingId?'Batch updated successfully.':'Coaching batch created successfully.';
-  resetCoachingBatchForm();
-  await loadCoachingBatches();
+  const submit=$('batchManageSubmit');
+  const message=$('batchManageMessage');
+  const sessionId=$('batchManageSession').value,programmeId=$('batchManageProgramme').value,sectionId=$('batchManageSection').value;
+  const name=$('batchManageName').value.trim(),capacityRaw=$('batchManageCapacity').value;
+  const capacity=capacityRaw===''?null:Number(capacityRaw);
+  if(!sessionId||!programmeId||!sectionId||name.length<2){message.textContent='Session, programme, study group aur valid batch name required hain.';return;}
+  if(capacity!==null&&(!Number.isSafeInteger(capacity)||capacity<1||capacity>999)){message.textContent='Capacity 1 se 999 ke darmiyan whole number honi chahiye.';$('batchManageCapacity').focus();return;}
+  const payload={session_id:sessionId,class_id:programmeId,section_id:sectionId,name,starts_on:start,ends_on:end,capacity,status:$('batchManageStatus').value};
+  submit.disabled=true;
+  try{
+   if(coachingBatchEditingId){
+    const {error}=await client.from('academic_batches').update(payload).eq('id',coachingBatchEditingId);
+    if(error)throw error;
+   }else{
+    if(!accessContext?.person_id)throw new Error('Staff identity verify nahi ho saki.');
+    const {error}=await client.from('academic_batches').insert({...payload,created_by:accessContext.person_id});
+    if(error)throw error;
+   }
+   message.textContent=coachingBatchEditingId?'Batch updated successfully.':'Coaching batch created successfully.';
+   resetCoachingBatchForm();
+   await loadCoachingBatches();
+  }catch(error){
+   message.textContent='Save failed: '+(error?.message||'Unknown error. Please retry.');
+  }finally{
+   submit.disabled=false;
+  }
  });
  $('batchManageCancel').addEventListener('click',resetCoachingBatchForm);
  $('batchManageRefresh').addEventListener('click',loadCoachingBatches);
