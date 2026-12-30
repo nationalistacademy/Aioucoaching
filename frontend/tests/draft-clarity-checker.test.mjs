@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+const read=path=>readFile(new URL(path,import.meta.url),"utf8");
+test("draft clarity checker performs local structure analysis without AI or network calls",async()=>{const source=await read("../src/DraftClarityChecker.jsx");assert.match(source,/function inspectDraft\(text\)/);assert.match(source,/wordCount:words\.length/);assert.match(source,/longSentences/);assert.match(source,/frequently repeated words|Frequently repeated words/i);assert.doesNotMatch(source,/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/);});
+test("draft clarity checker explicitly rejects detector-bypass and originality claims",async()=>{const source=await read("../src/DraftClarityChecker.jsx");assert.match(source,/does not rewrite your work, bypass AI-detection or plagiarism checks/);assert.match(source,/not a grade or originality verdict/);assert.match(source,/not uploaded, stored in an account or sent to an AI service/);});
+test("draft clarity checker has accessible labels and responsive reduced-motion styles",async()=>{const source=await read("../src/DraftClarityChecker.jsx"),css=await read("../src/draft-clarity-checker.css");assert.match(source,/htmlFor="clarity-draft"/);assert.match(source,/aria-labelledby="clarity-results-title"/);assert.match(css,/@media\(max-width:850px\)/);assert.match(css,/@media\(max-width:520px\)/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);});
