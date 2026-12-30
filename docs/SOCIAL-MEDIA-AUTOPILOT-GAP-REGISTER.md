@@ -51,3 +51,14 @@
 ## Change log
 - 2026-12-31: Added the first provider-neutral safety foundation and recorded the Metricool brand-identity blocker. Initial local test evidence: 17 passed, 0 failed.
 - 2026-12-31: Added persistent queue core, bounded retry controls, manual retry, cancellation and emergency pause. New queue tests: 7 passed, 0 failed. No Metricool adapter, account changes, live publishing, scheduling, merge or deployment performed.
+
+## Shared database queue checkpoint — 2026-12-31
+- Added a server-only Supabase RPC adapter at `automation/social-media/supabase-queue.js`.
+- Added adapter contract tests at `tests/social-media-autopilot/supabase-queue.test.js`.
+- Added a review-only PostgreSQL design at `docs/proposals/social-autopilot-queue-schema.sql`: private queue/control tables, default-paused control row, service-role-only RPCs, idempotency uniqueness, atomic `FOR UPDATE SKIP LOCKED` claims, five-minute leases, bounded retries and lease-token fencing.
+- Added a rollback-only staging dry-run proposal at `docs/proposals/social-autopilot-queue-staging-dry-run.sql`. It makes no provider calls and rolls back all fixture/gate changes.
+- Preserved existing `private` schema permissions; proposal deliberately does not revoke schema-level access from other application roles.
+- Blocker: Supabase connector returned a permission-denied error when reading the intended project `ktmeipbspavgvgecqzwg` (project metadata, tables and migration history). Therefore no schema compatibility claim or database verification is made.
+- Blocker: Supabase CLI is unavailable in this working environment. The SQL remains a proposal, not a generated migration and not applied to any database.
+- Staging dry-run and concurrent multi-session claim test remain pending until an authorized disposable Supabase branch is available.
+- Live publishing remains disabled. Metricool identity has not been verified; no production DB, deployment or live social account was changed.
