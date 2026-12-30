@@ -54,3 +54,7 @@ table.courses td.code{white-space:normal;font-size:.8rem;color:#666}
 table.courses td.title{padding:4px 0;font-weight:700}
 table.courses td.code::before,table.courses td.book::before{content:attr(data-label) ": ";color:#666;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 }
+.match{margin-top:8px;padding-left:8px;border-left:2px solid var(--ac,#c2500f);font-size:.8rem;font-weight:400;color:#555}
+.match strong{display:block;color:#171717;font-weight:700}
+.match-course{display:block}
+.match-more{display:block;color:#666}

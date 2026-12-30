@@ -6,8 +6,8 @@ $coursesByProgramme = [];
 foreach (courses_all() as $row) {
     $counts[$row['programme_code']] = ($counts[$row['programme_code']] ?? 0) + 1;
     $coursesByProgramme[$row['programme_code']][] = [
-        'code' => mb_strtolower($row['course_code'], 'UTF-8'),
-        'title' => mb_strtolower($row['title'], 'UTF-8'),
+        'code' => $row['course_code'],
+        'title' => $row['title'],
     ];
 }
 $byLevel = [];
@@ -22,23 +22,29 @@ if ($levelFilter !== '' && !isset($byLevel[$levelFilter])) {
 $needle = mb_strtolower($q, 'UTF-8');
 $selected = $levelFilter === '' ? $byLevel : [$levelFilter => $byLevel[$levelFilter]];
 $filtered = [];
+$matchedCourses = [];
 $matchCount = 0;
 foreach ($selected as $level => $items) {
-    $hits = $items;
-    if ($needle !== '') {
-        $hits = array_values(array_filter($items, static function (array $item) use ($needle, $coursesByProgramme): bool {
-            if (str_contains(mb_strtolower($item['name'], 'UTF-8'), $needle)
-                || str_contains(mb_strtolower($item['code'], 'UTF-8'), $needle)) {
-                return true;
-            }
+    $hits = [];
+    foreach ($items as $item) {
+        $programmeHit = $needle === ''
+            || str_contains(mb_strtolower($item['name'], 'UTF-8'), $needle)
+            || str_contains(mb_strtolower($item['code'], 'UTF-8'), $needle);
+        $courseHits = [];
+        if ($needle !== '') {
             foreach ($coursesByProgramme[$item['code']] ?? [] as $course) {
-                if (($course['code'] !== '' && str_contains($course['code'], $needle))
-                    || str_contains($course['title'], $needle)) {
-                    return true;
+                if (($course['code'] !== '' && str_contains(mb_strtolower($course['code'], 'UTF-8'), $needle))
+                    || str_contains(mb_strtolower($course['title'], 'UTF-8'), $needle)) {
+                    $courseHits[] = $course;
                 }
             }
-            return false;
-        }));
+        }
+        if ($programmeHit || $courseHits !== []) {
+            $hits[] = $item;
+            if ($courseHits !== []) {
+                $matchedCourses[$item['code']] = $courseHits;
+            }
+        }
     }
     if ($hits !== []) {
         $filtered[$level] = $hits;
@@ -88,7 +94,14 @@ $chip = static function (string $level) use ($q): string {
   <h2><?= e($level) ?></h2>
   <ul class="grid">
   <?php foreach ($items as $item): ?>
-    <li><a href="<?= e(programme_url($item) . '/courses') ?>"><?= e($item['code'] . ' · ' . $item['name']) ?></a><span class="count"><?= (int) $item['course_count'] ?> courses</span></li>
+    <li><a href="<?= e(programme_url($item) . '/courses') ?>"><?= e($item['code'] . ' · ' . $item['name']) ?></a><span class="count"><?= (int) $item['course_count'] ?> courses</span>
+    <?php if (isset($matchedCourses[$item['code']])): $mc = $matchedCourses[$item['code']]; $shown = array_slice($mc, 0, 4); ?>
+      <div class="match"><strong><?= count($shown) > 1 ? 'Matched courses:' : 'Matched course:' ?></strong>
+      <?php foreach ($shown as $course): ?><span class="match-course"><?= $course['code'] !== '' ? e($course['code']) . ' · ' : '' ?><?= e($course['title']) ?></span><?php endforeach ?>
+      <?php if (count($mc) > count($shown)): ?><span class="match-more">+<?= count($mc) - count($shown) ?> more</span><?php endif ?>
+      </div>
+    <?php endif ?>
+    </li>
   <?php endforeach ?>
   </ul>
 <?php endforeach ?>
