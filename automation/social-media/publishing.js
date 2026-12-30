@@ -11,7 +11,7 @@ function evaluatePublishRequest(request, environment = {}) {
   if (request.accountConnected !== true) errors.push("The target platform account is not confirmed as connected.");
   if (request.humanApproved !== true) errors.push("Human approval is required.");
   if (request.verificationStatus !== "verified") errors.push("The content does not have verified source status.");
-  if (request.containsPersonalData === true) errors.push("Personal or student-identifying data blocks publication.");
+  if (request.containsPersonalData !== false) errors.push("An explicit privacy check confirming no personal data is required.");
   if (typeof request.idempotencyKey !== "string" || !request.idempotencyKey.trim()) errors.push("A stable idempotency key is required.");
   if (typeof request.publicationDate !== "string" || !/T.*(?:Z|[+-]\d{2}:\d{2})$/.test(request.publicationDate) || Number.isNaN(Date.parse(request.publicationDate))) errors.push("A valid publication date with timezone is required.");
   return { allowed: errors.length === 0, errors };
