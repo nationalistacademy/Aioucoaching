@@ -40,15 +40,18 @@ class SupabaseSocialQueue {
     return this.call("social_autopilot_claim_due", { p_limit: limit });
   }
 
-  async markPublished(id) {
+  async markPublished(id, leaseToken) {
     if (typeof id !== "string" || !id.trim()) throw new TypeError("A job id is required.");
-    return this.call("social_autopilot_mark_published", { p_job_id: id });
+    if (typeof leaseToken !== "string" || !leaseToken.trim()) throw new TypeError("A claim lease token is required.");
+    return this.call("social_autopilot_mark_published", { p_job_id: id, p_lease_token: leaseToken });
   }
 
-  async markFailure(id, error) {
+  async markFailure(id, error, leaseToken) {
     if (typeof id !== "string" || !id.trim()) throw new TypeError("A job id is required.");
+    if (typeof leaseToken !== "string" || !leaseToken.trim()) throw new TypeError("A claim lease token is required.");
     return this.call("social_autopilot_mark_failure", {
       p_job_id: id,
+      p_lease_token: leaseToken,
       p_error: String(error && error.message ? error.message : error || "Unknown publishing error").slice(0, 1000)
     });
   }
