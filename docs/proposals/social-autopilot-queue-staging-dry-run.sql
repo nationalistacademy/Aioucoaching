@@ -14,20 +14,42 @@ set paused = false,
     updated_at = now()
 where singleton = true;
 
-select public.social_autopilot_enqueue(
-  'facebook',
-  'staging-dry-run-' || gen_random_uuid()::text,
-  now() - interval '1 minute',
-  '{"dry_run": true, "content_id": "fixture-only"}'::jsonb
-) as enqueued_job;
+do $$
+declare
+  v_enqueued jsonb;
+  v_job_id uuid;
+  v_claimed jsonb;
+  v_paused_count integer;
+begin
+  v_enqueued := public.social_autopilot_enqueue(
+    'facebook',
+    'staging-dry-run-' || gen_random_uuid()::text,
+    now() - interval '1 minute',
+    '{"dry_run": true, "content_id": "fixture-only"}'::jsonb
+  );
+  v_job_id := (v_enqueued -> 'job' ->> 'id')::uuid;
 
--- Two concurrent sessions running this claim should never receive the same job
--- while its five-minute lease is active (FOR UPDATE SKIP LOCKED).
-select * from public.social_autopilot_claim_due(10) as claimed_job;
+  select claimed into v_claimed
+  from public.social_autopilot_claim_due(10) as claimed
+  where claimed ->> 'id' = v_job_id::text;
 
--- Confirm the emergency stop prevents any further claims inside this transaction.
-select public.social_autopilot_emergency_pause('staging dry-run assertion');
-select count(*) as claims_while_paused
-from public.social_autopilot_claim_due(10);
+  if v_claimed is null then
+    raise exception 'Dry-run failed: due job was not claimed';
+  end if;
+
+  perform public.social_autopilot_emergency_pause('staging dry-run assertion');
+
+  select count(*) into v_paused_count
+  from public.social_autopilot_claim_due(10);
+
+  if v_paused_count <> 0 then
+    raise exception 'Dry-run failed: queue claimed jobs while paused';
+  end if;
+end;
+$$;
 
 rollback;
+
+-- Concurrency check (separate staging-only test):
+-- Run claim_due from two simultaneous database sessions against a batch of due
+-- fixtures. Assert no job id is returned to both sessions while the lease is valid.
