@@ -1,10 +1,17 @@
-(() => {
+(async () => {
+  // Set synchronously, before any await: this page's own script has run. The
+  // watchdog only catches a rejected/blocked script, not a slow SDK load.
+  window.AIOU_PAGE_READY = true;
+
   const $ = (id) => document.getElementById(id);
   const notice = $('notice');
   const loginForm = $('loginForm');
   const signupForm = $('signupForm');
   let supabaseClient;
   let redirecting = false;
+  // Suppresses the SIGNED_IN redirect while signUp() is still in flight, so a
+  // brand-new account lands on the academic-profile wizard, not the dashboard.
+  let signingUp = false;
 
   function showMessage(text, success = false) {
     notice.textContent = text;
@@ -77,23 +84,27 @@
     };
   });
 
-  if (!window.supabase?.createClient ||
-      !window.AIOU_SUPABASE_URL ||
-      !window.AIOU_SUPABASE_PUBLISHABLE_KEY) {
+  function disableForms() {
     showMessage('Login service load nahi ho saki. Page refresh karein; agar masla rahe to site administrator ko batayein.');
     loginForm.querySelector('button[type="submit"]').disabled = true;
     signupForm.querySelector('button[type="submit"]').disabled = true;
+  }
+
+  if (!window.AIOU_SUPABASE_URL ||
+      !window.AIOU_SUPABASE_PUBLISHABLE_KEY ||
+      !window.AIOU_SUPABASE_READY) {
+    disableForms();
     return;
   }
 
   try {
-    supabaseClient = window.supabase.createClient(
-      window.AIOU_SUPABASE_URL,
-      window.AIOU_SUPABASE_PUBLISHABLE_KEY,
-      { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } }
-    );
+    // One shared client, created by supabase-config.js (it owns the CDN fallback).
+    supabaseClient = await window.AIOU_SUPABASE_READY;
   } catch (error) {
-    showMessage(friendlyError(error));
+    supabaseClient = null;
+  }
+  if (!supabaseClient) {
+    disableForms();
     return;
   }
 
@@ -103,15 +114,22 @@
     window.location.replace(new URL('./dashboard.html', window.location.href).href);
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+  // Auto-redirect on a real sign-in (incl. email-confirmation callback) or an
+  // existing session on page load, but only after ensureProfile has run so the
+  // profile row exists before the dashboard loads.
+  supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && !redirecting && !signingUp) {
+      try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(session.user); } catch (e) { /* non-blocking */ }
       goToDashboard();
     }
   });
 
-  supabaseClient.auth.getSession().then(({ data, error }) => {
+  supabaseClient.auth.getSession().then(async ({ data, error }) => {
     if (error) showMessage(friendlyError(error));
-    else if (data?.session) goToDashboard();
+    else if (data?.session && !redirecting) {
+      try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.session.user); } catch (e) { /* non-blocking */ }
+      goToDashboard();
+    }
   }).catch((error) => showMessage(friendlyError(error)));
 
   loginForm.addEventListener('submit', async (event) => {
@@ -129,6 +147,9 @@
       if (error) throw error;
       if (data?.session) {
         showMessage('Sign in successful. Dashboard khul raha hai…', true);
+        if (!redirecting) {
+          try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
+        }
         goToDashboard();
       } else {
         showMessage('Sign in response mil gaya lekin session create nahi hui. Dobara koshish karein.');
@@ -162,6 +183,7 @@
       return;
     }
 
+    signingUp = true;
     setBusy(button, true, 'Create Account');
     try {
       const emailRedirectTo = new URL('./dashboard.html', window.location.href).href;
@@ -175,14 +197,21 @@
       });
       if (error) throw error;
       if (data?.session) {
-        showMessage('Account create ho gaya. Dashboard khul raha hai…', true);
-        goToDashboard();
+        showMessage('Account create ho gaya. Apni institution aur board confirm karein…', true);
+        if (!redirecting) {
+          try { await window.AIOU_STUDENT_ONBOARDING?.ensureProfile(data.user); } catch (e) { /* non-blocking */ }
+        }
+        if (!redirecting) {
+          redirecting = true;
+          window.location.replace(new URL('./onboarding.html', window.location.href).href);
+        }
       } else {
         showMessage('Account request submit ho gayi. Apne email inbox/Spam folder se confirmation link open karein, phir sign in karein.', true);
       }
     } catch (error) {
       showMessage(friendlyError(error));
     } finally {
+      signingUp = false;
       if (!redirecting) setBusy(button, false, 'Create Account');
     }
   });

@@ -1,0 +1,69 @@
+name: AIOU resource links
+
+# Read-only weekly check of the official AIOU pages the LMS links to.
+#
+# The LMS page itself cannot read aiou.edu.pk (no CORS headers), so the fetch
+# happens here, in Node. This workflow never writes, commits or opens a pull
+# request: it reports every link's state in the run summary and fails the run
+# when a page stops responding. lms/aiou-links-status.json is refreshed only by
+# a deliberate local run of `node automation/scripts/check-aiou-links.js --write`.
+on:
+  schedule:
+    - cron: '20 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check AIOU pages
+        id: check
+        continue-on-error: true
+        run: node automation/scripts/check-aiou-links.js --json > aiou-links-check.json
+
+      - name: Add the result to the run summary
+        if: always()
+        run: |
+          {
+            echo '### AIOU resource link check'
+            echo ''
+            node -e "
+              const fs = require('fs');
+              const file = 'aiou-links-check.json';
+              if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').trim()) {
+                console.log('The check did not produce a report.');
+                process.exit(0);
+              }
+              const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+              console.log(report.checked + ' link(s) checked: ' + (report.checked - report.broken - report.warned) +
+                ' OK, ' + report.warned + ' certificate warning(s), ' + report.broken + ' broken.');
+              console.log('');
+              console.log('| Link id | State | HTTP / note | Checked |');
+              console.log('|---|---|---|---|');
+              for (const [id, entry] of Object.entries(report.status.links)) {
+                console.log('| ' + id + ' | ' + entry.state + ' | ' + (entry.httpStatus || entry.note || '—') + ' | ' + entry.checkedAt + ' |');
+              }
+            "
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aiou-links-check
+          path: aiou-links-check.json
+          if-no-files-found: ignore
+
+      - name: Fail when a page is unreachable
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo 'One or more AIOU pages did not respond. See the summary table above.' >&2
+          exit 1

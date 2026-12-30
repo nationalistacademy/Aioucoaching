@@ -1446,6 +1446,32 @@ h1,h2,h3,h4,h5,h6,.entry-title,.item-title,.widget-title,.drawer-title,legend{fo
   .entry-text th,.entry-text td{min-width:0;padding:.5rem;overflow-wrap:break-word;hyphens:auto}
   .aio-toc li{font-size:14px}
 }
+/* ===== Theme colour picker (aio-clr) + accent bridge =====
+   A saved colour sets --aio-accent* on <html> before paint (head script),
+   and the rules below map the theme tokens onto it. With no saved colour the
+   html has no .accent-on class, so the skin colours stay exactly as they are. */
+.aio-clr{position:relative;display:flex;align-items:center}
+.aio-clr-pop{position:absolute;top:calc(100% + 10px);right:0;z-index:1200;width:min(252px,calc(100vw - 24px));padding:14px;border-radius:14px;background:var(--aio-surface,#fff);border:1px solid var(--aio-line,#e4e8ee);box-shadow:0 20px 44px -24px rgba(16,24,38,.55);color:var(--aio-ink,#202938);text-align:start}
+.aio-clr-pop[hidden]{display:none}
+.aio-clr-t{margin:0 0 10px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--aio-muted,#596579)}
+.aio-clr-sw{display:grid;grid-template-columns:repeat(4,26px);gap:9px;justify-content:space-between}
+.aio-clr-s{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent;background:var(--s);box-shadow:inset 0 0 0 2px var(--aio-surface,#fff);cursor:pointer;transition:transform .18s ease,border-color .18s ease}
+.aio-clr-s:hover{transform:scale(1.1)}
+.aio-clr-s[aria-pressed='true']{border-color:var(--aio-ink,#202938);transform:scale(1.08)}
+.aio-clr-c{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;font-size:.84rem;font-weight:700;cursor:pointer}
+.aio-clr-c input{width:44px;height:28px;padding:0;border:1px solid var(--aio-line,#e4e8ee);border-radius:7px;background:transparent;cursor:pointer}
+.aio-clr-r{width:100%;min-height:32px;margin-top:10px;padding:0 12px;border:1px solid var(--aio-line,#e4e8ee);border-radius:8px;font-size:.8rem;font-weight:700;color:inherit;background:transparent;cursor:pointer;transition:border-color .18s ease}
+.aio-clr-r:hover{border-color:var(--jt-primary,#f67938)}
+/* Narrow phones: pin the panel to the viewport so it never leaves the screen. */
+@media(max-width:420px){.aio-clr-pop{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:12px;right:12px;width:auto;max-height:calc(100dvh - 96px);overflow:auto}}
+html.accent-on{--jt-primary:var(--aio-accent);--jt-heading-hover:var(--aio-accent);--jt-btn-primary:var(--aio-accent-d,#b84b16);--jt-btn-primary-hover:var(--aio-accent-dd,#92390f);--aio-brand:var(--aio-accent);--aio-primary:var(--aio-accent-d,#b84b16);--aio-primary-strong:var(--aio-accent-dd,#92390f)}
+/* White text on a light accent (amber, orange, teal) misses AA, so every surface that
+   paints white text on the accent uses the darker shade instead. */
+html.accent-on #pagination li .current,html.accent-on #pagination li span,html.accent-on .blog-pager .current,html.accent-on .skip-link,html.accent-on .glass-about-link:hover,html.accent-on .jh-bd,html.accent-on .wp .wp-tab.on,html.accent-on .wp .wp-chip.on,html.accent-on .wp .wp-btn,html.accent-on #ap .btn{background:var(--aio-accent-d,#b84b16)!important;border-color:var(--aio-accent-d,#b84b16)!important;color:#fff!important}
+/* Fallback for browsers without color-mix(): keep the plain accent in dark mode. */
+html.accent-on.dark-mode{--jt-primary:var(--aio-accent);--jt-heading-hover:var(--aio-accent);--aio-brand:var(--aio-accent)}
+html.accent-on.dark-mode{--jt-primary:color-mix(in srgb,var(--aio-accent) 78%,#fff);--jt-heading-hover:color-mix(in srgb,var(--aio-accent) 78%,#fff);--jt-btn-primary:var(--aio-accent);--jt-btn-primary-hover:var(--aio-accent-d,#b84b16);--aio-brand:color-mix(in srgb,var(--aio-accent) 78%,#fff)}
+
 /* High-contrast mode: stronger hairlines. Must come after the tokens above. */
 @media(prefers-contrast:more){:root{--aio-line:#697586}.dark-mode{--aio-line:#9aa7b8}}
 @media(prefers-reduced-motion:reduce){.bg-archive,.bg-archive .item-thumbnail img{transition:none!important}}
@@ -1543,7 +1569,10 @@ width: 50%;
 <b:defaultmarkups>
 <b:defaultmarkup type='Common'>
 <b:includable id='JetAll-head-content'>
-<script>/*<![CDATA[*/function rmurl(e,t){var r=new RegExp(/\?m=0|&m=0|\?m=1|&m=1/g);return r.test(e)&&(e=e.replace(r,""),t&&window.history.replaceState({},document.title,e)),e}const currentUrl=rmurl(location.toString(),!0);null!==localStorage&&"dark"==localStorage.getItem("theme")&&(document.querySelector("html").className="dark-mode");/*]]>*/</script>
+<script>/*<![CDATA[*/function rmurl(e,t){var r=new RegExp(/\?m=0|&m=0|\?m=1|&m=1/g);return r.test(e)&&(e=e.replace(r,""),t&&window.history.replaceState({},document.title,e)),e}const currentUrl=rmurl(location.toString(),!0);
+try{(function(){var H=document.documentElement;if("dark"==localStorage.getItem("theme"))H.classList.add("dark-mode");
+var A=localStorage.getItem("aio-accent");
+if(A&&/^#[0-9a-f]{6}$/i.test(A)){var N=parseInt(A.slice(1),16),sh=function(f){return "#"+[(N>>16)&255,(N>>8)&255,N&255].map(function(v){return("0"+Math.max(0,Math.min(255,Math.round(v*f))).toString(16)).slice(-2)}).join("")};H.style.setProperty("--aio-accent",A);H.style.setProperty("--aio-accent-d",sh(.75));H.style.setProperty("--aio-accent-dd",sh(.62));H.classList.add("accent-on")}})()}catch(e){}/*]]>*/</script>
 <meta expr:content='&quot;text/html; charset=&quot; + data:blog.encoding' http-equiv='Content-Type'/>
 <meta content='width=device-width,initial-scale=1' name='viewport'/>
 
@@ -2898,6 +2927,38 @@ width: 50%;
         <button aria-label='Toggle Dark Mode' aria-pressed='false' class='p-2 jt-icon-center' id='dark-toggler' type='button'><svg aria-hidden='true' class='jt-icon'><use class='icon-light' xlink:href='#i-moon'/><use class='icon-dark' xlink:href='#i-sun'/></svg></button>
       </div>
       </b:if>
+      <b:if cond='data:title not contains &quot;#Colour&quot;'>
+      <div class='d-flex align-self-stretch align-items-center ps-1'>
+<!-- aio-clr:start -->
+        <div class='aio-clr'>
+          <button aria-controls='aioClrPop' aria-expanded='false' aria-label='Theme colour' class='p-2 jt-icon-center' id='aioClrBtn' type='button'><svg aria-hidden='true' class='jt-icon' style='fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round' viewbox='0 0 24 24'><path d='M12 4a8 8 0 1 0 0 16c1.1 0 1.7-.7 1.7-1.6 0-1 .7-1.7 1.9-1.7h1.2A3.2 3.2 0 0 0 20 13.5 8 8 0 0 0 12 4z'/><path d='M8.3 9.3h.01M11.7 7.5h.01M7.5 13.2h.01M11.2 11.3h.01'/></svg></button>
+          <div class='aio-clr-pop' hidden='hidden' id='aioClrPop'>
+            <p class='aio-clr-t' id='aioClrTitle'>Theme colour</p>
+            <div aria-labelledby='aioClrTitle' class='aio-clr-sw' role='group'>
+              <button aria-label='AIOU orange' aria-pressed='true' class='aio-clr-s' data-c='#f67938' style='--s:#f67938' type='button'/>
+              <button aria-label='Rose' aria-pressed='false' class='aio-clr-s' data-c='#e11d48' style='--s:#e11d48' type='button'/>
+              <button aria-label='Teal' aria-pressed='false' class='aio-clr-s' data-c='#0d9488' style='--s:#0d9488' type='button'/>
+              <button aria-label='Blue' aria-pressed='false' class='aio-clr-s' data-c='#2563eb' style='--s:#2563eb' type='button'/>
+              <button aria-label='Amber' aria-pressed='false' class='aio-clr-s' data-c='#d97706' style='--s:#d97706' type='button'/>
+              <button aria-label='Pink' aria-pressed='false' class='aio-clr-s' data-c='#db2777' style='--s:#db2777' type='button'/>
+              <button aria-label='Deep orange' aria-pressed='false' class='aio-clr-s' data-c='#ea580c' style='--s:#ea580c' type='button'/>
+              <button aria-label='Slate' aria-pressed='false' class='aio-clr-s' data-c='#475569' style='--s:#475569' type='button'/>
+              <button aria-label='Brown' aria-pressed='false' class='aio-clr-s' data-c='#78350f' style='--s:#78350f' type='button'/>
+              <button aria-label='Emerald' aria-pressed='false' class='aio-clr-s' data-c='#059669' style='--s:#059669' type='button'/>
+              <button aria-label='Indigo' aria-pressed='false' class='aio-clr-s' data-c='#4f46e5' style='--s:#4f46e5' type='button'/>
+              <button aria-label='Purple' aria-pressed='false' class='aio-clr-s' data-c='#7e22ce' style='--s:#7e22ce' type='button'/>
+              <button aria-label='Green' aria-pressed='false' class='aio-clr-s' data-c='#15803d' style='--s:#15803d' type='button'/>
+              <button aria-label='Sky' aria-pressed='false' class='aio-clr-s' data-c='#0284c7' style='--s:#0284c7' type='button'/>
+              <button aria-label='Magenta' aria-pressed='false' class='aio-clr-s' data-c='#be185d' style='--s:#be185d' type='button'/>
+              <button aria-label='Red' aria-pressed='false' class='aio-clr-s' data-c='#b91c1c' style='--s:#b91c1c' type='button'/>
+            </div>
+            <label class='aio-clr-c' for='aioClrIn'>Custom colour <input id='aioClrIn' type='color' value='#f67938'/></label>
+            <button class='aio-clr-r' id='aioClrReset' type='button'>Reset to default</button>
+          </div>
+        </div>
+<!-- aio-clr:end -->
+      </div>
+      </b:if>
       <b:if cond='data:title not contains &quot;#Search&quot;'>
       <div class='d-flex align-self-stretch align-items-center position-md-relative' id='search-header'>
         <input class='d-none' id='search-toggle' type='checkbox'/>
@@ -3842,8 +3903,12 @@ function jtCallback(){
 .logo-wrap a:hover img,a.navbar-brand:hover img{transform:scale(1.04)}
  
 /* round icon buttons */
-#dark-toggler,#search-toggler,#navbar-toggler{padding:0;font:inherit;color:inherit;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));cursor:pointer;transition:background-color .2s,color .2s,transform .2s}
-#dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover{background:var(--jt-primary,#f67938);color:#fff;transform:translateY(-1px)}
+#dark-toggler,#search-toggler,#navbar-toggler,#aioClrBtn{padding:0;font:inherit;color:inherit;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--glass-bg-soft,rgba(255,255,255,.4));border:1px solid var(--glass-border,rgba(255,255,255,.7));cursor:pointer;transition:background-color .2s,color .2s,transform .2s}
+#dark-toggler:hover,#search-toggler:hover,#navbar-toggler:hover,#aioClrBtn:hover{background:var(--jt-primary,#f67938);color:#fff;transform:translateY(-1px)}
+/* 320px screens: 36px buttons keep the row inside the viewport, even with a scrollbar. */
+@media(max-width:360px){#dark-toggler,#aioClrBtn,#search-toggler,#navbar-toggler{width:36px;height:36px}}
+/* Small phones: cap the logo so the header row (logo + icons + menu) fits 320px. */
+@media(max-width:420px){#header .logo-wrap img,#header .navbar-brand img{max-width:86px;max-height:34px}}
  
 /* menu icon + badge */
 .jh-mi{display:none;margin-right:8px;opacity:.85}
@@ -4047,6 +4112,65 @@ function jtCallback(){
     toggler.setAttribute('aria-pressed', isDark() ? 'true' : 'false');
     toggler.addEventListener('click', function () { setDark(!isDark()); });
   }
+
+  // Theme colour picker: 16 swatches, custom colour and reset. Saved in localStorage 'aio-accent'.
+  // The head script paints a saved colour before first paint, so there is no flash.
+  // Theme colour picker — start
+  (function () {
+    var def = '#f67938';
+    var btn = document.getElementById('aioClrBtn');
+    var pop = document.getElementById('aioClrPop');
+    if (!btn || !pop) return;
+    function shade(hex, f) {
+      var n = parseInt(hex.slice(1), 16);
+      return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+        return ('0' + Math.max(0, Math.min(255, Math.round(v * f))).toString(16)).slice(-2);
+      }).join('');
+    }
+    function saved() { try { return localStorage.getItem('aio-accent') || ''; } catch (e) { return ''; } }
+    function store(c) { try { c ? localStorage.setItem('aio-accent', c) : localStorage.removeItem('aio-accent'); } catch (e) {} }
+    function mark(c) {
+      c = (c || def).toLowerCase();
+      pop.querySelectorAll('.aio-clr-s').forEach(function (b) {
+        b.setAttribute('aria-pressed', (b.getAttribute('data-c') || '').toLowerCase() === c ? 'true' : 'false');
+      });
+      var i = document.getElementById('aioClrIn');
+      if (i) i.value = c;
+    }
+    function paint(c) {
+      root.style.setProperty('--aio-accent', c);
+      root.style.setProperty('--aio-accent-d', shade(c, .75));
+      root.style.setProperty('--aio-accent-dd', shade(c, .62));
+      root.classList.add('accent-on');
+      mark(c);
+    }
+    function close() { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    mark(saved() || def);
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = pop.hidden;
+      pop.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) mark(saved() || def);
+    });
+    pop.querySelectorAll('.aio-clr-s').forEach(function (b) {
+      b.addEventListener('click', function () { var c = b.getAttribute('data-c'); paint(c); store(c); });
+    });
+    var inp = document.getElementById('aioClrIn');
+    if (inp) inp.addEventListener('input', function () { paint(inp.value); store(inp.value); });
+    var reset = document.getElementById('aioClrReset');
+    if (reset) reset.addEventListener('click', function () {
+      root.classList.remove('accent-on');
+      root.style.removeProperty('--aio-accent');
+      root.style.removeProperty('--aio-accent-d');
+      root.style.removeProperty('--aio-accent-dd');
+      store('');
+      mark(def);
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.aio-clr')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  })();
+  // Theme colour picker — end
 
   // Reading progress bar
   var bar = document.createElement('div');

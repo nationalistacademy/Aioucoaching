@@ -1,0 +1,102 @@
+/* AIOU Coaching UI Kit — merged animation/components
+   Adapted from theme/ demos. Namespaced to avoid global collisions. */
+
+/* ---------- Loaders ---------- */
+.ui-loader-ring {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 6px solid transparent;
+  border-top: 6px solid #f67938; border-right: 6px solid #ff9b6a;
+  animation: uiRingSpin 1s linear infinite;
+  box-shadow: 0 0 16px rgba(246,121,56,.5), 0 0 32px rgba(255,155,106,.35);
+}
+@keyframes uiRingSpin { 100% { transform: rotate(360deg); } }
+
+.ui-loader-bars { display: flex; gap: 8px; align-items: flex-end; }
+.ui-loader-bars .bar {
+  width: 12px; height: 64px; border-radius: 12px;
+  background: linear-gradient(to top, #f67938, #ff9b6a);
+  animation: uiBars 1s infinite ease-in-out;
+}
+.ui-loader-bars .bar:nth-child(2){ animation-delay:.1s; }
+.ui-loader-bars .bar:nth-child(3){ animation-delay:.2s; }
+.ui-loader-bars .bar:nth-child(4){ animation-delay:.3s; }
+.ui-loader-bars .bar:nth-child(5){ animation-delay:.4s; }
+@keyframes uiBars { 0%,100%{ transform: scaleY(.3); } 50%{ transform: scaleY(1); } }
+
+.ui-loader-morph {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, #f67938, #ff9b6a);
+  animation: uiMorph 2s infinite ease-in-out;
+  box-shadow: 0 0 24px rgba(246,121,56,.45);
+}
+@keyframes uiMorph {
+  0%   { border-radius: 0%;   transform: rotate(0deg); }
+  25%  { border-radius: 50%;  transform: rotate(90deg); }
+  50%  { border-radius: 20%;  transform: rotate(180deg) scale(1.15); }
+  75%  { border-radius: 50% 10%; transform: rotate(270deg); }
+  100% { border-radius: 0%;   transform: rotate(360deg); }
+}
+
+.ui-loader-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 24px; color: #5f5f5f; font-size: 13px; font-weight: 600;
+}
+
+/* ---------- Cards ---------- */
+.ui-card {
+  position: relative; overflow: hidden;
+  border: 1px solid #e5e5e5; border-radius: 16px; background: #fff;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.ui-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(246,121,56,.12);
+  border-color: #f67938;
+}
+.ui-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(120deg, transparent 30%, rgba(246,121,56,.08) 50%, transparent 70%);
+  transform: translateX(-100%); transition: transform .6s ease;
+}
+.ui-card:hover::after { transform: translateX(100%); }
+
+/* ---------- Glass panels ---------- */
+.ui-glass {
+  background: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,241,232,.6));
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(246,121,56,.18); border-radius: 18px;
+}
+
+/* ---------- Buttons ---------- */
+.ui-btn {
+  position: relative; overflow: hidden;
+  border: 0; border-radius: 12px; padding: 11px 18px;
+  background: #f67938; color: #fff; font-weight: 800; cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ui-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(246,121,56,.35); }
+.ui-btn:active { transform: translateY(0); }
+.ui-btn .ui-btn-fill {
+  position: absolute; inset: 0; background: rgba(255,255,255,.18);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
+}
+.ui-btn:hover .ui-btn-fill { transform: scaleX(1); }
+
+/* ---------- Inline editable values ---------- */
+.editable-value {
+  cursor: pointer; border-bottom: 1px dashed rgba(246,121,56,.5);
+  padding: 0 2px; border-radius: 4px; transition: background .15s ease;
+}
+.editable-value:hover { background: #fff1e8; }
+.editable-value.is-saving { opacity: .6; pointer-events: none; }
+.inline-edit-input {
+  font: inherit; color: inherit; background: #fff; border: 1px solid #f67938;
+  border-radius: 8px; padding: 2px 8px; outline: none; min-width: 80px;
+}
+.inline-edit-input:focus { box-shadow: 0 0 0 3px rgba(246,121,56,.18); }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ui-loader-ring, .ui-loader-bars .bar, .ui-loader-morph,
+  .ui-card, .ui-btn { animation: none !important; transition: none !important; }
+}

@@ -4,7 +4,7 @@ The LMS is a static browser application backed by Supabase Auth and database pol
 
 ## 1. Supabase Auth configuration
 
-Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
+Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/ktmeipbspavgvgecqzwg/auth/url-configuration).
 
 1. Set **Site URL** to the exact public origin used by the deployed LMS.
 2. Add the exact callback destinations needed by the application:
@@ -21,7 +21,7 @@ Supabase only permits redirect destinations on its configured allow list. Read t
 Google and Facebook buttons require each provider to be enabled and configured in **Authentication → Sign In / Providers**. The Supabase callback URL for this project is:
 
 ```text
-https://tjfqkawhojobdartjoki.supabase.co/auth/v1/callback
+https://ktmeipbspavgvgecqzwg.supabase.co/auth/v1/callback
 ```
 
 Configure provider credentials in their provider consoles and Supabase dashboard. Never commit OAuth client secrets.
@@ -39,7 +39,7 @@ Configure provider credentials in their provider consoles and Supabase dashboard
 
 The last recorded security-advisor review reported no security warnings and one intentional informational item for the private answer-key table. Re-run the advisor after future schema or policy changes; do not assume that old results certify future changes.
 
-**Verify the project before running anything.** This guide names project `ktmeipbspavgvgecqzwg` (also the URL in `lms/supabase-config.js`), while the Phase 1 migration header records `tjfqkawhojobdartjoki` as the project it was applied to. Only one of these can be the live LMS database — confirm which project the deployed site actually points at before applying migrations, changing Auth URLs or running the security E2E suite.
+**Canonical LMS project (as of 2026-12-06):** `ktmeipbspavgvgecqzwg` (region eu-west-1). `lms/supabase-config.js` and `p/student-login.html` both point at it, and the Vercel preview is configured against it. The older project `tjfqkawhojobdartjoki` is legacy; do not apply LMS migrations or Auth URL changes to it. The Phase 1 migration (`20261126115928_phase1_profile_preferences_security_hardening.sql`) was originally applied to `tjfqkawhojobdartjoki`; an adapted version (profiles preference columns + profiles RLS only) was applied to `ktmeipbspavgvgecqzwg` on 2026-12-06, along with `20261205000000_create_student_subscriptions` (adapted to use `public.is_admin()`). The richer academic-record/student-portal tables (`academic_records`, `semesters`, `question_bank`, `study_plans`, `attendance_logs`, `assignment_submissions`) and the richer profile columns (`role`, `programme`, `phone_number`, `postal_address`, `guardian_*`, `nic_number`, `avatar_path`) are not present in `ktmeipbspavgvgecqzwg` yet — see `docs/AI-DECISIONS-AND-STATUS.md`.
 
 The college-management (ERP) blueprint in `docs/COLLEGE-MANAGEMENT-SYSTEM-ERP-BLUEPRINT.md` is a separate system. Do not add its tables, policies or migrations to the LMS project.
 
@@ -121,3 +121,40 @@ The suite checks cross-student row isolation, self-enrollment attempts, forged q
 - [ ] Real-account LMS security E2E workflow passes with dedicated fixtures.
 - [ ] RLS and security-advisor checks are rerun after policy/schema changes.
 - [ ] No secrets are present in browser code or Git history.
+
+## 8. Official AIOU links in the dashboard
+
+`lms/aiou-links.js` is the single registry of the official AIOU pages the LMS links to: the assignment question-paper hub, both assignment-paper groups, the assignment covering form, the two workshop pages, quiz information, the AIOU admission/enrollment portal, and AIOU's own LMS password reset. `lms/aiou-resources.js` renders them in the dashboard panel “Assignment papers, workshop & quiz links”.
+
+- The assignment-paper group is chosen from the student's confirmed `education_level`: SSC/HSSC/Arabic/NFE/French for Matric and Intermediate, Bachelor/ATTC/ADC/ADB/BS/BBA/B.Ed/Post Graduate for every level above them.
+- The workshop and quiz pages are marked “Aap ke liye” only for the `workshop-quiz-exam` pattern (BBA and above).
+- Every link opens on `aiou.edu.pk` / `amcr.aiou.edu.pk` in a new tab. Nothing is framed, mirrored or scraped: those hosts send no CORS headers and their framing policy blocks iframes on other sites, so a static page cannot read their content.
+- The availability badges read `lms/aiou-links-status.json`. `node automation/scripts/check-aiou-links.js --write` refreshes that file by fetching each page server-side; `.github/workflows/aiou-links.yml` runs the same fetch weekly as a **read-only** check, reports every link's state in the run summary and fails the run when a page stops responding. The workflow never writes, commits or opens a pull request, so the committed status file only changes through a deliberate `--write` run.
+- Because that file can age, the panel refuses to present old badges as current: once `checkedAt` is more than 21 days old (or missing) it shows a warning above the cards and marks the footer, instead of quietly implying the pages were just verified.
+- `node automation/scripts/check-aiou-links.js` without flags is the read-only check and exits 1 on a broken link. A certificate warning is recorded as `warn`, not treated as a dead page.
+
+## 9. Creating student accounts from an AIOU students list
+
+`automation/scripts/import-lms-students.js` creates Supabase Auth users and `profiles` rows from a roster (the AIOU “Students List” export saved as CSV). It uses the Admin API rather than the public sign-up endpoint because the project has email confirmation enabled and no SMTP sender: a self sign-up cannot confirm itself and reaches Supabase's hourly email rate limit within a few attempts.
+
+Required environment, added under **Settings → Project settings → Secrets** — never committed, never pasted into a command:
+
+- `SUPABASE_SERVICE_ROLE_KEY` — server-side only; it must never reach browser code.
+- `LMS_STUDENT_EMAIL_DOMAIN` — the domain students log in with. Supabase rejects an identity on a domain that does not exist (`email_address_invalid`), so this must be a real, deliverable domain.
+- `SUPABASE_URL` — optional; defaults to the canonical project.
+
+```bash
+node automation/scripts/import-lms-students.js --file artifacts/lms-students-roster.csv --dry-run
+node automation/scripts/import-lms-students.js --file artifacts/lms-students-roster.csv --limit 5
+node automation/scripts/import-lms-students.js --file artifacts/lms-students-roster.csv
+```
+
+Behaviour:
+
+- The roll number becomes `profiles.student_id` and the email local part; the course code and region are kept in `user_metadata`.
+- Mobile numbers and addresses in the export are ignored and never uploaded.
+- Re-running is idempotent: an email that already exists is skipped, and only its profile is refreshed.
+- Passwords are random per student and written to `artifacts/lms-student-credentials-<date>.csv` (git-ignored, mode 600) instead of being printed. Hand each row to its student, then delete the file.
+- Rosters and credentials belong in `artifacts/`, which is git-ignored because it holds student personal data.
+
+**Status:** the importer is committed. The roster was extracted from the three supplied sheets into `artifacts/lms-students-roster.csv` (100 + 100 + 100 rows, 297 unique once duplicates were removed), but `artifacts/` is git-ignored because it holds student personal data, so **the roster is not in the repository** — pass any exported CSV with the same columns to the importer. No live account has been created, because `SUPABASE_SERVICE_ROLE_KEY` and a real `LMS_STUDENT_EMAIL_DOMAIN` are not configured. Do not report accounts as created until a real run is visible.

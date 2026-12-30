@@ -3,7 +3,7 @@
 <html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale.language' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
 <head>
 <!--
-  AIOU Coaching - Blogger template (v1.2 Premium)
+  AIOU Coaching - Blogger template (v1.4 Motion)
   Original code: app-style layout (collapsible sidebar menu, sticky header,
   full-width top nav, promo bar, premium hero, stats dashboard, card grid,
   dark mode, live search, bookmarks, TOC, related posts, load-more,
@@ -11,6 +11,9 @@
   Keeps: SEO meta + schema, AdSense slots, cookie notice, Supabase bridge.
   v1.1: emoji replaced by inline SVG icons, smoother motion, tighter theme.
   v1.2: promo bar, full-width top nav, premium hero, stats dashboard.
+  v1.3: compact footer with social icons only, saved theme colour picker.
+  v1.4: motion layer (scroll reveal, hero carousel, hover polish), translate
+        panel, 16-colour palette grid, icon rows in the quick links card.
 -->
 <meta content='width=device-width,initial-scale=1' name='viewport'/>
 <meta expr:content='&quot;text/html; charset=&quot; + data:blog.encoding' http-equiv='Content-Type'/>
@@ -61,6 +64,9 @@
 <script>/*<![CDATA[*/
 (function(){try{var h=document.documentElement,t=localStorage.getItem('aio-theme');
 if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)){h.classList.add('dark');}
+var c=localStorage.getItem('aio-accent');
+if(c&&/^#[0-9a-f]{6}$/i.test(c)){var nc=parseInt(c.slice(1),16),q=function(v){return('0'+Math.max(0,Math.min(255,Math.round(v*.8))).toString(16)).slice(-2);};
+h.style.setProperty('--brand',c);h.style.setProperty('--brand-d','#'+q((nc>>16)&255)+q((nc>>8)&255)+q(nc&255));}
 if(localStorage.getItem('aio-nav')==='collapsed'&&window.innerWidth>900){h.classList.add('nav-collapsed');}
 if(localStorage.getItem('aio-promo')==='off'){h.classList.add('promo-off');}}catch(e){}})();
 /*]]>*/</script>
@@ -69,7 +75,7 @@ if(localStorage.getItem('aio-promo')==='off'){h.classList.add('promo-off');}}cat
 <b:skin><![CDATA[/*
 -----------------------------------------------
 AIOU Coaching Blogger Template
-Version: 1.2 Premium
+Version: 1.4 Motion
 -----------------------------------------------
 
 <Variable name="caPubAdsense" description="AdSense publisher ID (digits only)" type="string" value=""/>
@@ -130,6 +136,24 @@ html.dark .i-moon{display:block}
 html.scrolled .hdr{box-shadow:0 1px 0 var(--line),0 12px 24px -20px rgba(16,24,38,.55)}
 .ibtn{width:40px;height:40px;border-radius:10px;display:inline-grid;place-items:center;font-size:18px;border:1px solid transparent;flex:none;transition:background-color var(--ease),border-color var(--ease),color var(--ease)}
 .ibtn:hover{background:var(--bg);border-color:var(--line)}
+/* Theme colour picker */
+.clr{position:relative;display:flex}
+.clr-pop{position:absolute;top:calc(100% + 8px);right:0;width:min(252px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 44px -24px rgba(16,24,38,.65);padding:14px;z-index:1100}
+.clr-pop[hidden]{display:none}
+.clr-t{margin:0 0 10px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.clr-sw{display:grid;grid-template-columns:repeat(4,28px);gap:10px;justify-content:space-between}
+.clr-s{width:28px;height:28px;border-radius:50%;background:var(--s);border:2px solid transparent;box-shadow:inset 0 0 0 2px var(--surface);transition:transform var(--ease),border-color var(--ease)}
+.clr-s:hover{transform:scale(1.09)}
+.clr-s[aria-pressed='true']{border-color:var(--ink);transform:scale(1.06)}
+.clr-c{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;font-size:.86rem;font-weight:700;color:var(--ink);cursor:pointer}
+.clr-c input{width:46px;height:30px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.clr-r{width:100%;min-height:34px;margin-top:10px;border:1px solid var(--line);border-radius:9px;font-size:.82rem;font-weight:700;color:var(--ink);transition:border-color var(--ease)}
+.clr-r:hover{border-color:var(--brand)}
+.tr-l{display:grid;gap:2px;max-height:264px;overflow:auto}
+.tr-l a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);font-weight:600;font-size:.9rem;transition:background-color var(--ease),color var(--ease)}
+.tr-l a:hover{background:var(--bg);color:var(--brand-d);text-decoration:none}
+.tr-l a[aria-current='true']{background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.tr-n{margin:10px 0 0;font-size:.74rem;color:var(--muted)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:1.05rem;min-width:0}
 .brand:hover{text-decoration:none}
 .brand img{height:38px;width:auto;border-radius:8px}
@@ -176,9 +200,12 @@ html.promo-off .promo{display:none}
 .topnav{position:sticky;top:var(--hdr);z-index:900;height:var(--tabs);display:flex;align-items:stretch;background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .topnav::-webkit-scrollbar{display:none}
 .topnav ul{display:flex;align-items:center;gap:2px;width:max-content;margin:0 auto;padding:0 16px}
-.topnav a{display:flex;align-items:center;height:100%;padding:0 14px;border-bottom:2px solid transparent;color:var(--muted);font-size:.88rem;font-weight:700;white-space:nowrap;transition:color var(--ease),border-color var(--ease)}
+.topnav a{position:relative;display:flex;align-items:center;height:100%;padding:0 14px;color:var(--muted);font-size:.88rem;font-weight:700;white-space:nowrap;transition:color var(--ease)}
+.topnav a::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px;background:var(--brand);transform:scaleX(0);transition:transform var(--ease)}
 .topnav a:hover{color:var(--ink);text-decoration:none}
-.topnav a.on{color:var(--brand-d);border-bottom-color:var(--brand)}
+.topnav a:hover::after{transform:scaleX(.45)}
+.topnav a.on{color:var(--brand-d)}
+.topnav a.on::after{transform:scaleX(1)}
 
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;padding:20px 18px 40px;max-width:1280px;margin:0 auto}
 .wrap.nosb{grid-template-columns:minmax(0,1fr)}
@@ -196,16 +223,56 @@ html.promo-off .promo{display:none}
 .chips a{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.82rem;color:var(--ink);transition:border-color var(--ease),color var(--ease)}
 .chips a:hover{border-color:var(--brand);text-decoration:none}
 .ql{display:grid;gap:8px}
-.ql a{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;transition:transform var(--ease),border-color var(--ease),box-shadow var(--ease)}
-.ql a:hover{border-color:var(--brand);transform:translateY(-2px);text-decoration:none;box-shadow:var(--shadow)}
+.ql a{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--brand) 0%,transparent);transition:transform var(--ease),border-color var(--ease),box-shadow var(--ease),background-color var(--ease)}
+.ql a:hover{border-color:var(--brand);transform:translateY(-2px);text-decoration:none;background:color-mix(in srgb,var(--brand) 6%,var(--surface));box-shadow:inset 3px 0 0 var(--brand),var(--shadow)}
+.ql-i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand-d)}
+.ql-i .ic{width:18px;height:18px}
+html.dark .ql-i{color:color-mix(in srgb,var(--brand) 62%,#fff);background:color-mix(in srgb,var(--brand) 20%,transparent)}
+/* Premium Plus card (sidebar): dark card, one accent glow, white CTA button */
+.ppc{position:relative;isolation:isolate;overflow:hidden;border-radius:calc(var(--r) + 2px);padding:18px;margin-bottom:18px;color:#fff;background:radial-gradient(120% 130% at 0% 0%,#2a4673 0%,var(--navy) 60%,#0d1725 100%);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+.ppc::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(230px 170px at 92% 3%,color-mix(in srgb,var(--brand) 42%,transparent),transparent 72%)}
+.ppc-b{display:inline-flex;align-items:center;gap:6px;margin:0;padding:5px 11px;border:1px solid rgba(255,255,255,.26);border-radius:99px;background:rgba(255,255,255,.12);font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ppc-b::before{content:"\2726";color:var(--brand);font-size:.9em;line-height:1}
+.ppc-t{margin:10px 0 6px;font-size:1.16rem;font-weight:800;line-height:1.25;color:#fff;text-wrap:balance}
+.ppc-p{margin:0 0 14px;font-size:.88rem;line-height:1.5;color:rgba(255,255,255,.84)}
+.ppc-price{display:flex;align-items:baseline;gap:6px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.18)}
+.ppc-price b{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;color:var(--brand);font-variant-numeric:tabular-nums}
+.ppc-price span{font-size:.8rem;color:rgba(255,255,255,.72)}
+.ppc-l{display:grid;gap:9px;margin:0 0 16px;padding:0;list-style:none}
+.ppc-l li{display:flex;gap:9px;align-items:flex-start;font-size:.86rem;line-height:1.45;color:rgba(255,255,255,.92)}
+.ppc-l li::before{content:"\2713";flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:.12em;border-radius:50%;background:color-mix(in srgb,var(--brand) 26%,transparent);color:var(--brand);font-size:.64rem;font-weight:900;line-height:1}
+.ppc-cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:11px;background:#fff;color:var(--navy);font-weight:800;font-size:.92rem;box-shadow:0 6px 16px rgba(0,0,0,.28);transition:background-color var(--ease),transform var(--ease),box-shadow var(--ease)}
+.ppc-cta::after{content:"\2192";transition:transform var(--ease)}
+.ppc-cta:hover{background:#eef2f7;color:var(--navy);text-decoration:none;transform:translateY(-1px);box-shadow:0 9px 20px rgba(0,0,0,.32)}
+.ppc-cta:hover::after{transform:translateX(3px)}
+.ppc-cta:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.ppc-n{margin:10px 0 0;font-size:.72rem;color:rgba(255,255,255,.66);text-align:center}
+/* Wide card: homepage, below the post list */
+.ppc-wide{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;padding:24px;margin:0 0 18px;border-radius:calc(var(--r) + 4px)}
+.ppc-wide .ppc-t{font-size:clamp(1.3rem,2.6vw,1.72rem);margin:12px 0 8px}
+.ppc-wide .ppc-p{max-width:42ch;margin:0}
+.ppc-wide .ppc-price{margin:16px 0 0;padding-bottom:0;border-bottom:0}
+.ppc-wide .ppc-l{grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 16px}
+@media (max-width:860px){.ppc-wide{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}.ppc-wide .ppc-price{margin:14px 0 0}}
 /* Premium hero */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2a4673 0%,var(--navy) 55%,#0d1725 100%);color:#fff;border-radius:calc(var(--r) + 4px);padding:clamp(22px,4vw,38px);margin-bottom:18px}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px 240px at 88% 6%,rgba(246,121,56,.36),transparent 70%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(340px 240px at 88% 6%,color-mix(in srgb,var(--brand) 36%,transparent),transparent 70%)}
 .hero-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:5px 12px;border:1px solid rgba(255,255,255,.22);border-radius:99px;background:rgba(255,255,255,.12);font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.hero-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(246,121,56,.22)}
+.hero-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent)}
 .hero h2{font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0 0 8px;color:#fff;letter-spacing:-.03em;text-wrap:balance}
 .hero p{margin:0 0 18px;max-width:56ch;opacity:.92}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+/* Hero carousel (motion): slides share one grid cell, so the height stays steady */
+.hcar{display:grid}
+.hcar .hs{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .45s var(--ease),transform .45s var(--ease);transform:translateY(8px)}
+.hcar .hs.on{opacity:1;visibility:visible;transform:none}
+.hdots{display:flex;align-items:center;gap:7px;margin-top:18px}
+.hdot{width:20px;height:5px;border-radius:99px;background:rgba(255,255,255,.32);transition:width var(--ease),background-color var(--ease),transform var(--ease)}
+.hdot:hover{background:rgba(255,255,255,.62)}
+.hdot[aria-selected='true']{width:34px;background:#fff}
+@media(prefers-reduced-motion:no-preference){.hero::after{animation:heroGlow 9s ease-in-out infinite alternate}}
+@keyframes heroGlow{from{opacity:.6;transform:scale(1)}to{opacity:1;transform:scale(1.16)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:10px;background:var(--brand-d);color:#fff!important;font-weight:700;border:0;transition:background-color var(--ease),transform var(--ease),box-shadow var(--ease)}
 .btn:hover{background:var(--navy);text-decoration:none;transform:translateY(-1px);box-shadow:0 10px 22px -14px rgba(16,24,38,.8)}
 .btn.ghost{background:rgba(255,255,255,.14)}
@@ -215,11 +282,11 @@ html.promo-off .promo{display:none}
 .dash-t::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--brand)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;transition:border-color var(--ease),transform var(--ease)}
-.stat .ico{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:6px;border-radius:10px;background:rgba(246,121,56,.13);color:var(--brand-d);font-size:0}
+.stat .ico{display:inline-grid;place-items:center;width:34px;height:34px;margin-bottom:6px;border-radius:10px;background:color-mix(in srgb,var(--brand) 13%,transparent);color:var(--brand-d);font-size:0}
 .stat .ico .ic{width:18px;height:18px}
 .stat b{display:block;font-size:1.5rem;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
 .stat small{display:block;margin-top:2px;font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
-html.dark .stat .ico{color:#ffb184;background:rgba(246,121,56,.2)}
+html.dark .stat .ico{color:color-mix(in srgb,var(--brand) 62%,#fff);background:color-mix(in srgb,var(--brand) 20%,transparent)}
 
 /* Cards */
 .sec-title{font-size:1.15rem;font-weight:800;margin:0 0 14px;text-wrap:balance}
@@ -282,21 +349,19 @@ html.dark .stat .ico{color:#ffb184;background:rgba(246,121,56,.2)}
 .ad{min-height:120px;margin:18px 0;text-align:center;overflow:hidden;border-radius:10px;contain:layout;display:grid;place-items:center;border:1px dashed var(--line);background:var(--surface)}
 .ad::before{content:"Advertisement";display:block;font-size:11px;opacity:.6;letter-spacing:.02em}
 
-/* Footer */
+/* Footer: social icons only */
 .ftr{background:var(--navy);color:#dbe3ee;margin-top:20px}
-.ftr .in{max-width:1280px;margin:0 auto;padding:34px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px}
-.ftr .wt{color:#fff;border-color:var(--brand)}
-.ftr a{color:#dbe3ee}
-.ftr ul li{border:0;padding:4px 0}
-.ftr form{display:flex;gap:6px;margin-top:8px}
-.ftr input[type=email]{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font:inherit;transition:border-color var(--ease)}
-.ftr input[type=email]:focus{border-color:var(--brand)}
-.ftr .sub{background:#0b1422;text-align:center;padding:12px;font-size:.85rem}
-.soc{display:flex;flex-wrap:wrap;gap:8px}
-.soc a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(255,255,255,.28);border-radius:99px;font-size:.85rem;transition:background-color var(--ease),border-color var(--ease)}
-.soc a .ic{width:18px;height:18px}
+.ftr-in{max-width:1280px;margin:0 auto;padding:26px 18px;display:flex;justify-content:center}
+.soc{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.soc a{display:inline-grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.24);border-radius:50%;color:#dbe3ee;transition:background-color var(--ease),border-color var(--ease),color var(--ease),transform var(--ease)}
+.soc a .ic{width:20px;height:20px}
 .soc a .soc-ic{display:inline-grid;place-items:center}
-.soc a:hover{background:rgba(255,255,255,.1);border-color:var(--brand);text-decoration:none}
+.soc a:hover{background:var(--brand);border-color:var(--brand);color:#fff;text-decoration:none;transform:translateY(-2px)}
+.ftr .sub{background:#0b1422;text-align:center;padding:12px;font-size:.82rem}
+.ftr .sub p{margin:0}
+.ftr .sub a{color:#dbe3ee}
+.ftr .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:6px;font-size:.8rem;opacity:.82}
+.ftr .legal a:hover{color:#fff}
 
 /* Floating + mobile bar */
 #totop{position:fixed;right:16px;bottom:76px;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:none;place-items:center;z-index:900;box-shadow:var(--shadow);transition:transform var(--ease),opacity var(--ease)}
@@ -309,6 +374,16 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface)
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog li{padding:8px 0;border-bottom:1px solid var(--line)}
 dialog .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+
+/* Motion layer: only switched on by JS when the browser supports it */
+.motion .rv{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:var(--d,0ms)}
+.motion .rv.in{opacity:1;transform:none}
+.motion .nav li a .ico{transition:transform var(--ease)}
+.motion .nav li a:hover .ico{transform:translateY(-1px)}
+.motion .stat:hover{transform:translateY(-2px);border-color:var(--brand)}
+.motion .ibtn:active,.motion .btn:active{transform:scale(.97)}
+.motion .soc a:hover .ic{animation:socPop .35s var(--ease)}
+@keyframes socPop{50%{transform:translateY(-2px) scale(1.12)}}
 
 /* Responsive */
 @media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -332,17 +407,26 @@ dialog .row{display:flex;justify-content:space-between;align-items:center;margin
   .mbar .ic{width:22px;height:22px}
   .mbar a.on,.mbar button.on{color:var(--brand-d)}
   .ftr{padding-bottom:60px}
+  .ftr .sub{padding-inline:72px}
   #totop{bottom:70px}
 }
-@media(max-width:700px){#bmBtn,#themeBtn,#waBtn{display:none}.hdr{gap:8px;padding:0 10px}}
+@media(max-width:700px){#bmBtn,#themeBtn,#waBtn,#trBtn{display:none}.hdr{gap:8px;padding:0 10px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr}.pnav{grid-template-columns:1fr}.pb{font-size:16px}
+  .hero{padding:20px 18px}
+  .hero p{font-size:.94rem;margin-bottom:14px}
+  .hero-cta{gap:8px}
+  .hero-cta .btn{padding:0 14px;font-size:.9rem}
+  .hdots{margin-top:14px}
+  .ftr .sub{padding-inline:64px;font-size:.78rem}
+  .ftr .legal{gap:2px 10px}
   .promo-in{flex-wrap:nowrap;gap:8px;justify-content:flex-start;padding:7px 38px 7px 10px}
   .promo-t{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .promo-a{font-size:.8rem;white-space:nowrap}
   .promo-x{right:4px;width:26px;height:26px}
 }
 @media(hover:none){.card:hover,.ql a:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .motion .rv{opacity:1!important;transform:none!important}}
 @media print{.hdr,.nav,.topnav,.promo,.ftr,.mbar,.ad,#totop,.cookie{display:none!important}}
 /* Your custom CSS here */
 ]]></b:skin>
@@ -454,6 +538,8 @@ body#layout .section{margin:6px;border-radius:8px}
   <symbol id='i-yt' viewBox='0 0 24 24'><rect height='12' rx='3.5' width='18' x='3' y='6'/><path d='M10.8 9.4 15 12l-4.2 2.6z'/></symbol>
   <symbol id='i-tg' viewBox='0 0 24 24'><path d='M20.4 4.4 3.7 10.7l4.5 1.5 1.6 5.1 2.6-2.9 4.1 2.9z'/><path d='M8.2 12.2 20.4 4.4'/></symbol>
   <symbol id='i-x' viewBox='0 0 24 24'><path d='M5.2 4.8 18.8 19.2'/><path d='M18.8 4.8 5.2 19.2'/></symbol>
+  <symbol id='i-palette' viewBox='0 0 24 24'><path d='M12 4a8 8 0 1 0 0 16c1.1 0 1.7-.7 1.7-1.6 0-1 .7-1.7 1.9-1.7h1.2A3.2 3.2 0 0 0 20 13.5 8 8 0 0 0 12 4z'/><path d='M8.3 9.3h.01M11.7 7.5h.01M7.5 13.2h.01M11.2 11.3h.01'/></symbol>
+  <symbol id='i-tr' viewBox='0 0 24 24'><path d='M3.5 6.4h9.2M8.1 4.4v2M10.6 6.4c0 3.8-2.9 6.7-7.1 7.4'/><path d='M6 10.9c1.3 2.2 3.5 3.9 6.2 4.7'/><path d='M13.3 20.2 16.9 11l3.6 9.2'/><path d='M14.7 17.1h4.4'/></symbol>
 </svg>
 
 <!-- ============ HEADER ============ -->
@@ -479,8 +565,50 @@ body#layout .section{margin:6px;border-radius:8px}
     <input name='max-results' type='hidden' value='10'/>
     <div class='sres' id='sres'/>
   </form>
+  <div class='clr'>
+    <button aria-controls='trPop' aria-expanded='false' aria-label='Translate page' class='ibtn' id='trBtn' type='button'><svg aria-hidden='true' class='ic'><use href='#i-tr'/></svg></button>
+    <div class='clr-pop' hidden='hidden' id='trPop'>
+      <p class='clr-t' id='trTitle'>Translate this page</p>
+      <div aria-labelledby='trTitle' class='tr-l'>
+        <a data-lang='ur' href='#'>اردو &#8212; Urdu</a>
+        <a data-lang='en' href='#'>English</a>
+        <a data-lang='ar' href='#'>العربية &#8212; Arabic</a>
+        <a data-lang='sd' href='#'>سنڌي &#8212; Sindhi</a>
+        <a data-lang='pa' href='#'>ਪੰਜਾਬੀ &#8212; Punjabi</a>
+        <a data-lang='ps' href='#'>پښتو &#8212; Pashto</a>
+        <a data-lang='hi' href='#'>हिन्दी &#8212; Hindi</a>
+      </div>
+      <p class='tr-n'>Opens in Google Translate, in a new tab.</p>
+    </div>
+  </div>
   <button aria-label='Saved posts' class='ibtn' id='bmBtn' type='button'><svg aria-hidden='true' class='ic'><use href='#i-bookmark'/></svg></button>
   <a aria-label='WhatsApp channel' class='ibtn' href='https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a' id='waBtn' rel='noopener' target='_blank'><svg aria-hidden='true' class='ic'><use href='#i-wa'/></svg></a>
+  <div class='clr'>
+    <button aria-controls='clrPop' aria-expanded='false' aria-label='Theme colour' class='ibtn' id='clrBtn' type='button'><svg aria-hidden='true' class='ic'><use href='#i-palette'/></svg></button>
+    <div class='clr-pop' hidden='hidden' id='clrPop'>
+      <p class='clr-t' id='clrTitle'>Theme colour</p>
+      <div aria-labelledby='clrTitle' class='clr-sw' role='group'>
+        <button aria-label='AIOU orange' aria-pressed='true' class='clr-s' data-c='#f67938' style='--s:#f67938' type='button'></button>
+        <button aria-label='Rose' aria-pressed='false' class='clr-s' data-c='#e11d48' style='--s:#e11d48' type='button'></button>
+        <button aria-label='Teal' aria-pressed='false' class='clr-s' data-c='#0d9488' style='--s:#0d9488' type='button'></button>
+        <button aria-label='Blue' aria-pressed='false' class='clr-s' data-c='#2563eb' style='--s:#2563eb' type='button'></button>
+        <button aria-label='Amber' aria-pressed='false' class='clr-s' data-c='#d97706' style='--s:#d97706' type='button'></button>
+        <button aria-label='Pink' aria-pressed='false' class='clr-s' data-c='#db2777' style='--s:#db2777' type='button'></button>
+        <button aria-label='Deep orange' aria-pressed='false' class='clr-s' data-c='#ea580c' style='--s:#ea580c' type='button'></button>
+        <button aria-label='Slate' aria-pressed='false' class='clr-s' data-c='#475569' style='--s:#475569' type='button'></button>
+        <button aria-label='Brown' aria-pressed='false' class='clr-s' data-c='#78350f' style='--s:#78350f' type='button'></button>
+        <button aria-label='Emerald' aria-pressed='false' class='clr-s' data-c='#059669' style='--s:#059669' type='button'></button>
+        <button aria-label='Indigo' aria-pressed='false' class='clr-s' data-c='#4f46e5' style='--s:#4f46e5' type='button'></button>
+        <button aria-label='Purple' aria-pressed='false' class='clr-s' data-c='#7e22ce' style='--s:#7e22ce' type='button'></button>
+        <button aria-label='Green' aria-pressed='false' class='clr-s' data-c='#15803d' style='--s:#15803d' type='button'></button>
+        <button aria-label='Sky' aria-pressed='false' class='clr-s' data-c='#0284c7' style='--s:#0284c7' type='button'></button>
+        <button aria-label='Magenta' aria-pressed='false' class='clr-s' data-c='#be185d' style='--s:#be185d' type='button'></button>
+        <button aria-label='Red' aria-pressed='false' class='clr-s' data-c='#b91c1c' style='--s:#b91c1c' type='button'></button>
+      </div>
+      <label class='clr-c' for='clrIn'>Custom colour <input id='clrIn' type='color' value='#f67938'/></label>
+      <button class='clr-r' id='clrReset' type='button'>Reset to default</button>
+    </div>
+  </div>
   <button aria-label='Toggle dark mode' class='ibtn' id='themeBtn' type='button'><svg aria-hidden='true' class='ic i-sun'><use href='#i-sun'/></svg><svg aria-hidden='true' class='ic i-moon'><use href='#i-moon'/></svg></button>
 </header>
 
@@ -564,7 +692,7 @@ body#layout .section{margin:6px;border-radius:8px}
         <b:section class='before-blog' cond='data:view.isHomepage' id='before-blog' showaddelement='yes'>
           <b:widget id='HTML1' locked='false' title='Hero [bare]' type='HTML' visible='true'>
             <b:widget-settings>
-              <b:widget-setting name='content'><![CDATA[<section class="hero"><span class="hero-badge">AIOU study support</span><h2>AIOU Coaching</h2><p>Admission guidance, assignment help and exam preparation for Allama Iqbal Open University students. Independent service, not affiliated with AIOU.</p><div class="hero-cta"><a class="btn" href="/p/get-solved-assignments.html">Get solved assignments</a> <a class="btn ghost" href="/p/contact.html">Ask a question</a></div></section>]]></b:widget-setting>
+              <b:widget-setting name='content'><![CDATA[<section aria-label="Highlights" class="hero hcar"><div class="hs on"><span class="hero-badge">AIOU study support</span><h2>AIOU Coaching</h2><p>Admission guidance, assignment help and exam preparation for Allama Iqbal Open University students. Independent service, not affiliated with AIOU.</p><div class="hero-cta"><a class="btn" href="/p/get-solved-assignments.html">Get solved assignments</a> <a class="btn ghost" href="/p/contact.html">Ask a question</a></div></div><div class="hs"><span class="hero-badge">Spring 2026</span><h2>New assignment guides are ready</h2><p>See how to plan an answer, cite the unit and check your work before you upload. Written for AIOU students, in plain language.</p><div class="hero-cta"><a class="btn" href="/p/get-solved-assignments.html">See the guides</a> <a class="btn ghost" href="/p/faqs.html">Read the FAQs</a></div></div><div class="hs"><span class="hero-badge">Free tools</span><h2>Check your numbers before results day</h2><p>Use the free calculators to see your grade point average, your total marks and what you still need to pass.</p><div class="hero-cta"><a class="btn" href="/p/tools.html">Open the tools</a> <a class="btn ghost" href="/p/academic-calander.html">Academic calendar</a></div></div></section>]]></b:widget-setting>
             </b:widget-settings>
           </b:widget>
           <b:widget id='HTML2' locked='false' title='Stats [bare]' type='HTML' visible='true'>
@@ -697,6 +825,28 @@ body#layout .section{margin:6px;border-radius:8px}
             </b:widget-settings>
           </b:widget>
         </b:section>
+
+        <!-- Premium Plus card on the homepage only, below the post list. Same offer as the sidebar card. -->
+        <b:if cond='data:view.isHomepage'>
+          <aside aria-label='Premium Plus' class='ppc ppc-wide'>
+            <div>
+              <p class='ppc-b'>Premium Plus</p>
+              <h2 class='ppc-t'>Everything, in one plan</h2>
+              <p class='ppc-p'>For students who want the full library and a faster reply.</p>
+              <p class='ppc-price'><b>Rs &mdash;</b><span>/ month</span></p>
+            </div>
+            <div>
+              <ul class='ppc-l'>
+                <li>All solved assignment guides</li>
+                <li>Exam preparation notes for your courses</li>
+                <li>Priority reply to your questions</li>
+                <li>Early access to new tools</li>
+              </ul>
+              <a class='ppc-cta' href='/p/contact.html'>Ask about Premium Plus</a>
+              <p class='ppc-n'>Cancel any time.</p>
+            </div>
+          </aside>
+        </b:if>
       </main>
 
       <aside aria-label='Sidebar' id='sidebar'>
@@ -709,6 +859,25 @@ body#layout .section{margin:6px;border-radius:8px}
           <b:widget id='HTML6' locked='false' title='About AIOU Coaching' type='HTML' visible='true'>
             <b:widget-settings>
               <b:widget-setting name='content'><![CDATA[<p style="margin:0 0 10px"><strong>AIOU Coaching</strong> helps Allama Iqbal Open University students with admission guidance, assignment help and exam preparation. We are an independent service and <em>not affiliated with AIOU</em>.</p><a href="/p/about.html">Read more about us &rarr;</a>]]></b:widget-setting>
+            </b:widget-settings>
+          </b:widget>
+          <b:widget id='HTML11' locked='false' title='Premium Plus [bare]' type='HTML' visible='true'>
+            <b:widget-settings>
+              <b:widget-setting name='content'><![CDATA[<!-- EDIT BEFORE PUBLISH: price, feature list and the CTA link. Do not promise marks, results or admission. -->
+<div class="ppc">
+<p class="ppc-b">Premium Plus</p>
+<h2 class="ppc-t">Everything, in one plan</h2>
+<p class="ppc-p">For students who want the full library and a faster reply.</p>
+<p class="ppc-price"><b>Rs &mdash;</b><span>/ month</span></p>
+<ul class="ppc-l">
+<li>All solved assignment guides</li>
+<li>Exam preparation notes for your courses</li>
+<li>Priority reply to your questions</li>
+<li>Early access to new tools</li>
+</ul>
+<a class="ppc-cta" href="/p/contact.html">Ask about Premium Plus</a>
+<p class="ppc-n">Cancel any time.</p>
+</div>]]></b:widget-setting>
             </b:widget-settings>
           </b:widget>
           <b:widget id='PopularPosts1' locked='false' title='Popular Posts' type='PopularPosts' version='2' visible='true'>
@@ -750,45 +919,10 @@ body#layout .section{margin:6px;border-radius:8px}
       </aside>
     </div>
 
-    <!-- ============ FOOTER ============ -->
+    <!-- ============ FOOTER (social icons only) ============ -->
     <footer class='ftr'>
-      <div class='in'>
-        <b:section class='ftr-a' id='footer-a' maxwidgets='1' showaddelement='no'>
-          <b:widget id='HTML8' locked='false' title='AIOU Coaching [bare]' type='HTML' visible='true'>
-            <b:widget-settings>
-              <b:widget-setting name='content'><![CDATA[<h2 class="wt">AIOU Coaching</h2><p>Independent coaching for AIOU students. Not affiliated with Allama Iqbal Open University.</p>]]></b:widget-setting>
-            </b:widget-settings>
-          </b:widget>
-        </b:section>
-        <b:section class='ftr-b' id='footer-b' maxwidgets='1' showaddelement='no'>
-          <b:widget id='LinkList3' locked='false' title='Explore More' type='LinkList' version='2' visible='true'>
-            <b:widget-settings>
-              <b:widget-setting name='sorting'>NONE</b:widget-setting>
-              <b:widget-setting name='text-0'>Programmes</b:widget-setting>
-              <b:widget-setting name='link-0'>/p/programmes.html</b:widget-setting>
-              <b:widget-setting name='text-1'>How it Works</b:widget-setting>
-              <b:widget-setting name='link-1'>/p/how-it-works.html</b:widget-setting>
-              <b:widget-setting name='text-2'>FAQs</b:widget-setting>
-              <b:widget-setting name='link-2'>/p/faqs.html</b:widget-setting>
-              <b:widget-setting name='text-3'>Privacy Policy</b:widget-setting>
-              <b:widget-setting name='link-3'>/p/privacy.html</b:widget-setting>
-              <b:widget-setting name='text-4'>Disclaimer</b:widget-setting>
-              <b:widget-setting name='link-4'>/p/disclaimer.html</b:widget-setting>
-              <b:widget-setting name='text-5'>Terms &amp; Conditions</b:widget-setting>
-              <b:widget-setting name='link-5'>/p/terms.html</b:widget-setting>
-              <b:widget-setting name='text-6'>DMCA</b:widget-setting>
-              <b:widget-setting name='link-6'>/p/dmca.html</b:widget-setting>
-              <b:widget-setting name='text-7'>About Us</b:widget-setting>
-              <b:widget-setting name='link-7'>/p/about.html</b:widget-setting>
-            </b:widget-settings>
-            <b:includable id='main'>
-              <h2 class='wt'><data:title/></h2>
-              <ul><b:loop values='data:links' var='link'><li><a expr:href='data:link.target'><data:link.name/></a></li></b:loop></ul>
-            </b:includable>
-            <b:includable id='content'/>
-          </b:widget>
-        </b:section>
-        <b:section class='ftr-c' id='footer-c' maxwidgets='1' showaddelement='no'>
+      <div class='ftr-in'>
+        <b:section class='ftr-soc' id='footer-social' maxwidgets='1' showaddelement='no'>
           <b:widget id='LinkList4' locked='false' title='Follow Us' type='LinkList' version='2' visible='true'>
             <b:widget-settings>
               <b:widget-setting name='sorting'>NONE</b:widget-setting>
@@ -798,17 +932,10 @@ body#layout .section{margin:6px;border-radius:8px}
               <b:widget-setting name='link-1'>https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a</b:widget-setting>
             </b:widget-settings>
             <b:includable id='main'>
-              <h2 class='wt'><data:title/></h2>
-              <div class='soc'><b:loop values='data:links' var='link'><a expr:href='data:link.target' rel='noopener' target='_blank'><span aria-hidden='true' class='soc-ic'><svg class='ic'><use href='#i-chat'/></svg></span><span><data:link.name/></span></a></b:loop></div>
+              <h2 class='sr'><data:title/></h2>
+              <div class='soc'><b:loop values='data:links' var='link'><a expr:href='data:link.target' expr:title='data:link.name' rel='noopener' target='_blank'><span aria-hidden='true' class='soc-ic'><svg class='ic'><use href='#i-chat'/></svg></span><span class='sr'><data:link.name/></span></a></b:loop></div>
             </b:includable>
             <b:includable id='content'/>
-          </b:widget>
-        </b:section>
-        <b:section class='ftr-d' id='footer-d' maxwidgets='1' showaddelement='no'>
-          <b:widget id='HTML9' locked='false' title='Newsletter [bare]' type='HTML' visible='true'>
-            <b:widget-settings>
-              <b:widget-setting name='content'><![CDATA[<h2 class="wt">Newsletter</h2><p>Stay up to date with the latest news and relevant updates from us.</p><form action="https://api.follow.it/subscribe?pub=CQoJCcEXztieMrPUAQYKlNRPCjlhk9FW" method="post" target="_blank"><input type="email" name="email" placeholder="Email address" aria-label="Email address" required="required"/><button class="btn" type="submit">Join</button></form>]]></b:widget-setting>
-            </b:widget-settings>
           </b:widget>
         </b:section>
       </div>
@@ -816,7 +943,7 @@ body#layout .section{margin:6px;border-radius:8px}
         <b:section class='copy' id='copyright' maxwidgets='1' showaddelement='no'>
           <b:widget id='HTML10' locked='false' title='Copyright [bare]' type='HTML' visible='true'>
             <b:widget-settings>
-              <b:widget-setting name='content'><![CDATA[&copy; 2026 AIOU Coaching. All rights reserved.]]></b:widget-setting>
+              <b:widget-setting name='content'><![CDATA[<p>&copy; 2026 AIOU Coaching. All rights reserved.</p><p class="legal"><a href="/p/privacy.html">Privacy</a> <a href="/p/terms.html">Terms</a> <a href="/p/disclaimer.html">Disclaimer</a> <a href="/p/about.html">About</a> <a href="/p/contact.html">Contact</a></p>]]></b:widget-setting>
             </b:widget-settings>
           </b:widget>
         </b:section>
@@ -862,10 +989,113 @@ function applyTheme(dark){h.classList.toggle('dark',dark);set('aio-theme',dark?'
 function toggleTheme(){applyTheme(!h.classList.contains('dark'));}
 ['themeBtn','mTheme'].forEach(function(id){var b=$('#'+id);if(b)b.addEventListener('click',toggleTheme);});
 
+/* Theme colour picker */
+var ACC_DEF='#f67938';
+function shade(hex,f){
+  var n=parseInt(hex.slice(1),16);
+  var c=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){return ('0'+Math.max(0,Math.min(255,Math.round(v*f))).toString(16)).slice(-2);});
+  return '#'+c.join('');
+}
+function paintAccent(c){h.style.setProperty('--brand',c);h.style.setProperty('--brand-d',shade(c,.8));}
+function markAccent(c){
+  c=(c||ACC_DEF).toLowerCase();
+  $$('.clr-s').forEach(function(b){b.setAttribute('aria-pressed',(b.getAttribute('data-c')||'').toLowerCase()===c?'true':'false');});
+  var i=$('#clrIn');if(i)i.value=c;
+}
+function setAccent(c){paintAccent(c);set('aio-accent',c);markAccent(c);}
+var savedAcc=get('aio-accent','');
+if(savedAcc&&/^#[0-9a-f]{6}$/i.test(savedAcc))paintAccent(savedAcc);
+var clrBtn=$('#clrBtn'),clrPop=$('#clrPop');
+if(clrBtn&&clrPop){
+  markAccent(get('aio-accent',ACC_DEF));
+  clrBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=clrPop.hidden;
+    clrPop.hidden=!open;clrBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(open)markAccent(get('aio-accent',ACC_DEF));
+  });
+  $$('.clr-s',clrPop).forEach(function(b){b.addEventListener('click',function(){setAccent(b.getAttribute('data-c'));});});
+  var clrIn=$('#clrIn');
+  if(clrIn)clrIn.addEventListener('input',function(){setAccent(clrIn.value);});
+  var clrReset=$('#clrReset');
+  if(clrReset)clrReset.addEventListener('click',function(){
+    h.style.removeProperty('--brand');h.style.removeProperty('--brand-d');
+    try{localStorage.removeItem('aio-accent');}catch(e){}
+    markAccent(ACC_DEF);
+  });
+  d.addEventListener('click',function(e){if(!e.target.closest('.clr')){clrPop.hidden=true;clrBtn.setAttribute('aria-expanded','false');}});
+  d.addEventListener('keydown',function(e){if(e.key==='Escape'){clrPop.hidden=true;clrBtn.setAttribute('aria-expanded','false');}});
+}
+
+/* Translate panel: builds Google Translate links on open, no third-party script */
+var trBtn=$('#trBtn'),trPop=$('#trPop');
+if(trBtn&&trPop){
+  function closeTr(){trPop.hidden=true;trBtn.setAttribute('aria-expanded','false');}
+  trBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=trPop.hidden;
+    trPop.hidden=!open;trBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(!open)return;
+    var u=location.href;
+    $$('a[data-lang]',trPop).forEach(function(a){
+      a.href='https://translate.google.com/translate?sl=auto&tl='+a.getAttribute('data-lang')+'&u='+encodeURIComponent(u);
+      a.target='_blank';a.rel='noopener nofollow';
+    });
+  });
+  d.addEventListener('click',function(e){if(!e.target.closest('#trBtn,#trPop'))closeTr();});
+  d.addEventListener('keydown',function(e){if(e.key==='Escape')closeTr();});
+}
+
+/* Hero carousel: fade between slides, auto-play, pause on hover and focus */
+$$('.hcar').forEach(function(car){
+  var slides=$$('.hs',car);
+  if(slides.length<2)return;
+  var dots=el('div',{'class':'hdots',role:'tablist','aria-label':'Highlights'}),i=0,timer=null;
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n){
+    i=(n+slides.length)%slides.length;
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i);s.setAttribute('aria-hidden',k===i?'false':'true');});
+    $$('.hdot',dots).forEach(function(b,k){b.setAttribute('aria-selected',k===i?'true':'false');b.tabIndex=k===i?0:-1;});
+  }
+  slides.forEach(function(s,k){
+    var b=el('button',{type:'button','class':'hdot',role:'tab','aria-label':'Show highlight '+(k+1),'aria-selected':'false'});
+    b.addEventListener('click',function(){show(k);stop();});
+    dots.appendChild(b);
+  });
+  car.appendChild(dots);
+  function play(){if(calm||timer)return;timer=setInterval(function(){if(!d.hidden)show(i+1);},6500);}
+  function stop(){if(timer){clearInterval(timer);timer=null;}}
+  car.addEventListener('mouseenter',stop);car.addEventListener('mouseleave',play);
+  car.addEventListener('focusin',stop);car.addEventListener('focusout',play);
+  show(0);play();
+});
+
+/* Motion: reveal blocks as they enter the viewport */
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!calm&&'IntersectionObserver' in window){
+  h.classList.add('motion');
+  var rv=$$('.hero,.dash,.w,.art,.card,.nopic,.pager');
+  rv.forEach(function(e,n){e.classList.add('rv');e.style.setProperty('--d',(n%4)*70+'ms');});
+  var ro=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');ro.unobserve(en.target);}});
+  },{threshold:.1,rootMargin:'0px 0px -32px 0px'});
+  rv.forEach(function(e){ro.observe(e);});
+}
+
+/* Quick links card: small icon per row */
+var qlIcons=[[/solved|assign/i,'i-doc'],[/admission/i,'i-pen'],[/schedule|calen/i,'i-cal'],[/whatsapp|chat/i,'i-wa'],[/result|gpa|tool/i,'i-grid'],[/faq/i,'i-help'],[/book/i,'i-doc']];
+$$('.ql a').forEach(function(a){
+  var t=(a.textContent||'').trim();
+  for(var n=0;n<qlIcons.length;n++){
+    if(qlIcons[n][0].test(t)){a.insertAdjacentHTML('afterbegin','<span aria-hidden="true" class="ql-i">'+icon(qlIcons[n][1])+'</span>');break;}
+  }
+});
+
 /* Side nav: drawer on mobile, collapse on desktop */
 function toggleNav(){
   if(mobile()){h.classList.toggle('nav-open');}
   else{h.classList.toggle('nav-collapsed');set('aio-nav',h.classList.contains('nav-collapsed')?'collapsed':'open');}
+  navTitles();
 }
 ['navBtn','mMenu'].forEach(function(id){var b=$('#'+id);if(b)b.addEventListener('click',toggleNav);});
 var scrim=$('#scrim');if(scrim)scrim.addEventListener('click',function(){h.classList.remove('nav-open');});
@@ -880,6 +1110,15 @@ $$('#nav li a').forEach(function(a){
   for(var n=0;n<icons.length;n++){if(icons[n][0].test(t+' '+a.getAttribute('href'))){if(i)i.innerHTML=icon(icons[n][1]);break;}}
   try{var u=new URL(a.href,location.href);if(u.origin===location.origin&&u.pathname.replace(/\/$/,'')===path&&path!==''){a.classList.add('on');a.setAttribute('aria-current','page');}}catch(e){}
 });
+/* Rail mode: icon-only links get a native tooltip with their name */
+function navTitles(){
+  var rail=h.classList.contains('nav-collapsed')&&!mobile();
+  $$('#nav li a').forEach(function(a){
+    var t=(a.textContent||'').trim();
+    if(rail)a.setAttribute('title',t);else a.removeAttribute('title');
+  });
+}
+navTitles();
 
 /* Footer social icons, chosen by link name */
 var social=[[/instagram|insta/i,'i-ig'],[/whats/i,'i-wa'],[/facebook|fb/i,'i-fb'],[/youtube|yt/i,'i-yt'],[/telegram/i,'i-tg'],[/twitter|^x\b/i,'i-x']];

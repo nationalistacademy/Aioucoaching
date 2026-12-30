@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIOU Coaching LMS — Academic Profile</title>
+<meta name="description" content="Confirm your institution, board and programme so the AIOU Coaching LMS shows the correct assessment pattern.">
+<style>
+:root{--ob-orange:#f67938;--ob-orange-deep:#b8470f;--ob-ink:#17191f;--ob-muted:#6b7280;--ob-line:#e5e7eb;--ob-soft:#fff4ec;--ob-green:#157a45;--ob-red:#a32620;--ob-amber:#8a5a12}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ob-ink);background:radial-gradient(ellipse at 12% 8%,rgba(246,121,56,.30),transparent 34%),radial-gradient(ellipse at 88% 86%,rgba(246,121,56,.18),transparent 32%),linear-gradient(135deg,#101116,#202127 48%,#111318)}
+.ob-page{max-width:880px;margin:0 auto;padding:clamp(14px,3vw,34px)}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;color:#fff}
+.ob-brand{display:flex;align-items:center;gap:11px;font-size:12px;letter-spacing:.14em;font-weight:900}
+.ob-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--ob-orange),var(--ob-orange-deep));color:#fff;font-size:19px;font-weight:900}
+.ob-top a{color:#fff;font-size:13px;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.34);border-radius:99px;padding:9px 14px}
+.ob-top a:hover{background:rgba(255,255,255,.12)}
+.ob-card{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.7);border-radius:26px;padding:clamp(20px,4vw,38px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.ob-kicker{margin:0;font-size:11px;letter-spacing:.16em;font-weight:900;color:var(--ob-orange-deep)}
+h1{margin:8px 0 8px;font-size:clamp(24px,4vw,34px);line-height:1.15}
+.ob-sub{margin:0;color:var(--ob-muted);font-size:14px;line-height:1.65;max-width:62ch}
+.ob-progress{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:22px 0 0;padding:0}
+.ob-progress li{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--ob-muted);background:#f4f5f7;border-radius:99px;padding:8px 13px}
+.ob-progress li.is-active{background:var(--ob-soft);color:#a74412}
+.ob-progress li.is-done{background:#eaf8ef;color:var(--ob-green)}
+.ob-progress span{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:11px;border:1px solid currentColor}
+.ob-status{margin:18px 0 0;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.55;border:1px solid #d8e3f0;background:#f5f9ff;color:#20456f}
+.ob-status[data-tone="error"]{border-color:#f3c9c4;background:#fff2f0;color:var(--ob-red)}
+.ob-status[data-tone="success"]{border-color:#bfe6cd;background:#effaf3;color:var(--ob-green)}
+.ob-status[data-tone="warn"]{border-color:#f0ddb8;background:#fff8ea;color:var(--ob-amber)}
+.ob-step{margin:24px 0 0;border:0;padding:0}
+.ob-step h2{font-size:19px;margin:0 0 4px}
+.ob-step>p{margin:0 0 18px;color:var(--ob-muted);font-size:13px;line-height:1.6}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px}
+.field.is-wide{grid-column:1/-1}
+label{font-size:12px;font-weight:900;letter-spacing:.01em}
+label .opt{font-weight:600;color:var(--ob-muted)}
+input,select{width:100%;border:1px solid var(--ob-line);border-radius:12px;padding:12px 13px;font:inherit;font-size:14px;background:#fff;color:var(--ob-ink)}
+input:hover,select:hover{border-color:#cfd6de}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid rgba(246,121,56,.45);outline-offset:2px}
+.hint{margin:0;font-size:12px;color:var(--ob-muted);line-height:1.5}
+.ob-pattern{margin-top:16px;border:1px solid #f3d7c5;background:var(--ob-soft);border-radius:16px;padding:16px}
+.ob-pattern b{display:block;margin:8px 0 4px;font-size:15px}
+.ob-pattern p{margin:0 0 6px;font-size:13px;line-height:1.6;color:#6c4a36}
+.ob-pattern small{font-size:12px;color:#7b5a45;line-height:1.5}
+.ob-badge{display:inline-block;background:#fff;border:1px solid #f0c9b0;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:900;color:#a74412}
+.ob-note{margin-top:16px;border:1px solid var(--ob-line);border-radius:14px;padding:14px;font-size:13px;line-height:1.65;color:#4b5563;background:#fafbfc}
+.ob-note b{color:var(--ob-ink)}
+.ob-note a{color:var(--ob-orange-deep);font-weight:800}
+.ob-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--ob-line)}
+.ob-actions .grow{flex:1}
+button{font:inherit;font-weight:800;border-radius:12px;padding:12px 20px;cursor:pointer;border:0}
+.ob-primary{background:linear-gradient(145deg,var(--ob-orange),var(--ob-orange-deep));color:#fff;box-shadow:0 10px 24px rgba(184,71,15,.25)}
+.ob-primary:disabled{opacity:.65;cursor:progress}
+.ob-secondary{background:#f2f4f6;color:#374151}
+.ob-link{color:var(--ob-muted);font-size:12px;font-weight:700;text-decoration:none;padding:8px 4px}
+.ob-link:hover{color:var(--ob-orange-deep)}
+.ob-foot{margin:22px 0 0;font-size:11px;color:var(--ob-muted);line-height:1.6}
+@media(max-width:640px){.ob-grid{grid-template-columns:1fr}.ob-top{flex-direction:column;align-items:flex-start}.ob-actions button{width:100%}.ob-actions .grow{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="ob-page">
+  <header class="ob-top">
+    <div class="ob-brand"><span class="ob-mark" aria-hidden="true">A</span>AIOU COACHING · STUDENT LMS</div>
+    <a href="./dashboard.html">Dashboard</a>
+  </header>
+
+  <section class="ob-card" aria-labelledby="obTitle">
+    <p class="ob-kicker">STUDENT ACADEMIC PROFILE</p>
+    <h1 id="obTitle">Institution, board aur programme confirm karein</h1>
+    <p class="ob-sub">Yeh details aap ke LMS account ke sath save hoti hain taake assignments, quizzes aur exams ka sahi pattern aur timely reminders mil sakein. Aap apni institution list mein na ho to naam khud likh sakte hain.</p>
+
+    <ol class="ob-progress" aria-label="Profile steps">
+      <li data-progress><span>1</span>Institution &amp; board</li>
+      <li data-progress><span>2</span>Level &amp; programme</li>
+      <li data-progress><span>3</span>AIOU details</li>
+    </ol>
+
+    <div class="ob-status" id="status" role="status" aria-live="polite" hidden></div>
+
+    <form id="profileForm" novalidate>
+      <section class="ob-step" data-step="1">
+        <h2>Step 1 — Institution aur board</h2>
+        <p>Pehle batayein aap kis tarah ke institution mein hain, phir uska naam, board aur city confirm karein.</p>
+        <div class="ob-grid">
+          <div class="field">
+            <label for="institutionType">Institution type</label>
+            <select id="institutionType" required></select>
+          </div>
+          <div class="field">
+            <label for="institutionName">Institution ka naam</label>
+            <input id="institutionName" type="text" list="institutionOptions" autocomplete="organization" placeholder="Jaise: Allama Iqbal Open University" required>
+            <datalist id="institutionOptions"></datalist>
+            <p class="hint" id="institutionHint">List se suggestion chunein ya apna poora naam likhein.</p>
+          </div>
+          <div class="field" id="boardField">
+            <label for="boardName">Board / affiliation</label>
+            <input id="boardName" type="text" list="boardOptions" placeholder="Jaise: BISE Lahore ya FBISE" autocomplete="off">
+            <datalist id="boardOptions"></datalist>
+            <p class="hint">Matric/FA ke liye board; university ke liye yeh khali chhod dein.</p>
+          </div>
+          <div class="field">
+            <label for="city">City / district</label>
+            <input id="city" type="text" list="cityOptions" placeholder="Jaise: Lahore" autocomplete="address-level2">
+            <datalist id="cityOptions"></datalist>
+          </div>
+        </div>
+      </section>
+
+      <section class="ob-step" data-step="2" hidden>
+        <h2>Step 2 — Level aur programme</h2>
+        <p>AIOU ka pattern matric se 14 years of education tak same rehta hai: assignments + exams. BBA aur us se aage workshop, quiz aur exam wala pattern hota hai.</p>
+        <div class="ob-grid">
+          <div class="field">
+            <label for="level">Education level</label>
+            <select id="level" required></select>
+          </div>
+          <div class="field">
+            <label for="programme">Programme / class <span class="opt">(optional)</span></label>
+            <input id="programme" type="text" list="programmeOptions" placeholder="Jaise: BS Computer Science ya Matric (Science)">
+            <datalist id="programmeOptions"></datalist>
+          </div>
+        </div>
+        <div class="ob-pattern" id="patternCard" hidden></div>
+        <p class="ob-note"><b>Note:</b> yeh assessment rule owner ke bataye mutabiq hai aur AIOU ke current prospectus se verify karna baqi hai. Aap ke programme ka final rule department/portal se confirm karein.</p>
+      </section>
+
+      <section class="ob-step" data-step="3" hidden>
+        <h2>Step 3 — AIOU / portal details</h2>
+        <p>Yeh step optional hai. Apna AIOU student ID, semester aur tutor details yahan confirm karein taake LMS aap ke account ke sath inhein save kar sake.</p>
+        <div class="ob-grid">
+          <div class="field">
+            <label for="studentId">AIOU student ID / roll number <span class="opt">(optional)</span></label>
+            <input id="studentId" type="text" inputmode="numeric" autocomplete="off" placeholder="Jaise: 123456789">
+          </div>
+          <div class="field">
+            <label for="semesterLabel">Semester <span class="opt">(optional)</span></label>
+            <input id="semesterLabel" type="text" placeholder="Jaise: Autumn 2026">
+          </div>
+          <div class="field">
+            <label for="tutorName">Tutor name <span class="opt">(optional)</span></label>
+            <input id="tutorName" type="text" autocomplete="off" placeholder="Apne allocated tutor ka naam">
+          </div>
+          <div class="field">
+            <label for="aiouPortalUrl">Portal profile link <span class="opt">(optional)</span></label>
+            <input id="aiouPortalUrl" type="url" inputmode="url" placeholder="https://...">
+            <p class="hint">Sirf https:// link; LMS ise reference ke tor par save karta hai.</p>
+          </div>
+        </div>
+        <p class="ob-note"><b>Portal auto-fetch kyun nahi?</b> AIOU ke student portal se details khud-ba-khud lena official API ya ijazat ke baghair possible nahi, aur portal page ko is page ke andar embed karna AIOU ki site ki framing policy ki wajah se kaam nahi karta. Is liye details student khud confirm karta hai; LMS unhein aap ke account ke sath save karta hai. Official AIOU website: <a href="https://www.aiou.edu.pk/" target="_blank" rel="noopener noreferrer">aiou.edu.pk ↗</a></p>
+      </section>
+
+      <div class="ob-actions">
+        <button type="button" class="ob-secondary" id="backBtn" hidden>Back</button>
+        <span class="grow"></span>
+        <a class="ob-link" href="./dashboard.html">Skip for now</a>
+        <button type="button" class="ob-primary" id="nextBtn">Next</button>
+        <button type="submit" class="ob-primary" id="saveBtn" hidden>Save profile</button>
+      </div>
+    </form>
+
+    <p class="ob-foot">AIOU Coaching is an independent student platform and is not affiliated with or endorsed by Allama Iqbal Open University. Aap ki details sirf aap ke LMS account ke liye save hoti hain.</p>
+  </section>
+</main>
+
+<script>window.AIOU_PAGE_READY = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="./supabase-config.js"></script>
+<script src="./education-data.js"></script>
+<script src="./programmes-registry.js"></script>
+<script src="./education-profile.js"></script>
+<script src="./onboarding.js" defer></script>
+</body>
+</html>

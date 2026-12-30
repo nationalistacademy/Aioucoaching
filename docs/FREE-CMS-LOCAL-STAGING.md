@@ -7,7 +7,7 @@ This guide creates an isolated, free local test environment for the Coaching Man
 There are two Supabase projects in this repository:
 
 - CMS project: `rumigitmputjpemgwpza` (Postgres 17.12).
-- LMS project: `tjfqkawhojobdartjoki`.
+- LMS project: `ktmeipbspavgvgecqzwg` (canonical as of 2026-12-06; legacy `tjfqkawhojobdartjoki` is no longer used).
 
 The root `supabase/migrations/` directory currently contains two LMS migrations. **Do not use those files as the CMS schema or run them as a CMS baseline.** The CMS project has its own remote migration history, and its complete schema is not yet represented in the repository.
 
