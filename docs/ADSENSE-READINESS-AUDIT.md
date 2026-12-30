@@ -169,3 +169,74 @@ These are high-priority live corrections because they affect trust, factual accu
 14. **The live student-facing pages contain commercial claims that need substantiation.**
    - The live Home page advertises a starting price of PKR 999 and says there are no hidden charges; the Programmes page advertises paid past papers starting PKR 199 and 24/7 support. The current public audit did not verify those prices, what is included, availability, refunds or who provides the service.
    - Action: publish clear, current pricing and scope only if those services are actually offered and can be delivered. Do not use unsubstantiated social proof, volume metrics, urgency or guaranteed outcomes. Keep the independent AIOU notice and do not imply the service is an official university channel.
+
+---
+
+## Supplemental evidence refresh — 2026-12-05 (read-only)
+
+This refresh records a source and public-search review. It is not a full crawl, Blogger-admin inspection, or review of AdSense/Search Console/Analytics accounts. Search snippets are indexed/cached representations, not proof that every claim remains visible in the live page at the time of reading. Direct browser fetches of About, Contact, Privacy and Terms were unavailable during this refresh, so their live state remains unverified.
+
+### P0 — Spring 2027 admission claims are ahead of official evidence
+
+- The official AIOU Admission Open page currently labels its visible round **Autumn 2026** and links to Autumn 2026 programme advertisements. No Spring 2027 advertisement appeared in the inspected page: https://www.aiou.edu.pk/admission-open
+- AIOU's Academic Calendar presents a **proposed general ODL Spring admission window of 01-Jan to 05-Mar**. A proposed general calendar is not a programme-specific notice and does not prove applications are open: https://www.aiou.edu.pk/academiccalender
+- Publicly indexed AIOU Coaching programme posts dated 29-Oct-2026 still label BA/B.Sc/ADP, MA/M.Sc, BS, B.Ed, PhD and diploma pages as **Spring 2027 Admissions Open**, with programme-specific fee/eligibility/course-code claims and calls to confirm admission. Examples:
+  - https://aioucoaching.blogspot.com/2026/10/aiou-ba-bsc-adp-spring-2027-admission.html
+  - https://aioucoaching.blogspot.com/2026/10/aiou-ma-msc-spring-2027-admission-with.html
+  - https://aioucoaching.blogspot.com/2026/10/aiou-bs-programs-4-year-spring-2027.html
+  - https://aioucoaching.blogspot.com/2026/10/aiou-diplomas-short-courses-spring-2027.html
+  - https://aioucoaching.blogspot.com/2026/10/aiou-phd-programs-spring-2027-admission.html
+- **Required action:** until each exact programme's official Spring 2027 advertisement/prospectus is located, change public wording to say the announcement has not yet been verified and link to the official admission page. Remove "admissions open", unverified fees/eligibility and urgent admission CTAs from affected posts. Do not infer programme availability from the general calendar.
+
+### P0 — Public identity and commercial/academic-integrity claims conflict
+
+Public search results for the live FAQ page show the name **Taleemwaly**, claims to serve multiple Pakistani boards, paid solved-assignment packages, named payment channels, a 98% customer-satisfaction figure, 24/7 tutor support and wording that students can add their names/roll numbers and submit supplied assignments. These claims conflict with the repository's AIOU Coaching-only independent identity and the project's student-authorship rules. They create material accuracy, substantiation, copyright and academic-integrity risk.
+
+- Indexed page: https://aioucoaching.blogspot.com/p/faqs.html
+- Indexed "How it Works" page also advertises paid packages, solved assignments, original AIOU book PDFs, tutor availability and service promises: https://aioucoaching.blogspot.com/p/how-it-works.html
+- **Required action:** owner must confirm the real service scope, whether paid products/services or payments are currently offered, the rights/permission basis for every book/PDF, actual support hours, and whether tutor/quality-review claims can be evidenced. Remove unverifiable satisfaction statistics and claims that encourage submitting another party's completed work. Reframe help as learning guidance, feedback on student-authored drafts and practice.
+
+### P0 — Privacy notice describes a broad set of unverified data practices
+
+Repository source `p/privacy.html` describes collection of payment screenshots and WhatsApp communications, Google Analytics, Search Console, WhatsApp Business, Formspree, AdSense, JazzCash, Easypaisa and bank-transfer processing. It also states specific retention periods, refund handling, security controls and deletion practices. The source alone does not establish that these services are active or that the stated retention/deletion practices are followed.
+
+- Source: `p/privacy.html`; public URL: https://aioucoaching.blogspot.com/p/privacy.html
+- **Required action:** do not keep or delete these statements by guesswork. First create an owner-confirmed inventory of active services, data collected, purpose, recipients/processors, access, retention, deletion process and contact route. Then rewrite the notice to describe only verified current practice. Qualified Pakistan-specific legal review is appropriate if payment processing or student personal information is involved.
+
+### P1 — Contact page has inconsistent response commitments and multiple collection channels
+
+Repository source `p/contact.html` advertises WhatsApp, email, a Formspree form and a phone field. It promises both a 1–2 hour reply and a 24-hour reply in different sections, and includes "real tutor" and immediate/personalized-help claims. These operational claims need owner confirmation. The form posts to a third-party Formspree endpoint; the Privacy Policy must accurately disclose this if the form is live.
+
+- Source: `p/contact.html`; public URL: https://aioucoaching.blogspot.com/p/contact.html
+- **Required action:** verify which contact routes are monitored, the real response window, who receives form submissions, whether Formspree is active, and what minimum information is necessary. Keep only reliable promises and remove unnecessary requests for student identifiers or sensitive documents.
+
+### P1 — Terms page has an unresolved date and unverified advertising statement
+
+Repository source `p/terms.html` still contains `[DATE]` and says "We show ads". Current ad-serving state was not verified. The page also needs to match actual service, paid/free offering, refunds and intellectual-property practice.
+
+- Source: `p/terms.html`; public URL: https://aioucoaching.blogspot.com/p/terms.html
+- **Required action:** set an update date only when the terms have actually been reviewed, and describe advertising only if enabled. Reconcile the terms with the verified service and payment inventory.
+
+### P1 — Additional source-level consistency and theme concerns
+
+- `p/about.html` has a useful independent-status and academic-integrity explanation, but its JSON-LD uses a `www.aioucoaching.blogspot.com` URL while the public site is indexed at the non-`www` host. Align structured-data URLs with the actual canonical host after confirming Blogger canonical output.
+- `p/privacy.html` JSON-LD points to `/p/privacy-policy.html`, while the source and navigation use `/p/privacy.html`. Correct only after confirming the live canonical URL.
+- `p/contact.html` and `p/privacy.html` contain rules such as `body:has(...)` that target the global document rather than being fully scoped beneath the page root. Recheck against the live theme and compatibility contract before any styling change.
+- `p/contact.html` loads Google Fonts and posts form submissions to Formspree; confirm these third-party dependencies and disclosures are intentional and functioning.
+- `p/tools.html` labels the directory as free/no-account, while some cards are marked "coming soon". Ensure unavailable tools are not presented as working tools and every linked destination exists and completes its advertised task.
+- The repository's current Page source list contains About, Contact, Disclaimer, DMCA, FAQs, How it Works, Privacy, Student Login, Terms and Tools pages. The live Blogger site may contain additional Pages and Posts; the 2026-11-02 sitemap count is not a current complete inventory.
+
+### Official evidence reviewed
+
+- AIOU Admission Open page: https://www.aiou.edu.pk/admission-open (visible heading: Autumn 2026; no Spring 2027 advertisement surfaced in the inspected page)
+- AIOU Academic Calendar: https://www.aiou.edu.pk/academiccalender (proposed general ODL admission windows; programme-specific notices still required)
+- AIOU Coaching public search results: homepage, FAQ, How it Works and programme posts linked above. Treat snippets as indexed evidence, not a complete live crawl.
+
+### Owner confirmations required before trust/legal copy can safely be rewritten
+
+1. Which paid services, products or payments (if any) are genuinely offered now, and which payment channels are actually used?
+2. Which data channels are active now: Formspree contact form, WhatsApp, email, Google Analytics, AdSense, student login or file upload?
+3. What is the real support schedule and response-time commitment? Are tutor/reviewer claims and satisfaction statistics backed by evidence?
+4. Are AIOU book PDFs and assignment materials original/authorized for redistribution? If not, remove download/sales claims and link to official resources.
+
+No Blogger Page/Post, theme XML, public post, AdSense setting, analytics setting, payment service or production account was changed by this refresh. Live publication changes require separate explicit approval.
