@@ -1,7 +1,7 @@
 /* ==========================================================================
    AIOU Coaching — ai.js
-   Talks to your Cloudflare Worker (worker/worker.js), which proxies the
-   DeepSeek API. Supports many "IDs" at once:
+   Talks to your Cloudflare Worker (worker/worker.js), which calls
+   Cloudflare Workers AI (GLM-4.7-Flash). Supports many "IDs" at once:
 
      AI.askAll(ids, opts)   -> same prompt to every ID, in parallel
      AI.askFirst(ids, opts) -> first ID that answers wins (fallback)
@@ -37,10 +37,10 @@
     messages.push({ role: 'user', content: String(o.user || '') });
 
     return {
-      model: o.model || (id && id.model) || 'deepseek-chat',
+      model: o.model || (id && id.model) || '@cf/zai-org/glm-4.7-flash',
       messages: messages,
       temperature: typeof o.temperature === 'number' ? o.temperature : (s.temperature || 0.7),
-      max_tokens: o.maxTokens || s.maxTokens || 4000,
+      max_completion_tokens: o.maxTokens || s.maxTokens || 4000,
       json: o.json === undefined ? !!s.json : !!o.json
     };
   }
@@ -50,7 +50,7 @@
     var started = Date.now();
     var e = endpoint(id);
     var out = {
-      id: id && id.id, name: (id && id.name) || 'ID', model: (id && id.model) || 'deepseek-chat',
+      id: id && id.id, name: (id && id.name) || 'ID', model: (id && id.model) || '@cf/zai-org/glm-4.7-flash',
       ok: false, text: '', reasoning: '', error: '', ms: 0, chars: 0
     };
 

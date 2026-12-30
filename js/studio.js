@@ -1,7 +1,7 @@
 /* ==========================================================================
    AIOU Coaching — studio.js
    The Multi-ID AI Studio app. Uses:
-     AIOU.store (IDs + settings)   AIOU.ai (DeepSeek via your Worker)
+     AIOU.store (IDs + settings)   AIOU.ai (GLM-4.7-Flash via Cloudflare Workers AI)
      AIOU.ui    (helpers)          AIOU.hub (tool grid)
 
    Sections: 1 Multi-ID Response · 2 Study Helper · 3 Diagram
