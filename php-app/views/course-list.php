@@ -22,9 +22,9 @@ $checked = course_checked_on($courses);
       <tbody>
       <?php foreach ($list as $row): ?>
         <tr>
-          <td class="code"><?= $row['course_code'] !== '' ? e($row['course_code']) : 'Not printed' ?></td>
-          <td><?= e($row['title']) ?></td>
-          <td><?php if ($row['book_url'] !== ''): ?><a href="<?= e($row['book_url']) ?>" target="_blank" rel="noopener noreferrer">SoftBooks PDF</a><?php else: ?>—<?php endif ?></td>
+          <td class="code" data-label="Code"><?= $row['course_code'] !== '' ? e($row['course_code']) : 'Not printed' ?></td>
+          <td class="title"><?= e($row['title']) ?></td>
+          <td class="book" data-label="Book"><?php if ($row['book_url'] !== ''): ?><a href="<?= e($row['book_url']) ?>" target="_blank" rel="noopener noreferrer">SoftBooks PDF</a><?php else: ?>—<?php endif ?></td>
         </tr>
       <?php endforeach ?>
       </tbody>

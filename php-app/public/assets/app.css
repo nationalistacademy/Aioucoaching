@@ -39,3 +39,18 @@ a{color:var(--ac,#c2500f)}
 table.courses{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:.95rem}
 table.courses th,table.courses td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e9e5e2}
 table.courses td.code{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:18px 0 6px}
+.filters .field{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}
+.filters input{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0 20px;list-style:none}
+.chips a{display:inline-block;border:1px solid #e9e5e2;border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600;text-decoration:none;color:inherit}
+.chips a[aria-current="true"]{background:var(--ac,#c2500f);border-color:var(--ac,#c2500f);color:var(--accent-ink,#fff)}
+@media (max-width:640px){
+table.courses,table.courses tbody,table.courses tr,table.courses td{display:block;width:100%}
+table.courses thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+table.courses tr{border:1px solid #e9e5e2;border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
+table.courses td{border:0;padding:2px 0}
+table.courses td.code{white-space:normal;font-size:.8rem;color:#666}
+table.courses td.title{padding:4px 0;font-weight:700}
+table.courses td.code::before,table.courses td.book::before{content:attr(data-label) ": ";color:#666;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+}
