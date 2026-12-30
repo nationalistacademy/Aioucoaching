@@ -17,6 +17,8 @@ YouTube is deliberately excluded from this implementation slice and remains paus
 - New stores start paused. Resuming requires an explicit authorization flag.
 - Claims are refused while paused or unless the global publishing flag, brand identity and target account checks are all true.
 - Retry delay uses bounded exponential backoff; jobs stop after the configured attempt limit and can be manually retried.
+- Processing claims have expiring leases so abandoned jobs can return to the queue after a worker restart; the retry cap still applies.
+- Emergency pause blocks new claims; it cannot cancel a provider request already in flight. Any future adapter must re-check the pause immediately before its provider call.
 - The queue has no Metricool/provider adapter and never sends posts itself.
 
 **Production storage limitation:** the JSON file adapter is not suitable for ephemeral serverless filesystems, multiple concurrent instances or horizontally scaled workers. Before staging on Vercel or another serverless host, implement and test a transactional shared-store adapter (for example, the existing approved database layer) with atomic claim/lease semantics. Do not point the file adapter at a deployment's temporary filesystem.
