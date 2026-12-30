@@ -34,3 +34,8 @@ a{color:var(--ac,#c2500f)}
 .note{color:#555;font-size:.9rem;margin-top:22px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px}
 .back{font-weight:600}
+.count{display:block;color:#666;font-size:.8rem;font-weight:500}
+.more{display:block;margin-top:6px;font-size:.85rem;font-weight:600}
+table.courses{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:.95rem}
+table.courses th,table.courses td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e9e5e2}
+table.courses td.code{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}

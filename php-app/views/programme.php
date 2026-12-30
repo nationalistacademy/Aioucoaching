@@ -1,5 +1,6 @@
 <?php
 $source = programme_source();
+$courseCount = count(courses_for_programme($programme['code']));
 $mode = $programme['mode'] === 'F2F' ? 'Face to face (F2F)' : 'Open Distance Learning (ODL)';
 ?>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/programmes">Programmes</a> / <span aria-current="page"><?= e($programme['name']) ?></span></nav>
@@ -20,5 +21,5 @@ $mode = $programme['mode'] === 'F2F' ? 'Face to face (F2F)' : 'Open Distance Lea
     <li><a href="https://aiou.edu.pk/" target="_blank" rel="noopener noreferrer">AIOU official website</a></li>
   </ul>
   <p class="note"><strong>Checked on:</strong> <time datetime="<?= e($source['checked_on']) ?>"><?= e(programme_checked_on_label()) ?></time>. Ye details official PDF se li gayi hain. Fee aur dakhla AIOU se confirm karein. AIOU Coaching AIOU se affiliated nahi hai.</p>
-  <p class="actions"><a class="btn" href="<?= e($site['whatsapp']) ?>">WhatsApp par poochein</a> <a class="back" href="/programmes">Sab programmes dekhein</a></p>
+  <p class="actions"><a class="btn" href="<?= e($site['whatsapp']) ?>">WhatsApp par poochein</a><?php if ($courseCount > 0): ?> <a class="back" href="<?= e(programme_url($programme) . '/courses') ?>">Course list (<?= $courseCount ?> courses)</a><?php endif ?> <a class="back" href="/programmes">Sab programmes dekhein</a></p>
 </article>

@@ -17,6 +17,6 @@ foreach ($levels as $level => $rows) {
 <div id="programmes" data-items="<?= e((string) json_encode($flat, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
   <?php foreach ($levels as $level => $rows): ?>
     <h2><?= e($level) ?></h2>
-    <ul class="grid"><?php foreach ($rows as $programme): $row = $programme + ['level' => $level]; ?><li><a href="<?= e(programme_url($row)) ?>"><?= e($programme['code'] . ' · ' . $programme['name']) ?></a></li><?php endforeach ?></ul>
+    <ul class="grid"><?php foreach ($rows as $programme): $row = $programme + ['level' => $level]; ?><li><a href="<?= e(programme_url($row)) ?>"><?= e($programme['code'] . ' · ' . $programme['name']) ?></a><?php if (programme_has_courses($programme['code'])): ?><a class="more" href="<?= e(programme_url($row) . '/courses') ?>">Course list</a><?php endif ?></li><?php endforeach ?></ul>
   <?php endforeach ?>
 </div>
