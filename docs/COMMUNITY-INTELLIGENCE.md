@@ -24,6 +24,18 @@ The following identifiers were previously confirmed in the connected Metricool b
 | Google Business Profile | Location: `accounts/107598772739611142944/locations/1935391262694228679` | Confirm location access and publishing support before use. |
 | Instagram | Not yet confirmed | Do not assume it is connected or publish until verified. |
 | WhatsApp Channel | AIOU All Karachi HelpDesk | Community distribution/research reference; do not assume automated publishing access. |
+| YouTube | `@AIOU-Taleemwaly` — Channel ID: `UC0bF_UssaI6RC2CdvRRA5Zg` | Owner-supplied candidate channel; public lookup found 4 subscribers and 23 videos. Recent visible uploads appear unrelated to AIOU education, so ownership/content direction and channel authorization must be confirmed before publishing. |
+
+### YouTube channel integration
+
+- Owner-supplied channel URL: https://www.youtube.com/@AIOU-Taleemwaly
+- Handle returned by public lookup: `@AIOU-Taleemwaly`
+- Channel ID: `UC0bF_UssaI6RC2CdvRRA5Zg`
+- Integration status: candidate registered; ownership and intended educational content direction require confirmation.
+- Public lookup observed 4 subscribers and 23 videos at the time checked; these figures are not permanent.
+- Recent visible uploads appeared unrelated to AIOU education. Do not use existing videos as AIOU Coaching content or derive educational claims from them.
+- Publishing, scheduling, channel management, and YouTube Analytics API access remain disabled until the owner confirms the channel is intended for AIOU Coaching and the authorized YouTube account/API connection is configured.
+- Planned capabilities: original educational videos and Shorts, metadata/thumbnail preparation, playlists, publishing queue, and channel analytics. Use YouTube's authorized APIs for write actions; public research access does not grant publishing permission.
 
 ### Metricool workspace reference
 
