@@ -44,7 +44,7 @@ class FileQueueStore {
 }
 
 class PersistentSocialQueue {
-  constructor({ store, clock = () => Date.now(), maxAttempts = 3, baseRetryMs = 60_000, maxRetryMs = 60 * 60 * 1000 } = {}) {
+  constructor({ store, clock = () => Date.now(), maxAttempts = 3, baseRetryMs = 60_000, maxRetryMs = 60 * 60 * 1000, leaseMs = 5 * 60 * 1000 } = {}) {
     if (!store || typeof store.read !== "function" || typeof store.write !== "function") throw new TypeError("A read/write queue store is required.");
     if (!Number.isInteger(maxAttempts) || maxAttempts < 1) throw new TypeError("maxAttempts must be a positive integer.");
     this.store = store;
@@ -52,6 +52,8 @@ class PersistentSocialQueue {
     this.maxAttempts = maxAttempts;
     this.baseRetryMs = baseRetryMs;
     this.maxRetryMs = maxRetryMs;
+    if (!Number.isInteger(leaseMs) || leaseMs < 1) throw new TypeError("leaseMs must be a positive integer.");
+    this.leaseMs = leaseMs;
     this.lock = Promise.resolve();
   }
   async transaction(mutator) {
@@ -108,14 +110,22 @@ class PersistentSocialQueue {
       return { paused: false };
     });
   }
-  async claimDue({ limit = 10, publishingEnabled = false, brandIdentityVerified = false, accountConnected = false } = {}) {
+  async claimDue({ limit = 10, publishingEnabled = false, brandIdentityVerified = false, accountConnected = false, leaseMs = this.leaseMs } = {}) {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new TypeError("limit must be between 1 and 100.");
+    if (!Number.isInteger(leaseMs) || leaseMs < 1) throw new TypeError("leaseMs must be a positive integer.");
     return this.transaction(state => {
       if (state.paused || publishingEnabled !== true || brandIdentityVerified !== true || accountConnected !== true) return [];
       const now = this.clock();
+      for (const job of state.jobs.filter(item => item.status === "processing" && item.leaseUntil && Date.parse(item.leaseUntil) <= now)) {
+        job.leaseUntil = null;
+        job.updatedAt = isoNow(this.clock);
+        job.lastError = job.lastError || "Processing lease expired; job returned to queue.";
+        if (job.attempts >= job.maxAttempts) job.status = "failed";
+        else { job.status = "queued"; job.nextAttemptAt = isoNow(this.clock); }
+      }
       const due = state.jobs.filter(job => job.status === "queued" && Date.parse(job.nextAttemptAt) <= now)
         .sort((a, b) => Date.parse(a.nextAttemptAt) - Date.parse(b.nextAttemptAt)).slice(0, limit);
-      for (const job of due) { job.status = "processing"; job.attempts += 1; job.updatedAt = isoNow(this.clock); }
+      for (const job of due) { job.status = "processing"; job.attempts += 1; job.leaseUntil = new Date(now + leaseMs).toISOString(); job.updatedAt = isoNow(this.clock); }
       return due;
     });
   }
@@ -123,7 +133,7 @@ class PersistentSocialQueue {
     return this.transaction(state => {
       const job = state.jobs.find(item => item.id === id);
       if (!job || job.status !== "processing") throw new Error("Only a processing job can be marked published.");
-      job.status = "published"; job.publishedAt = isoNow(this.clock); job.updatedAt = job.publishedAt; job.lastError = null;
+      job.status = "published"; job.publishedAt = isoNow(this.clock); job.updatedAt = job.publishedAt; job.lastError = null; job.leaseUntil = null;
       return job;
     });
   }
@@ -132,6 +142,7 @@ class PersistentSocialQueue {
       const job = state.jobs.find(item => item.id === id);
       if (!job || job.status !== "processing") throw new Error("Only a processing job can be failed.");
       job.lastError = String(error && error.message ? error.message : error || "Unknown publishing error").slice(0, 1000);
+      job.leaseUntil = null;
       job.updatedAt = isoNow(this.clock);
       if (job.attempts >= job.maxAttempts) job.status = "failed";
       else {
@@ -146,7 +157,7 @@ class PersistentSocialQueue {
     return this.transaction(state => {
       const job = state.jobs.find(item => item.id === id);
       if (!job || !["failed", "cancelled"].includes(job.status)) throw new Error("Only failed or cancelled jobs can be manually retried.");
-      job.status = "queued"; job.attempts = 0; job.nextAttemptAt = isoNow(this.clock);
+      job.status = "queued"; job.attempts = 0; job.nextAttemptAt = isoNow(this.clock); job.leaseUntil = null;
       job.lastError = null; job.updatedAt = isoNow(this.clock);
       return job;
     });
