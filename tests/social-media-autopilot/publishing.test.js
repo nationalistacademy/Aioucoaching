@@ -11,9 +11,11 @@ test("blocks an unverified Metricool brand or disconnected account", () => {
   assert.equal(evaluatePublishRequest({ ...validRequest, brandIdentityVerified: false }, { SOCIAL_AUTOPILOT_PUBLISHING_ENABLED: "true" }).allowed, false);
   assert.equal(evaluatePublishRequest({ ...validRequest, accountConnected: false }, { SOCIAL_AUTOPILOT_PUBLISHING_ENABLED: "true" }).allowed, false);
 });
-test("blocks YouTube and student personal data", () => {
+test("blocks YouTube, student personal data and missing privacy review", () => {
   assert.equal(evaluatePublishRequest({ ...validRequest, platform: "youtube" }, { SOCIAL_AUTOPILOT_PUBLISHING_ENABLED: "true" }).allowed, false);
   assert.equal(evaluatePublishRequest({ ...validRequest, containsPersonalData: true }, { SOCIAL_AUTOPILOT_PUBLISHING_ENABLED: "true" }).allowed, false);
+  const { containsPersonalData, ...unchecked } = validRequest;
+  assert.equal(evaluatePublishRequest(unchecked, { SOCIAL_AUTOPILOT_PUBLISHING_ENABLED: "true" }).allowed, false);
 });
 test("requires a timezone on the scheduled publication date", () => {
   const result = evaluatePublishRequest({ ...validRequest, publicationDate: "2027-01-01" }, { SOCIAL_AUTOPILOT_PUBLISHING_ENABLED: "true" });
