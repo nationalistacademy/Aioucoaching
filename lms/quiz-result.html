@@ -1,1 +1,49 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIOU Coaching — Quiz Result</title><style>:root{--bg:#f5f7fb;--card:#fff;--text:#17202a;--muted:#6b7280;--line:#e5e7eb;--brand:#f67938}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--text)}.wrap{max-width:700px;margin:auto;padding:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;text-align:center}.brand{color:#ea580c;font-weight:800}.score{font-size:48px;font-weight:900;margin:22px 0 4px}.muted{color:var(--muted);line-height:1.6}.links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}a{padding:11px 15px;border-radius:11px;background:#f67938;color:#fff;text-decoration:none;font-weight:800}.secondary{background:#fff;color:#ea580c;border:1px solid #fed7aa}.error{display:none;background:#fef2f2;color:#b91c1c;padding:12px;border-radius:12px;margin-bottom:14px}</style></head><body><main class="wrap"><div id="error" class="error"></div><section class="panel"><div class="brand">AIOU COACHING LMS</div><h1>Quiz Submitted</h1><div id="score" class="score">—</div><p id="message" class="muted">Your attempt has been securely recorded. Results will appear here when the quiz is graded.</p><div class="links"><a href="./dashboard.html">Dashboard</a><a id="course" class="secondary" href="./dashboard.html">Back to course</a></div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script>const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);const attemptId=new URLSearchParams(location.search).get('attempt');function fail(m){const e=document.getElementById('error');e.textContent=m;e.style.display='block'}async function init(){try{const u=await supabase.auth.getUser();if(!u.data.user){location.replace('./signin-signup.html');return}if(!attemptId)throw Error('Attempt not specified.');const r=await supabase.from('quiz_attempts').select('id,score,quiz_id,quizzes(course_id)').eq('id',attemptId).eq('student_id',u.data.user.id).single();if(r.error)throw r.error;if(r.data.score!==null){document.getElementById('score').textContent=String(r.data.score);document.getElementById('message').textContent='Your graded score is shown above.'}document.getElementById('course').href=`./course.html?id=${encodeURIComponent(r.data.quizzes?.course_id||'')}`}catch(e){fail(e.message||'Could not load result.')}}init();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIOU Coaching — Quiz Result</title>
+<link rel="stylesheet" href="./shell.css">
+<link rel="stylesheet" href="../css/glass.css">
+</head>
+<body>
+<div class="lms-shell">
+<aside class="lms-sidebar" aria-label="Result navigation">
+  <a class="lms-brand" href="./dashboard.html"><span class="lms-brand-mark" aria-hidden="true">A</span><span>AIOU COACHING<small>STUDENT LMS</small></span></a>
+  <nav class="lms-nav" aria-label="Main navigation">
+    <div class="lms-nav-group">
+      <div class="lms-nav-label">ASSESSMENT</div>
+      <a href="./dashboard.html"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Dashboard</a>
+      <a class="active" href="#result" aria-current="page"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Quiz result</a>
+      <a href="./dashboard.html#academic-record"><span aria-hidden="true"><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy"></span>Academic record</a>
+    </div>
+  </nav>
+  <div class="lms-side-foot">Attempts are recorded against your own student account.</div>
+</aside>
+
+<main class="lms-main">
+  <header class="lms-top">
+    <div>
+      <span class="lms-eyebrow">ASSESSMENT</span>
+      <h1>Quiz submitted</h1>
+    </div>
+    <span class="lms-pill"><i></i> RECORDED</span>
+  </header>
+
+  <div id="error" class="lms-error" style="display:none"></div>
+
+  <section class="lms-panel" id="result" style="text-align:center">
+    <p class="lms-muted" style="margin:0;font-size:12px;letter-spacing:.14em;font-weight:800">YOUR SCORE</p>
+    <div id="score" style="font-size:52px;font-weight:900;letter-spacing:-.05em;margin:14px 0 4px">—</div>
+    <p id="message" class="lms-muted">Your attempt has been securely recorded. Results will appear here when the quiz is graded.</p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px">
+      <a class="lms-btn" href="./dashboard.html">Dashboard</a>
+      <a class="lms-btn lms-btn-ghost" id="course" href="./dashboard.html">Back to course</a>
+    </div>
+  </section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script><script>const supabase=window.supabase.createClient(window.AIOU_SUPABASE_URL,window.AIOU_SUPABASE_PUBLISHABLE_KEY);const attemptId=new URLSearchParams(location.search).get('attempt');function fail(m){const e=document.getElementById('error');e.textContent=m;e.style.display='block'}async function init(){try{const u=await supabase.auth.getUser();if(!u.data.user){location.replace('./signin-signup.html');return}if(!attemptId)throw Error('Attempt not specified.');const r=await supabase.from('quiz_attempts').select('id,score,quiz_id,quizzes(course_id)').eq('id',attemptId).eq('student_id',u.data.user.id).single();if(r.error)throw r.error;if(r.data.score!==null){document.getElementById('score').textContent=String(r.data.score);document.getElementById('message').textContent='Your graded score is shown above.'}document.getElementById('course').href=`./course.html?id=${encodeURIComponent(r.data.quizzes?.course_id||'')}`}catch(e){fail(e.message||'Could not load result.')}}init();</script>
+</body>
+</html>

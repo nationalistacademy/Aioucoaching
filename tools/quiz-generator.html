@@ -11,9 +11,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/brand.css">
+<link rel="stylesheet" href="../css/glass.css">
 </head>
 <body><main class="wrap">
-<section class="hero"><h1>📝 AIOU Quiz Generator</h1><p>Apna MCQ quiz banayein, attempt karein aur foran score hasil karein. Sab kuch browser mein — data server par nahi bheja jata.</p></section>
+<section class="hero"><h1><img class="ico" src="../icon.svg" alt="" aria-hidden="true" loading="lazy">AIOU Quiz Generator</h1><p>Apna MCQ quiz banayein, attempt karein aur foran score hasil karein. Sab kuch browser mein — data server par nahi bheja jata.</p></section>
 <section class="card" id="setup"><h2>Quiz banayein</h2><div class="grid"><div><label>Subject / Course</label><input id="subject" placeholder="e.g. Pakistan Studies"></div><div><label>Questions</label><select id="count"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div></div><p class="hint">Har line mein format: <b>Question | Option A | Option B | Option C | Option D | Correct option (A-D)</b></p><textarea id="data" placeholder="Pakistan ka dar-ul-hukumat kya hai? | Lahore | Karachi | Islamabad | Quetta | C
 AIOU ka full form kya hai? | Allama Iqbal Open University | Asian International Open University | All India Open University | None | A
 "></textarea><div class="actions"><button class="btn" id="start">Quiz Start Karein</button><button class="btn secondary" id="sample">Sample Load Karein</button></div></section>

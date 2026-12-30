@@ -2,6 +2,17 @@
 
 The LMS is a static browser application backed by Supabase Auth and database policies. This guide describes required configuration and the current test workflow. A committed page or workflow is not proof that a live deployment or end-to-end test has passed.
 
+## 0. Page structure
+
+Every LMS page shares the Coaching Management System shell so the student app and the staff workspace read as one product: `lms/shell.css` provides the dark grouped sidebar, top bar, panels, metric cards, tables and the split sign-in card. Page scripts only add the few styles for markup they generate (`.lesson`, `.q`, `.option`, `.item`).
+
+- `signin-signup.html`, `reset-password.html` — auth screens (`auth.js`, in-memory form only).
+- `dashboard.html` — student workspace: academic record, study planner, course catalogue, CMS announcements.
+- `course.html`, `lesson.html`, `quiz.html`, `quiz-result.html` — learning and assessment pages.
+- `admin.html` — staff authoring for courses, quizzes and question keys.
+
+The staff-facing **LMS Students** directory is read from the CMS project (`cms/lms-students.js`); the LMS keeps its own auth and RLS as the authority for student data.
+
 ## 1. Supabase Auth configuration
 
 Open the [LMS Supabase Auth URL Configuration](https://supabase.com/dashboard/project/tjfqkawhojobdartjoki/auth/url-configuration).
