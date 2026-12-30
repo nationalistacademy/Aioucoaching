@@ -8,7 +8,7 @@ function evaluateContentDraft(draft) {
   if (!Object.prototype.hasOwnProperty.call(PLATFORM_LIMITS, platform)) errors.push("Unsupported platform. YouTube is intentionally outside the current scope.");
   if (!text) errors.push("Post text is required.");
   if (PLATFORM_LIMITS[platform] && text.length > PLATFORM_LIMITS[platform]) errors.push("Post text exceeds the platform character limit.");
-  if (draft.containsPersonalData === true) errors.push("Personal or student-identifying data must not be published.");
+  if (draft.containsPersonalData !== false) errors.push("An explicit privacy check confirming no personal data is required.");
   if (draft.originalityConfirmed !== true) errors.push("Originality must be confirmed by a human reviewer.");
   if (draft.requiresFactualVerification !== false && draft.verificationStatus !== "verified") errors.push("Factual content requires a verified official source.");
   if (draft.humanApproved !== true) errors.push("Human approval is required before a draft can enter the publish queue.");
