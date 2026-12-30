@@ -14,23 +14,35 @@
 
 ## 2. Social and distribution accounts currently identified
 
-The following identifiers were previously confirmed in the connected Metricool brand settings. They are references for account matching, not credentials.
+The following identifiers are historical references only. The current connected Metricool brand lookup did not match the expected AIOU Coaching identity, so none of these accounts is currently confirmed against the correct AIOU Coaching brand.
 
 | Platform | Confirmed account reference | Status / handling |
 |---|---|---|
-| Facebook Page | Page ID: `1316706828201784` | Confirm connection in Metricool before each publishing run. |
-| TikTok | `faiezhafeez` | Confirm connection and available video asset before scheduling. |
-| Pinterest | `faiezhafeez` | Confirm the intended board before publishing. |
-| Google Business Profile | Location: `accounts/107598772739611142944/locations/1935391262694228679` | Confirm location access and publishing support before use. |
+| Facebook Page | Historical Page ID: `1316706828201784` | Not currently verified against the correct AIOU Coaching Metricool brand. |
+| TikTok | Historical handle: `faiezhafeez` | Not currently verified against the correct AIOU Coaching Metricool brand. |
+| Pinterest | Historical handle: `faiezhafeez` | Not currently verified against the correct AIOU Coaching Metricool brand or board. |
+| Google Business Profile | Historical location: `accounts/107598772739611142944/locations/1935391262694228679` | Not currently verified against the correct AIOU Coaching Metricool brand. |
 | Instagram | Not yet confirmed | Do not assume it is connected or publish until verified. |
 | WhatsApp Channel | AIOU All Karachi HelpDesk | Community distribution/research reference; do not assume automated publishing access. |
+| YouTube | `@AIOU-Taleemwaly` — Channel ID: `UC0bF_UssaI6RC2CdvRRA5Zg` | Paused by owner; excluded from the current non-YouTube autopilot implementation. |
 
-### Metricool workspace reference
+### YouTube channel integration — paused
 
-- Brand: Nationalist Academy – AIOU Coaching
-- Brand ID: `8939050`
-- Time zone: `Asia/Karachi`
-- Connected-network inventory must be checked in brand settings before every run. Never infer that an unlisted platform is connected.
+- Owner-supplied channel URL: https://www.youtube.com/@AIOU-Taleemwaly
+- Handle returned by public lookup: `@AIOU-Taleemwaly`
+- Channel ID: `UC0bF_UssaI6RC2CdvRRA5Zg`
+- Integration status: owner-confirmed channel, but implementation and setup are paused by owner. Do not include YouTube in current work.
+- Public lookup observed 4 subscribers and 23 videos at the time checked; these figures are not permanent.
+- Recent visible uploads appeared unrelated to AIOU education. Do not use existing videos as AIOU Coaching content or derive educational claims from them.
+- Publishing, scheduling, channel management, and YouTube Analytics API access remain disabled until the authorized YouTube account/API connection is configured. Owner confirmation does not itself grant API access.
+- No YouTube API, OAuth, upload, scheduling, channel management or analytics work is in scope while paused.
+
+### Metricool workspace reference — blocked
+
+- The previously recorded Brand ID `8939050` currently resolves to a different brand identity in the connected Metricool account settings.
+- Do not use that ID for AIOU Coaching, and do not create, schedule, edit or publish posts through it.
+- Correct AIOU Coaching brand ID and its connected networks remain unverified.
+- Re-check the exact brand label, owner identity, timezone and network list after the correct workspace is selected. Never infer that an unlisted platform is connected.
 
 ## 3. Content and verification rules
 
@@ -81,4 +93,4 @@ Suggested labels: `social`, `community-research`, `needs-verification`, `content
 
 Update this file whenever an account is newly connected, disconnected, renamed, or verified. Record only public handles and non-secret account identifiers. Never add passwords, API keys, access tokens, or personal student information. The WhatsApp group invitation is included because the project owner explicitly requested it; treat it as a shareable access link, not a secret credential.
 
-**Last updated:** 2026-12-30
+**Last updated:** 2026-12-31
