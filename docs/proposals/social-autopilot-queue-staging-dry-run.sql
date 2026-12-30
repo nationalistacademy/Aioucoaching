@@ -29,9 +29,9 @@ begin
   );
   v_job_id := (v_enqueued -> 'job' ->> 'id')::uuid;
 
-  select claimed into v_claimed
-  from public.social_autopilot_claim_due(10) as claimed
-  where claimed ->> 'id' = v_job_id::text;
+  select t.claimed into v_claimed
+  from public.social_autopilot_claim_due(10) as t(claimed)
+  where t.claimed ->> 'id' = v_job_id::text;
 
   if v_claimed is null then
     raise exception 'Dry-run failed: due job was not claimed';
