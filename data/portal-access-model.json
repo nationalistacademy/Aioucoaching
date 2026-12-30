@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "status": "proposal",
+  "product": "Nationalist Academy - AIOU Coaching",
+  "principles": {
+    "experience": "one learner-facing portal and one coherent navigation system",
+    "dataOwnership": "existing CMS/Portal and LMS databases remain separate until a separately approved identity and data migration design exists",
+    "authorization": "database RLS and trusted server-side authorization are authoritative; UI visibility is not security",
+    "roleSource": "trusted app_metadata claims or server-managed role assignments only",
+    "signupDefaultRole": "learner",
+    "selfServiceAssignableRoles": ["learner"]
+  },
+  "roles": [
+    {
+      "id": "learner",
+      "label": "Coaching Student",
+      "audience": "student",
+      "capabilities": ["read_own_profile", "edit_own_learning_preferences", "read_enrolled_learning", "create_own_learning_drafts", "attempt_practice_quizzes", "request_support", "manage_own_notification_preferences"]
+    },
+    {
+      "id": "guardian",
+      "label": "Parent / Guardian",
+      "audience": "support",
+      "capabilities": ["read_linked_learner_summary", "read_linked_notices", "request_support"]
+    },
+    {
+      "id": "tutor",
+      "label": "Tutor / Coaching Teacher",
+      "audience": "staff",
+      "capabilities": ["read_assigned_learners_minimum", "manage_assigned_learning_content", "review_assigned_drafts", "respond_to_assigned_support", "record_learning_feedback"]
+    },
+    {
+      "id": "content_manager",
+      "label": "Content Manager",
+      "audience": "staff",
+      "capabilities": ["manage_draft_content", "submit_content_for_review", "manage_resource_metadata"]
+    },
+    {
+      "id": "support_agent",
+      "label": "Coaching Support",
+      "audience": "staff",
+      "capabilities": ["read_assigned_support_requests", "respond_to_assigned_support", "manage_support_status"]
+    },
+    {
+      "id": "institution_reviewer",
+      "label": "Institution / Programme Reviewer",
+      "audience": "staff",
+      "capabilities": ["review_institution_sources", "verify_programme_metadata", "retire_outdated_catalogue_entries"]
+    },
+    {
+      "id": "admin",
+      "label": "Portal Administrator",
+      "audience": "staff",
+      "capabilities": ["manage_portal_configuration", "manage_role_assignments", "review_audit_events", "manage_all_content"]
+    },
+    {
+      "id": "super_admin",
+      "label": "Platform Owner",
+      "audience": "staff",
+      "capabilities": ["manage_portal_configuration", "manage_role_assignments", "review_audit_events", "manage_all_content", "manage_security_policy"]
+    }
+  ],
+  "legacyRoleMapping": {
+    "status": "manual_review_required",
+    "cmsRoles": {
+      "student": "learner",
+      "parent": "guardian",
+      "teacher": "tutor",
+      "principal": "admin",
+      "vice_principal": "admin",
+      "accountant": null,
+      "staff": null,
+      "admin": "admin"
+    },
+    "notes": [
+      "Mappings are documentation only; no existing role is changed or granted automatically.",
+      "Accountant and generic staff require a task-specific permission mapping before portal access is granted.",
+      "Principal and vice_principal do not automatically receive platform-owner or security-policy permissions.",
+      "Existing CMS and LMS role claims remain independent until an approved identity bridge exists."
+    ]
+  },
+  "dataBoundaries": {
+    "portalProject": {
+      "displayName": "Portal",
+      "projectRef": "rumigitmputjpemgwpza",
+      "classification": "existing CMS/CoMS database after display-name rename"
+    },
+    "lmsProject": {
+      "projectRef": "tjfqkawhojobdartjoki",
+      "statusAtAudit": "active_healthy",
+      "classification": "separate LMS database; not consolidated"
+    },
+    "prohibited": [
+      "copying CMS/CoMS tables into the LMS project",
+      "pointing the LMS browser client at the Portal project",
+      "sharing service-role keys with browser code",
+      "letting users edit their own role or permission claims",
+      "treating a hidden navigation item as authorization"
+    ]
+  },
+  "catalogueVerification": {
+    "allowedStates": ["draft", "unverified", "verified", "needs_review", "retired"],
+    "verifiedRequires": ["source_url", "issuer", "reviewer_id", "checked_at"],
+    "defaultState": "unverified",
+    "publicDisplayRule": "Only verified records may be described as official."
+  }
+}
