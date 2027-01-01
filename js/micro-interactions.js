@@ -116,4 +116,55 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
+
+  /* 5. Small status message for copy, download, validation and network events. */
+  var toast = d.createElement('div');
+  toast.className = 'mi-toast';
+  toast.setAttribute('role', 'status');
+  body.appendChild(toast);
+  var toastTimer;
+  var say = function (text) {
+    toast.textContent = text;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2600);
+  };
+  window.aiouToast = say;
+
+  /* Report a copy only when it really happened. */
+  d.addEventListener('copy', function () { say('Copy ho gaya'); });
+  var clip = navigator.clipboard;
+  if (clip && clip.writeText) {
+    var write = clip.writeText.bind(clip);
+    clip.writeText = function (text) {
+      return write(text).then(function () { say('Copy ho gaya'); });
+    };
+  }
+
+  /* Download links give a short confirmation on click. */
+  d.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('a[download]')) {
+      say('Download shuru ho raha hai');
+    }
+  });
+
+  /* Native validation: mark the field and name the problem in the toast. */
+  d.addEventListener('invalid', function (e) {
+    var el = e.target;
+    if (!el || !el.classList) { return; }
+    el.classList.add('mi-invalid');
+    el.setAttribute('aria-invalid', 'true');
+    say('Field check karein');
+  }, true);
+  d.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.classList && el.classList.contains('mi-invalid') && el.validity && el.validity.valid) {
+      el.classList.remove('mi-invalid');
+      el.removeAttribute('aria-invalid');
+    }
+  });
+
+  /* Network state changes get one short message. */
+  window.addEventListener('offline', function () { say('Internet band hai'); });
+  window.addEventListener('online', function () { say('Internet wapas aa gaya'); });
 })();

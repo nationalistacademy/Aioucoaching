@@ -1460,8 +1460,20 @@ h1,h2,h3,h4,h5,h6,.entry-title,.item-title,.widget-title,.drawer-title,legend{fo
   --mi-press: cubic-bezier(.25, .46, .45, .94);
 }
 
+/* Keyboard focus is always visible, even on pages with no focus style of their own. */
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ac, var(--aio-accent, #f67938));
+  outline-offset: 3px;
+}
+
+/* Tappable controls: pointer cursor, no double-tap zoom delay. */
+:where(button, summary, [role="button"], input[type="submit"], .btn) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 /* Press feedback: every tappable control answers the touch. */
-body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press):active {
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press, [role="button"], input[type="submit"]:not(:disabled)):active {
   scale: .97;
 }
 
@@ -1546,6 +1558,52 @@ body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
   box-shadow: 0 8px 24px rgba(24, 23, 22, .10);
 }
 
+/* Busy controls show a small spinner (pages or JS set aria-busy="true"). */
+[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-inline-start: .5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.1em;
+  animation: mi-spin .7s linear infinite;
+}
+@keyframes mi-spin {
+  to { rotate: 1turn; }
+}
+
+/* A field that fails native validation gets a red edge until it is fixed. */
+.mi-invalid {
+  border-color: #b42318 !important;
+}
+
+/* Small status message for copy, download, validation and network events. */
+.mi-toast {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  width: fit-content;
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #181716;
+  color: #fff;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity .2s, translate .2s;
+}
+.mi-toast.on {
+  opacity: 1;
+  translate: 0 0;
+}
+
 /* Respect reduced motion: keep state changes, remove travel. Override only
    the hover/focus/press states so a static icon transform is never stripped. */
 @media (prefers-reduced-motion: reduce) {
@@ -1554,7 +1612,7 @@ body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
     translate: none !important;
     transition: none !important;
   }
-  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press):active {
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press, [role="button"], input[type="submit"]):active {
     scale: none !important;
   }
   body.mi :is(.tcard, .card, .panel, .tp-card, .tool-card, .area, .boundary, .pg-card, .bg-archive, .result-card):hover {
@@ -1569,6 +1627,12 @@ body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
   body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
   body.mi :is(.tic, .mi-ico) {
     transition: none !important;
+  }
+  .mi-toast {
+    transition: none !important;
+  }
+  [aria-busy="true"]::after {
+    animation-duration: 2s;
   }
 }
 
@@ -4366,6 +4430,57 @@ function jtCallback(){
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
+
+  /* 5. Small status message for copy, download, validation and network events. */
+  var toast = d.createElement('div');
+  toast.className = 'mi-toast';
+  toast.setAttribute('role', 'status');
+  body.appendChild(toast);
+  var toastTimer;
+  var say = function (text) {
+    toast.textContent = text;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2600);
+  };
+  window.aiouToast = say;
+
+  /* Report a copy only when it really happened. */
+  d.addEventListener('copy', function () { say('Copy ho gaya'); });
+  var clip = navigator.clipboard;
+  if (clip && clip.writeText) {
+    var write = clip.writeText.bind(clip);
+    clip.writeText = function (text) {
+      return write(text).then(function () { say('Copy ho gaya'); });
+    };
+  }
+
+  /* Download links give a short confirmation on click. */
+  d.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('a[download]')) {
+      say('Download shuru ho raha hai');
+    }
+  });
+
+  /* Native validation: mark the field and name the problem in the toast. */
+  d.addEventListener('invalid', function (e) {
+    var el = e.target;
+    if (!el || !el.classList) { return; }
+    el.classList.add('mi-invalid');
+    el.setAttribute('aria-invalid', 'true');
+    say('Field check karein');
+  }, true);
+  d.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.classList && el.classList.contains('mi-invalid') && el.validity && el.validity.valid) {
+      el.classList.remove('mi-invalid');
+      el.removeAttribute('aria-invalid');
+    }
+  });
+
+  /* Network state changes get one short message. */
+  window.addEventListener('offline', function () { say('Internet band hai'); });
+  window.addEventListener('online', function () { say('Internet wapas aa gaya'); });
 })();
 /*]]>*/</script>
 </body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>

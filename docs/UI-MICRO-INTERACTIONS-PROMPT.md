@@ -133,6 +133,10 @@ DELIVERABLE FORMAT
 
 ## 4. Fresh review notes (2027-01-01)
 
+- One shared layer only: `css/micro-interactions.css` + `js/micro-interactions.js`. The duplicate `ui/micro.*` files are gone, and the useful parts of that draft now live in the shared layer: keyboard focus ring fallback, pointer cursor and `touch-action` on controls, press state for `[role="button"]` and submit inputs, `aria-busy` spinner, `.mi-invalid` field state, `.mi-toast` status message (`window.aiouToast`) with copy, download, validation and online/offline messages. All of it is covered by the reduced-motion block.
+- Tag positions: every full HTML page has the CSS link inside `[head]` (before `[/head]`) and the JS tag just before `[/body]`. Blogger body fragments (`p/`, `post/`, `posts/`, `index.html`) and the three printable tool fragments get the layer from the theme, so they carry no tags. `react-app/index.html` is a separate Vite entry and keeps no tags.
+- The Blogger theme inlines the same CSS in `b:skin` and the same JS before `[/body]`, and it has no `ui/micro` reference.
+
 - Card icon motion now targets the icon tile `:is(.tic, .mi-ico)` only. A nested `.ico` image inside the tile gets no second transform.
 - Reduced-motion overrides reset only hover, focus and press states. Static icon transforms stay intact.
 - Browser checks passed on the home page at 360px, 768px and 1280px: no horizontal overflow and no visible element outside the viewport. Inner-page button and nested card-icon checks passed at 1280px.
