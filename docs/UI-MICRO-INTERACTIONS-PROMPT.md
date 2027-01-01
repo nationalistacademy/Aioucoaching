@@ -136,4 +136,5 @@ DELIVERABLE FORMAT
 - Card icon motion now targets the icon tile `:is(.tic, .mi-ico)` only. A nested `.ico` image inside the tile gets no second transform.
 - Reduced-motion overrides reset only hover, focus and press states. Static icon transforms stay intact.
 - Browser checks passed on the home page at 360px, 768px and 1280px: no horizontal overflow and no visible element outside the viewport. Inner-page button and nested card-icon checks passed at 1280px.
-- The PR branch is `feat/micro-interactions`, cut from `main`.
+- The PR branch is `feat/micro-interactions-clean`, cut from `main`.
+- The pull request is [#115](https://github.com/nationalistacademy/Aioucoaching/pull/115).
