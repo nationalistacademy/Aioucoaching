@@ -188,6 +188,38 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
  .hm.js .hm-why .hm-card svg *{stroke-dasharray:none;stroke-dashoffset:0;transition:none}
  .hm.js .hm-step:before{transform:none;transition:none}
 }
+
+/* ---------- micro-interactions: press, focus parity, icon motion ---------- */
+.hm-btn,.hm a.hm-card,.hm-faq summary{-webkit-tap-highlight-color:transparent}
+.hm-ico{transition:transform .24s cubic-bezier(.22,1,.36,1),background-color .24s ease,color .24s ease,box-shadow .24s ease}
+.hm-btn .hm-i,.hm-go .hm-i,.hm-ft .hm-i,.hm-pl{transform-origin:center}
+.hm-btn .hm-i,.hm-go .hm-i,.hm-ft .hm-i{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.hm-pl{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,background-color .25s ease}
+.hm-ft li{transition:transform .2s ease}
+.hm-ft .hm-i{transition:transform .2s cubic-bezier(.22,1,.36,1),color .2s ease}
+.hm-btn:active{scale:.97}
+.hm a.hm-card:active{scale:.985}
+.hm-btn:active .hm-i{scale:.88;transition-duration:.08s}
+.hm-faq summary:active .hm-pl{scale:.92}
+.hm a.hm-card:focus-visible .hm-ico{transform:translateY(-2px) rotate(-4deg) scale(1.07)}
+.hm a.hm-card:focus-visible .hm-go .hm-i{transform:translateX(5px)}
+.hm-btn:focus-visible .hm-i{transform:scale(1.08)}
+.hm-faq summary:focus-visible .hm-pl{box-shadow:0 0 0 6px rgba(246,121,56,.18)}
+@media(hover:hover) and (pointer:fine){
+ .hm a.hm-card:hover .hm-ico{transform:translateY(-2px) rotate(-4deg) scale(1.07);box-shadow:0 10px 22px -12px rgba(246,121,56,.5)}
+ .hm-btn:hover .hm-i{transform:scale(1.08)}
+ .hm-faq summary:hover .hm-pl{box-shadow:0 0 0 6px rgba(246,121,56,.18);background:var(--ac2)}
+ .hm-ft li:hover{transform:translateX(2px)}
+ .hm-ft li:hover .hm-i{transform:scale(1.15) rotate(-4deg)}
+ .hm-btn:hover .hm-wa-i,.hm a.hm-card:hover .hm-wa-i{animation:hmwa .6s cubic-bezier(.22,1,.36,1)}
+}
+@keyframes hmwa{0%,100%{transform:rotate(0) scale(1)}30%{transform:rotate(-12deg) scale(1.08)}65%{transform:rotate(9deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){
+ .hm-ico,.hm-btn .hm-i,.hm-go .hm-i,.hm-ft li,.hm-ft .hm-i,.hm-pl{transition:none!important}
+ .hm-btn:active,.hm a.hm-card:active,.hm-btn:active .hm-i,.hm-faq summary:active .hm-pl{scale:none!important}
+ .hm-btn .hm-i,.hm-go .hm-i,.hm-ft .hm-i,.hm-ico,.hm-ft li{transform:none!important}
+ .hm-wa-i{animation:none!important}
+}
 </style>
 
 <div id="hm-bar"></div>
@@ -221,7 +253,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
         <h1 class="rv">AIOU coaching online for assignments, exams and admission.</h1>
         <p class="hm-lead rv">Allama Iqbal Open University ke students ke liye clear study plans, assignment guidance aur exam preparation. Aap kahin bhi parhein, hum structure dete hain.</p>
         <div class="hm-row rv">
-          <a class="hm-btn" href="https://wa.me/923702388998?text=Assalam-o-Alaikum!%20AIOU%20coaching%20chahiye" rel="noopener" target="_blank"><svg class="hm-i" aria-hidden="true"><use href="#hm-wa"/></svg>Start with WhatsApp</a>
+          <a class="hm-btn" href="https://wa.me/923702388998?text=Assalam-o-Alaikum!%20AIOU%20coaching%20chahiye" rel="noopener" target="_blank"><svg class="hm-i hm-wa-i" aria-hidden="true"><use href="#hm-wa"/></svg>Start with WhatsApp</a>
           <a class="hm-btn g" href="/p/student-login.html"><svg class="hm-i" aria-hidden="true"><use href="#hm-login"/></svg>Student Login</a>
         </div>
       </div>
@@ -280,7 +312,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
       <a class="hm-card hm-q rv" href="https://assignmentwaly.blogspot.com/p/aiou-original-books.html" target="_blank" rel="noopener"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-book"/></svg></span><b>Original Books</b><small>AIOU soft books (opens in a new tab).</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
       <a class="hm-card hm-q rv" href="/p/tools.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-tool"/></svg></span><b>Study Tools <span class="hm-new">New</span></b><small>Report, chapter and AI study workspaces.</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
       <a class="hm-card hm-q rv" href="/p/programmes.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-layers"/></svg></span><b>Programmes</b><small>From Matric to MPhil, all in one list.</small><span class="hm-go">Open <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
-      <a class="hm-card hm-q rv" href="https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a" target="_blank" rel="noopener"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-wa"/></svg></span><b>WhatsApp Channel</b><small>Get updates straight on WhatsApp.</small><span class="hm-go">Join <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
+      <a class="hm-card hm-q rv" href="https://whatsapp.com/channel/0029Va8EGw3InlqLVo7aak3a" target="_blank" rel="noopener"><span class="hm-ico"><svg class="hm-i hm-wa-i" aria-hidden="true"><use href="#hm-wa"/></svg></span><b>WhatsApp Channel</b><small>Get updates straight on WhatsApp.</small><span class="hm-go">Join <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
       <a class="hm-card hm-q rv" href="/p/student-login.html"><span class="hm-ico"><svg class="hm-i" aria-hidden="true"><use href="#hm-login"/></svg></span><b>Student Portal</b><small>Log in to your dashboard and student card.</small><span class="hm-go">Log in <svg class="hm-i" aria-hidden="true"><use href="#hm-arrow"/></svg></span></a>
     </div>
   </section>
@@ -302,7 +334,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
         </ul>
         <div class="hm-row">
           <a class="hm-btn" href="/p/student-login.html"><svg class="hm-i" aria-hidden="true"><use href="#hm-login"/></svg>Student Login</a>
-          <a class="hm-btn g" style="color:#fff!important;border-color:rgba(255,255,255,.35)" href="https://wa.me/923702388998?text=Assalam-o-Alaikum!%20Student%20portal%20login%20mein%20madad%20chahiye" rel="noopener" target="_blank"><svg class="hm-i" aria-hidden="true"><use href="#hm-wa"/></svg>Need login help?</a>
+          <a class="hm-btn g" style="color:#fff!important;border-color:rgba(255,255,255,.35)" href="https://wa.me/923702388998?text=Assalam-o-Alaikum!%20Student%20portal%20login%20mein%20madad%20chahiye" rel="noopener" target="_blank"><svg class="hm-i hm-wa-i" aria-hidden="true"><use href="#hm-wa"/></svg>Need login help?</a>
         </div>
       </div>
       <div>
@@ -424,7 +456,7 @@ body:has(#hm) #page-content .entry-text{margin-bottom:0!important}
         <p>Tell us your program and semester. We reply with a study roadmap and what to expect.</p>
       </div>
       <div class="hm-row">
-        <a class="hm-btn" href="https://wa.me/923702388998" rel="noopener" target="_blank"><svg class="hm-i" aria-hidden="true"><use href="#hm-wa"/></svg>WhatsApp</a>
+        <a class="hm-btn" href="https://wa.me/923702388998" rel="noopener" target="_blank"><svg class="hm-i hm-wa-i" aria-hidden="true"><use href="#hm-wa"/></svg>WhatsApp</a>
         <a class="hm-btn g" href="/p/contact.html">Contact page</a>
       </div>
     </div>

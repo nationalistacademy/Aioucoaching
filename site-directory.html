@@ -16,7 +16,8 @@ ul{list-style:none;padding:0;margin:0}li{padding:7px 0;border-bottom:1px dashed 
 footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--muted);font-size:.9rem}
 @media(max-width:650px){main{margin:0;border:0;border-radius:0}}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1723;--paper:#172334;--ink:#e9eff8;--muted:#b0bfd2;--line:#34465d;--blue:#9bcaf4;--soft:#223349}.hero{background:linear-gradient(120deg,#20364c,#1d3b3b)}a{color:#9bcaf4}}
-</style></head><body><main>
+</style><link rel="stylesheet" href="css/micro-interactions.css">
+</head><body><main>
 <header class="hero"><p class="muted" style="margin:0">AIOU COACHING · SITE DIRECTORY</p><h1>All pages, aik jagah</h1>
 <p>Har public page, tool, library level aur app screen ka index. Search box se naam ya path filter karein. 120 HTML files listed.</p>
 <p class="muted">Quick links: <a href="app/index.html">Study App</a> · <a href="academic-library/index.html">Academic Library</a> · <a href="academic-library/programmes/index.html">Programme Directory (Matric → MPhil/PhD)</a> · <a href="programs.html">Tools home</a> · <a href="offline.html">Offline page</a></p></header>
@@ -29,4 +30,5 @@ AIOU Coaching is an independent study-support project, not affiliated with or en
 (function(){var input=document.getElementById('filter'),status=document.getElementById('status'),items=[].slice.call(document.querySelectorAll('li[data-name]')),sections=[].slice.call(document.querySelectorAll('main section'));
 function run(){var q=input.value.trim().toLowerCase(),shown=0;items.forEach(function(li){var hit=!q||li.getAttribute('data-name').indexOf(q)>-1;li.hidden=!hit;if(hit)shown++;});sections.forEach(function(s){var any=[].slice.call(s.querySelectorAll('li[data-name]')).some(function(li){return !li.hidden});s.hidden=!any;});status.textContent=q?shown+' matching page'+(shown===1?'':'s'):'';}
 input.addEventListener('input',run);})();
-</script></body></html>
+</script><script src="js/micro-interactions.js" defer></script>
+</body></html>

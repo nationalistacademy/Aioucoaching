@@ -1,0 +1,120 @@
+/* AIOU Coaching — shared micro-interactions.
+   Loaded by standalone pages and inlined in the Blogger theme.
+   js/micro-interactions.js adds body.mi, so pages stay usable without JS. */
+
+:root {
+  --mi-enter: cubic-bezier(.22, 1, .36, 1);
+  --mi-press: cubic-bezier(.25, .46, .45, .94);
+}
+
+/* Press feedback: every tappable control answers the touch. */
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press):active {
+  scale: .97;
+}
+
+/* The sticky header shadow glides in after scroll. */
+body.mi :is(header.site, .site-header, .topbar, #header) {
+  transition: box-shadow .22s ease;
+}
+
+/* Icon controls: small directional response on hover, focus and press.
+   Card icon tiles are matched on their container only, so an image inside
+   a tile is never transformed twice. */
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
+body.mi button:not(:disabled) > svg,
+body.mi button:not(:disabled) > .ico,
+body.mi :is(.tic, .mi-ico) {
+  transform-origin: center;
+  transition: transform .2s var(--mi-enter), background-color .2s ease, color .2s ease;
+}
+
+/* Card lift: only on devices that really hover. */
+@media (hover: hover) and (pointer: fine) {
+  body.mi :is(.tcard, .card, .panel, .tp-card, .tool-card, .area, .boundary, .pg-card, .bg-archive, .result-card):hover {
+    translate: 0 -3px;
+  }
+  body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > svg,
+  body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > .ico,
+  body.mi button:not(:disabled):hover > svg,
+  body.mi button:not(:disabled):hover > .ico {
+    transform: translateY(-1px) scale(1.08) rotate(-3deg);
+  }
+  body.mi :is(.tcard, .tool-card, .pg-card, .area, .result-card):hover :is(.tic, .mi-ico) {
+    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+  }
+}
+
+/* Keyboard focus gets the same icon feedback as hover. */
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):focus-visible > svg,
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):focus-visible > .ico,
+body.mi button:not(:disabled):focus-visible > svg,
+body.mi button:not(:disabled):focus-visible > .ico {
+  transform: translateY(-1px) scale(1.08) rotate(-3deg);
+}
+body.mi :is(.tcard, .tool-card, .pg-card, .area, .result-card):focus-within :is(.tic, .mi-ico) {
+  transform: translateY(-2px) rotate(-4deg) scale(1.06);
+}
+
+/* Active press wins over hover. */
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):active > svg,
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):active > .ico {
+  transform: scale(.9);
+  transition-duration: .08s;
+}
+
+/* Reveal on scroll (JS adds .mi-reveal then .mi-in) */
+body.mi .mi-reveal {
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity .5s var(--mi-enter), translate .5s var(--mi-enter);
+  transition-delay: var(--mi-d, 0s);
+}
+body.mi .mi-reveal.mi-in {
+  opacity: 1;
+  translate: none;
+}
+
+/* Reading progress on long pages (JS creates #mi-bar when the theme has none) */
+#mi-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--aio-accent, #f67938);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 1100;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Sticky header gains a soft shadow after scroll */
+body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
+  box-shadow: 0 8px 24px rgba(24, 23, 22, .10);
+}
+
+/* Respect reduced motion: keep state changes, remove travel. Override only
+   the hover/focus/press states so a static icon transform is never stripped. */
+@media (prefers-reduced-motion: reduce) {
+  body.mi .mi-reveal {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press):active {
+    scale: none !important;
+  }
+  body.mi :is(.tcard, .card, .panel, .tp-card, .tool-card, .area, .boundary, .pg-card, .bg-archive, .result-card):hover {
+    translate: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > svg,
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > .ico,
+  body.mi :is(.tcard, .tool-card, .pg-card, .area, .result-card):is(:hover, :focus-within) :is(.tic, .mi-ico) {
+    transform: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
+  body.mi :is(.tic, .mi-ico) {
+    transition: none !important;
+  }
+}
