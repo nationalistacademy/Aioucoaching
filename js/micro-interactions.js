@@ -42,46 +42,7 @@
     }, 2500);
   }
 
-  /* 2. Smooth open/close for <details> accordions (home page handles its own). */
-  if (!reduce && Element.prototype.animate) {
-    each(d.querySelectorAll('details'), function (dt) {
-      if (dt.closest('#hm')) { return; }
-      var sm = dt.querySelector('summary');
-      if (!sm || dt.hasAttribute('data-mi-details')) { return; }
-      dt.setAttribute('data-mi-details', '1');
-      var anim = null;
-      sm.addEventListener('click', function (e) {
-        if (anim) { return; }
-        e.preventDefault();
-        var opening = !dt.open;
-        var from = dt.offsetHeight;
-        var to;
-        dt.style.overflow = 'hidden';
-        if (opening) {
-          dt.open = true;
-          to = dt.offsetHeight;
-        } else {
-          dt.open = false;
-          to = dt.offsetHeight;
-          dt.open = true;
-        }
-        try {
-          anim = dt.animate({ height: [from + 'px', to + 'px'] }, { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
-        } catch (err) {
-          dt.open = opening;
-          dt.style.overflow = '';
-          return;
-        }
-        anim.onfinish = function () {
-          dt.open = opening;
-          dt.style.overflow = '';
-          anim = null;
-        };
-      });
-    });
-  }
-
-  /* 3. Reading progress bar, only when the page has no bar of its own. */
+  /* 2. Reading progress bar, only when the page has no bar of its own. */
   if (!d.getElementById('hm') && !d.querySelector('.aio-progress') && d.querySelector('main')) {
     var bar = d.createElement('div');
     bar.id = 'mi-bar';
@@ -101,7 +62,7 @@
     upd();
   }
 
-  /* 4. Soft shadow on the sticky header after scroll. */
+  /* 3. Soft shadow on the sticky header after scroll. */
   var head = d.querySelector('header.site,.site-header,.topbar,#header');
   if (head) {
     var headBusy = false;
@@ -117,7 +78,7 @@
     onScroll();
   }
 
-  /* 5. Small status message for copy, download, validation and network events. */
+  /* 4. Small status message for copy, download, validation and network events. */
   var toast = d.createElement('div');
   toast.className = 'mi-toast';
   toast.setAttribute('role', 'status');
@@ -133,13 +94,6 @@
 
   /* Report a copy only when it really happened. */
   d.addEventListener('copy', function () { say('Copy ho gaya'); });
-  var clip = navigator.clipboard;
-  if (clip && clip.writeText) {
-    var write = clip.writeText.bind(clip);
-    clip.writeText = function (text) {
-      return write(text).then(function () { say('Copy ho gaya'); });
-    };
-  }
 
   /* Download links give a short confirmation on click. */
   d.addEventListener('click', function (e) {

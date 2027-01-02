@@ -4,7 +4,6 @@
 
 :root {
   --mi-enter: cubic-bezier(.22, 1, .36, 1);
-  --mi-press: cubic-bezier(.25, .46, .45, .94);
 }
 
 /* Keyboard focus is always visible, even on pages with no focus style of their own. */

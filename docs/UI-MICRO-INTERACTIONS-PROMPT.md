@@ -142,3 +142,11 @@ DELIVERABLE FORMAT
 - Browser checks passed on the home page at 360px, 768px and 1280px: no horizontal overflow and no visible element outside the viewport. Inner-page button and nested card-icon checks passed at 1280px.
 - The PR branch is `feat/micro-interactions-clean`, cut from `main`.
 - The pull request is [#115](https://github.com/nationalistacademy/Aioucoaching/pull/115).
+
+## 5. Fresh review and simplification (2027-01-02)
+
+- Added `automation/scripts/check-theme-micro-sync.js` and npm script `check:theme-micro`. It fails if the theme's inlined CSS or JS differs from `css/micro-interactions.css` or `js/micro-interactions.js`, or if the theme still references `ui/micro`.
+- Removed the shared `<details>` height animation and the Clipboard API monkeypatch from `js/micro-interactions.js`. Native `<details>` and the copy event still work; the layer keeps the simpler, lower-risk behaviour.
+- Removed the unused `--mi-press` variable from `css/micro-interactions.css`.
+- Theme sync was rerun after the simplification; the check passes.
+- Linking instead of inlining: a Blogger theme can use `<link rel="stylesheet" href="...">` and `<script src="...">` with an absolute HTTPS URL. Blogger cannot host the files itself, so they would need another host such as GitHub Pages or jsDelivr. That adds a runtime host dependency and a versioned URL to update. The inlined copies stay, and `check:theme-micro` guards them.
