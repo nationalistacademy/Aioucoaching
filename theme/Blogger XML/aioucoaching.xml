@@ -1450,6 +1450,190 @@ h1,h2,h3,h4,h5,h6,.entry-title,.item-title,.widget-title,.drawer-title,legend{fo
 @media(prefers-contrast:more){:root{--aio-line:#697586}.dark-mode{--aio-line:#9aa7b8}}
 @media(prefers-reduced-motion:reduce){.bg-archive,.bg-archive .item-thumbnail img{transition:none!important}}
 
+/* ===== shared micro-interactions (from css/micro-interactions.css) ===== */
+/* AIOU Coaching — shared micro-interactions.
+   Loaded by standalone pages and inlined in the Blogger theme.
+   js/micro-interactions.js adds body.mi, so pages stay usable without JS. */
+
+:root {
+  --mi-enter: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Keyboard focus is always visible, even on pages with no focus style of their own. */
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ac, var(--aio-accent, #f67938));
+  outline-offset: 3px;
+}
+
+/* Tappable controls: pointer cursor, no double-tap zoom delay. */
+:where(button, summary, [role="button"], input[type="submit"], .btn) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Press feedback: every tappable control answers the touch. */
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, [role="button"], input[type="submit"]:not(:disabled)):active {
+  scale: .97;
+}
+
+/* The sticky header shadow glides in after scroll. */
+body.mi :is(header.site, .site-header, .topbar, #header) {
+  transition: box-shadow .22s ease;
+}
+
+/* Icon controls: small directional response on hover, focus and press.
+   Card icon tiles are matched on their container only, so an image inside
+   a tile is never transformed twice. */
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
+body.mi button:not(:disabled) > svg,
+body.mi button:not(:disabled) > .ico,
+body.mi :is(.tic, .mi-ico) {
+  transform-origin: center;
+  transition: transform .2s var(--mi-enter), background-color .2s ease, color .2s ease;
+}
+
+/* Card lift: only on devices that really hover. */
+@media (hover: hover) and (pointer: fine) {
+  body.mi :is(.card, .panel, .tp-card, .tool-card, .area, .boundary):hover {
+    translate: 0 -3px;
+  }
+  body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > svg,
+  body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > .ico,
+  body.mi button:not(:disabled):hover > svg,
+  body.mi button:not(:disabled):hover > .ico {
+    transform: translateY(-1px) scale(1.08) rotate(-3deg);
+  }
+  body.mi :is(.tool-card, .area):hover :is(.tic, .mi-ico) {
+    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+  }
+}
+
+/* Keyboard focus gets the same icon feedback as hover. */
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):focus-visible > svg,
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):focus-visible > .ico,
+body.mi button:not(:disabled):focus-visible > svg,
+body.mi button:not(:disabled):focus-visible > .ico {
+  transform: translateY(-1px) scale(1.08) rotate(-3deg);
+}
+body.mi :is(.tool-card, .area):focus-within :is(.tic, .mi-ico) {
+  transform: translateY(-2px) rotate(-4deg) scale(1.06);
+}
+
+/* Active press wins over hover. */
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):active > svg,
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):active > .ico {
+  transform: scale(.9);
+  transition-duration: .08s;
+}
+
+/* Reveal on scroll (JS adds .mi-reveal then .mi-in) */
+body.mi .mi-reveal {
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity .5s var(--mi-enter), translate .5s var(--mi-enter);
+  transition-delay: var(--mi-d, 0s);
+}
+body.mi .mi-reveal.mi-in {
+  opacity: 1;
+  translate: none;
+}
+
+/* Reading progress on long pages (JS creates #mi-bar when the theme has none) */
+#mi-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--aio-accent, #f67938);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 1100;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Sticky header gains a soft shadow after scroll */
+body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
+  box-shadow: 0 8px 24px rgba(24, 23, 22, .10);
+}
+
+/* Busy controls show a small spinner (pages or JS set aria-busy="true"). */
+[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-inline-start: .5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.1em;
+  animation: mi-spin .7s linear infinite;
+}
+@keyframes mi-spin {
+  to { rotate: 1turn; }
+}
+
+/* A field that fails native validation gets a red edge until it is fixed. */
+.mi-invalid {
+  border-color: #b42318 !important;
+}
+
+/* Small status message for copy, download, validation and network events. */
+.mi-toast {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  width: fit-content;
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #181716;
+  color: #fff;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity .2s, translate .2s;
+}
+.mi-toast.on {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Respect reduced motion: keep state changes, remove travel. Override only
+   the hover/focus/press states so a static icon transform is never stripped. */
+@media (prefers-reduced-motion: reduce) {
+  body.mi .mi-reveal {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, [role="button"], input[type="submit"]):active {
+    scale: none !important;
+  }
+  body.mi :is(.card, .panel, .tp-card, .tool-card, .area, .boundary):hover {
+    translate: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > svg,
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > .ico,
+  body.mi :is(.tool-card, .area):is(:hover, :focus-within) :is(.tic, .mi-ico) {
+    transform: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
+  body.mi :is(.tic, .mi-ico) {
+    transition: none !important;
+  }
+  .mi-toast {
+    transition: none !important;
+  }
+  [aria-busy="true"]::after {
+    animation-duration: 2s;
+  }
+}
 ]]></b:skin>
 </b:if>
 <b:if cond='data:view.isLayoutMode'>
@@ -2773,7 +2957,7 @@ width: 50%;
     <b:includable id='JetSocial'>
       <b:include name='JetWidgetTitle'/>
       <div class='widget-content social-media mb-3'>
-          <b:loop index='i' values='data:links' var='link'><a expr:aria-label='data:link.name' expr:class='&quot;mb-2 btn btn-sm jt-btn-light hover-btn-primary rounded-pill jt-icon-center i-&quot; + data:link.name' expr:href='data:link.target' rel='noopener' target='_blank'><b:class cond='data:i != data:links.size - 1' name='me-2'/><svg aria-hidden='true' class='jt-icon'><use expr:xlink:href='&quot;#i-&quot; + data:link.name'/></svg></a></b:loop>
+          <b:loop index='i' values='data:links' var='link'><a expr:aria-label='data:link.name' expr:class='&quot;mb-2 btn btn-sm jt-btn-light hover-btn-primary rounded-pill jt-icon-center i-&quot; + data:link.name' expr:href='data:link.target' rel='noopener' target='_blank'><b:class cond='data:i != data:links.size - 1' name='me-2'/><svg aria-hidden='true' class='jt-icon'><use expr:href='&quot;#i-&quot; + data:link.name'/></svg></a></b:loop>
       </div>
     </b:includable>
     <b:includable id='JetPopularPosts'>
@@ -2891,7 +3075,7 @@ width: 50%;
     <b:includable id='JetSearch'>
       <b:class name='d-flex align-self-stretch align-items-center order-lg-1 ms-auto'/>
       <b:if cond='data:title not contains &quot;#Icons&quot;'>
-      <div class='header-social d-flex pe-1'><b:loop values='data:links' var='link'><a expr:aria-label='data:link.name' expr:class='&quot;px-2 text-reset jt-icon-center i-&quot; + data:link.name' expr:href='data:link.target' rel='noopener' target='_blank'><svg aria-hidden='true' class='jt-icon'><use expr:xlink:href='&quot;#i-&quot; + data:link.name'/></svg></a></b:loop></div>
+      <div class='header-social d-flex pe-1'><b:loop values='data:links' var='link'><a expr:aria-label='data:link.name' expr:class='&quot;px-2 text-reset jt-icon-center i-&quot; + data:link.name' expr:href='data:link.target' rel='noopener' target='_blank'><svg aria-hidden='true' class='jt-icon'><use expr:href='&quot;#i-&quot; + data:link.name'/></svg></a></b:loop></div>
       </b:if>
       <b:if cond='data:title not contains &quot;#Dark&quot;'>
       <div class='d-flex align-self-stretch align-items-center ps-1' id='dark-header'>
@@ -4125,6 +4309,132 @@ function jtCallback(){
 </script>
 <!-- End AIOU Premium Polish JS -->
 
-<b:if cond='!data:view.isPreview'>&lt;textarea disabled readonly id=&quot;element-b&quot; style=&quot;display:none&quot;&gt;&lt;style&gt;/*</b:if></body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>
+<b:if cond='!data:view.isPreview'>&lt;textarea disabled readonly id=&quot;element-b&quot; style=&quot;display:none&quot;&gt;&lt;style&gt;/*</b:if><script>/*<![CDATA[*/
+/* AIOU Coaching — shared micro-interactions.
+   Works on plain HTML pages and inside the Blogger theme.
+   Everything is progressive: no JS or reduced motion keeps the page as it is. */
+(function () {
+  'use strict';
+  if (window.__aiouMicro) { return; }
+  window.__aiouMicro = true;
+
+  var d = document;
+  var body = d.body;
+  if (!body) { return; }
+  body.classList.add('mi');
+
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
+
+  /* 1. Reveal on scroll for cards and panels. Skip the home page (#hm) because
+        it runs its own .rv reveal, and skip anything already animated. */
+  if (!reduce && 'IntersectionObserver' in window && !d.getElementById('hm')) {
+    var cards = [];
+    each(d.querySelectorAll('.card,.panel,.tp-card,.tool-card,.area,.boundary'), function (el) {
+      if (cards.length >= 80) { return; }
+      if (el.closest('.rv,.mi-reveal,#hm')) { return; }
+      cards.push(el);
+    });
+    each(cards, function (el, i) {
+      el.classList.add('mi-reveal');
+      el.style.setProperty('--mi-d', (Math.min(i % 6, 6) * 0.06).toFixed(2) + 's');
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('mi-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
+    each(cards, function (el) { io.observe(el); });
+    /* Safety net: never leave content hidden if the observer stalls. */
+    window.setTimeout(function () {
+      each(cards, function (el) { el.classList.add('mi-in'); });
+    }, 2500);
+  }
+
+  /* 2. Reading progress bar, only when the page has no bar of its own. */
+  if (!d.getElementById('hm') && !d.querySelector('.aio-progress') && d.querySelector('main')) {
+    var bar = d.createElement('div');
+    bar.id = 'mi-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    body.appendChild(bar);
+    var busy = false;
+    var upd = function () {
+      var h = d.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var y = h.scrollTop || body.scrollTop;
+      bar.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
+      busy = false;
+    };
+    window.addEventListener('scroll', function () {
+      if (!busy) { busy = true; window.requestAnimationFrame(upd); }
+    }, { passive: true });
+    upd();
+  }
+
+  /* 3. Soft shadow on the sticky header after scroll. */
+  var head = d.querySelector('header.site,.site-header,.topbar,#header');
+  if (head) {
+    var headBusy = false;
+    var onScroll = function () {
+      if (headBusy) { return; }
+      headBusy = true;
+      window.requestAnimationFrame(function () {
+        body.classList.toggle('mi-scrolled', (window.pageYOffset || d.documentElement.scrollTop || 0) > 8);
+        headBusy = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* 4. Small status message for copy, download, validation and network events. */
+  var toast = d.createElement('div');
+  toast.className = 'mi-toast';
+  toast.setAttribute('role', 'status');
+  body.appendChild(toast);
+  var toastTimer;
+  var say = function (text) {
+    toast.textContent = text;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2600);
+  };
+  window.aiouToast = say;
+
+  /* Report a copy only when it really happened. */
+  d.addEventListener('copy', function () { say('Copy ho gaya'); });
+
+  /* Download links give a short confirmation on click. */
+  d.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('a[download]')) {
+      say('Download shuru ho raha hai');
+    }
+  });
+
+  /* Native validation: mark the field and name the problem in the toast. */
+  d.addEventListener('invalid', function (e) {
+    var el = e.target;
+    if (!el || !el.classList) { return; }
+    el.classList.add('mi-invalid');
+    el.setAttribute('aria-invalid', 'true');
+    say('Field check karein');
+  }, true);
+  d.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.classList && el.classList.contains('mi-invalid') && el.validity && el.validity.valid) {
+      el.classList.remove('mi-invalid');
+      el.removeAttribute('aria-invalid');
+    }
+  });
+
+  /* Network state changes get one short message. */
+  window.addEventListener('offline', function () { say('Internet band hai'); });
+  window.addEventListener('online', function () { say('Internet wapas aa gaya'); });
+})();
+/*]]>*/</script>
+</body><b:if cond='!data:view.isPreview'>*/&lt;/style&gt;&lt;/textarea&gt;<script>/*<![CDATA[*/const _eh=document.getElementById("element-h"),_eb=document.getElementById("element-b"),_WidgetManager={_PopupConfig:function(){}};null!==_eh&&(_eh.outerHTML=""),null!==_eb&&(_eb.outerHTML="");/*]]>*/</script>
 &lt;/body&gt;</b:if>
 </html>

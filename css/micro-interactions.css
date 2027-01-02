@@ -1,0 +1,183 @@
+/* AIOU Coaching — shared micro-interactions.
+   Loaded by standalone pages and inlined in the Blogger theme.
+   js/micro-interactions.js adds body.mi, so pages stay usable without JS. */
+
+:root {
+  --mi-enter: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Keyboard focus is always visible, even on pages with no focus style of their own. */
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--ac, var(--aio-accent, #f67938));
+  outline-offset: 3px;
+}
+
+/* Tappable controls: pointer cursor, no double-tap zoom delay. */
+:where(button, summary, [role="button"], input[type="submit"], .btn) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Press feedback: every tappable control answers the touch. */
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, [role="button"], input[type="submit"]:not(:disabled)):active {
+  scale: .97;
+}
+
+/* The sticky header shadow glides in after scroll. */
+body.mi :is(header.site, .site-header, .topbar, #header) {
+  transition: box-shadow .22s ease;
+}
+
+/* Icon controls: small directional response on hover, focus and press.
+   Card icon tiles are matched on their container only, so an image inside
+   a tile is never transformed twice. */
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
+body.mi button:not(:disabled) > svg,
+body.mi button:not(:disabled) > .ico,
+body.mi :is(.tic, .mi-ico) {
+  transform-origin: center;
+  transition: transform .2s var(--mi-enter), background-color .2s ease, color .2s ease;
+}
+
+/* Card lift: only on devices that really hover. */
+@media (hover: hover) and (pointer: fine) {
+  body.mi :is(.card, .panel, .tp-card, .tool-card, .area, .boundary):hover {
+    translate: 0 -3px;
+  }
+  body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > svg,
+  body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > .ico,
+  body.mi button:not(:disabled):hover > svg,
+  body.mi button:not(:disabled):hover > .ico {
+    transform: translateY(-1px) scale(1.08) rotate(-3deg);
+  }
+  body.mi :is(.tool-card, .area):hover :is(.tic, .mi-ico) {
+    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+  }
+}
+
+/* Keyboard focus gets the same icon feedback as hover. */
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):focus-visible > svg,
+body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):focus-visible > .ico,
+body.mi button:not(:disabled):focus-visible > svg,
+body.mi button:not(:disabled):focus-visible > .ico {
+  transform: translateY(-1px) scale(1.08) rotate(-3deg);
+}
+body.mi :is(.tool-card, .area):focus-within :is(.tic, .mi-ico) {
+  transform: translateY(-2px) rotate(-4deg) scale(1.06);
+}
+
+/* Active press wins over hover. */
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):active > svg,
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):active > .ico {
+  transform: scale(.9);
+  transition-duration: .08s;
+}
+
+/* Reveal on scroll (JS adds .mi-reveal then .mi-in) */
+body.mi .mi-reveal {
+  opacity: 0;
+  translate: 0 16px;
+  transition: opacity .5s var(--mi-enter), translate .5s var(--mi-enter);
+  transition-delay: var(--mi-d, 0s);
+}
+body.mi .mi-reveal.mi-in {
+  opacity: 1;
+  translate: none;
+}
+
+/* Reading progress on long pages (JS creates #mi-bar when the theme has none) */
+#mi-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--aio-accent, #f67938);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 1100;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Sticky header gains a soft shadow after scroll */
+body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
+  box-shadow: 0 8px 24px rgba(24, 23, 22, .10);
+}
+
+/* Busy controls show a small spinner (pages or JS set aria-busy="true"). */
+[aria-busy="true"]::after {
+  content: "";
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-inline-start: .5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -.1em;
+  animation: mi-spin .7s linear infinite;
+}
+@keyframes mi-spin {
+  to { rotate: 1turn; }
+}
+
+/* A field that fails native validation gets a red edge until it is fixed. */
+.mi-invalid {
+  border-color: #b42318 !important;
+}
+
+/* Small status message for copy, download, validation and network events. */
+.mi-toast {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  width: fit-content;
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #181716;
+  color: #fff;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity .2s, translate .2s;
+}
+.mi-toast.on {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Respect reduced motion: keep state changes, remove travel. Override only
+   the hover/focus/press states so a static icon transform is never stripped. */
+@media (prefers-reduced-motion: reduce) {
+  body.mi .mi-reveal {
+    opacity: 1 !important;
+    translate: none !important;
+    transition: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, [role="button"], input[type="submit"]):active {
+    scale: none !important;
+  }
+  body.mi :is(.card, .panel, .tp-card, .tool-card, .area, .boundary):hover {
+    translate: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > svg,
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > .ico,
+  body.mi :is(.tool-card, .area):is(:hover, :focus-within) :is(.tic, .mi-ico) {
+    transform: none !important;
+  }
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > .ico,
+  body.mi :is(.tic, .mi-ico) {
+    transition: none !important;
+  }
+  .mi-toast {
+    transition: none !important;
+  }
+  [aria-busy="true"]::after {
+    animation-duration: 2s;
+  }
+}
