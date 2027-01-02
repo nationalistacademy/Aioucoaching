@@ -129,7 +129,7 @@ DELIVERABLE FORMAT
 - `css/micro-interactions.css` now has shared press, focus-parity, icon-motion, reveal, progress, header-shadow and reduced-motion rules.
 - `index.html` has home-specific press states, icon-tile motion, arrow focus parity, FAQ focus ring and a single WhatsApp icon ring on hover.
 - `theme/Blogger XML/aioucoaching.xml` keeps the same shared CSS inside `b:skin`.
-- The shared JS behaviour is unchanged: reveal, smooth `<details>`, reading progress and header shadow still run only when they help and are skipped on the home page.
+- The shared JS behaviour: reveal, reading progress and header shadow run only when they help and are skipped on the home page.
 
 ## 4. Fresh review notes (2027-01-01)
 

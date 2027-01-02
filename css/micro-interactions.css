@@ -19,7 +19,7 @@
 }
 
 /* Press feedback: every tappable control answers the touch. */
-body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press, [role="button"], input[type="submit"]:not(:disabled)):active {
+body.mi :is(button:not(:disabled), .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, [role="button"], input[type="submit"]:not(:disabled)):active {
   scale: .97;
 }
 
@@ -42,7 +42,7 @@ body.mi :is(.tic, .mi-ico) {
 
 /* Card lift: only on devices that really hover. */
 @media (hover: hover) and (pointer: fine) {
-  body.mi :is(.tcard, .card, .panel, .tp-card, .tool-card, .area, .boundary, .pg-card, .bg-archive, .result-card):hover {
+  body.mi :is(.card, .panel, .tp-card, .tool-card, .area, .boundary):hover {
     translate: 0 -3px;
   }
   body.mi :is(.btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):hover > svg,
@@ -51,7 +51,7 @@ body.mi :is(.tic, .mi-ico) {
   body.mi button:not(:disabled):hover > .ico {
     transform: translateY(-1px) scale(1.08) rotate(-3deg);
   }
-  body.mi :is(.tcard, .tool-card, .pg-card, .area, .result-card):hover :is(.tic, .mi-ico) {
+  body.mi :is(.tool-card, .area):hover :is(.tic, .mi-ico) {
     transform: translateY(-2px) rotate(-4deg) scale(1.06);
   }
 }
@@ -63,7 +63,7 @@ body.mi button:not(:disabled):focus-visible > svg,
 body.mi button:not(:disabled):focus-visible > .ico {
   transform: translateY(-1px) scale(1.08) rotate(-3deg);
 }
-body.mi :is(.tcard, .tool-card, .pg-card, .area, .result-card):focus-within :is(.tic, .mi-ico) {
+body.mi :is(.tool-card, .area):focus-within :is(.tic, .mi-ico) {
   transform: translateY(-2px) rotate(-4deg) scale(1.06);
 }
 
@@ -158,15 +158,15 @@ body.mi-scrolled :is(header.site, .site-header, .topbar, #header) {
     translate: none !important;
     transition: none !important;
   }
-  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, a.mi-press, [role="button"], input[type="submit"]):active {
+  body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, summary, .chip, .tab, [role="button"], input[type="submit"]):active {
     scale: none !important;
   }
-  body.mi :is(.tcard, .card, .panel, .tp-card, .tool-card, .area, .boundary, .pg-card, .bg-archive, .result-card):hover {
+  body.mi :is(.card, .panel, .tp-card, .tool-card, .area, .boundary):hover {
     translate: none !important;
   }
   body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > svg,
   body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab):is(:hover, :focus-visible, :active) > .ico,
-  body.mi :is(.tcard, .tool-card, .pg-card, .area, .result-card):is(:hover, :focus-within) :is(.tic, .mi-ico) {
+  body.mi :is(.tool-card, .area):is(:hover, :focus-within) :is(.tic, .mi-ico) {
     transform: none !important;
   }
   body.mi :is(button, .btn, .brand-button, .icobtn, .icon-btn, .chip, .tab) > svg,

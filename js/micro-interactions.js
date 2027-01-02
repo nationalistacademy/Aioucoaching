@@ -18,7 +18,7 @@
         it runs its own .rv reveal, and skip anything already animated. */
   if (!reduce && 'IntersectionObserver' in window && !d.getElementById('hm')) {
     var cards = [];
-    each(d.querySelectorAll('.tcard,.card,.panel,.tp-card,.tool-card,.area,.boundary,.pg-card,.bg-archive,.result-card'), function (el) {
+    each(d.querySelectorAll('.card,.panel,.tp-card,.tool-card,.area,.boundary'), function (el) {
       if (cards.length >= 80) { return; }
       if (el.closest('.rv,.mi-reveal,#hm')) { return; }
       cards.push(el);
